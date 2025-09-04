@@ -6,7 +6,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -87,6 +87,24 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Next Calibration</span>
               <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
             </div>
+            {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
+              <div className="flex justify-between items-center border-t pt-4 mt-2">
+                <span className="text-muted-foreground">Notification Sent</span>
+                <span className='flex items-center gap-2'>
+                  {gauge.notificationSent ? (
+                    <>
+                      <Bell className="h-5 w-5 text-chart-2" />
+                      <span>Yes</span>
+                    </>
+                  ) : (
+                    <>
+                      <BellOff className="h-5 w-5 text-destructive" />
+                      <span>No</span>
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
           </CardContent>
         </Card>
         <div className="md:col-span-2 lg:col-span-1">

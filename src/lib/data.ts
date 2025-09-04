@@ -47,7 +47,7 @@ const generateCalibrationHistory = (gaugeId: string, lastCalibrationDate: Date, 
     return history.reverse();
 }
 
-const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory'>[] = [
+const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationSent'>[] = [
     { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 15 }).toISOString() },
     { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 340 }).toISOString() },
     { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 90, lastCalibrationDate: sub(today, { days: 100 }).toISOString() },
@@ -56,7 +56,7 @@ const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHis
     { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 400 }).toISOString() },
     { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 175 }).toISOString() },
     { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 90 }).toISOString() },
-    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'Torque Wrench', location: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 10 }).toISOString() },
+    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 10 }).toISOString() },
     { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', itemNumber: 'MIT-103-140', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 360 }).toISOString() },
     { id: '11', name: 'Pressure Gauge 30psi', serialNumber: 'SN-011K', itemNumber: 'WIKA-213-30PSI', supplier: 'WIKA', type: 'Pressure Gauge', location: 'Clean Room', responsible: 'Peter Jones', calibrationFrequency: 90, lastCalibrationDate: sub(today, { days: 80 }).toISOString() },
     { id: '12', name: 'Digital Caliper 4"', serialNumber: 'SN-012L', itemNumber: 'STA-799A-4/100', supplier: 'Starrett', type: 'Caliper', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 190 }).toISOString() },
@@ -76,6 +76,7 @@ let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
     nextCalibrationDate: nextCalibrationDate.toISOString(),
     status,
     calibrationHistory,
+    notificationSent: false,
   };
 });
 
@@ -104,6 +105,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
         calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, gaugeData.calibrationFrequency, 1),
+        notificationSent: false,
     };
     gauges.push(newGauge);
     return newGauge;
@@ -136,4 +138,14 @@ export async function deleteGauge(id: string): Promise<{ success: boolean }> {
     const initialLength = gauges.length;
     gauges = gauges.filter(g => g.id !== id);
     return { success: gauges.length < initialLength };
+}
+
+export async function markNotificationSent(id: string): Promise<{ success: boolean }> {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const gaugeIndex = gauges.findIndex(g => g.id === id);
+    if (gaugeIndex === -1) {
+        return { success: false };
+    }
+    gauges[gaugeIndex].notificationSent = true;
+    return { success: true };
 }

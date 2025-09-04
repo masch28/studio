@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData } from './data';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData } from './data';
 import type { GaugeFormData } from './types';
 import { GAUGE_TYPES } from './types';
 
@@ -70,5 +70,16 @@ export async function deleteGaugeAction(id: string) {
         return { success: true };
     } catch (error) {
         return { message: 'Database Error: Failed to Delete Gauge.' };
+    }
+}
+
+export async function markNotificationSentAction(id: string) {
+    try {
+        await markNotificationSentData(id);
+        revalidatePath(`/dashboard/gauges/${id}`);
+        revalidatePath('/dashboard');
+        return { success: true };
+    } catch (error) {
+        return { message: 'Database Error: Failed to mark notification as sent.' };
     }
 }

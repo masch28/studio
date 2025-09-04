@@ -28,8 +28,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import type { Gauge, GaugeStatus } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
+import { markNotificationSentAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
 
-const columns: ColumnDef<Gauge>[] = [
+const getColumns = (
+    onNotificationSent: (gaugeId: string) => Promise<void>
+): ColumnDef<Gauge>[] => [
   {
     accessorKey: 'name',
     header: ({ column }) => (
@@ -145,18 +149,21 @@ GaugeWise System
       
       const mailtoLink = `mailto:${gauge.responsible.toLowerCase().replace(' ', '.')}@example.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
+      const handleMailClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        onNotificationSent(gauge.id);
+        window.location.href = mailtoLink;
+      };
 
       return (
         <Button
           variant="outline"
           size="icon"
-          asChild
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleMailClick}
+          title="Email Responsible"
         >
-          <a href={mailtoLink}>
             <Mail className="h-4 w-4" />
             <span className="sr-only">Email Responsible</span>
-          </a>
         </Button>
       );
     },
@@ -167,8 +174,27 @@ const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
 
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+
+  const handleNotificationSent = async (gaugeId: string) => {
+    const result = await markNotificationSentAction(gaugeId);
+    if (result.success) {
+      toast({
+        title: 'Notification Sent',
+        description: 'The email notification has been logged.',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.message || 'Failed to log email notification.',
+      });
+    }
+  };
+
+  const columns = React.useMemo(() => getColumns(handleNotificationSent), [handleNotificationSent]);
 
   const table = useReactTable({
     data: gauges,
