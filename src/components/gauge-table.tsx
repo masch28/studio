@@ -127,7 +127,11 @@ const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  
+  const initialFilters: ColumnFiltersState = initialStatusFilter 
+    ? [{ id: 'status', value: [initialStatusFilter] }] 
+    : [];
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(initialFilters);
 
   const columns = React.useMemo(() => getColumns(), []);
 
@@ -146,14 +150,6 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     },
   });
 
-  React.useEffect(() => {
-    if (initialStatusFilter) {
-      table.getColumn('status')?.setFilterValue([initialStatusFilter]);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialStatusFilter, table]);
-
-
   const handleRowClick = (id: string) => {
     router.push(`/dashboard/gauges/${id}`);
   };
@@ -162,9 +158,6 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     const currentFilter = (table.getColumn(columnId)?.getFilterValue() as string[] | undefined) || [];
     const isFiltered = currentFilter.includes(value);
     
-    // This allows toggling the filter on and off.
-    // If the value is already in the filter, remove it. Otherwise, add it.
-    // This now supports only a single filter value at a time.
     if (isFiltered) {
         table.getColumn(columnId)?.setFilterValue(undefined);
     } else {
