@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, Mail, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
