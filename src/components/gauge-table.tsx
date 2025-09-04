@@ -32,31 +32,66 @@ import { GAUGE_TYPES } from '@/lib/types';
 const columns: ColumnDef<Gauge>[] = [
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Name
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'serialNumber',
-    header: 'Serial Number',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Serial Number
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'itemNumber',
-    header: 'Item Number',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Item Number
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'supplier',
-    header: 'Supplier',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Supplier
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'responsible',
-    header: 'Responsible',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Responsible
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'type',
-    header: 'Type',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Type
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Status
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
   },
    {
