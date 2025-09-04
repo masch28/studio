@@ -83,6 +83,9 @@ const getColumns = (): ColumnDef<Gauge>[] => [
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id))
+    },
   },
   {
     accessorKey: 'status',
@@ -125,7 +128,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    initialStatusFilter ? [{ id: 'status', value: initialStatusFilter }] : []
+    initialStatusFilter ? [{ id: 'status', value: [initialStatusFilter] }] : []
   );
 
   const columns = React.useMemo(() => getColumns(), []);
@@ -150,21 +153,32 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
   };
 
   const handleStatusFilterChange = (status: GaugeStatus, checked: boolean | string) => {
-      const currentFilter = table.getColumn('status')?.getFilterValue() as string | undefined;
-      let newFilterValue: string | undefined;
+    const currentFilter = (table.getColumn('status')?.getFilterValue() as string[] | undefined) || [];
 
-      if (checked) {
-          if (currentFilter === status) {
-            newFilterValue = undefined; // Uncheck if it's already selected
-          } else {
-            newFilterValue = status; // Check the new one
-          }
+    if (checked) {
+      if (!currentFilter.includes(status)) {
+        table.getColumn('status')?.setFilterValue([status]);
       } else {
-          newFilterValue = undefined; // Uncheck
+        table.getColumn('status')?.setFilterValue(undefined);
       }
-      
-      table.getColumn('status')?.setFilterValue(newFilterValue);
+    } else {
+        table.getColumn('status')?.setFilterValue(undefined);
+    }
   }
+
+  const handleTypeFilterChange = (type: string, checked: boolean | string) => {
+    const currentFilter = (table.getColumn('type')?.getFilterValue() as string[] | undefined) || [];
+
+    if (checked) {
+        if (!currentFilter.includes(type)) {
+            table.getColumn('type')?.setFilterValue([type]);
+        } else {
+            table.getColumn('type')?.setFilterValue(undefined);
+        }
+    } else {
+        table.getColumn('type')?.setFilterValue(undefined);
+    }
+  };
 
   return (
     <div className="w-full">
@@ -189,15 +203,8 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
               <DropdownMenuCheckboxItem
                 key={type}
                 className="capitalize"
-                checked={table.getColumn('type')?.getFilterValue() === type}
-                onCheckedChange={(value) => {
-                  const currentFilter = table.getColumn('type')?.getFilterValue();
-                  if (currentFilter === type && !value) {
-                     table.getColumn('type')?.setFilterValue(undefined);
-                  } else {
-                     table.getColumn('type')?.setFilterValue(value ? type : undefined);
-                  }
-                }}
+                checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type)}
+                onCheckedChange={(value) => handleTypeFilterChange(type, value)}
               >
                 {type}
               </DropdownMenuCheckboxItem>
@@ -215,7 +222,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
               <DropdownMenuCheckboxItem
                 key={status}
                 className="capitalize"
-                checked={table.getColumn('status')?.getFilterValue() === status}
+                checked={((table.getColumn('status')?.getFilterValue() as string[]) ?? []).includes(status)}
                 onCheckedChange={(value) => handleStatusFilterChange(status, value)}
               >
                 {status}
@@ -244,7 +251,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={() => handleRowClick(row.original.id)}
-                  className="cursor-pointer hover:bg-accent/10"
+                  className="cursor-pointer hover:bg-accent/50"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
