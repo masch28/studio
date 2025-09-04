@@ -1,0 +1,91 @@
+import { add, sub, differenceInDays } from 'date-fns';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeType } from '@/lib/types';
+
+const today = new Date();
+
+const calculateCalibrationDetails = (
+  lastCalibrationDate: Date,
+  calibrationFrequency: number
+): { nextCalibrationDate: Date; status: GaugeStatus } => {
+  const nextCalibrationDate = add(lastCalibrationDate, { days: calibrationFrequency });
+  const daysUntilDue = differenceInDays(nextCalibrationDate, today);
+
+  let status: GaugeStatus;
+  if (daysUntilDue < 0) {
+    status = 'Overdue';
+  } else if (daysUntilDue <= 30) {
+    status = 'Due Soon';
+  } else {
+    status = 'OK';
+  }
+
+  return { nextCalibrationDate, status };
+};
+
+const generateCalibrationHistory = (gaugeId: string, lastCalibrationDate: Date, frequency: number, count: number): CalibrationRecord[] => {
+    const history: CalibrationRecord[] = [];
+    let currentDate = lastCalibrationDate;
+
+    for (let i = 0; i < count; i++) {
+        const asFound = parseFloat((Math.random() * 0.1 - 0.05).toFixed(4)); // -0.05 to +0.05
+        const isOOT = Math.abs(asFound) > 0.03;
+        const asLeft = isOOT ? parseFloat((Math.random() * 0.02 - 0.01).toFixed(4)) : asFound; // "fix" if OOT
+        
+        history.push({
+            id: `cal-${gaugeId}-${i}`,
+            gaugeId: gaugeId,
+            date: currentDate.toISOString(),
+            technician: ['Alice', 'Bob', 'Charlie'][Math.floor(Math.random() * 3)],
+            notes: isOOT ? 'Adjustments made to bring within tolerance.' : 'Within tolerance, no adjustment needed.',
+            asFound: asFound,
+            asLeft: asLeft,
+            isOOT: isOOT
+        });
+        currentDate = sub(currentDate, {days: frequency});
+    }
+    return history.reverse();
+}
+
+const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory'>[] = [
+    { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', type: 'Caliper', location: 'Lab 1', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 15 }).toISOString() },
+    { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', type: 'Micrometer', location: 'Machine Shop', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 340 }).toISOString() },
+    { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', type: 'Pressure Gauge', location: 'Test Bench A', calibrationFrequency: 90, lastCalibrationDate: sub(today, { days: 100 }).toISOString() },
+    { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', type: 'Torque Wrench', location: 'Assembly Line 2', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 200 }).toISOString() },
+    { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', type: 'Caliper', location: 'Lab 2', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 25 }).toISOString() },
+    { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', type: 'Micrometer', location: 'QC Department', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 400 }).toISOString() },
+    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', type: 'Pressure Gauge', location: 'Hydraulics Dept', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 175 }).toISOString() },
+    { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', type: 'Caliper', location: 'Lab 1', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 90 }).toISOString() },
+    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', type: 'Torque Wrench', location: 'R&D Lab', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 10 }).toISOString() },
+    { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', type: 'Micrometer', location: 'Machine Shop', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 360 }).toISOString() },
+    { id: '11', name: 'Pressure Gauge 30psi', serialNumber: 'SN-011K', type: 'Pressure Gauge', location: 'Clean Room', calibrationFrequency: 90, lastCalibrationDate: sub(today, { days: 80 }).toISOString() },
+    { id: '12', name: 'Digital Caliper 4"', serialNumber: 'SN-012L', type: 'Caliper', location: 'QC Department', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 190 }).toISOString() },
+    { id: '13', name: 'Micrometer 0-25mm', serialNumber: 'SN-013M', type: 'Micrometer', location: 'Lab 2', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 50 }).toISOString() },
+    { id: '14', name: 'Pressure Gauge 1000psi', serialNumber: 'SN-014N', type: 'Pressure Gauge', location: 'High Pressure Test', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 150 }).toISOString() },
+    { id: '15', name: 'Torque Wrench 10-50 ft-lb', serialNumber: 'SN-015O', type: 'Torque Wrench', location: 'Assembly Line 1', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 30 }).toISOString() },
+];
+
+
+const gauges: Gauge[] = GAUGE_DATA.map(gauge => {
+  const lastCalDate = new Date(gauge.lastCalibrationDate);
+  const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, gauge.calibrationFrequency);
+  const calibrationHistory = generateCalibrationHistory(gauge.id, lastCalDate, gauge.calibrationFrequency, 5);
+
+  return {
+    ...gauge,
+    nextCalibrationDate: nextCalibrationDate.toISOString(),
+    status,
+    calibrationHistory,
+  };
+});
+
+export async function getAllGauges(): Promise<Gauge[]> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  return gauges;
+}
+
+export async function getGaugeById(id: string): Promise<Gauge | undefined> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 200));
+  return gauges.find(gauge => gauge.id === id);
+}

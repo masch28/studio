@@ -1,0 +1,117 @@
+import { getGaugeById } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { GaugeStatusBadge } from '@/components/gauge-status-badge';
+import { AISummary } from '@/components/ai-summary';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import { format } from 'date-fns';
+
+export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
+  const gauge = await getGaugeById(params.id);
+  if (!gauge) {
+    notFound();
+  }
+
+  return (
+    <div className="p-4 md:p-6 space-y-6">
+      <header className="flex items-center gap-4">
+        <Button variant="outline" size="icon" asChild>
+          <Link href="/dashboard">
+            <ArrowLeft className="h-4 w-4" />
+            <span className="sr-only">Back</span>
+          </Link>
+        </Button>
+        <div>
+            <h1 className="text-2xl font-bold tracking-tight">{gauge.name}</h1>
+            <p className="text-muted-foreground">Serial: {gauge.serialNumber}</p>
+        </div>
+      </header>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Details</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Type</span>
+              <span>{gauge.type}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Location</span>
+              <span>{gauge.location}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Calibration Frequency</span>
+              <span>{gauge.calibrationFrequency} days</span>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Calibration Status</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 text-sm">
+             <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Status</span>
+              <GaugeStatusBadge status={gauge.status} />
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Last Calibration</span>
+              <span>{format(new Date(gauge.lastCalibrationDate), 'PPP')}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Next Calibration</span>
+              <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
+            </div>
+          </CardContent>
+        </Card>
+        <div className="md:col-span-2 lg:col-span-1">
+          <AISummary gauge={gauge} />
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Calibration History</CardTitle>
+          <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Technician</TableHead>
+                <TableHead className="text-right">As Found</TableHead>
+                <TableHead className="text-right">As Left</TableHead>
+                <TableHead className="text-center">Out of Tolerance</TableHead>
+                <TableHead>Notes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {gauge.calibrationHistory.map((record) => (
+                <TableRow key={record.id}>
+                  <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
+                  <TableCell>{record.technician}</TableCell>
+                  <TableCell className="text-right">{record.asFound.toFixed(4)}</TableCell>
+                  <TableCell className="text-right">{record.asLeft.toFixed(4)}</TableCell>
+                  <TableCell className="text-center">
+                    {record.isOOT ? (
+                        <XCircle className="h-5 w-5 text-destructive inline-block" />
+                    ) : (
+                        <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
+                    )}
+                  </TableCell>
+                  <TableCell>{record.notes}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

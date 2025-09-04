@@ -1,0 +1,27 @@
+export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue';
+
+export type GaugeType = 'Caliper' | 'Micrometer' | 'Pressure Gauge' | 'Torque Wrench';
+
+export type CalibrationRecord = {
+  id: string;
+  gaugeId: string;
+  date: string; // ISO string
+  technician: string;
+  notes: string;
+  asFound: number;
+  asLeft: number;
+  isOOT: boolean; // Out Of Tolerance
+};
+
+export type Gauge = {
+  id: string;
+  name: string;
+  serialNumber: string;
+  type: GaugeType;
+  location: string;
+  calibrationFrequency: number; // in days
+  lastCalibrationDate: string; // ISO string
+  nextCalibrationDate: string; // ISO string
+  status: GaugeStatus;
+  calibrationHistory: CalibrationRecord[];
+};
