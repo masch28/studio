@@ -39,6 +39,8 @@ const GAUGE_TYPES: GaugeType[] = ['Caliper', 'Micrometer', 'Pressure Gauge', 'To
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
   serialNumber: z.string().min(1, 'Serial number is required.'),
+  itemNumber: z.string().min(1, 'Item number is required.'),
+  supplier: z.string().min(1, 'Supplier is required.'),
   type: z.enum(GAUGE_TYPES, { required_error: 'Please select a gauge type.' }),
   location: z.string().min(1, 'Location is required.'),
   calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
@@ -62,6 +64,8 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
     defaultValues: {
       name: gauge?.name ?? '',
       serialNumber: gauge?.serialNumber ?? '',
+      itemNumber: gauge?.itemNumber ?? '',
+      supplier: gauge?.supplier ?? '',
       type: gauge?.type ?? undefined,
       location: gauge?.location ?? '',
       calibrationFrequency: gauge?.calibrationFrequency ?? 365,
@@ -121,6 +125,32 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                   <FormLabel>Serial Number</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., SN-12345" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="itemNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Item Number</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., MIT-500-196-30" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="supplier"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Supplier</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Mitutoyo" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

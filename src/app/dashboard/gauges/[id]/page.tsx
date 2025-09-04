@@ -45,6 +45,14 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
           </CardHeader>
           <CardContent className="grid gap-4 text-sm">
             <div className="flex justify-between">
+              <span className="text-muted-foreground">Item Number</span>
+              <span>{gauge.itemNumber}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Supplier</span>
+              <span>{gauge.supplier}</span>
+            </div>
+            <div className="flex justify-between">
               <span className="text-muted-foreground">Type</span>
               <span>{gauge.type}</span>
             </div>

@@ -38,6 +38,14 @@ const columns: ColumnDef<Gauge>[] = [
     header: 'Serial Number',
   },
   {
+    accessorKey: 'itemNumber',
+    header: 'Item Number',
+  },
+  {
+    accessorKey: 'supplier',
+    header: 'Supplier',
+  },
+  {
     accessorKey: 'type',
     header: 'Type',
   },
@@ -45,6 +53,16 @@ const columns: ColumnDef<Gauge>[] = [
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
+  },
+   {
+    accessorKey: 'lastCalibrationDate',
+    header: ({ column }) => (
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Last Calibration
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'MM/dd/yyyy'),
   },
   {
     accessorKey: 'nextCalibrationDate',

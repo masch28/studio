@@ -17,6 +17,8 @@ export type Gauge = {
   id: string;
   name: string;
   serialNumber: string;
+  itemNumber: string;
+  supplier: string;
   type: GaugeType;
   location: string;
   calibrationFrequency: number; // in days

@@ -8,6 +8,8 @@ import type { GaugeFormData } from './types';
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
   serialNumber: z.string().min(1, 'Serial number is required.'),
+  itemNumber: z.string().min(1, 'Item number is required.'),
+  supplier: z.string().min(1, 'Supplier is required.'),
   type: z.enum(['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench']),
   location: z.string().min(1, 'Location is required.'),
   calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
