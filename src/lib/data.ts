@@ -47,7 +47,7 @@ const generateCalibrationHistory = (gaugeId: string, lastCalibrationDate: Date, 
     return history.reverse();
 }
 
-const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationSent'>[] = [
+const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>[] = [
     { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 15 }).toISOString() },
     { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 340 }).toISOString() },
     { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 90, lastCalibrationDate: sub(today, { days: 100 }).toISOString() },
@@ -76,7 +76,7 @@ let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
     nextCalibrationDate: nextCalibrationDate.toISOString(),
     status,
     calibrationHistory,
-    notificationSent: false,
+    notificationsSent: 0,
   };
 });
 
@@ -105,7 +105,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
         calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, gaugeData.calibrationFrequency, 1),
-        notificationSent: false,
+        notificationsSent: 0,
     };
     gauges.push(newGauge);
     return newGauge;
@@ -146,6 +146,6 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
     if (gaugeIndex === -1) {
         return { success: false };
     }
-    gauges[gaugeIndex].notificationSent = true;
+    gauges[gaugeIndex].notificationsSent++;
     return { success: true };
 }

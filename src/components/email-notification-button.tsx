@@ -44,8 +44,8 @@ GaugeWise System
     
     if (result.success) {
       toast({
-        title: 'Notification Sent',
-        description: 'The email notification has been logged.',
+        title: 'Notification Logged',
+        description: 'The email client has been opened to send a notification.',
       });
       window.location.href = mailtoLink;
     } else {
@@ -60,13 +60,12 @@ GaugeWise System
   return (
     <Button
       onClick={handleMailClick}
-      disabled={gauge.notificationSent}
       className="w-full"
     >
-      {gauge.notificationSent ? (
+      {gauge.notificationsSent > 0 ? (
         <>
-            <Check className="mr-2 h-4 w-4" />
-            Notification Sent
+            <Mail className="mr-2 h-4 w-4" />
+            Send Reminder to {gauge.responsible}
         </>
       ) : (
         <>

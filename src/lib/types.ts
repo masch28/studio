@@ -29,8 +29,9 @@ export type Gauge = {
   nextCalibrationDate: string; // ISO string
   status: GaugeStatus;
   calibrationHistory: CalibrationRecord[];
-  notificationSent: boolean;
+  notificationsSent: number;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationSent'>;
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
+
 

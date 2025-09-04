@@ -90,17 +90,17 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
               <div className="flex justify-between items-center border-t pt-4 mt-2">
-                <span className="text-muted-foreground">Notification Sent</span>
+                <span className="text-muted-foreground">Notifications Sent</span>
                 <span className='flex items-center gap-2'>
-                  {gauge.notificationSent ? (
+                  {gauge.notificationsSent > 0 ? (
                     <>
                       <Bell className="h-5 w-5 text-chart-2" />
-                      <span>Yes</span>
+                      <span>{gauge.notificationsSent}</span>
                     </>
                   ) : (
                     <>
                       <BellOff className="h-5 w-5 text-destructive" />
-                      <span>No</span>
+                      <span>None</span>
                     </>
                   )}
                 </span>
