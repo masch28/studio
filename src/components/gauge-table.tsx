@@ -127,9 +127,7 @@ const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    initialStatusFilter ? [{ id: 'status', value: [initialStatusFilter] }] : []
-  );
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
 
   const columns = React.useMemo(() => getColumns(), []);
 
@@ -148,37 +146,32 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     },
   });
 
+  React.useEffect(() => {
+    if (initialStatusFilter) {
+      table.getColumn('status')?.setFilterValue([initialStatusFilter]);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialStatusFilter, table]);
+
+
   const handleRowClick = (id: string) => {
     router.push(`/dashboard/gauges/${id}`);
   };
 
-  const handleStatusFilterChange = (status: GaugeStatus, checked: boolean | string) => {
-    const currentFilter = (table.getColumn('status')?.getFilterValue() as string[] | undefined) || [];
-
-    if (checked) {
-      if (!currentFilter.includes(status)) {
-        table.getColumn('status')?.setFilterValue([status]);
-      } else {
-        table.getColumn('status')?.setFilterValue(undefined);
-      }
+  const handleFilterChange = (columnId: string, value: string) => {
+    const currentFilter = (table.getColumn(columnId)?.getFilterValue() as string[] | undefined) || [];
+    const isFiltered = currentFilter.includes(value);
+    
+    // This allows toggling the filter on and off.
+    // If the value is already in the filter, remove it. Otherwise, add it.
+    // This now supports only a single filter value at a time.
+    if (isFiltered) {
+        table.getColumn(columnId)?.setFilterValue(undefined);
     } else {
-        table.getColumn('status')?.setFilterValue(undefined);
+        table.getColumn(columnId)?.setFilterValue([value]);
     }
   }
 
-  const handleTypeFilterChange = (type: string, checked: boolean | string) => {
-    const currentFilter = (table.getColumn('type')?.getFilterValue() as string[] | undefined) || [];
-
-    if (checked) {
-        if (!currentFilter.includes(type)) {
-            table.getColumn('type')?.setFilterValue([type]);
-        } else {
-            table.getColumn('type')?.setFilterValue(undefined);
-        }
-    } else {
-        table.getColumn('type')?.setFilterValue(undefined);
-    }
-  };
 
   return (
     <div className="w-full">
@@ -204,7 +197,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                 key={type}
                 className="capitalize"
                 checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type)}
-                onCheckedChange={(value) => handleTypeFilterChange(type, value)}
+                onCheckedChange={() => handleFilterChange('type', type)}
               >
                 {type}
               </DropdownMenuCheckboxItem>
@@ -223,7 +216,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                 key={status}
                 className="capitalize"
                 checked={((table.getColumn('status')?.getFilterValue() as string[]) ?? []).includes(status)}
-                onCheckedChange={(value) => handleStatusFilterChange(status, value)}
+                onCheckedChange={() => handleFilterChange('status', status)}
               >
                 {status}
               </DropdownMenuCheckboxItem>
