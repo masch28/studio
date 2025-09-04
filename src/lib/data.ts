@@ -1,5 +1,6 @@
 import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeType, GaugeFormData } from '@/lib/types';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData } from '@/lib/types';
+import { GAUGE_TYPES } from '@/lib/types';
 
 let today = new Date();
 

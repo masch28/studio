@@ -26,7 +26,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, GaugeType } from '@/lib/types';
+import type { Gauge, GaugeStatus } from '@/lib/types';
+import { GAUGE_TYPES } from '@/lib/types';
 
 const columns: ColumnDef<Gauge>[] = [
   {
@@ -76,7 +77,6 @@ const columns: ColumnDef<Gauge>[] = [
   },
 ];
 
-const GAUGE_TYPES: GaugeType[] = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench'];
 const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
 
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {

@@ -30,11 +30,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { Gauge, GaugeType } from '@/lib/types';
+import type { Gauge } from '@/lib/types';
+import { GAUGE_TYPES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-
-const GAUGE_TYPES: GaugeType[] = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench'];
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
