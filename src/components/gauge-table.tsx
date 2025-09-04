@@ -83,15 +83,16 @@ const columns: ColumnDef<Gauge>[] = [
     id: 'actions',
     cell: ({ row }) => {
       const gauge = row.original;
-      if (gauge.status !== 'Overdue') {
+      if (gauge.status !== 'Overdue' && gauge.status !== 'Due Soon') {
         return null;
       }
 
-      const emailSubject = `Gauge Overdue: ${gauge.name}`;
+      const isOverdue = gauge.status === 'Overdue';
+      const emailSubject = `Gauge Calibration ${isOverdue ? 'Overdue' : 'Due Soon'}: ${gauge.name}`;
       const emailBody = `
 Hello ${gauge.responsible},
 
-This is a reminder that the following gauge is overdue for calibration:
+This is a reminder that the following gauge is ${isOverdue ? 'overdue for' : 'due soon for'} calibration:
 
 - Name: ${gauge.name}
 - Serial Number: ${gauge.serialNumber}
