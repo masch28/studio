@@ -188,7 +188,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={() => handleRowClick(row.original.id)}
-                  className="cursor-pointer hover:bg-muted"
+                  className="cursor-pointer hover:bg-accent/10"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
