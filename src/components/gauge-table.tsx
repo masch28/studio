@@ -47,6 +47,10 @@ const columns: ColumnDef<Gauge>[] = [
     header: 'Supplier',
   },
   {
+    accessorKey: 'responsible',
+    header: 'Responsible',
+  },
+  {
     accessorKey: 'type',
     header: 'Type',
   },

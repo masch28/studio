@@ -61,6 +61,10 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span>{gauge.location}</span>
             </div>
             <div className="flex justify-between">
+              <span className="text-muted-foreground">Responsible</span>
+              <span>{gauge.responsible}</span>
+            </div>
+            <div className="flex justify-between">
               <span className="text-muted-foreground">Calibration Frequency</span>
               <span>{gauge.calibrationFrequency} days</span>
             </div>

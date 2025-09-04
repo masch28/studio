@@ -23,6 +23,7 @@ export type Gauge = {
   supplier: string;
   type: GaugeType;
   location: string;
+  responsible: string;
   calibrationFrequency: number; // in days
   lastCalibrationDate: string; // ISO string
   nextCalibrationDate: string; // ISO string

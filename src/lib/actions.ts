@@ -13,6 +13,7 @@ const gaugeFormSchema = z.object({
   supplier: z.string().min(1, 'Supplier is required.'),
   type: z.enum(GAUGE_TYPES),
   location: z.string().min(1, 'Location is required.'),
+  responsible: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
   lastCalibrationDate: z.coerce.date(),
 });

@@ -42,6 +42,7 @@ const gaugeFormSchema = z.object({
   supplier: z.string().min(1, 'Supplier is required.'),
   type: z.enum(GAUGE_TYPES, { required_error: 'Please select a gauge type.' }),
   location: z.string().min(1, 'Location is required.'),
+  responsible: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
 });
@@ -67,6 +68,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       supplier: gauge?.supplier ?? '',
       type: gauge?.type ?? undefined,
       location: gauge?.location ?? '',
+      responsible: gauge?.responsible ?? '',
       calibrationFrequency: gauge?.calibrationFrequency ?? 365,
       lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
     },
@@ -187,6 +189,19 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                   <FormLabel>Location</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., Lab 1" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="responsible"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Responsible</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., John Doe" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
