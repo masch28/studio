@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Mail, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -78,6 +78,52 @@ const columns: ColumnDef<Gauge>[] = [
       </Button>
     ),
     cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'MM/dd/yyyy'),
+  },
+  {
+    id: 'actions',
+    cell: ({ row }) => {
+      const gauge = row.original;
+      if (gauge.status !== 'Overdue') {
+        return null;
+      }
+
+      const emailSubject = `Gauge Overdue: ${gauge.name}`;
+      const emailBody = `
+Hello ${gauge.responsible},
+
+This is a reminder that the following gauge is overdue for calibration:
+
+- Name: ${gauge.name}
+- Serial Number: ${gauge.serialNumber}
+- Item Number: ${gauge.itemNumber}
+- Supplier: ${gauge.supplier}
+- Last Calibration: ${format(new Date(gauge.lastCalibrationDate), 'PPP')}
+- Next Calibration Due: ${format(new Date(gauge.nextCalibrationDate), 'PPP')}
+- Location: ${gauge.location}
+
+Please schedule calibration as soon as possible.
+
+Thank you,
+GaugeWise System
+      `.trim();
+      
+      const mailtoLink = `mailto:${gauge.responsible.toLowerCase().replace(' ', '.')}@example.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+
+
+      return (
+        <Button
+          variant="outline"
+          size="icon"
+          asChild
+          onClick={(e) => e.stopPropagation()}
+        >
+          <a href={mailtoLink}>
+            <Mail className="h-4 w-4" />
+            <span className="sr-only">Email Responsible</span>
+          </a>
+        </Button>
+      );
+    },
   },
 ];
 
