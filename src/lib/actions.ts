@@ -1,0 +1,70 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData } from './data';
+import type { GaugeFormData } from './types';
+
+const gaugeFormSchema = z.object({
+  name: z.string().min(3, 'Name must be at least 3 characters.'),
+  serialNumber: z.string().min(1, 'Serial number is required.'),
+  type: z.enum(['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench']),
+  location: z.string().min(1, 'Location is required.'),
+  calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
+  lastCalibrationDate: z.coerce.date(),
+});
+
+export async function createGaugeAction(formData: GaugeFormData) {
+  const validatedFields = gaugeFormSchema.safeParse(formData);
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    await addGauge(validatedFields.data);
+  } catch (error) {
+    return {
+      message: 'Database Error: Failed to Create Gauge.',
+    };
+  }
+
+  revalidatePath('/dashboard');
+  return { success: true };
+}
+
+
+export async function updateGaugeAction(id: string, formData: GaugeFormData) {
+  const validatedFields = gaugeFormSchema.safeParse(formData);
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    await updateGauge(id, validatedFields.data);
+  } catch (error) {
+    return {
+      message: 'Database Error: Failed to Update Gauge.',
+    };
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/gauges/${id}`);
+  return { success: true };
+}
+
+
+export async function deleteGaugeAction(id: string) {
+    try {
+        await deleteGaugeData(id);
+        revalidatePath('/dashboard');
+        return { success: true };
+    } catch (error) {
+        return { message: 'Database Error: Failed to Delete Gauge.' };
+    }
+}

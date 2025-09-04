@@ -1,4 +1,4 @@
-import { getGaugeById } from '@/lib/data';
+import { getGaugeById, deleteGauge } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -8,6 +8,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import { EditGaugeButton } from '@/components/edit-gauge-button';
+import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
@@ -17,16 +19,22 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <header className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/dashboard">
-            <ArrowLeft className="h-4 w-4" />
-            <span className="sr-only">Back</span>
-          </Link>
-        </Button>
-        <div>
-            <h1 className="text-2xl font-bold tracking-tight">{gauge.name}</h1>
-            <p className="text-muted-foreground">Serial: {gauge.serialNumber}</p>
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+            <Link href="/dashboard">
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Back</span>
+            </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight">{gauge.name}</h1>
+                <p className="text-muted-foreground">Serial: {gauge.serialNumber}</p>
+            </div>
+        </div>
+        <div className='flex items-center gap-2'>
+            <EditGaugeButton gauge={gauge} />
+            <DeleteGaugeButton gaugeId={gauge.id} />
         </div>
       </header>
 

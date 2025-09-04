@@ -25,3 +25,5 @@ export type Gauge = {
   status: GaugeStatus;
   calibrationHistory: CalibrationRecord[];
 };
+
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory'>;

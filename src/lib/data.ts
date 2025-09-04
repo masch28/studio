@@ -1,7 +1,7 @@
 import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeType } from '@/lib/types';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeType, GaugeFormData } from '@/lib/types';
 
-const today = new Date();
+let today = new Date();
 
 const calculateCalibrationDetails = (
   lastCalibrationDate: Date,
@@ -53,7 +53,7 @@ const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHis
     { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', type: 'Torque Wrench', location: 'Assembly Line 2', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 200 }).toISOString() },
     { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', type: 'Caliper', location: 'Lab 2', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 25 }).toISOString() },
     { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', type: 'Micrometer', location: 'QC Department', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 400 }).toISOString() },
-    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', type: 'Pressure Gauge', location: 'Hydraulics Dept', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 175 }).toISOString() },
+    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', type: 'Hydraulics Dept', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 175 }).toISOString() },
     { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', type: 'Caliper', location: 'Lab 1', calibrationFrequency: 180, lastCalibrationDate: sub(today, { days: 90 }).toISOString() },
     { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', type: 'Torque Wrench', location: 'R&D Lab', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 10 }).toISOString() },
     { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', type: 'Micrometer', location: 'Machine Shop', calibrationFrequency: 365, lastCalibrationDate: sub(today, { days: 360 }).toISOString() },
@@ -65,7 +65,7 @@ const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHis
 ];
 
 
-const gauges: Gauge[] = GAUGE_DATA.map(gauge => {
+let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
   const lastCalDate = new Date(gauge.lastCalibrationDate);
   const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, gauge.calibrationFrequency);
   const calibrationHistory = generateCalibrationHistory(gauge.id, lastCalDate, gauge.calibrationFrequency, 5);
@@ -88,4 +88,51 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 200));
   return gauges.find(gauge => gauge.id === id);
+}
+
+export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    today = new Date();
+    const newId = (gauges.length + 1).toString();
+    const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, gaugeData.calibrationFrequency);
+    const newGauge: Gauge = {
+        id: newId,
+        ...gaugeData,
+        lastCalibrationDate: lastCalibrationDate.toISOString(),
+        nextCalibrationDate: nextCalibrationDate.toISOString(),
+        status,
+        calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, gaugeData.calibrationFrequency, 1),
+    };
+    gauges.push(newGauge);
+    return newGauge;
+}
+
+export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge | undefined> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    today = new Date();
+    const gaugeIndex = gauges.findIndex(g => g.id === id);
+    if (gaugeIndex === -1) {
+        return undefined;
+    }
+    const originalGauge = gauges[gaugeIndex];
+    const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, gaugeData.calibrationFrequency);
+
+    const updatedGauge: Gauge = {
+        ...originalGauge,
+        ...gaugeData,
+        lastCalibrationDate: lastCalibrationDate.toISOString(),
+        nextCalibrationDate: nextCalibrationDate.toISOString(),
+        status,
+    };
+    gauges[gaugeIndex] = updatedGauge;
+    return updatedGauge;
+}
+
+export async function deleteGauge(id: string): Promise<{ success: boolean }> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const initialLength = gauges.length;
+    gauges = gauges.filter(g => g.id !== id);
+    return { success: gauges.length < initialLength };
 }
