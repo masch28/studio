@@ -1,7 +1,7 @@
 
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue';
 
-export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge'] as const;
+export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge'] as const;
 export type GaugeType = (typeof GAUGE_TYPES)[number];
 
 export type CalibrationRecord = {
