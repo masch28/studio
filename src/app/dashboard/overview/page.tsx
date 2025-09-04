@@ -4,6 +4,7 @@ import { Gauge, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
 import { GaugeTypeChart } from '@/components/gauge-type-chart';
 import Link from 'next/link';
+import { GaugeLocationChart } from '@/components/gauge-location-chart';
 
 export default async function OverviewPage() {
   const gauges = await getAllGauges();
@@ -65,9 +66,10 @@ export default async function OverviewPage() {
             </Card>
           </Link>
         </div>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <GaugeStatusChart gauges={gauges} />
           <GaugeTypeChart gauges={gauges} />
+          <GaugeLocationChart gauges={gauges} />
         </div>
       </main>
     </div>
