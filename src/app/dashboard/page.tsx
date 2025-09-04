@@ -4,9 +4,17 @@ import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import Link from 'next/link';
+import type { GaugeStatus } from '@/lib/types';
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: {
+    status?: GaugeStatus;
+  };
+}) {
   const gauges = await getAllGauges();
+  const initialStatusFilter = searchParams?.status;
 
   return (
     <div className="flex h-full flex-col">
@@ -23,7 +31,7 @@ export default async function DashboardPage() {
         </div>
       </header>
       <div className="flex-1 overflow-auto p-4 sm:p-6">
-        <GaugeTable gauges={gauges} />
+        <GaugeTable gauges={gauges} initialStatusFilter={initialStatusFilter} />
       </div>
     </div>
   );

@@ -93,6 +93,9 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         </Button>
       ),
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id))
+    },
   },
    {
     accessorKey: 'lastCalibrationDate',
@@ -118,10 +121,12 @@ const getColumns = (): ColumnDef<Gauge>[] => [
 
 const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
 
-export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
+export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    initialStatusFilter ? [{ id: 'status', value: initialStatusFilter }] : []
+  );
 
   const columns = React.useMemo(() => getColumns(), []);
 
@@ -143,6 +148,23 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const handleRowClick = (id: string) => {
     router.push(`/dashboard/gauges/${id}`);
   };
+
+  const handleStatusFilterChange = (status: GaugeStatus, checked: boolean | string) => {
+      const currentFilter = table.getColumn('status')?.getFilterValue() as string | undefined;
+      let newFilterValue: string | undefined;
+
+      if (checked) {
+          if (currentFilter === status) {
+            newFilterValue = undefined; // Uncheck if it's already selected
+          } else {
+            newFilterValue = status; // Check the new one
+          }
+      } else {
+          newFilterValue = undefined; // Uncheck
+      }
+      
+      table.getColumn('status')?.setFilterValue(newFilterValue);
+  }
 
   return (
     <div className="w-full">
@@ -194,14 +216,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                 key={status}
                 className="capitalize"
                 checked={table.getColumn('status')?.getFilterValue() === status}
-                onCheckedChange={(value) => {
-                   const currentFilter = table.getColumn('status')?.getFilterValue();
-                   if (currentFilter === status && !value) {
-                      table.getColumn('status')?.setFilterValue(undefined);
-                   } else {
-                      table.getColumn('status')?.setFilterValue(value ? status : undefined);
-                   }
-                }}
+                onCheckedChange={(value) => handleStatusFilterChange(status, value)}
               >
                 {status}
               </DropdownMenuCheckboxItem>
