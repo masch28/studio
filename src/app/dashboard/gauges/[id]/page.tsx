@@ -1,6 +1,6 @@
 import { getGaugeById, deleteGauge } from '@/lib/data';
 import { notFound } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
@@ -10,6 +10,7 @@ import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
+import { EmailNotificationButton } from '@/components/email-notification-button';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
@@ -70,11 +71,11 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Calibration Status</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 text-sm">
+          <CardContent className="grid gap-4 text-sm flex-grow">
              <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Status</span>
               <GaugeStatusBadge status={gauge.status} />
@@ -106,6 +107,11 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               </div>
             )}
           </CardContent>
+          {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
+            <CardFooter>
+                <EmailNotificationButton gauge={gauge} />
+            </CardFooter>
+          )}
         </Card>
         <div className="md:col-span-2 lg:col-span-1">
           <AISummary gauge={gauge} />
