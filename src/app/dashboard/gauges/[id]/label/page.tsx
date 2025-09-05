@@ -1,3 +1,4 @@
+
 'use client';
 
 import { getGaugeById } from '@/lib/data';
@@ -7,6 +8,7 @@ import type { Gauge } from '@/lib/types';
 import QRCode from 'react-qr-code';
 import { Button } from '@/components/ui/button';
 import { Printer, Loader2 } from 'lucide-react';
+import { format } from 'date-fns';
 
 function GaugeWiseIcon() {
   return (
@@ -102,7 +104,7 @@ export default function GaugeLabelPage() {
             </div>
             <div 
                 ref={labelRef} 
-                className="bg-white p-6 rounded-lg shadow-md w-[320px] h-[200px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
+                className="bg-white p-4 rounded-lg shadow-md w-[320px] h-[200px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
                 <div className='flex items-start justify-between'>
                     <div>
@@ -111,17 +113,25 @@ export default function GaugeLabelPage() {
                     </div>
                      <GaugeWiseIcon />
                 </div>
-                <div className="self-center">
-                    {qrUrl ? (
-                         <QRCode
-                            value={qrUrl}
-                            size={100}
-                            style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-                            viewBox={`0 0 256 256`}
-                        />
-                    ) : (
-                        <div className="w-[100px] h-[100px] bg-gray-200 animate-pulse rounded-md" />
-                    )}
+                 <div className="flex justify-between items-end">
+                    <div className='text-center'>
+                         <p className="text-xs text-gray-600">Next Cal.</p>
+                        <p className="text-lg font-bold leading-tight">
+                            {format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}
+                        </p>
+                    </div>
+                    <div className="self-center">
+                        {qrUrl ? (
+                            <QRCode
+                                value={qrUrl}
+                                size={80}
+                                style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                                viewBox={`0 0 256 256`}
+                            />
+                        ) : (
+                            <div className="w-[80px] h-[80px] bg-gray-200 animate-pulse rounded-md" />
+                        )}
+                    </div>
                 </div>
             </div>
 

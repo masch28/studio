@@ -1,4 +1,5 @@
 
+
 import { getAllGauges } from '@/lib/data';
 import { ReportPrintButton } from '@/components/report-print-button';
 import { Button } from '@/components/ui/button';
@@ -55,7 +56,7 @@ export default async function ReportPage() {
                   <TableCell>
                     <GaugeStatusBadge status={gauge.status} />
                   </TableCell>
-                  <TableCell>{format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}</TableCell>
+                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</TableCell>
                 </TableRow>
               ))
             ) : (
