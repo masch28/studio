@@ -23,6 +23,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { setGaugeBlockedAction } from '@/lib/actions';
 import type { Gauge } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -54,8 +55,12 @@ export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button 
-              variant={isBlocked ? 'secondary' : 'destructive'} 
+            <Button
+              variant="outline"
+              className={cn(
+                !isBlocked &&
+                  'border-destructive bg-destructive/10 text-destructive hover:bg-destructive/20'
+              )}
               onClick={() => setIsDialogOpen(true)}
             >
               {isBlocked ? <Unlock className="mr-2 h-4 w-4" /> : <Ban className="mr-2 h-4 w-4" />}
