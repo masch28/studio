@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { CalendarIcon, Loader2, PlusCircle } from 'lucide-react';
+import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +39,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { getAllCorporations } from '@/lib/data';
+import { CorporationForm } from './corporation-form';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -76,14 +77,25 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
   const isEditMode = !!gauge;
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
+
+
+  const fetchCorporations = useCallback(async () => {
+    const corps = await getAllCorporations();
+    setCorporations(corps);
+  }, []);
 
   useEffect(() => {
-    async function fetchCorporations() {
-      const corps = await getAllCorporations();
-      setCorporations(corps);
-    }
     fetchCorporations();
-  }, []);
+  }, [fetchCorporations]);
+
+  const handleCorpFormOpenChange = (isOpen: boolean) => {
+    setIsCorpFormOpen(isOpen);
+    if (!isOpen) {
+        // Refetch corporations when dialog is closed
+        fetchCorporations();
+    }
+  }
 
   const form = useForm<GaugeFormValues>({
     resolver: zodResolver(gaugeFormSchema),
@@ -126,6 +138,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
@@ -294,30 +307,38 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
             />
 
             {calibrationType === 'External' && (
-                <FormField
-                    control={form.control}
-                    name="calibratingCorporation"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Calibrating Corporation</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a corporation" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {corporations.map((corp) => (
-                                <SelectItem key={corp.id} value={corp.name}>
-                                {corp.name}
-                                </SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="space-y-2">
+                    <FormLabel>Calibrating Corporation</FormLabel>
+                    <div className="flex items-center gap-2">
+                        <FormField
+                            control={form.control}
+                            name="calibratingCorporation"
+                            render={({ field }) => (
+                                <FormItem className='flex-grow'>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a corporation" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {corporations.map((corp) => (
+                                        <SelectItem key={corp.id} value={corp.name}>
+                                        {corp.name}
+                                        </SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="button" variant="outline" size="sm" onClick={() => setIsCorpFormOpen(true)}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            New
+                        </Button>
+                    </div>
+                </div>
             )}
 
 
@@ -397,5 +418,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         </Form>
       </DialogContent>
     </Dialog>
+    <CorporationForm open={isCorpFormOpen} onOpenChange={handleCorpFormOpenChange} />
+    </>
   );
 }
