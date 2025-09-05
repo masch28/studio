@@ -9,7 +9,6 @@ import Link from 'next/link';
 
 export default async function ReportPage() {
   const gauges = await getAllGauges();
-  const reportGauges = gauges.filter(g => g.status === 'Overdue' || g.status === 'Due Soon');
 
   return (
     <div className="p-4 md:p-6 print:p-0">
@@ -21,15 +20,15 @@ export default async function ReportPage() {
               <span className="sr-only">Back to Dashboard</span>
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Calibration Report</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Full Inventory Report</h1>
         </div>
         <ReportPrintButton />
       </header>
       
       <div className="prose dark:prose-invert max-w-none">
-        <h2 className="text-xl font-semibold border-b pb-2 mb-4">Gauges Requiring Attention</h2>
+        <h2 className="text-xl font-semibold border-b pb-2 mb-4">Complete Gauge Inventory List</h2>
         <p className="text-muted-foreground">
-          The following gauges are either "Overdue" or "Due Soon" for calibration as of {format(new Date(), 'PPP')}.
+          The following is a complete list of all gauges in the system as of {format(new Date(), 'PPP')}.
         </p>
 
         <Table>
@@ -44,8 +43,8 @@ export default async function ReportPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {reportGauges.length > 0 ? (
-              reportGauges.map((gauge) => (
+            {gauges.length > 0 ? (
+              gauges.map((gauge) => (
                 <TableRow key={gauge.id}>
                   <TableCell>{gauge.name}</TableCell>
                   <TableCell>{gauge.serialNumber}</TableCell>
@@ -60,7 +59,7 @@ export default async function ReportPage() {
             ) : (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center h-24">
-                    No gauges are currently due or overdue.
+                    There are no gauges in the inventory.
                     </TableCell>
                 </TableRow>
             )}
