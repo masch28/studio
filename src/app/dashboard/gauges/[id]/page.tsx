@@ -102,18 +102,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
             </div>
-             {gauge.approvedMeasurements && (
-                <div className="space-y-1 border-t pt-4">
-                    <h3 className='font-medium text-foreground'>Acceptance Criteria</h3>
-                    <p className='text-sm text-muted-foreground'>{gauge.approvedMeasurements}</p>
-                </div>
-            )}
-             {gauge.calibrationType === 'Internal' && gauge.calibrationMethod && (
-                 <div className="space-y-1 border-t pt-4">
-                    <h3 className='font-medium text-foreground'>Calibration Method</h3>
-                    <p className='text-sm text-muted-foreground'>{gauge.calibrationMethod}</p>
-                </div>
-            )}
           </CardContent>
         </Card>
         <Card className="flex flex-col">
