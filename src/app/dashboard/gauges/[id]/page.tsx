@@ -55,7 +55,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                         src={gauge.imageUrl || "https://picsum.photos/600/400"}
                         alt={gauge.name} 
                         fill
-                        className="rounded-md object-cover"
+                        className="rounded-md object-contain"
                         data-ai-hint="gauge instrument"
                     />
                 </div>
