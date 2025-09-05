@@ -69,10 +69,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Calibration Frequency</span>
-              <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
-            </div>
           </CardContent>
         </Card>
         <Card className="flex flex-col">
@@ -91,6 +87,10 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             <div className="flex justify-between">
               <span className="text-muted-foreground">Next Calibration</span>
               <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Frequency</span>
+              <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
             </div>
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
               <div className="flex justify-between items-center border-t pt-4 mt-2">
