@@ -1,15 +1,53 @@
+
+'use client';
+
 import { getCalibrationRecordById } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, XCircle, Paperclip } from 'lucide-react';
-import { ReportPrintButton } from '@/components/report-print-button';
+import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { Gauge, CalibrationRecord } from '@/lib/types';
 
-export default async function CalibrationRecordReportPage({ params }: { params: { id: string, recordId: string } }) {
-  const data = await getCalibrationRecordById(params.id, params.recordId);
+function ReportPrintButton() {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <Button onClick={handlePrint}>
+      <Printer className="mr-2 h-4 w-4" />
+      Print
+    </Button>
+  );
+}
+
+export default function CalibrationRecordReportPage() {
+  const params = useParams<{ id: string, recordId: string }>();
+  const [data, setData] = useState<{gauge: Gauge, record: CalibrationRecord} | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (params.id && params.recordId) {
+      getCalibrationRecordById(params.id, params.recordId)
+        .then(result => {
+          if (!result) {
+            notFound();
+          } else {
+            setData(result);
+          }
+        })
+        .finally(() => setLoading(false));
+    }
+  }, [params.id, params.recordId]);
+
+  if (loading) {
+    return <div className="p-8">Loading report...</div>;
+  }
+  
   if (!data) {
-    notFound();
+      return notFound();
   }
 
   const { gauge, record } = data;
