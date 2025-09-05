@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus } from './data';
 import type { CorporationFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
-import { seedDatabase } from './seed';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -218,7 +217,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         };
     }
     try {
-        await updateCorporation(id, corporationData);
+        await updateCorporation(id, formData);
         revalidatePath('/dashboard/corporations');
         revalidatePath(`/dashboard/corporations/${id}`);
         revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a corp name changed
@@ -243,17 +242,5 @@ export async function deleteCorporationAction(id: string) {
             success: false,
             message: 'Database Error: Failed to delete corporation.',
         };
-    }
-}
-
-export async function seedDatabaseAction() {
-    try {
-        await seedDatabase();
-        revalidatePath('/dashboard');
-        revalidatePath('/dashboard/corporations');
-        return { success: true };
-    } catch (error) {
-        console.error(error);
-        return { success: false, message: 'Failed to seed database.' };
     }
 }

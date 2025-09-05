@@ -1,40 +1,38 @@
-
-'use client';
-
-import { useState } from 'react';
+import { getAllGauges } from '@/lib/data';
+import { GaugeTable } from '@/components/gauge-table';
+import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
-import { Database, Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { seedDatabaseAction } from '@/lib/actions';
+import { Printer } from 'lucide-react';
+import Link from 'next/link';
+import type { GaugeStatus } from '@/lib/types';
 
-export function SeedButton() {
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
-
-  const handleSeed = async () => {
-    setIsLoading(true);
-    try {
-      await seedDatabaseAction();
-      toast({
-        title: 'Database Seeded',
-        description: 'Your database has been populated with sample data.',
-      });
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Seeding Failed',
-        description: 'Could not seed the database. Check the console for errors.',
-      });
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: {
+    status?: GaugeStatus;
   };
+}) {
+  const gauges = await getAllGauges();
+  const initialStatusFilter = searchParams?.status;
 
   return (
-    <Button variant="outline" onClick={handleSeed} disabled={isLoading}>
-      {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Database className="mr-2 h-4 w-4" />}
-      Seed Database
-    </Button>
+    <div className="flex h-full flex-col">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+        <h1 className="text-xl font-semibold">Inventory</h1>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/report">
+              <Printer className="mr-2 h-4 w-4" />
+              Print Report
+            </Link>
+          </Button>
+          <AddGaugeButton />
+        </div>
+      </header>
+      <div className="flex-1 overflow-auto p-4 sm:p-6">
+        <GaugeTable gauges={gauges} initialStatusFilter={initialStatusFilter} />
+      </div>
+    </div>
   );
 }

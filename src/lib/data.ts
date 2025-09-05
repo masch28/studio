@@ -1,12 +1,46 @@
 
-import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch, query, orderBy, where } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
-import { db, storage } from './firebase';
-import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData, Corporation, CorporationFormData } from '@/lib/types';
-import { FREQUENCY_OPTIONS } from '@/lib/types';
+import { add, differenceInDays, sub } from 'date-fns';
+import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData } from './types';
+import { FREQUENCY_OPTIONS } from './types';
 
 const today = new Date();
+
+let corporations: Corporation[] = [
+    { id: 'corp-1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', state: 'CA', zip: '90210' },
+    { id: 'corp-2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', state: 'AZ', zip: '85001' },
+    { id: 'corp-3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', state: 'NM', zip: '87544' },
+    { id: 'corp-4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', state: 'TX', zip: '75001' },
+];
+
+
+let gauges: Gauge[] = [
+    { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm' },
+    { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporation: 'Precision Metrology', approvedMeasurements: '±0.005 mm' },
+    { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI' },
+    { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/4/600/400`, calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs', approvedMeasurements: '' },
+    { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm' },
+    { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporation: 'Precision Metrology', approvedMeasurements: '' },
+    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI' },
+    { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm' },
+].map(g => ({
+    ...g,
+    calibrationHistory: [], // Initially empty, will be populated below
+} as Gauge));
+
+
+let calibrationHistory: CalibrationRecord[] = [
+    { id: 'cal-1', gaugeId: '1', date: sub(today, { days: 15 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
+    { id: 'cal-2', gaugeId: '1', date: sub(today, { days: 195 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
+    { id: 'cal-3', gaugeId: '2', date: sub(today, { days: 340 }).toISOString(), technician: 'Precision Metrology', notes: 'External calibration.', asFound: null, asLeft: null, isOOT: null, type: 'External', certificateUrl: 'https://example.com/sample.pdf' },
+    { id: 'cal-4', gaugeId: '3', date: sub(today, { days: 100 }).toISOString(), technician: 'Peter Jones', notes: 'Adjusted.', asFound: 103, asLeft: 100, isOOT: true, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
+    { id: 'cal-5', gaugeId: '3', date: sub(today, { days: 190 }).toISOString(), technician: 'Peter Jones', notes: 'Checked.', asFound: 99.5, asLeft: 99.5, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
+];
+
+gauges.forEach(gauge => {
+    gauge.calibrationHistory = calibrationHistory
+        .filter(record => record.gaugeId === gauge.id)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+});
 
 const calculateCalibrationDetails = (
   lastCalibrationDate: Date,
@@ -35,82 +69,56 @@ const calculateCalibrationDetails = (
 
 
 // GAUGE FUNCTIONS
-const gaugesCollection = collection(db, 'gauges');
-const getGaugeDoc = (id: string) => doc(db, 'gauges', id);
-const getCalibrationCollection = (gaugeId: string) => collection(db, `gauges/${gaugeId}/calibrationHistory`);
 
 export async function getAllGauges(): Promise<Gauge[]> {
-  const snapshot = await getDocs(query(gaugesCollection, orderBy('lastCalibrationDate', 'desc')));
-  const gauges = await Promise.all(snapshot.docs.map(async (doc) => {
-      const data = doc.data();
-      const lastCalDate = new Date(data.lastCalibrationDate);
-      const frequencyInDays = FREQUENCY_OPTIONS[data.calibrationFrequency as keyof typeof FREQUENCY_OPTIONS];
-      const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, data.isBlocked);
-      
-      return {
-          ...data,
-          id: doc.id,
-          nextCalibrationDate: nextCalibrationDate.toISOString(),
-          status
-      } as Gauge;
-  }));
-  return gauges;
+    const processedGauges = gauges.map(gauge => {
+        const lastCalDate = new Date(gauge.lastCalibrationDate);
+        const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+        const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);
+
+        return {
+            ...gauge,
+            nextCalibrationDate: nextCalibrationDate.toISOString(),
+            status,
+        };
+    });
+    return processedGauges.sort((a, b) => new Date(b.lastCalibrationDate).getTime() - new Date(a.lastCalibrationDate).getTime());
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
-    const gaugeDoc = await getDoc(getGaugeDoc(id));
-    if (!gaugeDoc.exists()) {
-        return undefined;
-    }
-    const data = gaugeDoc.data();
-    
-    const lastCalDate = new Date(data.lastCalibrationDate);
-    const frequencyInDays = FREQUENCY_OPTIONS[data.calibrationFrequency as keyof typeof FREQUENCY_OPTIONS];
-    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, data.isBlocked);
+    const gauge = gauges.find(g => g.id === id);
+    if (!gauge) return undefined;
 
-    const calibrationSnapshot = await getDocs(query(getCalibrationCollection(id), orderBy('date', 'desc')));
-    const calibrationHistory = calibrationSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as CalibrationRecord[];
+    const lastCalDate = new Date(gauge.lastCalibrationDate);
+    const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);
 
     return {
-        ...data,
-        id: gaugeDoc.id,
+        ...gauge,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
-        calibrationHistory,
-    } as Gauge;
-}
-
-
-async function uploadImage(gaugeId: string, dataUrl: string): Promise<string> {
-    if (!dataUrl.startsWith('data:image')) {
-        return dataUrl; // It's already a URL
-    }
-    const storageRef = ref(storage, `gauges/${gaugeId}/${new Date().getTime()}.jpg`);
-    const uploadResult = await uploadString(storageRef, dataUrl, 'data_url');
-    return getDownloadURL(uploadResult.ref);
+    };
 }
 
 export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
-    const { imageUrl, ...restOfData } = gaugeData;
-    
-    const docRef = await addDoc(gaugesCollection, {
-        ...restOfData,
+    const newId = `gauge-${Date.now()}`;
+    const newGauge: Gauge = {
+        id: newId,
+        ...gaugeData,
         lastCalibrationDate: new Date(gaugeData.lastCalibrationDate).toISOString(),
         isBlocked: false,
         notificationsSent: 0,
-        imageUrl: '', // temporary
-    });
-
-    let finalImageUrl = `https://picsum.photos/seed/${docRef.id}/600/400`;
-    if (imageUrl) {
-        finalImageUrl = await uploadImage(docRef.id, imageUrl);
-    }
-    
-    await updateDoc(docRef, { imageUrl: finalImageUrl });
+        calibrationHistory: [],
+        imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
+        // These are set by the form, just need to satisfy the type
+        nextCalibrationDate: '',
+        status: 'OK',
+    };
+    gauges.push(newGauge);
 
     // Add first record based on form data
-    await addDoc(getCalibrationCollection(docRef.id), {
-        date: new Date(gaugeData.lastCalibrationDate).toISOString(),
+    addCalibrationRecord(newId, {
+        date: new Date(gaugeData.lastCalibrationDate),
         technician: gaugeData.responsible, 
         notes: 'Initial record created with gauge.',
         asFound: 0,
@@ -119,180 +127,143 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         type: 'Internal',
     });
 
-    const newGauge = await getGaugeById(docRef.id);
-    return newGauge!;
+    return newGauge;
 }
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge | undefined> {
-    const { imageUrl, ...restOfData } = gaugeData;
-    const gaugeDocRef = getGaugeDoc(id);
+    const gaugeIndex = gauges.findIndex(g => g.id === id);
+    if (gaugeIndex === -1) return undefined;
 
-    let finalImageUrl = gaugeData.imageUrl;
-    if (imageUrl && imageUrl.startsWith('data:image')) {
-        finalImageUrl = await uploadImage(id, imageUrl);
-    }
-    
-    await updateDoc(gaugeDocRef, {
-        ...restOfData,
+    const updatedGauge = {
+        ...gauges[gaugeIndex],
+        ...gaugeData,
         lastCalibrationDate: new Date(gaugeData.lastCalibrationDate).toISOString(),
-        imageUrl: finalImageUrl,
-    });
-    
-    return await getGaugeById(id);
+    };
+    gauges[gaugeIndex] = updatedGauge;
+    return updatedGauge;
 }
 
+
 export async function deleteGauge(id: string): Promise<{ success: boolean }> {
-    const gaugeRef = getGaugeDoc(id);
-    // Delete associated image from storage
-    const gauge = await getGaugeById(id);
-    if(gauge?.imageUrl && gauge.imageUrl.includes('firebasestorage')) {
-        try {
-            const imageRef = ref(storage, gauge.imageUrl);
-            await deleteObject(imageRef);
-        } catch (error) {
-            console.warn("Could not delete image, it might not exist.", error)
-        }
-    }
-    await deleteDoc(gaugeRef);
-    return { success: true };
+    const initialLength = gauges.length;
+    gauges = gauges.filter(g => g.id !== id);
+    calibrationHistory = calibrationHistory.filter(c => c.gaugeId !== id);
+    return { success: gauges.length < initialLength };
 }
 
 export async function markNotificationSent(id: string): Promise<{ success: boolean }> {
-    const gaugeRef = await getGaugeById(id);
-    if (!gaugeRef) return { success: false };
-    await updateDoc(getGaugeDoc(id), { notificationsSent: (gaugeRef.notificationsSent || 0) + 1 });
-    return { success: true };
+    const gauge = gauges.find(g => g.id === id);
+    if (gauge) {
+        gauge.notificationsSent = (gauge.notificationsSent || 0) + 1;
+        return { success: true };
+    }
+    return { success: false };
 }
 
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
-    await updateDoc(getGaugeDoc(id), { isBlocked });
-    const gauge = await getGaugeById(id);
-    return { success: true, newStatus: gauge?.status };
-}
-
-async function uploadCertificate(gaugeId: string, recordId: string, dataUrl: string): Promise<string> {
-    if (!dataUrl.startsWith('data:application/pdf')) {
-        return dataUrl;
+    const gauge = gauges.find(g => g.id === id);
+    if (gauge) {
+        gauge.isBlocked = isBlocked;
+         const lastCalDate = new Date(gauge.lastCalibrationDate);
+        const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+        const { status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);
+        return { success: true, newStatus: status };
     }
-    const storageRef = ref(storage, `gauges/${gaugeId}/certificates/${recordId}.pdf`);
-    const uploadResult = await uploadString(storageRef, dataUrl, 'data_url');
-    return getDownloadURL(uploadResult.ref);
+    return { success: false };
 }
 
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
-    const gauge = await getGaugeById(gaugeId);
+    const gauge = gauges.find(g => g.id === gaugeId);
     if (!gauge) {
         throw new Error('Gauge not found');
     }
-     if (gauge.isBlocked) {
+    if (gauge.isBlocked) {
         throw new Error("Cannot add calibration record to a blocked gauge.");
     }
-    
-    const { certificateUrl, ...restOfData } = recordData;
-    
-    const calibrationCollectionRef = getCalibrationCollection(gaugeId);
-    const newRecordRef = doc(calibrationCollectionRef); // Create a reference with a new ID
-    
-    let finalCertificateUrl: string | null = null;
-    if (certificateUrl && recordData.type === 'External') {
-        finalCertificateUrl = await uploadCertificate(gaugeId, newRecordRef.id, certificateUrl);
-    }
-    
-    const newRecordData = {
-        ...restOfData,
+
+    const newRecord: CalibrationRecord = {
+        ...recordData,
+        id: `cal-${Date.now()}`,
+        gaugeId,
         date: new Date(recordData.date).toISOString(),
-        certificateUrl: finalCertificateUrl,
     };
-    
-    await updateDoc(newRecordRef, newRecordData);
-    
-    const newRecord = { ...newRecordData, id: newRecordRef.id, gaugeId } as CalibrationRecord;
-    
+
+    calibrationHistory.push(newRecord);
+    gauge.calibrationHistory.unshift(newRecord); // Add to beginning of history
+
     // Check if it's the latest one and update the gauge
-    const latestDate = new Date(gauge.calibrationHistory.reduce((max, r) => r.date > max ? r.date : max, gauge.lastCalibrationDate));
+    const latestDate = new Date(gauge.calibrationHistory.reduce((max, r) => (new Date(r.date) > new Date(max) ? r.date : max), gauge.lastCalibrationDate));
     
     if (new Date(newRecord.date) >= latestDate) {
-        await updateDoc(getGaugeDoc(gaugeId), {
-            lastCalibrationDate: newRecord.date,
-            notificationsSent: 0,
-        });
+        gauge.lastCalibrationDate = newRecord.date;
+        gauge.notificationsSent = 0;
     }
 
     return newRecord;
 }
-
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
   const gauge = await getGaugeById(gaugeId);
   if (!gauge) {
     return undefined;
   }
-  const recordDoc = await getDoc(doc(getCalibrationCollection(gaugeId), recordId));
-  if (!recordDoc.exists()) {
+  const record = calibrationHistory.find(r => r.id === recordId);
+  if (!record) {
     return undefined;
   }
-  const record = { ...recordDoc.data(), id: recordDoc.id } as CalibrationRecord;
   return { gauge, record };
 }
 
 
 // CORPORATION DATA FUNCTIONS
-const corporationsCollection = collection(db, 'corporations');
-const getCorporationDoc = (id: string) => doc(db, 'corporations', id);
-
 export async function getAllCorporations(): Promise<Corporation[]> {
-  const snapshot = await getDocs(query(corporationsCollection, orderBy('name')));
-  return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as Corporation[];
+  return corporations.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
-  const docSnap = await getDoc(getCorporationDoc(id));
-  return docSnap.exists() ? { ...docSnap.data(), id: docSnap.id } as Corporation : undefined;
+  return corporations.find(c => c.id === id);
 }
 
 export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {
-  const docRef = await addDoc(corporationsCollection, corporationData);
-  return { ...corporationData, id: docRef.id };
+    const newCorporation: Corporation = {
+        ...corporationData,
+        id: `corp-${Date.now()}`,
+    };
+    corporations.push(newCorporation);
+    return newCorporation;
 }
 
 export async function updateCorporation(id: string, corporationData: CorporationFormData): Promise<Corporation | undefined> {
-  const docRef = getCorporationDoc(id);
-  const oldCorpSnap = await getDoc(docRef);
-  const oldName = oldCorpSnap.data()?.name;
-  
-  await updateDoc(docRef, corporationData as any);
+    const corpIndex = corporations.findIndex(c => c.id === id);
+    if (corpIndex === -1) return undefined;
+    
+    const oldName = corporations[corpIndex].name;
+    const updatedCorporation = { ...corporationData, id };
+    corporations[corpIndex] = updatedCorporation;
 
-  // If the name changed, we need to update all gauges that reference it
-  if (oldName && oldName !== corporationData.name) {
-     const q = query(gaugesCollection, where("calibratingCorporation", "==", oldName));
-     const gaugeSnapshot = await getDocs(q);
-     const batch = writeBatch(db);
-     gaugeSnapshot.forEach(doc => {
-         batch.update(doc.ref, { calibratingCorporation: corporationData.name });
-     });
-     await batch.commit();
-  }
-  
-  return { ...corporationData, id };
+    if (oldName !== updatedCorporation.name) {
+        gauges.forEach(gauge => {
+            if (gauge.calibratingCorporation === oldName) {
+                gauge.calibratingCorporation = updatedCorporation.name;
+            }
+        });
+    }
+
+    return updatedCorporation;
 }
 
 export async function deleteCorporation(id: string): Promise<{ success: boolean }> {
-    const corpToDeleteRef = getCorporationDoc(id);
-    const corpSnap = await getDoc(corpToDeleteRef);
-    const corpName = corpSnap.data()?.name;
-    
-    await deleteDoc(corpToDeleteRef);
+    const corpToDelete = corporations.find(c => c.id === id);
+    if (!corpToDelete) return { success: false };
 
-    // Un-assign this corporation from any gauges
-    if (corpName) {
-        const q = query(gaugesCollection, where("calibratingCorporation", "==", corpName));
-        const gaugeSnapshot = await getDocs(q);
-        const batch = writeBatch(db);
-        gaugeSnapshot.forEach(doc => {
-            batch.update(doc.ref, { calibrationType: 'Internal', calibratingCorporation: null });
-        });
-        await batch.commit();
-    }
-  
-  return { success: true };
+    corporations = corporations.filter(c => c.id !== id);
+
+    gauges.forEach(gauge => {
+        if (gauge.calibratingCorporation === corpToDelete.name) {
+            gauge.calibrationType = 'Internal';
+            gauge.calibratingCorporation = undefined;
+        }
+    });
+
+    return { success: true };
 }
