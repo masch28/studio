@@ -245,7 +245,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={() => handleRowClick(row.original.id)}
                   className={cn("cursor-pointer hover:bg-accent/50", {
-                      "bg-destructive/10 hover:bg-destructive/20 text-destructive-foreground": row.original.status === 'Blocked'
+                      "text-destructive": row.original.status === 'Blocked'
                   })}
                 >
                   {row.getVisibleCells().map((cell) => (
