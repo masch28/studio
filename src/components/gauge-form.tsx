@@ -315,7 +315,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="calibratingCorporation"
                             render={({ field }) => (
                                 <FormItem className='flex-grow'>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                                     <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a corporation" />
