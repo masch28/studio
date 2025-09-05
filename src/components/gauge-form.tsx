@@ -41,6 +41,7 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { getAllCorporations } from '@/lib/data';
 import { CorporationForm } from './corporation-form';
 import { Separator } from './ui/separator';
+import { Textarea } from './ui/textarea';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -56,21 +57,13 @@ const gaugeFormSchema = z.object({
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
   calibratingCorporation: z.string().optional(),
   calibrationMethod: z.string().optional(),
-  toleranceMin: z.coerce.number().optional(),
-  toleranceMax: z.coerce.number().optional(),
+  approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporation) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating corporation is required for external calibrations.',
             path: ['calibratingCorporation'],
-        });
-    }
-     if (data.toleranceMin != null && data.toleranceMax != null && data.toleranceMin >= data.toleranceMax) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'Min tolerance must be less than max tolerance.',
-            path: ['toleranceMin'],
         });
     }
 });
@@ -117,8 +110,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       calibrationType: 'Internal',
       calibratingCorporation: undefined,
       calibrationMethod: '',
-      toleranceMin: undefined,
-      toleranceMax: undefined,
+      approvedMeasurements: '',
     },
   });
 
@@ -140,8 +132,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         calibrationType: gauge?.calibrationType ?? 'Internal',
         calibratingCorporation: gauge?.calibratingCorporation ?? undefined,
         calibrationMethod: gauge?.calibrationMethod ?? '',
-        toleranceMin: gauge?.toleranceMin,
-        toleranceMax: gauge?.toleranceMax,
+        approvedMeasurements: gauge?.approvedMeasurements ?? '',
       });
     }
   }, [gauge, open, form]);
@@ -462,35 +453,23 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
             <Separator />
 
              <div className='space-y-4'>
-                <h3 className='text-sm font-medium text-muted-foreground'>Approved Measurements</h3>
-                 <div className="grid grid-cols-2 gap-4">
-                     <FormField
-                        control={form.control}
-                        name="toleranceMin"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Min Tolerance</FormLabel>
-                            <FormControl>
-                                <Input type="number" step="any" placeholder="e.g., 4.998" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="toleranceMax"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Max Tolerance</FormLabel>
-                            <FormControl>
-                               <Input type="number" step="any" placeholder="e.g., 5.002" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                </div>
+                <FormField
+                    control={form.control}
+                    name="approvedMeasurements"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Approved Measurements</FormLabel>
+                        <FormControl>
+                            <Textarea
+                                placeholder="Describe the approved measurements, tolerance, or acceptance criteria for this gauge. e.g. ±0.05mm"
+                                className="resize-none"
+                                {...field}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
             </div>
 
 

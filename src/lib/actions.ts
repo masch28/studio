@@ -21,8 +21,7 @@ const gaugeFormSchema = z.object({
   calibrationType: z.enum(CALIBRATION_TYPES),
   calibratingCorporation: z.string().optional(),
   calibrationMethod: z.string().optional(),
-  toleranceMin: z.coerce.number().optional(),
-  toleranceMax: z.coerce.number().optional(),
+  approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length === 0)) {
         ctx.addIssue({
@@ -36,13 +35,6 @@ const gaugeFormSchema = z.object({
     }
     if (data.calibrationType === 'External') {
         data.calibrationMethod = undefined;
-    }
-    if (data.toleranceMin != null && data.toleranceMax != null && data.toleranceMin >= data.toleranceMax) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'Min tolerance must be less than max tolerance.',
-            path: ['toleranceMin'],
-        });
     }
 });
 

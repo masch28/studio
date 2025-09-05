@@ -63,8 +63,7 @@ export type Gauge = {
   calibrationType: CalibrationType;
   calibratingCorporation?: string;
   calibrationMethod?: string;
-  toleranceMin?: number;
-  toleranceMax?: number;
+  approvedMeasurements?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;

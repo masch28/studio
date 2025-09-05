@@ -88,6 +88,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
             </div>
+             {gauge.approvedMeasurements && (
+              <div className="flex justify-between items-start">
+                  <span className="text-muted-foreground flex items-center gap-2"><Ruler className="h-4 w-4" /> Measurements</span>
+                  <span className="text-right font-mono text-xs">{gauge.approvedMeasurements}</span>
+              </div>
+            )}
           </CardContent>
         </Card>
         <Card className="flex flex-col">
@@ -115,13 +121,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <span className="text-muted-foreground">Calibration Type</span>
                 <span>{gauge.calibrationType}</span>
             </div>
-            {(gauge.toleranceMin != null || gauge.toleranceMax != null) && (
-              <div className="flex justify-between items-start">
-                  <span className="text-muted-foreground flex items-center gap-2"><Ruler className="h-4 w-4" /> Tolerance</span>
-                  <span className="text-right font-mono text-xs">{gauge.toleranceMin ?? 'N/A'} to {gauge.toleranceMax ?? 'N/A'}</span>
-              </div>
-            )}
-            {gauge.calibrationType === 'External' && (
+            {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                 <div className="flex justify-between items-start">
                     <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> Corporation</span>
                     <span className="text-right">{gauge.calibratingCorporation}</span>
