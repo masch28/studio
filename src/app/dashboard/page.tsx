@@ -23,7 +23,7 @@ export default async function DashboardPage({
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
             <Link href="/dashboard/report">
-              <Printer />
+              <Printer className="mr-2 h-4 w-4" />
               Print Report
             </Link>
           </Button>
