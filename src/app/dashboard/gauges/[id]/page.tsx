@@ -9,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ruler, Ban } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -79,6 +79,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
+            <CardDescription>General information and acceptance criteria.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 text-sm">
             <div className="flex justify-between">
@@ -100,6 +101,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             <div className="flex justify-between">
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
+            </div>
+            <div className="space-y-2 border-t pt-4 mt-2">
+                <h3 className='font-medium text-muted-foreground'>Acceptance Criteria</h3>
+                <p className='p-2 bg-muted/50 rounded-md text-xs font-mono min-h-[4rem]'>
+                    {gauge.approvedMeasurements || 'Not defined.'}
+                </p>
             </div>
           </CardContent>
         </Card>
