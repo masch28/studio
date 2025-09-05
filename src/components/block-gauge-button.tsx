@@ -14,6 +14,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { setGaugeBlockedAction } from '@/lib/actions';
 import type { Gauge } from '@/lib/types';
@@ -45,13 +51,22 @@ export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
 
   return (
     <>
-      <Button 
-        variant={isBlocked ? 'secondary' : 'destructive'} 
-        onClick={() => setIsDialogOpen(true)}
-      >
-        {isBlocked ? <Unlock className="mr-2 h-4 w-4" /> : <Ban className="mr-2 h-4 w-4" />}
-        {isBlocked ? 'Unblock' : 'Block'}
-      </Button>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button 
+              variant={isBlocked ? 'secondary' : 'destructive'} 
+              onClick={() => setIsDialogOpen(true)}
+            >
+              {isBlocked ? <Unlock className="mr-2 h-4 w-4" /> : <Ban className="mr-2 h-4 w-4" />}
+              {isBlocked ? 'Unblock' : 'Block'}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{isBlocked ? 'Return this gauge to service' : 'Take this gauge out of service'}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
