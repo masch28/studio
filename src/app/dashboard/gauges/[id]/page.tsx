@@ -166,6 +166,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead>Date</TableHead>
                 <TableHead>Technician</TableHead>
                 <TableHead>Type</TableHead>
+                <TableHead>Method</TableHead>
                 <TableHead className="text-right">As Found</TableHead>
                 <TableHead className="text-right">As Left</TableHead>
                 <TableHead className="text-center">OOT</TableHead>
@@ -180,6 +181,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                   <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                   <TableCell>{record.technician}</TableCell>
                   <TableCell>{record.type}</TableCell>
+                  <TableCell>{record.method ?? 'N/A'}</TableCell>
                    <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-center">

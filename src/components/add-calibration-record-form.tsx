@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -44,6 +45,7 @@ const baseSchema = z.object({
 
 const internalSchema = baseSchema.extend({
     type: z.literal('Internal'),
+    method: z.string().optional(),
     asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),
@@ -82,6 +84,7 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
       date: new Date(),
       technician: '',
       notes: '',
+      method: '',
       asFound: undefined,
       asLeft: undefined,
       isOOT: false,
@@ -171,6 +174,19 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
             
             {form.getValues('type') === 'Internal' && (
               <>
+                <FormField
+                    control={form.control}
+                    name="method"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Calibration Method</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <div className="grid grid-cols-2 gap-4">
                     <FormField
                         control={form.control}

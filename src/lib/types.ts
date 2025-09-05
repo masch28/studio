@@ -25,6 +25,7 @@ export type CalibrationRecord = {
   date: string; // ISO string
   technician: string;
   notes?: string;
+  method?: string;
   asFound: number | null;
   asLeft: number | null;
   isOOT: boolean | null; // Out Of Tolerance

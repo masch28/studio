@@ -41,6 +41,7 @@ const baseCalibrationSchema = z.object({
 
 const internalSchema = baseCalibrationSchema.extend({
     type: z.literal('Internal'),
+    method: z.string().optional(),
     asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),

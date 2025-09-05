@@ -41,6 +41,7 @@ const generateCalibrationHistory = (gaugeId: string, gaugeType: 'Internal' | 'Ex
                 date: currentDate.toISOString(),
                 technician: ['Alice', 'Bob', 'Charlie'][Math.floor(Math.random() * 3)],
                 notes: isOOT ? 'Adjustments made to bring within tolerance.' : 'Within tolerance, no adjustment needed.',
+                method: `SOP-CAL-${Math.floor(Math.random()*10)}`,
                 asFound: asFound,
                 asLeft: asLeft,
                 isOOT: isOOT,
@@ -279,12 +280,13 @@ export async function updateCorporation(id: string, corporationData: Corporation
   if (corpIndex === -1) {
     return undefined;
   }
-  const updatedCorporation = { ...corporations[corpIndex], ...corporationData };
+  const originalCorporation = corporations[corpIndex];
+  const updatedCorporation = { ...originalCorporation, ...corporationData };
   corporations[corpIndex] = updatedCorporation;
   
   // Also update the name in any gauges that use this corporation
   gauges.forEach(g => {
-    if (g.calibratingCorporation === corporations[corpIndex].name) {
+    if (g.calibratingCorporation === originalCorporation.name) {
       g.calibratingCorporation = updatedCorporation.name;
     }
   });
