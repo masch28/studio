@@ -51,7 +51,7 @@ const internalSchema = baseSchema.extend({
 
 const externalSchema = baseSchema.extend({
     type: z.literal('External'),
-    certificateUrl: z.string().optional(),
+    certificateUrl: z.string().min(1, { message: 'A PDF certificate is required for external calibrations.' }),
 });
 
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
