@@ -9,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -171,6 +171,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead className="text-center">OOT</TableHead>
                 <TableHead>Notes</TableHead>
                 <TableHead>Certificate</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -198,6 +199,14 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                         </a>
                       </Button>
                     ) : 'None'}
+                  </TableCell>
+                  <TableCell>
+                    <Button variant="outline" size="icon" asChild>
+                        <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
+                            <Printer className="h-4 w-4" />
+                            <span className="sr-only">Print Report</span>
+                        </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

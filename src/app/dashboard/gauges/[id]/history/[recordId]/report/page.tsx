@@ -1,0 +1,110 @@
+import { getCalibrationRecordById } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowLeft, CheckCircle, XCircle, Paperclip } from 'lucide-react';
+import { ReportPrintButton } from '@/components/report-print-button';
+
+export default async function CalibrationRecordReportPage({ params }: { params: { id: string, recordId: string } }) {
+  const data = await getCalibrationRecordById(params.id, params.recordId);
+  if (!data) {
+    notFound();
+  }
+
+  const { gauge, record } = data;
+
+  return (
+    <div className="p-4 md:p-8 print:p-0">
+      <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" asChild>
+            <Link href={`/dashboard/gauges/${gauge.id}`}>
+              <ArrowLeft className="h-4 w-4" />
+              <span className="sr-only">Back to Gauge</span>
+            </Link>
+          </Button>
+          <h1 className="text-2xl font-bold tracking-tight">Calibration Report</h1>
+        </div>
+        <ReportPrintButton />
+      </header>
+
+      <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm">
+        <header className="border-b pb-4 mb-8 not-prose">
+            <div className="flex justify-between items-start">
+                <div>
+                    <h2 className="text-3xl font-bold text-primary">{gauge.name}</h2>
+                    <p className="text-muted-foreground">Serial Number: {gauge.serialNumber}</p>
+                    <p className="text-muted-foreground">Item Number: {gauge.itemNumber}</p>
+                </div>
+                 <div className='text-right'>
+                    <p className="font-semibold">Calibration Record</p>
+                    <p className="text-sm text-muted-foreground">ID: {record.id}</p>
+                </div>
+            </div>
+        </header>
+
+        <section className='not-prose grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
+            <div className="flex justify-between border-b pb-2">
+              <span className="font-medium text-muted-foreground">Calibration Date</span>
+              <span className='font-mono'>{format(new Date(record.date), 'PPP')}</span>
+            </div>
+             <div className="flex justify-between border-b pb-2">
+              <span className="font-medium text-muted-foreground">Technician / Corporation</span>
+              <span className='font-mono'>{record.technician}</span>
+            </div>
+            <div className="flex justify-between border-b pb-2">
+              <span className="font-medium text-muted-foreground">Calibration Type</span>
+              <span className='font-mono'>{record.type}</span>
+            </div>
+            {record.type === 'Internal' && (
+               <>
+                 <div className="flex justify-between border-b pb-2">
+                    <span className="font-medium text-muted-foreground">As Found</span>
+                    <span className='font-mono'>{record.asFound?.toFixed(4) ?? 'N/A'}</span>
+                 </div>
+                 <div className="flex justify-between border-b pb-2">
+                    <span className="font-medium text-muted-foreground">As Left</span>
+                    <span className='font-mono'>{record.asLeft?.toFixed(4) ?? 'N/A'}</span>
+                 </div>
+                 <div className="flex justify-between items-center border-b pb-2">
+                    <span className="font-medium text-muted-foreground">Out of Tolerance (OOT)</span>
+                    {record.isOOT === null ? 'N/A' : record.isOOT ? (
+                        <span className='flex items-center gap-2 font-mono text-destructive'>
+                            <XCircle className="h-5 w-5" /> YES
+                        </span>
+                    ) : (
+                        <span className='flex items-center gap-2 font-mono text-chart-2'>
+                            <CheckCircle className="h-5 w-5" /> NO
+                        </span>
+                    )}
+                 </div>
+               </>
+            )}
+
+            <div className="md:col-span-2 space-y-2">
+                <h3 className='font-medium text-muted-foreground'>Notes</h3>
+                <p className='p-4 bg-muted/50 rounded-md text-sm'>{record.notes || 'No notes provided.'}</p>
+            </div>
+            
+             {record.type === 'External' && record.certificateUrl && (
+                <div className="md:col-span-2 space-y-2">
+                    <h3 className='font-medium text-muted-foreground'>Certificate</h3>
+                    <Button variant="outline" asChild>
+                        <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
+                          <Paperclip className="mr-2 h-4 w-4" />
+                           View Certificate PDF
+                        </a>
+                      </Button>
+                </div>
+            )}
+        </section>
+        
+        <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
+            <p>Report generated on {format(new Date(), 'PPP p')} by GaugeWise</p>
+        </footer>
+
+      </div>
+    </div>
+  );
+}

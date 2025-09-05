@@ -116,6 +116,20 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   return gauge;
 }
 
+export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const gauge = await getGaugeById(gaugeId);
+  if (!gauge) {
+    return undefined;
+  }
+  const record = gauge.calibrationHistory.find(r => r.id === recordId);
+  if (!record) {
+    return undefined;
+  }
+  return { gauge, record };
+}
+
 export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     await new Promise(resolve => setTimeout(resolve, 300));
     today = new Date();
