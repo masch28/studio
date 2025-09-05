@@ -157,28 +157,40 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
 export async function createCorporationAction(formData: CorporationFormData) {
     const validatedFields = corporationFormSchema.safeParse(formData);
     if (!validatedFields.success) {
-        return { errors: validatedFields.error.flatten().fieldErrors };
+        return { 
+            success: false,
+            errors: validatedFields.error.flatten().fieldErrors 
+        };
     }
     try {
         await addCorporation(validatedFields.data);
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { message: 'Database Error: Failed to create corporation.' };
+        return { 
+            success: false,
+            message: 'Database Error: Failed to create corporation.' 
+        };
     }
 }
 
 export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     const validatedFields = corporationFormSchema.safeParse(formData);
      if (!validatedFields.success) {
-        return { errors: validatedFields.error.flatten().fieldErrors };
+        return { 
+            success: false,
+            errors: validatedFields.error.flatten().fieldErrors 
+        };
     }
     try {
         await updateCorporation(id, validatedFields.data);
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { message: 'Database Error: Failed to update corporation.' };
+        return { 
+            success: false,
+            message: 'Database Error: Failed to update corporation.' 
+        };
     }
 }
 
@@ -188,6 +200,9 @@ export async function deleteCorporationAction(id: string) {
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { message: 'Database Error: Failed to delete corporation.' };
+        return { 
+            success: false,
+            message: 'Database Error: Failed to delete corporation.' 
+        };
     }
 }
