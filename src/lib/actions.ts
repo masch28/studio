@@ -3,9 +3,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, assignGaugesToCorporation } from './data';
-import type { GaugeFormData, CorporationFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData } from './data';
+import type { CorporationFormData } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -18,6 +18,19 @@ const gaugeFormSchema = z.object({
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
   imageUrl: z.string().optional(),
+  calibrationType: z.enum(CALIBRATION_TYPES),
+  calibratingCorporation: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length === 0)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'A calibrating corporation is required for external calibrations.',
+            path: ['calibratingCorporation'],
+        });
+    }
+     if (data.calibrationType === 'Internal') {
+        data.calibratingCorporation = undefined;
+    }
 });
 
 const baseCalibrationSchema = z.object({
@@ -56,11 +69,13 @@ const corporationFormSchema = z.object({
 });
 
 
-export async function createGaugeAction(formData: GaugeFormData) {
+export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema>) {
   const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
     return {
+      success: false,
+      message: 'Invalid data provided.',
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
@@ -69,6 +84,7 @@ export async function createGaugeAction(formData: GaugeFormData) {
     await addGauge(validatedFields.data);
   } catch (error) {
     return {
+      success: false,
       message: 'Database Error: Failed to Create Gauge.',
     };
   }
@@ -78,12 +94,14 @@ export async function createGaugeAction(formData: GaugeFormData) {
 }
 
 
-export async function updateGaugeAction(id: string, formData: GaugeFormData) {
+export async function updateGaugeAction(id: string, formData: z.infer<typeof gaugeFormSchema>) {
   const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
     return {
-      errors: validatedFields.error.flatten().fieldErrors,
+       success: false,
+       message: 'Invalid data provided.',
+       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
 
@@ -91,6 +109,7 @@ export async function updateGaugeAction(id: string, formData: GaugeFormData) {
     await updateGauge(id, validatedFields.data);
   } catch (error) {
     return {
+      success: false,
       message: 'Database Error: Failed to Update Gauge.',
     };
   }
@@ -107,7 +126,7 @@ export async function deleteGaugeAction(id: string) {
         revalidatePath('/dashboard');
         return { success: true };
     } catch (error) {
-        return { message: 'Database Error: Failed to Delete Gauge.' };
+        return { success: false, message: 'Database Error: Failed to Delete Gauge.' };
     }
 }
 
@@ -118,7 +137,7 @@ export async function markNotificationSentAction(id: string) {
         revalidatePath('/dashboard');
         return { success: true };
     } catch (error) {
-        return { message: 'Database Error: Failed to mark notification as sent.' };
+        return { success: false, message: 'Database Error: Failed to mark notification as sent.' };
     }
 }
 
@@ -127,6 +146,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
 
     if (!validatedFields.success) {
         return {
+            success: false,
             errors: validatedFields.error.flatten().fieldErrors,
         };
     }
@@ -135,6 +155,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
         await addCalibrationRecord(gaugeId, validatedFields.data);
     } catch (error) {
          return {
+            success: false,
             message: error instanceof Error ? error.message : 'Database Error: Failed to Add Calibration Record.',
         };
     }
@@ -195,20 +216,6 @@ export async function deleteCorporationAction(id: string) {
         return {
             success: false,
             message: 'Database Error: Failed to delete corporation.',
-        };
-    }
-}
-
-export async function assignGaugesToCorporationAction(corporationId: string, gaugeIds: string[]) {
-    try {
-        await assignGaugesToCorporation(corporationId, gaugeIds);
-        revalidatePath('/dashboard/corporations');
-        revalidatePath('/dashboard');
-        return { success: true };
-    } catch (error) {
-        return {
-            success: false,
-            message: 'Database Error: Failed to assign gauges.',
         };
     }
 }

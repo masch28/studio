@@ -12,18 +12,16 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpDown, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Corporation, Gauge } from '@/lib/types';
+import type { Corporation } from '@/lib/types';
 import { EditCorporationButton } from './edit-corporation-button';
 import { DeleteCorporationButton } from './delete-corporation-button';
-import { AssignGaugesButton } from './assign-gauges-button';
-import { getAllGauges } from '@/lib/data';
 
-const getColumns = (allGauges: Gauge[]): ColumnDef<Corporation>[] => [
+const columns: ColumnDef<Corporation>[] = [
   {
     accessorKey: 'name',
     header: ({ column }) => (
@@ -63,7 +61,6 @@ const getColumns = (allGauges: Gauge[]): ColumnDef<Corporation>[] => [
       const corporation = row.original;
       return (
         <div className="flex justify-end gap-2">
-            <AssignGaugesButton corporation={corporation} allGauges={allGauges} />
             <EditCorporationButton corporation={corporation} />
             <DeleteCorporationButton corporationId={corporation.id} />
         </div>
@@ -75,17 +72,6 @@ const getColumns = (allGauges: Gauge[]): ColumnDef<Corporation>[] => [
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
-  const [allGauges, setAllGauges] = React.useState<Gauge[]>([]);
-  
-  React.useEffect(() => {
-    async function fetchGauges() {
-        const gauges = await getAllGauges();
-        setAllGauges(gauges);
-    }
-    fetchGauges();
-  }, []);
-
-  const columns = React.useMemo(() => getColumns(allGauges), [allGauges]);
 
   const table = useReactTable({
     data: corporations,
