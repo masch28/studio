@@ -1,3 +1,4 @@
+
 import { getAllGauges } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Gauge, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
@@ -67,16 +68,15 @@ export default async function OverviewPage() {
             </Card>
           </Link>
         </div>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <div className="xl:col-span-2">
             <GaugeStatusChart gauges={gauges} />
           </div>
           <GaugeTypeChart gauges={gauges} />
-          <UpcomingCalibrations gauges={gauges} />
-          <div className="xl:col-span-2">
-             {/* This could be another chart or component */}
-          </div>
-           <OverdueCalibrations gauges={gauges} />
+           <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
+             <UpcomingCalibrations gauges={gauges} />
+            <OverdueCalibrations gauges={gauges} />
+           </div>
         </div>
       </main>
     </div>
