@@ -18,7 +18,7 @@ function GaugeWiseIcon() {
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="text-primary"
+      className="text-primary h-5 w-5"
     >
       <path
         d="M12 3C13.0982 5.38972 15.6103 7 18.5 7C20.2849 7 21.8315 6.36817 23 5.38972"
@@ -104,16 +104,16 @@ export default function GaugeLabelPage() {
             </div>
             <div 
                 ref={labelRef} 
-                className="bg-white p-4 rounded-lg shadow-md w-[320px] h-[200px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
+                className="bg-white p-2 rounded-md shadow-md w-[160px] h-[100px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
                 <div className='flex items-start justify-between'>
-                    <h2 className="text-xl font-bold leading-tight">{gauge.itemNumber}</h2>
+                    <h2 className="text-base font-bold leading-tight">{gauge.itemNumber}</h2>
                      <GaugeWiseIcon />
                 </div>
-                 <div className="flex justify-between items-end">
+                 <div className="flex justify-between items-end gap-2">
                     <div className='text-left'>
-                         <p className="text-xs text-gray-600">Next Cal.</p>
-                        <p className="text-lg font-bold leading-tight">
+                         <p className="text-[10px] text-gray-600">Next Cal.</p>
+                        <p className="text-sm font-bold leading-tight">
                             {format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}
                         </p>
                     </div>
@@ -121,12 +121,12 @@ export default function GaugeLabelPage() {
                         {qrUrl ? (
                             <QRCode
                                 value={qrUrl}
-                                size={100}
+                                size={50}
                                 style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                                 viewBox={`0 0 256 256`}
                             />
                         ) : (
-                            <div className="w-[100px] h-[100px] bg-gray-200 animate-pulse rounded-md" />
+                            <div className="w-[50px] h-[50px] bg-gray-200 animate-pulse rounded-md" />
                         )}
                     </div>
                 </div>
