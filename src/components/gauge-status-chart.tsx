@@ -17,10 +17,16 @@ import {
 import type { Gauge } from "@/lib/types"
 
 export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
+  const okGauges = gauges.filter((g) => g.status === "OK").length;
+  const dueSoonGauges = gauges.filter((g) => g.status === "Due Soon").length;
+  const overdueGauges = gauges.filter((g) => g.status === "Overdue").length;
+  const blockedGauges = gauges.filter((g) => g.status === "Blocked").length;
+
   const chartData = [
-    { status: "OK", count: gauges.filter((g) => g.status === "OK").length, fill: "var(--color-ok)" },
-    { status: "Due Soon", count: gauges.filter((g) => g.status === "Due Soon").length, fill: "var(--color-due-soon)" },
-    { status: "Overdue", count: gauges.filter((g) => g.status === "Overdue").length, fill: "var(--color-overdue)" },
+    { status: "OK", count: okGauges, fill: "var(--color-ok)" },
+    { status: "Due Soon", count: dueSoonGauges, fill: "var(--color-due-soon)" },
+    { status: "Overdue", count: overdueGauges, fill: "var(--color-overdue)" },
+     { status: "Blocked", count: blockedGauges, fill: "var(--color-blocked)" },
   ]
 
   const chartConfig = {
@@ -39,13 +45,25 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
       label: "Overdue",
       color: "hsl(var(--destructive))",
     },
+    blocked: {
+      label: "Blocked",
+      color: "hsl(var(--muted-foreground))",
+    }
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Calibration Status</CardTitle>
-        <CardDescription>Distribution of gauges by their calibration status.</CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                 <CardTitle>Calibration Status</CardTitle>
+                <CardDescription>Distribution of gauges by their calibration status.</CardDescription>
+            </div>
+            <div className="text-right">
+                <p className="text-sm text-muted-foreground">Total Gauges</p>
+                <p className="text-2xl font-bold">{gauges.length}</p>
+            </div>
+        </div>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[200px] w-full">

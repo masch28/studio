@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
+import { ScrollArea } from './ui/scroll-area';
 
 export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
   const overdueGauges = gauges
@@ -14,43 +15,47 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
     .sort((a, b) => new Date(a.nextCalibrationDate).getTime() - new Date(b.nextCalibrationDate).getTime());
 
   return (
-    <Card className="lg:col-span-1">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-destructive" />
-            Overdue Calibrations
-        </CardTitle>
-        <CardDescription>Gauges that are past their calibration due date.</CardDescription>
+    <Card className="flex flex-col">
+       <CardHeader>
+        <div className="flex items-center gap-2">
+            <AlertTriangle className="h-6 w-6 text-destructive" />
+            <div>
+                <CardTitle>{overdueGauges.length} Overdue</CardTitle>
+                <CardDescription>Gauges past their calibration due date.</CardDescription>
+            </div>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow">
         {overdueGauges.length > 0 ? (
-          <ul className="space-y-4">
-            {overdueGauges.map((gauge) => {
-              const daysOverdue = Math.abs(differenceInDays(new Date(gauge.nextCalibrationDate), new Date()));
-              return (
-                <li key={gauge.id}>
-                    <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-3 -m-3 rounded-lg hover:bg-destructive/10 transition-colors">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="font-medium">{gauge.name}</p>
-                                <p className="text-sm text-muted-foreground">{gauge.location}</p>
-                            </div>
-                            <div className="text-right">
-                                <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'MMM d')}</p>
-                                <p className="text-xs text-destructive">{daysOverdue} day{daysOverdue !== 1 ? 's' : ''} overdue</p>
-                            </div>
-                        </div>
-                    </Link>
-                </li>
-              );
-            })}
-          </ul>
+            <ScrollArea className="h-72">
+                <ul className="space-y-4 pr-4">
+                    {overdueGauges.map((gauge) => {
+                    const daysOverdue = Math.abs(differenceInDays(new Date(gauge.nextCalibrationDate), new Date()));
+                    return (
+                        <li key={gauge.id}>
+                            <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-3 -m-3 rounded-lg hover:bg-destructive/10 transition-colors">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="font-medium">{gauge.name}</p>
+                                        <p className="text-sm text-muted-foreground">{gauge.location}</p>
+                                    </div>
+                                    <div className="text-right flex-shrink-0 ml-4">
+                                        <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'MMM d')}</p>
+                                        <p className="text-xs text-destructive">{daysOverdue} day{daysOverdue !== 1 ? 's' : ''} overdue</p>
+                                    </div>
+                                </div>
+                            </Link>
+                        </li>
+                    );
+                    })}
+                </ul>
+          </ScrollArea>
         ) : (
-          <div className="flex flex-col items-center justify-center h-40 text-center">
+          <div className="flex flex-col items-center justify-center h-full text-center">
             <p className="text-muted-foreground">No gauges are currently overdue.</p>
              <Button variant="link" asChild>
-                <Link href="/dashboard">
-                    View All Gauges
+                <Link href="/dashboard?status=OK">
+                    View OK Gauges
                     <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
             </Button>
