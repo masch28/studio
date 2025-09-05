@@ -28,6 +28,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import type { Gauge, GaugeStatus } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const getColumns = (): ColumnDef<Gauge>[] => [
   {
@@ -243,7 +244,9 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={() => handleRowClick(row.original.id)}
-                  className="cursor-pointer hover:bg-accent/50"
+                  className={cn("cursor-pointer hover:bg-accent/50", {
+                      "bg-destructive/10 hover:bg-destructive/20 text-destructive-foreground": row.original.status === 'Blocked'
+                  })}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
