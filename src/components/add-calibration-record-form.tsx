@@ -49,11 +49,15 @@ const internalSchema = baseSchema.extend({
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),
     calibrationMethod: z.string().optional(),
+    certificateUrl: z.string().optional().nullable(),
 });
 
 const externalSchema = baseSchema.extend({
     type: z.literal('External'),
     certificateUrl: z.string().min(1, { message: 'A PDF certificate is required for external calibrations.' }),
+    asFound: z.coerce.number().optional().nullable(),
+    asLeft: z.coerce.number().optional().nullable(),
+    isOOT: z.boolean().optional().nullable(),
 });
 
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
