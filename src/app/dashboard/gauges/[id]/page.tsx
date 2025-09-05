@@ -9,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -121,6 +121,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                     <span className="text-right">{gauge.calibratingCorporation}</span>
                 </div>
             )}
+             {gauge.calibrationType === 'Internal' && gauge.calibrationMethod && (
+                <div className="flex justify-between items-start">
+                    <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
+                    <span className="text-right font-mono text-xs">{gauge.calibrationMethod}</span>
+                </div>
+            )}
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
               <div className="flex justify-between items-center border-t pt-4 mt-2">
                 <span className="text-muted-foreground">Notifications Sent</span>
@@ -166,7 +172,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead>Date</TableHead>
                 <TableHead>Technician</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Method</TableHead>
                 <TableHead className="text-right">As Found</TableHead>
                 <TableHead className="text-right">As Left</TableHead>
                 <TableHead className="text-center">OOT</TableHead>
@@ -181,7 +186,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                   <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                   <TableCell>{record.technician}</TableCell>
                   <TableCell>{record.type}</TableCell>
-                  <TableCell>{record.method ?? 'N/A'}</TableCell>
                    <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-center">

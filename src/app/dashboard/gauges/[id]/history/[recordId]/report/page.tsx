@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
 
@@ -118,6 +118,13 @@ export default function CalibrationRecordReportPage() {
                     )}
                  </div>
                </>
+            )}
+
+             {record.type === 'Internal' && gauge.calibrationMethod && (
+                <div className="flex justify-between items-center border-b pb-2">
+                    <span className="font-medium text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
+                    <span className='font-mono'>{gauge.calibrationMethod}</span>
+                </div>
             )}
 
             <div className="md:col-span-2 space-y-2">

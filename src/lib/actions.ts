@@ -20,6 +20,7 @@ const gaugeFormSchema = z.object({
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES),
   calibratingCorporation: z.string().optional(),
+  calibrationMethod: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length === 0)) {
         ctx.addIssue({
@@ -31,6 +32,9 @@ const gaugeFormSchema = z.object({
      if (data.calibrationType === 'Internal') {
         data.calibratingCorporation = undefined;
     }
+    if (data.calibrationType === 'External') {
+        data.calibrationMethod = undefined;
+    }
 });
 
 const baseCalibrationSchema = z.object({
@@ -41,7 +45,6 @@ const baseCalibrationSchema = z.object({
 
 const internalSchema = baseCalibrationSchema.extend({
     type: z.literal('Internal'),
-    method: z.string().optional(),
     asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),

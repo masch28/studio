@@ -54,6 +54,7 @@ const gaugeFormSchema = z.object({
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
   calibratingCorporation: z.string().optional(),
+  calibrationMethod: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporation) {
         ctx.addIssue({
@@ -105,6 +106,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       imageUrl: '',
       calibrationType: 'Internal',
       calibratingCorporation: undefined,
+      calibrationMethod: '',
     },
   });
 
@@ -125,6 +127,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         imageUrl: gauge?.imageUrl ?? '',
         calibrationType: gauge?.calibrationType ?? 'Internal',
         calibratingCorporation: gauge?.calibratingCorporation ?? undefined,
+        calibrationMethod: gauge?.calibrationMethod ?? '',
       });
     }
   }, [gauge, open, form]);
@@ -360,7 +363,14 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                     <FormLabel>Calibration Method</FormLabel>
                     <FormControl>
                         <RadioGroup
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                            field.onChange(value);
+                            if (value === 'Internal') {
+                                form.setValue('calibratingCorporation', undefined);
+                            } else {
+                                form.setValue('calibrationMethod', '');
+                            }
+                        }}
                         defaultValue={field.value}
                         className="flex items-center space-x-4"
                         >
@@ -383,6 +393,21 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                 )}
                 />
 
+                {calibrationType === 'Internal' && (
+                    <FormField
+                    control={form.control}
+                    name="calibrationMethod"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Standard Calibration Method</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                )}
                 {calibrationType === 'External' && (
                     <FormField
                     control={form.control}
