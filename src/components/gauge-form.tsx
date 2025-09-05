@@ -40,6 +40,7 @@ import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { getAllCorporations } from '@/lib/data';
 import { CorporationForm } from './corporation-form';
+import { Separator } from './ui/separator';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -55,12 +56,21 @@ const gaugeFormSchema = z.object({
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
   calibratingCorporation: z.string().optional(),
   calibrationMethod: z.string().optional(),
+  toleranceMin: z.coerce.number().optional(),
+  toleranceMax: z.coerce.number().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporation) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating corporation is required for external calibrations.',
             path: ['calibratingCorporation'],
+        });
+    }
+     if (data.toleranceMin != null && data.toleranceMax != null && data.toleranceMin >= data.toleranceMax) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Min tolerance must be less than max tolerance.',
+            path: ['toleranceMin'],
         });
     }
 });
@@ -107,6 +117,8 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       calibrationType: 'Internal',
       calibratingCorporation: undefined,
       calibrationMethod: '',
+      toleranceMin: undefined,
+      toleranceMax: undefined,
     },
   });
 
@@ -128,6 +140,8 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         calibrationType: gauge?.calibrationType ?? 'Internal',
         calibratingCorporation: gauge?.calibratingCorporation ?? undefined,
         calibrationMethod: gauge?.calibrationMethod ?? '',
+        toleranceMin: gauge?.toleranceMin,
+        toleranceMax: gauge?.toleranceMax,
       });
     }
   }, [gauge, open, form]);
@@ -295,149 +309,190 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                     </FormItem>
                 )}
             />
-             <div className="grid grid-cols-2 gap-4">
-                <FormField
-                    control={form.control}
-                    name="calibrationFrequency"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Calibration Frequency</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a frequency" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                {GAUGE_FREQUENCIES.map(freq => (
-                                    <SelectItem key={freq} value={freq}>{freq}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="lastCalibrationDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>Last Calibration Date</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn(
-                                    'w-full pl-3 text-left font-normal',
-                                    !field.value && 'text-muted-foreground'
-                                )}
-                                >
-                                {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
-                                initialFocus
-                            />
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-             </div>
-             
-             <FormField
-                control={form.control}
-                name="calibrationType"
-                render={({ field }) => (
-                    <FormItem className="space-y-3">
-                    <FormLabel>Calibration Method</FormLabel>
-                    <FormControl>
-                        <RadioGroup
-                        onValueChange={(value) => {
-                            field.onChange(value);
-                            if (value === 'Internal') {
-                                form.setValue('calibratingCorporation', undefined);
-                            } else {
-                                form.setValue('calibrationMethod', '');
-                            }
-                        }}
-                        defaultValue={field.value}
-                        className="flex items-center space-x-4"
-                        >
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="Internal" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Internal</FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="External" />
-                            </FormControl>
-                            <FormLabel className="font-normal">External</FormLabel>
-                        </FormItem>
-                        </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
 
-                {calibrationType === 'Internal' && (
+            <Separator />
+            
+            <div className='space-y-4'>
+                <h3 className='text-sm font-medium text-muted-foreground'>Calibration Settings</h3>
+                <div className="grid grid-cols-2 gap-4">
                     <FormField
+                        control={form.control}
+                        name="calibrationFrequency"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Calibration Frequency</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a frequency" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {GAUGE_FREQUENCIES.map(freq => (
+                                        <SelectItem key={freq} value={freq}>{freq}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="lastCalibrationDate"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                            <FormLabel>Last Calibration Date</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={'outline'}
+                                    className={cn(
+                                        'w-full pl-3 text-left font-normal',
+                                        !field.value && 'text-muted-foreground'
+                                    )}
+                                    >
+                                    {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                    initialFocus
+                                />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                </div>
+                
+                <FormField
                     control={form.control}
-                    name="calibrationMethod"
+                    name="calibrationType"
                     render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Standard Calibration Method</FormLabel>
+                        <FormItem className="space-y-3">
+                        <FormLabel>Calibration Type</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                            <RadioGroup
+                            onValueChange={(value) => {
+                                field.onChange(value);
+                                if (value === 'Internal') {
+                                    form.setValue('calibratingCorporation', undefined);
+                                } else {
+                                    form.setValue('calibrationMethod', '');
+                                }
+                            }}
+                            defaultValue={field.value}
+                            className="flex items-center space-x-4"
+                            >
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="Internal" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Internal</FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="External" />
+                                </FormControl>
+                                <FormLabel className="font-normal">External</FormLabel>
+                            </FormItem>
+                            </RadioGroup>
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
-                />
-                )}
-                {calibrationType === 'External' && (
-                    <FormField
-                    control={form.control}
-                    name="calibratingCorporation"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Calibrating Corporation</FormLabel>
-                        <div className="flex items-center gap-2">
-                             <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a corporation" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {corporations.map(corp => (
-                                        <SelectItem key={corp.id} value={corp.name}>{corp.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
-                                <PlusCircle className="h-4 w-4" />
-                                <span className="sr-only">Add new corporation</span>
-                            </Button>
-                        </div>
-                        <FormMessage />
-                        </FormItem>
+                    />
+
+                    {calibrationType === 'Internal' && (
+                        <FormField
+                        control={form.control}
+                        name="calibrationMethod"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Standard Calibration Method</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                     )}
-                />
-                )}
+                    {calibrationType === 'External' && (
+                        <FormField
+                        control={form.control}
+                        name="calibratingCorporation"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Calibrating Corporation</FormLabel>
+                            <div className="flex items-center gap-2">
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a corporation" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {corporations.map(corp => (
+                                            <SelectItem key={corp.id} value={corp.name}>{corp.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span className="sr-only">Add new corporation</span>
+                                </Button>
+                            </div>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    )}
+            </div>
+            
+            <Separator />
+
+             <div className='space-y-4'>
+                <h3 className='text-sm font-medium text-muted-foreground'>Approved Measurements</h3>
+                 <div className="grid grid-cols-2 gap-4">
+                     <FormField
+                        control={form.control}
+                        name="toleranceMin"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Min Tolerance</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="any" placeholder="e.g., 4.998" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="toleranceMax"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Max Tolerance</FormLabel>
+                            <FormControl>
+                               <Input type="number" step="any" placeholder="e.g., 5.002" {...field} onChange={e => field.onChange(e.target.valueAsNumber)} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                </div>
+            </div>
+
 
             <DialogFooter>
               <DialogClose asChild>

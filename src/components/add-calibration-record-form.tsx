@@ -48,6 +48,7 @@ const internalSchema = baseSchema.extend({
     asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),
+    calibrationMethod: z.string().optional(),
 });
 
 const externalSchema = baseSchema.extend({
@@ -86,6 +87,7 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
       asFound: undefined,
       asLeft: undefined,
       isOOT: false,
+      calibrationMethod: gauge.calibrationMethod || '',
     },
   });
 
@@ -200,6 +202,22 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
                         )}
                         />
                 </div>
+                 <FormField
+                    control={form.control}
+                    name="calibrationMethod"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Calibration Method</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                            The standard operating procedure used for calibration.
+                        </FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
                  <FormField
                     control={form.control}
                     name="isOOT"

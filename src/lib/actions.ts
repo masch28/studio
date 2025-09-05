@@ -21,6 +21,8 @@ const gaugeFormSchema = z.object({
   calibrationType: z.enum(CALIBRATION_TYPES),
   calibratingCorporation: z.string().optional(),
   calibrationMethod: z.string().optional(),
+  toleranceMin: z.coerce.number().optional(),
+  toleranceMax: z.coerce.number().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length === 0)) {
         ctx.addIssue({
@@ -34,6 +36,13 @@ const gaugeFormSchema = z.object({
     }
     if (data.calibrationType === 'External') {
         data.calibrationMethod = undefined;
+    }
+    if (data.toleranceMin != null && data.toleranceMax != null && data.toleranceMin >= data.toleranceMax) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Min tolerance must be less than max tolerance.',
+            path: ['toleranceMin'],
+        });
     }
 });
 
@@ -49,6 +58,7 @@ const internalSchema = baseCalibrationSchema.extend({
     asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),
     certificateUrl: z.string().optional().nullable(),
+    calibrationMethod: z.string().optional(),
 });
 
 const externalSchema = baseCalibrationSchema.extend({

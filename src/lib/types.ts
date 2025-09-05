@@ -29,6 +29,7 @@ export type CalibrationRecord = {
   isOOT: boolean | null; // Out Of Tolerance
   type: 'Internal' | 'External';
   certificateUrl?: string | null;
+  calibrationMethod?: string;
 };
 
 export type Corporation = {
@@ -62,6 +63,8 @@ export type Gauge = {
   calibrationType: CalibrationType;
   calibratingCorporation?: string;
   calibrationMethod?: string;
+  toleranceMin?: number;
+  toleranceMax?: number;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
