@@ -25,9 +25,11 @@ export type CalibrationRecord = {
   date: string; // ISO string
   technician: string;
   notes?: string;
-  asFound: number;
-  asLeft: number;
-  isOOT: boolean; // Out Of Tolerance
+  asFound: number | null;
+  asLeft: number | null;
+  isOOT: boolean | null; // Out Of Tolerance
+  type: 'Internal' | 'External';
+  certificateUrl?: string | null;
 };
 
 export type Gauge = {

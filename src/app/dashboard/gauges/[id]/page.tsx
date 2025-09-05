@@ -9,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -157,7 +157,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <CardTitle>Calibration History</CardTitle>
                 <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
             </div>
-            <AddCalibrationRecordButton gaugeId={gauge.id} />
+            <AddCalibrationRecordButton gauge={gauge} />
         </CardHeader>
         <CardContent>
           <Table>
@@ -165,10 +165,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Technician</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead className="text-right">As Found</TableHead>
                 <TableHead className="text-right">As Left</TableHead>
-                <TableHead className="text-center">Out of Tolerance</TableHead>
+                <TableHead className="text-center">OOT</TableHead>
                 <TableHead>Notes</TableHead>
+                <TableHead>Certificate</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -176,16 +178,27 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableRow key={record.id}>
                   <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                   <TableCell>{record.technician}</TableCell>
-                  <TableCell className="text-right">{record.asFound.toFixed(4)}</TableCell>
-                  <TableCell className="text-right">{record.asLeft.toFixed(4)}</TableCell>
+                  <TableCell>{record.type}</TableCell>
+                   <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
+                  <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-center">
-                    {record.isOOT ? (
+                    {record.isOOT === null ? 'N/A' : record.isOOT ? (
                         <XCircle className="h-5 w-5 text-destructive inline-block" />
                     ) : (
                         <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
                     )}
                   </TableCell>
-                  <TableCell>{record.notes}</TableCell>
+                  <TableCell>{record.notes ?? 'N/A'}</TableCell>
+                  <TableCell>
+                    {record.certificateUrl ? (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
+                          <Paperclip className="mr-2 h-3 w-3" />
+                           View PDF
+                        </a>
+                      </Button>
+                    ) : 'None'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

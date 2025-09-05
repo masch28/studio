@@ -1,7 +1,7 @@
 
 
 import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, FrequencyOption, CalibrationRecordFormData } from '@/lib/types';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
 
 let today = new Date();
@@ -25,25 +25,41 @@ const calculateCalibrationDetails = (
   return { nextCalibrationDate, status };
 };
 
-const generateCalibrationHistory = (gaugeId: string, lastCalibrationDate: Date, frequency: number, count: number): CalibrationRecord[] => {
+const generateCalibrationHistory = (gaugeId: string, gaugeType: 'Internal' | 'External', lastCalibrationDate: Date, frequency: number, count: number): CalibrationRecord[] => {
     const history: CalibrationRecord[] = [];
     let currentDate = lastCalibrationDate;
 
     for (let i = 0; i < count; i++) {
-        const asFound = parseFloat((Math.random() * 0.1 - 0.05).toFixed(4)); // -0.05 to +0.05
-        const isOOT = Math.abs(asFound) > 0.03;
-        const asLeft = isOOT ? parseFloat((Math.random() * 0.02 - 0.01).toFixed(4)) : asFound; // "fix" if OOT
-        
-        history.push({
-            id: `cal-${gaugeId}-${i}`,
-            gaugeId: gaugeId,
-            date: currentDate.toISOString(),
-            technician: ['Alice', 'Bob', 'Charlie'][Math.floor(Math.random() * 3)],
-            notes: isOOT ? 'Adjustments made to bring within tolerance.' : 'Within tolerance, no adjustment needed.',
-            asFound: asFound,
-            asLeft: asLeft,
-            isOOT: isOOT
-        });
+        if (gaugeType === 'Internal') {
+            const asFound = parseFloat((Math.random() * 0.1 - 0.05).toFixed(4)); // -0.05 to +0.05
+            const isOOT = Math.abs(asFound) > 0.03;
+            const asLeft = isOOT ? parseFloat((Math.random() * 0.02 - 0.01).toFixed(4)) : asFound; // "fix" if OOT
+            
+            history.push({
+                id: `cal-${gaugeId}-${i}`,
+                gaugeId: gaugeId,
+                date: currentDate.toISOString(),
+                technician: ['Alice', 'Bob', 'Charlie'][Math.floor(Math.random() * 3)],
+                notes: isOOT ? 'Adjustments made to bring within tolerance.' : 'Within tolerance, no adjustment needed.',
+                asFound: asFound,
+                asLeft: asLeft,
+                isOOT: isOOT,
+                type: 'Internal',
+            });
+        } else {
+             history.push({
+                id: `cal-${gaugeId}-${i}`,
+                gaugeId: gaugeId,
+                date: currentDate.toISOString(),
+                technician: ['Precision Metrology', 'ACME Torque Labs'][Math.floor(Math.random() * 2)],
+                notes: 'External calibration performed.',
+                asFound: null,
+                asLeft: null,
+                isOOT: null,
+                type: 'External',
+                certificateUrl: 'https://example.com/sample.pdf'
+            });
+        }
         currentDate = sub(currentDate, {days: frequency});
     }
     return history.reverse();
@@ -72,7 +88,7 @@ let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
   const lastCalDate = new Date(gauge.lastCalibrationDate);
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
   const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays);
-  const calibrationHistory = generateCalibrationHistory(gauge.id, lastCalDate, frequencyInDays, 5);
+  const calibrationHistory = generateCalibrationHistory(gauge.id, gauge.calibrationType, lastCalDate, frequencyInDays, 5);
 
   return {
     ...gauge,
@@ -127,7 +143,8 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         notes: 'Initial record created with gauge.',
         asFound: 0,
         asLeft: 0,
-        isOOT: false
+        isOOT: false,
+        type: 'Internal',
     }
     newGauge.calibrationHistory.push(firstRecord);
     

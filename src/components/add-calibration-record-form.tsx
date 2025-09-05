@@ -33,41 +33,63 @@ import { addCalibrationRecordAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
+import type { Gauge } from '@/lib/types';
+import { PdfDropzone } from './pdf-dropzone';
 
-const calibrationRecordSchema = z.object({
+const baseSchema = z.object({
   date: z.date({ required_error: 'Calibration date is required.' }),
   technician: z.string().min(1, 'Technician name is required.'),
-  asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
-  asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
-  isOOT: z.boolean().default(false),
   notes: z.string().optional(),
 });
+
+const internalSchema = baseSchema.extend({
+    type: z.literal('Internal'),
+    asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
+    asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
+    isOOT: z.boolean().default(false),
+});
+
+const externalSchema = baseSchema.extend({
+    type: z.literal('External'),
+    certificateUrl: z.string().optional(),
+});
+
+const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
+
 
 type CalibrationRecordFormValues = z.infer<typeof calibrationRecordSchema>;
 
 interface AddCalibrationRecordFormProps {
-  gaugeId: string;
+  gauge: Gauge;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function AddCalibrationRecordForm({ gaugeId, open, onOpenChange }: AddCalibrationRecordFormProps) {
+export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalibrationRecordFormProps) {
   const { toast } = useToast();
+  const isExternal = gauge.calibrationType === 'External';
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
-    defaultValues: {
+    defaultValues: isExternal ? {
+      type: 'External',
+      date: new Date(),
+      technician: gauge.calibratingCorporation || '',
+      notes: '',
+      certificateUrl: '',
+    } : {
+      type: 'Internal',
       date: new Date(),
       technician: '',
+      notes: '',
       asFound: undefined,
       asLeft: undefined,
       isOOT: false,
-      notes: '',
     },
   });
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
-    const result = await addCalibrationRecordAction(gaugeId, values);
+    const result = await addCalibrationRecordAction(gauge.id, values);
 
     if (result.success) {
       toast({
@@ -91,7 +113,7 @@ export function AddCalibrationRecordForm({ gaugeId, open, onOpenChange }: AddCal
         <DialogHeader>
           <DialogTitle>Add Calibration Record</DialogTitle>
           <DialogDescription>
-            Log a new calibration event for this gauge.
+            Log a new {isExternal ? 'external' : 'internal'} calibration event for this gauge.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -137,43 +159,90 @@ export function AddCalibrationRecordForm({ gaugeId, open, onOpenChange }: AddCal
                     name="technician"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Technician</FormLabel>
+                        <FormLabel>{isExternal ? 'Corporation' : 'Technician'}</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., Jane Doe" {...field} />
+                            <Input placeholder={isExternal ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                     />
             </div>
-             <div className="grid grid-cols-2 gap-4">
-                <FormField
-                    control={form.control}
-                    name="asFound"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>As Found</FormLabel>
-                        <FormControl>
-                            <Input type="number" step="any" placeholder="e.g., 0.0012" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+            
+            {form.getValues('type') === 'Internal' && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="asFound"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>As Found</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="any" placeholder="e.g., 0.0012" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="asLeft"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>As Left</FormLabel>
+                            <FormControl>
+                            <Input type="number" step="any" placeholder="e.g., 0.0008" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                </div>
                  <FormField
                     control={form.control}
-                    name="asLeft"
+                    name="isOOT"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                        <FormControl>
+                            <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                            <FormLabel>Out of Tolerance (OOT)</FormLabel>
+                            <FormDescription>
+                            Check this box if the 'As Found' measurement was out of tolerance.
+                            </FormDescription>
+                        </div>
+                        </FormItem>
+                    )}
+                />
+              </>
+            )}
+
+            {form.getValues('type') === 'External' && (
+                <FormField
+                    control={form.control}
+                    name="certificateUrl"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>As Left</FormLabel>
+                        <FormLabel>Calibration Certificate (PDF)</FormLabel>
                         <FormControl>
-                           <Input type="number" step="any" placeholder="e.g., 0.0008" {...field} />
+                            <PdfDropzone 
+                                onFileChange={field.onChange}
+                            />
                         </FormControl>
+                         <FormDescription>
+                            Drag and drop a PDF file here, or click to select a file.
+                        </FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}
-                    />
-            </div>
+                />
+            )}
+
              <FormField
                 control={form.control}
                 name="notes"
@@ -191,27 +260,6 @@ export function AddCalibrationRecordForm({ gaugeId, open, onOpenChange }: AddCal
                     </FormItem>
                 )}
             />
-            <FormField
-              control={form.control}
-              name="isOOT"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                  <div className="space-y-1 leading-none">
-                    <FormLabel>Out of Tolerance (OOT)</FormLabel>
-                    <FormDescription>
-                      Check this box if the 'As Found' measurement was out of tolerance.
-                    </FormDescription>
-                  </div>
-                </FormItem>
-              )}
-            />
-
 
             <DialogFooter>
               <DialogClose asChild>

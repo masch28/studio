@@ -4,7 +4,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord } from './data';
-import type { GaugeFormData, CalibrationRecordFormData } from './types';
+import type { GaugeFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
@@ -30,14 +30,29 @@ const gaugeFormSchema = z.object({
     }
 });
 
-const calibrationRecordSchema = z.object({
+const baseCalibrationSchema = z.object({
   date: z.coerce.date(),
   technician: z.string().min(1, 'Technician name is required.'),
-  asFound: z.coerce.number(),
-  asLeft: z.coerce.number(),
-  isOOT: z.boolean(),
   notes: z.string().optional(),
 });
+
+const internalSchema = baseCalibrationSchema.extend({
+    type: z.literal('Internal'),
+    asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
+    asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
+    isOOT: z.boolean().default(false),
+    certificateUrl: z.string().optional().nullable(),
+});
+
+const externalSchema = baseCalibrationSchema.extend({
+    type: z.literal('External'),
+    asFound: z.coerce.number().optional().nullable(),
+    asLeft: z.coerce.number().optional().nullable(),
+    isOOT: z.boolean().optional().nullable(),
+    certificateUrl: z.string().optional(),
+});
+
+const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
 
 
 export async function createGaugeAction(formData: GaugeFormData) {
@@ -106,7 +121,7 @@ export async function markNotificationSentAction(id: string) {
     }
 }
 
-export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
+export async function addCalibrationRecordAction(gaugeId: string, formData: z.infer<typeof calibrationRecordSchema>) {
     const validatedFields = calibrationRecordSchema.safeParse(formData);
 
     if (!validatedFields.success) {

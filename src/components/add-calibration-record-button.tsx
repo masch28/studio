@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { AddCalibrationRecordForm } from './add-calibration-record-form';
+import type { Gauge } from '@/lib/types';
 
-export function AddCalibrationRecordButton({ gaugeId }: { gaugeId: string }) {
+export function AddCalibrationRecordButton({ gauge }: { gauge: Gauge }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   return (
@@ -15,7 +16,7 @@ export function AddCalibrationRecordButton({ gaugeId }: { gaugeId: string }) {
         Add Record
       </Button>
       <AddCalibrationRecordForm
-        gaugeId={gaugeId}
+        gauge={gauge}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
       />
