@@ -157,9 +157,10 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
 export async function createCorporationAction(formData: CorporationFormData) {
     const validatedFields = corporationFormSchema.safeParse(formData);
     if (!validatedFields.success) {
-        return { 
+        return {
             success: false,
-            errors: validatedFields.error.flatten().fieldErrors 
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
         };
     }
     try {
@@ -167,9 +168,9 @@ export async function createCorporationAction(formData: CorporationFormData) {
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { 
+        return {
             success: false,
-            message: 'Database Error: Failed to create corporation.' 
+            message: 'Database Error: Failed to create corporation.',
         };
     }
 }
@@ -177,9 +178,10 @@ export async function createCorporationAction(formData: CorporationFormData) {
 export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     const validatedFields = corporationFormSchema.safeParse(formData);
      if (!validatedFields.success) {
-        return { 
+        return {
             success: false,
-            errors: validatedFields.error.flatten().fieldErrors 
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
         };
     }
     try {
@@ -187,9 +189,9 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { 
+        return {
             success: false,
-            message: 'Database Error: Failed to update corporation.' 
+            message: 'Database Error: Failed to update corporation.',
         };
     }
 }
@@ -200,9 +202,9 @@ export async function deleteCorporationAction(id: string) {
         revalidatePath('/dashboard/corporations');
         return { success: true };
     } catch (error) {
-        return { 
+        return {
             success: false,
-            message: 'Database Error: Failed to delete corporation.' 
+            message: 'Database Error: Failed to delete corporation.',
         };
     }
 }
