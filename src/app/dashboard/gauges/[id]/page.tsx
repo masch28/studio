@@ -1,6 +1,7 @@
 
 import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
@@ -44,6 +45,22 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
       </header>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-1 md:col-span-2">
+            <CardHeader>
+                <CardTitle>Gauge Image</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="aspect-video relative">
+                    <Image 
+                        src="https://picsum.photos/600/400" 
+                        alt={gauge.name} 
+                        fill
+                        className="rounded-md object-cover"
+                        data-ai-hint="gauge instrument"
+                    />
+                </div>
+            </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
@@ -88,7 +105,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Next Calibration</span>
               <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
             </div>
-            <div className="flex justify-between">
+             <div className="flex justify-between">
               <span className="text-muted-foreground">Frequency</span>
               <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
             </div>
@@ -111,13 +128,13 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               </div>
             )}
           </CardContent>
-          {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
+           {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
             <CardFooter>
                 <EmailNotificationButton gauge={gauge} />
             </CardFooter>
           )}
         </Card>
-        <div className="md:col-span-2 lg:col-span-1">
+        <div className="md:col-span-2 lg:col-span-3">
           <AISummary gauge={gauge} />
         </div>
       </div>
