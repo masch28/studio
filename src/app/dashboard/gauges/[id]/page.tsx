@@ -1,6 +1,5 @@
 
 
-
 import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -10,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer, FileText, Ruler, Ban } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ruler, Ban } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -102,12 +101,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
             </div>
-             {gauge.approvedMeasurements && (
-              <div className="flex justify-between items-start">
-                  <span className="text-muted-foreground flex items-center gap-2"><Ruler className="h-4 w-4" /> Measurements</span>
-                  <span className="text-right font-mono text-xs">{gauge.approvedMeasurements}</span>
-              </div>
-            )}
           </CardContent>
         </Card>
         <Card className="flex flex-col">
@@ -139,12 +132,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <div className="flex justify-between items-start">
                     <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> Corporation</span>
                     <span className="text-right">{gauge.calibratingCorporation}</span>
-                </div>
-            )}
-             {gauge.calibrationType === 'Internal' && gauge.calibrationMethod && (
-                <div className="flex justify-between items-start">
-                    <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
-                    <span className="text-right font-mono text-xs">{gauge.calibrationMethod}</span>
                 </div>
             )}
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
@@ -192,7 +179,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead>Date</TableHead>
                 <TableHead>Technician</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Method</TableHead>
+                <TableHead>Method/Criteria</TableHead>
                 <TableHead className="text-right">As Found</TableHead>
                 <TableHead className="text-right">As Left</TableHead>
                 <TableHead className="text-center">OOT</TableHead>
@@ -207,7 +194,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                   <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                   <TableCell>{record.technician}</TableCell>
                   <TableCell>{record.type}</TableCell>
-                  <TableCell>{record.calibrationMethod ?? 'N/A'}</TableCell>
+                  <TableCell>
+                    <div className='text-xs space-y-1'>
+                      {record.calibrationMethod && <p><span className='font-semibold'>Method:</span> {record.calibrationMethod}</p>}
+                      {gauge.approvedMeasurements && <p><span className='font-semibold'>Criteria:</span> {gauge.approvedMeasurements}</p>}
+                    </div>
+                  </TableCell>
                    <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-center">

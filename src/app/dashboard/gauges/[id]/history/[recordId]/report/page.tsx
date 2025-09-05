@@ -120,10 +120,16 @@ export default function CalibrationRecordReportPage() {
                </>
             )}
 
-             {record.type === 'Internal' && gauge.calibrationMethod && (
+             {record.type === 'Internal' && record.calibrationMethod && (
                 <div className="flex justify-between items-center border-b pb-2">
                     <span className="font-medium text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
-                    <span className='font-mono'>{gauge.calibrationMethod}</span>
+                    <span className='font-mono'>{record.calibrationMethod}</span>
+                </div>
+            )}
+             {gauge.approvedMeasurements && (
+                <div className="md:col-span-2 space-y-2 border-b pb-2">
+                    <h3 className='font-medium text-muted-foreground'>Acceptance Criteria</h3>
+                    <p className='p-2 bg-muted/50 rounded-md text-sm font-mono'>{gauge.approvedMeasurements}</p>
                 </div>
             )}
 
