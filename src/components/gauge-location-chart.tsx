@@ -73,6 +73,7 @@ export function GaugeLocationChart({ gauges }: { gauges: Gauge[] }) {
                 nameKey="location"
                 innerRadius={60}
                 strokeWidth={5}
+                label
               >
                  {locationCounts.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
