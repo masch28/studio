@@ -85,12 +85,44 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
     setCorporations(corps);
   }, []);
 
+  const form = useForm<GaugeFormValues>({
+    resolver: zodResolver(gaugeFormSchema),
+    defaultValues: {
+      name: '',
+      serialNumber: '',
+      itemNumber: '',
+      supplier: '',
+      type: undefined,
+      location: '',
+      responsible: '',
+      calibrationFrequency: 'Annually',
+      lastCalibrationDate: undefined,
+      imageUrl: '',
+      calibrationType: 'Internal',
+      calibratingCorporation: '',
+    },
+  });
+
   useEffect(() => {
-    // Fetch corporations whenever the dialog is opened
     if (open) {
       fetchCorporations();
+      form.reset({
+        name: gauge?.name ?? '',
+        serialNumber: gauge?.serialNumber ?? '',
+        itemNumber: gauge?.itemNumber ?? '',
+        supplier: gauge?.supplier ?? '',
+        type: gauge?.type ?? undefined,
+        location: gauge?.location ?? '',
+        responsible: gauge?.responsible ?? '',
+        calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
+        lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : new Date(),
+        imageUrl: gauge?.imageUrl ?? '',
+        calibrationType: gauge?.calibrationType ?? 'Internal',
+        calibratingCorporation: gauge?.calibratingCorporation ?? '',
+      });
     }
-  }, [open, fetchCorporations]);
+  }, [gauge, open, fetchCorporations, form]);
+
 
   const handleCorpFormOpenChange = (isOpen: boolean) => {
     setIsCorpFormOpen(isOpen);
@@ -99,44 +131,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         fetchCorporations();
     }
   }
-
-  const form = useForm<GaugeFormValues>({
-    resolver: zodResolver(gaugeFormSchema),
-    defaultValues: {
-      name: gauge?.name ?? '',
-      serialNumber: gauge?.serialNumber ?? '',
-      itemNumber: gauge?.itemNumber ?? '',
-      supplier: gauge?.supplier ?? '',
-      type: gauge?.type ?? undefined,
-      location: gauge?.location ?? '',
-      responsible: gauge?.responsible ?? '',
-      calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
-      lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
-      imageUrl: gauge?.imageUrl ?? '',
-      calibrationType: gauge?.calibrationType ?? 'Internal',
-      calibratingCorporation: gauge?.calibratingCorporation ?? '',
-    },
-  });
   
-   // We need to reset the form if the gauge prop changes (e.g. from Add to Edit)
-  useEffect(() => {
-    form.reset({
-      name: gauge?.name ?? '',
-      serialNumber: gauge?.serialNumber ?? '',
-      itemNumber: gauge?.itemNumber ?? '',
-      supplier: gauge?.supplier ?? '',
-      type: gauge?.type ?? undefined,
-      location: gauge?.location ?? '',
-      responsible: gauge?.responsible ?? '',
-      calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
-      lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
-      imageUrl: gauge?.imageUrl ?? '',
-      calibrationType: gauge?.calibrationType ?? 'Internal',
-      calibratingCorporation: gauge?.calibratingCorporation ?? '',
-    });
-  }, [gauge, form]);
-
-
   const calibrationType = form.watch('calibrationType');
 
   const onSubmit = async (values: GaugeFormValues) => {
@@ -149,7 +144,6 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         description: `The gauge "${values.name}" has been saved.`,
       });
       onOpenChange(false);
-      form.reset();
     } else {
       toast({
         variant: 'destructive',
@@ -394,7 +388,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                         <FormItem>
                         <FormLabel>Calibrating Corporation</FormLabel>
                             <div className="flex gap-2">
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a corporation" />
