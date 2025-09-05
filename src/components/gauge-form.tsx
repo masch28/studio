@@ -32,10 +32,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge } from '@/lib/types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES } from '@/lib/types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -48,7 +49,18 @@ const gaugeFormSchema = z.object({
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
+  calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
+  calibratingCorporation: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length < 1)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['calibratingCorporation'],
+            message: 'Corporation is required for external calibration.',
+        });
+    }
 });
+
 
 type GaugeFormValues = z.infer<typeof gaugeFormSchema>;
 
@@ -75,8 +87,12 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
       lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
       imageUrl: gauge?.imageUrl ?? '',
+      calibrationType: gauge?.calibrationType ?? 'Internal',
+      calibratingCorporation: gauge?.calibratingCorporation ?? '',
     },
   });
+
+  const calibrationType = form.watch('calibrationType');
 
   const onSubmit = async (values: GaugeFormValues) => {
     const action = isEditMode ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
@@ -234,6 +250,55 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                 )}
                 />
             </div>
+
+            <FormField
+                control={form.control}
+                name="calibrationType"
+                render={({ field }) => (
+                    <FormItem className="space-y-3">
+                    <FormLabel>Calibration Type</FormLabel>
+                    <FormControl>
+                        <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex items-center space-x-4"
+                        >
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                            <RadioGroupItem value="Internal" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Internal</FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                            <RadioGroupItem value="External" />
+                            </FormControl>
+                            <FormLabel className="font-normal">External</FormLabel>
+                        </FormItem>
+                        </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            {calibrationType === 'External' && (
+                <FormField
+                control={form.control}
+                name="calibratingCorporation"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Calibrating Corporation</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., Precision Metrology" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            )}
+
+
             <div className='grid grid-cols-2 gap-4'>
                  <FormField
                 control={form.control}

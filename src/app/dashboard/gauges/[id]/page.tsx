@@ -8,7 +8,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -109,6 +109,16 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Frequency</span>
               <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
             </div>
+             <div className="flex justify-between">
+                <span className="text-muted-foreground">Calibration Type</span>
+                <span>{gauge.calibrationType}</span>
+            </div>
+            {gauge.calibrationType === 'External' && (
+                <div className="flex justify-between items-start">
+                    <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> Corporation</span>
+                    <span className="text-right">{gauge.calibratingCorporation}</span>
+                </div>
+            )}
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
               <div className="flex justify-between items-center border-t pt-4 mt-2">
                 <span className="text-muted-foreground">Notifications Sent</span>

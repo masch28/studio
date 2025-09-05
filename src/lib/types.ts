@@ -1,8 +1,12 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue';
 
 export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge'] as const;
 export type GaugeType = (typeof GAUGE_TYPES)[number];
+
+export const CALIBRATION_TYPES = ['Internal', 'External'] as const;
+export type CalibrationType = (typeof CALIBRATION_TYPES)[number];
 
 export const FREQUENCY_OPTIONS = {
   Monthly: 30,
@@ -42,9 +46,12 @@ export type Gauge = {
   calibrationHistory: CalibrationRecord[];
   notificationsSent: number;
   imageUrl?: string;
+  calibrationType: CalibrationType;
+  calibratingCorporation?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
+
 
 
 

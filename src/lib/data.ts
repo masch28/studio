@@ -1,4 +1,5 @@
 
+
 import { add, sub, differenceInDays } from 'date-fns';
 import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, FrequencyOption } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
@@ -49,21 +50,21 @@ const generateCalibrationHistory = (gaugeId: string, lastCalibrationDate: Date, 
 }
 
 const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>[] = [
-    { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString() },
-    { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString() },
-    { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString() },
-    { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString() },
-    { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString() },
-    { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString() },
-    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString() },
-    { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString() },
-    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 10 }).toISOString() },
-    { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', itemNumber: 'MIT-103-140', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 360 }).toISOString() },
-    { id: '11', name: 'Pressure Gauge 30psi', serialNumber: 'SN-011K', itemNumber: 'WIKA-213-30PSI', supplier: 'WIKA', type: 'Pressure Gauge', location: 'Clean Room', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 80 }).toISOString() },
-    { id: '12', name: 'Digital Caliper 4"', serialNumber: 'SN-012L', itemNumber: 'STA-799A-4/100', supplier: 'Starrett', type: 'Caliper', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 190 }).toISOString() },
-    { id: '13', name: 'Micrometer 0-25mm', serialNumber: 'SN-013M', itemNumber: 'MIT-293-340-30', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 50 }).toISOString() },
-    { id: '14', name: 'Pressure Gauge 1000psi', serialNumber: 'SN-014N', itemNumber: 'ASH-B4-1000PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'High Pressure Test', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 150 }).toISOString() },
-    { id: '15', name: 'Torque Wrench 10-50 ft-lb', serialNumber: 'SN-015O', itemNumber: 'PROTO-J6062C', supplier: 'Proto', type: 'Torque Wrench', location: 'Assembly Line 1', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 30 }).toISOString() },
+    { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), calibrationType: 'Internal' },
+    { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
+    { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), calibrationType: 'Internal' },
+    { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs' },
+    { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), calibrationType: 'Internal' },
+    { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
+    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), calibrationType: 'Internal' },
+    { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), calibrationType: 'Internal' },
+    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'Torque Wrench', location: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 10 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs' },
+    { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', itemNumber: 'MIT-103-140', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 360 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
+    { id: '11', name: 'Pressure Gauge 30psi', serialNumber: 'SN-011K', itemNumber: 'WIKA-213-30PSI', supplier: 'WIKA', type: 'Pressure Gauge', location: 'Clean Room', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 80 }).toISOString(), calibrationType: 'Internal' },
+    { id: '12', name: 'Digital Caliper 4"', serialNumber: 'SN-012L', itemNumber: 'STA-799A-4/100', supplier: 'Starrett', type: 'Caliper', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 190 }).toISOString(), calibrationType: 'Internal' },
+    { id: '13', name: 'Micrometer 0-25mm', serialNumber: 'SN-013M', itemNumber: 'MIT-293-340-30', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 50 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
+    { id: '14', name: 'Pressure Gauge 1000psi', serialNumber: 'SN-014N', itemNumber: 'ASH-B4-1000PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'High Pressure Test', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 150 }).toISOString(), calibrationType: 'Internal' },
+    { id: '15', name: 'Torque Wrench 10-50 ft-lb', serialNumber: 'SN-015O', itemNumber: 'PROTO-J6062C', supplier: 'Proto', type: 'Torque Wrench', location: 'Assembly Line 1', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 30 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs' },
 ];
 
 
@@ -111,6 +112,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, frequencyInDays, 1),
         notificationsSent: 0,
         imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
+        calibratingCorporation: gaugeData.calibrationType === 'External' ? gaugeData.calibratingCorporation : undefined,
     };
     gauges.push(newGauge);
     return newGauge;
@@ -135,6 +137,7 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
         imageUrl: gaugeData.imageUrl || originalGauge.imageUrl,
+        calibratingCorporation: gaugeData.calibrationType === 'External' ? gaugeData.calibratingCorporation : undefined,
     };
     gauges[gaugeIndex] = updatedGauge;
     return updatedGauge;

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData } from './data';
 import type { GaugeFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -18,6 +18,16 @@ const gaugeFormSchema = z.object({
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
   imageUrl: z.string().optional(),
+  calibrationType: z.enum(CALIBRATION_TYPES),
+  calibratingCorporation: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length < 1)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['calibratingCorporation'],
+            message: 'Calibrating corporation is required for external calibrations.',
+        });
+    }
 });
 
 export async function createGaugeAction(formData: GaugeFormData) {
