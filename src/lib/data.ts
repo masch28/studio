@@ -180,6 +180,7 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
 
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
     await new Promise(resolve => setTimeout(resolve, 300));
+    today = new Date();
     const gaugeIndex = gauges.findIndex(g => g.id === gaugeId);
     if (gaugeIndex === -1) {
         throw new Error('Gauge not found');
@@ -209,6 +210,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
         gauge.lastCalibrationDate = newRecord.date;
         gauge.nextCalibrationDate = nextCalibrationDate.toISOString();
         gauge.status = status;
+        gauge.notificationsSent = 0; // Reset notification count on new calibration
     }
 
     return newRecord;
