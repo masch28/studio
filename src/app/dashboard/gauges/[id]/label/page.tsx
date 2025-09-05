@@ -1,4 +1,3 @@
-
 'use client';
 
 import { getGaugeById } from '@/lib/data';
@@ -8,7 +7,6 @@ import type { Gauge } from '@/lib/types';
 import QRCode from 'react-qr-code';
 import { Button } from '@/components/ui/button';
 import { Printer, Loader2 } from 'lucide-react';
-import { useReactToPrint } from 'react-to-print';
 
 function GaugeWiseIcon() {
   return (
@@ -59,12 +57,12 @@ export default function GaugeLabelPage() {
   const [loading, setLoading] = useState(true);
   const [qrUrl, setQrUrl] = useState('');
 
-  const printRef = useRef(null);
+  const labelRef = useRef(null);
 
-  const handlePrint = useReactToPrint({
-    content: () => printRef.current,
-    documentTitle: () => `Label-${gauge?.itemNumber || gauge?.id}`,
-  });
+  const handlePrint = () => {
+    window.print();
+  };
+
 
   useEffect(() => {
     if (params.id) {
@@ -94,15 +92,17 @@ export default function GaugeLabelPage() {
   }
 
   return (
-    <div className="bg-muted min-h-screen p-8">
-        <div className="max-w-md mx-auto text-center">
-            <h1 className="text-2xl font-bold tracking-tight mb-2">Print Gauge Label</h1>
-            <p className="text-muted-foreground mb-8">
-                Use the button below to print this label. You can then attach it to the physical gauge for easy identification and tracking.
-            </p>
+    <div className="bg-muted min-h-screen p-8 print:bg-white">
+        <div className="max-w-md mx-auto text-center print:m-0 print:p-0">
+            <div className="print:hidden">
+              <h1 className="text-2xl font-bold tracking-tight mb-2">Print Gauge Label</h1>
+              <p className="text-muted-foreground mb-8">
+                  Use the button below to print this label. You can then attach it to the physical gauge for easy identification and tracking.
+              </p>
+            </div>
             <div 
-                ref={printRef} 
-                className="bg-white p-6 rounded-lg shadow-md w-[320px] h-[200px] mx-auto text-black text-left flex flex-col justify-between"
+                ref={labelRef} 
+                className="bg-white p-6 rounded-lg shadow-md w-[320px] h-[200px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
                 <div className='flex items-start justify-between'>
                     <div>
@@ -125,7 +125,7 @@ export default function GaugeLabelPage() {
                 </div>
             </div>
 
-            <Button onClick={handlePrint} className="mt-8">
+            <Button onClick={handlePrint} className="mt-8 print:hidden">
                 <Printer className="mr-2 h-4 w-4" />
                 Print Label
             </Button>

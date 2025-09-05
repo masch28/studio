@@ -80,6 +80,24 @@
     .print\:p-0 {
         padding: 0;
     }
+    .print\:m-0 {
+        margin: 0;
+    }
+    .print\:bg-white {
+        background-color: white;
+    }
+    .print\:shadow-none {
+        box-shadow: none;
+    }
+    .print\:border {
+        border-width: 1px;
+    }
+     .print\:border-black {
+        border-color: black;
+    }
+     .print\:rounded-none {
+        border-radius: 0px;
+    }
     .dark\:prose-invert {
         --tw-prose-body: black;
         --tw-prose-headings: black;
