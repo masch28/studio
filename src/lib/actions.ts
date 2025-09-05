@@ -3,8 +3,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData } from './data';
-import type { GaugeFormData } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord } from './data';
+import type { GaugeFormData, CalibrationRecordFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
@@ -29,6 +29,16 @@ const gaugeFormSchema = z.object({
         });
     }
 });
+
+const calibrationRecordSchema = z.object({
+  date: z.coerce.date(),
+  technician: z.string().min(1, 'Technician name is required.'),
+  asFound: z.coerce.number(),
+  asLeft: z.coerce.number(),
+  isOOT: z.boolean(),
+  notes: z.string().optional(),
+});
+
 
 export async function createGaugeAction(formData: GaugeFormData) {
   const validatedFields = gaugeFormSchema.safeParse(formData);
@@ -94,4 +104,26 @@ export async function markNotificationSentAction(id: string) {
     } catch (error) {
         return { message: 'Database Error: Failed to mark notification as sent.' };
     }
+}
+
+export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
+    const validatedFields = calibrationRecordSchema.safeParse(formData);
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    try {
+        await addCalibrationRecord(gaugeId, validatedFields.data);
+    } catch (error) {
+         return {
+            message: error instanceof Error ? error.message : 'Database Error: Failed to Add Calibration Record.',
+        };
+    }
+
+    revalidatePath('/dashboard');
+    revalidatePath(`/dashboard/gauges/${gaugeId}`);
+    return { success: true };
 }

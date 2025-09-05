@@ -1,7 +1,7 @@
 
 
 import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, FrequencyOption } from '@/lib/types';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, FrequencyOption, CalibrationRecordFormData } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
 
 let today = new Date();
@@ -58,7 +58,7 @@ const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHis
     { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
     { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), calibrationType: 'Internal' },
     { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), calibrationType: 'Internal' },
-    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'Torque Wrench', location: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 10 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs' },
+    { id: '9', name: 'Torque Wrench 20-100 Nm', serialNumber: 'SN-009I', itemNumber: 'CDI-1002MFRMH', supplier: 'CDI Torque', type: 'R&D Lab', responsible: 'Emily Davis', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 10 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs' },
     { id: '10', name: 'Micrometer 2-3"', serialNumber: 'SN-010J', itemNumber: 'MIT-103-140', supplier: 'Mitutoyo', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 360 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology' },
     { id: '11', name: 'Pressure Gauge 30psi', serialNumber: 'SN-011K', itemNumber: 'WIKA-213-30PSI', supplier: 'WIKA', type: 'Pressure Gauge', location: 'Clean Room', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 80 }).toISOString(), calibrationType: 'Internal' },
     { id: '12', name: 'Digital Caliper 4"', serialNumber: 'SN-012L', itemNumber: 'STA-799A-4/100', supplier: 'Starrett', type: 'Caliper', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 190 }).toISOString(), calibrationType: 'Internal' },
@@ -87,19 +87,23 @@ let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
 export async function getAllGauges(): Promise<Gauge[]> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 500));
-  return gauges;
+  return gauges.sort((a, b) => new Date(b.lastCalibrationDate).getTime() - new Date(a.lastCalibrationDate).getTime());
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 200));
-  return gauges.find(gauge => gauge.id === id);
+  const gauge = gauges.find(gauge => gauge.id === id);
+  if (gauge) {
+      gauge.calibrationHistory.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+  return gauge;
 }
 
 export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     await new Promise(resolve => setTimeout(resolve, 300));
     today = new Date();
-    const newId = (gauges.length + 1).toString();
+    const newId = (Math.max(...gauges.map(g => parseInt(g.id))) + 1).toString();
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
     const frequencyInDays = FREQUENCY_OPTIONS[gaugeData.calibrationFrequency];
     const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, frequencyInDays);
@@ -109,11 +113,24 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         lastCalibrationDate: lastCalibrationDate.toISOString(),
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
-        calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, frequencyInDays, 1),
+        calibrationHistory: [], // Start with empty history
         notificationsSent: 0,
         imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
         calibratingCorporation: gaugeData.calibrationType === 'External' ? gaugeData.calibratingCorporation : undefined,
     };
+    // Add first record based on form data
+    const firstRecord: CalibrationRecord = {
+        id: `cal-${newId}-0`,
+        gaugeId: newId,
+        date: lastCalibrationDate.toISOString(),
+        technician: gaugeData.responsible, 
+        notes: 'Initial record created with gauge.',
+        asFound: 0,
+        asLeft: 0,
+        isOOT: false
+    }
+    newGauge.calibrationHistory.push(firstRecord);
+    
     gauges.push(newGauge);
     return newGauge;
 }
@@ -158,4 +175,41 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
     }
     gauges[gaugeIndex].notificationsSent++;
     return { success: true };
+}
+
+
+export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const gaugeIndex = gauges.findIndex(g => g.id === gaugeId);
+    if (gaugeIndex === -1) {
+        throw new Error('Gauge not found');
+    }
+    
+    const gauge = gauges[gaugeIndex];
+    
+    const newRecord: CalibrationRecord = {
+        id: `cal-${gaugeId}-${gauge.calibrationHistory.length}`,
+        gaugeId: gaugeId,
+        ...recordData,
+        date: new Date(recordData.date).toISOString(),
+    };
+
+    gauge.calibrationHistory.push(newRecord);
+
+    // After adding a new record, check if it's the latest one
+    const latestCalibrationDate = gauge.calibrationHistory.reduce((latest, record) => {
+        const recordDate = new Date(record.date);
+        return recordDate > latest ? recordDate : latest;
+    }, new Date(0));
+
+    // If the new record is the most recent, update the gauge's main calibration dates and status
+    if (new Date(newRecord.date).getTime() >= latestCalibrationDate.getTime()) {
+        const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+        const { nextCalibrationDate, status } = calculateCalibrationDetails(new Date(newRecord.date), frequencyInDays);
+        gauge.lastCalibrationDate = newRecord.date;
+        gauge.nextCalibrationDate = nextCalibrationDate.toISOString();
+        gauge.status = status;
+    }
+
+    return newRecord;
 }

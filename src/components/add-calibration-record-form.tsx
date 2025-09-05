@@ -1,0 +1,232 @@
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { format } from 'date-fns';
+import { CalendarIcon, Loader2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { addCalibrationRecordAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Textarea } from './ui/textarea';
+import { Checkbox } from './ui/checkbox';
+
+const calibrationRecordSchema = z.object({
+  date: z.date({ required_error: 'Calibration date is required.' }),
+  technician: z.string().min(1, 'Technician name is required.'),
+  asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
+  asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
+  isOOT: z.boolean().default(false),
+  notes: z.string().optional(),
+});
+
+type CalibrationRecordFormValues = z.infer<typeof calibrationRecordSchema>;
+
+interface AddCalibrationRecordFormProps {
+  gaugeId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function AddCalibrationRecordForm({ gaugeId, open, onOpenChange }: AddCalibrationRecordFormProps) {
+  const { toast } = useToast();
+
+  const form = useForm<CalibrationRecordFormValues>({
+    resolver: zodResolver(calibrationRecordSchema),
+    defaultValues: {
+      date: new Date(),
+      technician: '',
+      asFound: undefined,
+      asLeft: undefined,
+      isOOT: false,
+      notes: '',
+    },
+  });
+
+  const onSubmit = async (values: CalibrationRecordFormValues) => {
+    const result = await addCalibrationRecordAction(gaugeId, values);
+
+    if (result.success) {
+      toast({
+        title: 'Calibration Record Added',
+        description: 'The new calibration record has been saved.',
+      });
+      onOpenChange(false);
+      form.reset();
+    } else {
+       toast({
+        variant: 'destructive',
+        title: 'Something went wrong',
+        description: result.message || 'There was a problem with your request.',
+      });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add Calibration Record</DialogTitle>
+          <DialogDescription>
+            Log a new calibration event for this gauge.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Calibration Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn(
+                                    'w-full pl-3 text-left font-normal',
+                                    !field.value && 'text-muted-foreground'
+                                )}
+                                >
+                                {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="technician"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Technician</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., Jane Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="asFound"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>As Found</FormLabel>
+                        <FormControl>
+                            <Input type="number" step="any" placeholder="e.g., 0.0012" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="asLeft"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>As Left</FormLabel>
+                        <FormControl>
+                           <Input type="number" step="any" placeholder="e.g., 0.0008" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </div>
+             <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Notes</FormLabel>
+                    <FormControl>
+                        <Textarea
+                        placeholder="Enter any notes about the calibration..."
+                        className="resize-none"
+                        {...field}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+              control={form.control}
+              name="isOOT"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Out of Tolerance (OOT)</FormLabel>
+                    <FormDescription>
+                      Check this box if the 'As Found' measurement was out of tolerance.
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+
+
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Add Record
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

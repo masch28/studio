@@ -24,7 +24,7 @@ export type CalibrationRecord = {
   gaugeId: string;
   date: string; // ISO string
   technician: string;
-  notes: string;
+  notes?: string;
   asFound: number;
   asLeft: number;
   isOOT: boolean; // Out Of Tolerance
@@ -52,8 +52,4 @@ export type Gauge = {
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
 
-
-
-
-
-
+export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;

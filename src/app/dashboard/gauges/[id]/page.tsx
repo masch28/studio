@@ -1,4 +1,5 @@
 
+
 import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -8,12 +9,13 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
 import { FREQUENCY_OPTIONS } from '@/lib/types';
+import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
@@ -150,9 +152,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Calibration History</CardTitle>
-          <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
+        <CardHeader className='flex-row items-center justify-between'>
+            <div>
+                <CardTitle>Calibration History</CardTitle>
+                <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
+            </div>
+            <AddCalibrationRecordButton gaugeId={gauge.id} />
         </CardHeader>
         <CardContent>
           <Table>
