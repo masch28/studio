@@ -1,3 +1,4 @@
+
 import { getAllGauges } from '@/lib/data';
 import { ReportPrintButton } from '@/components/report-print-button';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import Link from 'next/link';
 
 export default async function ReportPage() {
   const gauges = await getAllGauges();
+  gauges.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
 
   return (
     <div className="p-4 md:p-6 print:p-0">
@@ -28,14 +30,14 @@ export default async function ReportPage() {
       <div className="prose dark:prose-invert max-w-none">
         <h2 className="text-xl font-semibold border-b pb-2 mb-4">Complete Gauge Inventory List</h2>
         <p className="text-muted-foreground">
-          The following is a complete list of all gauges in the system as of {format(new Date(), 'PPP')}.
+          The following is a complete list of all gauges in the system as of {format(new Date(), 'PPP')}. The list is sorted by Item Number.
         </p>
 
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Serial Number</TableHead>
+              <TableHead>Item Number</TableHead>
               <TableHead>Location</TableHead>
               <TableHead>Responsible</TableHead>
               <TableHead>Status</TableHead>
@@ -47,7 +49,7 @@ export default async function ReportPage() {
               gauges.map((gauge) => (
                 <TableRow key={gauge.id}>
                   <TableCell>{gauge.name}</TableCell>
-                  <TableCell>{gauge.serialNumber}</TableCell>
+                  <TableCell>{gauge.itemNumber}</TableCell>
                   <TableCell>{gauge.location}</TableCell>
                   <TableCell>{gauge.responsible}</TableCell>
                   <TableCell>
