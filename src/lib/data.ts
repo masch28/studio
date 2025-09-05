@@ -150,13 +150,13 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     const newGauge: Gauge = {
         id: newId,
         ...gaugeData,
+        calibrationType: 'Internal', // New gauges are internal by default
         lastCalibrationDate: lastCalibrationDate.toISOString(),
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
         calibrationHistory: [], // Start with empty history
         notificationsSent: 0,
         imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
-        calibratingCorporation: gaugeData.calibrationType === 'External' ? gaugeData.calibratingCorporation : undefined,
     };
     // Add first record based on form data
     const firstRecord: CalibrationRecord = {
@@ -176,7 +176,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     return newGauge;
 }
 
-export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge | undefined> {
+export async function updateGauge(id: string, gaugeData: Omit<GaugeFormData, 'calibrationType' | 'calibratingCorporation'>): Promise<Gauge | undefined> {
     await new Promise(resolve => setTimeout(resolve, 300));
     today = new Date();
     const gaugeIndex = gauges.findIndex(g => g.id === id);
@@ -195,7 +195,6 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
         imageUrl: gaugeData.imageUrl || originalGauge.imageUrl,
-        calibratingCorporation: gaugeData.calibrationType === 'External' ? gaugeData.calibratingCorporation : undefined,
     };
     gauges[gaugeIndex] = updatedGauge;
     return updatedGauge;
@@ -266,7 +265,7 @@ export async function getAllCorporations(): Promise<Corporation[]> {
 
 export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {
   await new Promise(resolve => setTimeout(resolve, 300));
-  const newId = (Math.max(...corporations.map(c => parseInt(c.id))) + 1).toString();
+  const newId = (Math.max(0, ...corporations.map(c => parseInt(c.id))) + 1).toString();
   const newCorporation: Corporation = {
     id: newId,
     ...corporationData,
@@ -290,5 +289,39 @@ export async function deleteCorporation(id: string): Promise<{ success: boolean 
   await new Promise(resolve => setTimeout(resolve, 300));
   const initialLength = corporations.length;
   corporations = corporations.filter(c => c.id !== id);
+  // Also un-assign this corporation from any gauges
+  gauges.forEach(g => {
+    if (g.calibratingCorporation === corporations.find(c => c.id === id)?.name) {
+      g.calibrationType = 'Internal';
+      g.calibratingCorporation = undefined;
+    }
+  });
   return { success: corporations.length < initialLength };
+}
+
+export async function assignGaugesToCorporation(corporationId: string, gaugeIdsToAssign: string[]): Promise<{ success: true }> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const corporation = corporations.find(c => c.id === corporationId);
+    if (!corporation) {
+        throw new Error('Corporation not found');
+    }
+    
+    // First, unassign this corporation from all gauges
+    gauges.forEach(gauge => {
+        if (gauge.calibratingCorporation === corporation.name) {
+            gauge.calibrationType = 'Internal';
+            gauge.calibratingCorporation = undefined;
+        }
+    });
+
+    // Then, assign the selected gauges to this corporation
+    gaugeIdsToAssign.forEach(gaugeId => {
+        const gauge = gauges.find(g => g.id === gaugeId);
+        if (gauge) {
+            gauge.calibrationType = 'External';
+            gauge.calibratingCorporation = corporation.name;
+        }
+    });
+
+    return { success: true };
 }

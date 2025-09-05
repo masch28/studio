@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle } from 'lucide-react';
-import React, { useEffect, useState, useCallback } from 'react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
+import React, { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -32,14 +32,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { Gauge, Corporation } from '@/lib/types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from '@/lib/types';
+import type { Gauge } from '@/lib/types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
-import { RadioGroup, RadioGroupItem } from './ui/radio-group';
-import { getAllCorporations } from '@/lib/data';
-import { CorporationForm } from './corporation-form';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -52,16 +51,6 @@ const gaugeFormSchema = z.object({
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
-  calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
-  calibratingCorporation: z.string().optional(),
-}).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length < 1)) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['calibratingCorporation'],
-            message: 'Corporation is required for external calibration.',
-        });
-    }
 });
 
 
@@ -76,14 +65,6 @@ interface GaugeFormProps {
 export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
   const isEditMode = !!gauge;
-  const [corporations, setCorporations] = useState<Corporation[]>([]);
-  const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
-
-
-  const fetchCorporations = useCallback(async () => {
-    const corps = await getAllCorporations();
-    setCorporations(corps);
-  }, []);
 
   const form = useForm<GaugeFormValues>({
     resolver: zodResolver(gaugeFormSchema),
@@ -98,14 +79,11 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       calibrationFrequency: 'Annually',
       lastCalibrationDate: undefined,
       imageUrl: '',
-      calibrationType: 'Internal',
-      calibratingCorporation: '',
     },
   });
 
   useEffect(() => {
     if (open) {
-      fetchCorporations();
       form.reset({
         name: gauge?.name ?? '',
         serialNumber: gauge?.serialNumber ?? '',
@@ -117,23 +95,10 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
         lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : new Date(),
         imageUrl: gauge?.imageUrl ?? '',
-        calibrationType: gauge?.calibrationType ?? 'Internal',
-        calibratingCorporation: gauge?.calibratingCorporation ?? '',
       });
     }
-  }, [gauge, open, fetchCorporations, form]);
-
-
-  const handleCorpFormOpenChange = (isOpen: boolean) => {
-    setIsCorpFormOpen(isOpen);
-    if (!isOpen) {
-        // Refetch corporations when dialog is closed to get the new entry
-        fetchCorporations();
-    }
-  }
+  }, [gauge, open, form]);
   
-  const calibrationType = form.watch('calibrationType');
-
   const onSubmit = async (values: GaugeFormValues) => {
     const action = isEditMode ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
     const result = await action(values);
@@ -349,67 +314,31 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                     />
              </div>
              
-            <FormField
-                control={form.control}
-                name="calibrationType"
-                render={({ field }) => (
-                    <FormItem className="space-y-3">
-                    <FormLabel>Calibration Type</FormLabel>
-                    <FormControl>
-                        <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        >
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="Internal" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Internal</FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="External" />
-                            </FormControl>
-                            <FormLabel className="font-normal">External</FormLabel>
-                        </FormItem>
-                        </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-
-            {calibrationType === 'External' && (
-                 <FormField
-                    control={form.control}
-                    name="calibratingCorporation"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Calibrating Corporation</FormLabel>
-                            <div className="flex gap-2">
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a corporation" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {corporations.map(corp => (
-                                        <SelectItem key={corp.id} value={corp.name}>{corp.name}</SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
-                                <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
-                                    <PlusCircle />
-                                    <span className='sr-only'>Add new corporation</span>
-                                </Button>
+            {isEditMode && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">Calibration Method</CardTitle>
+                        <CardDescription className="text-sm">
+                            The calibration method and provider for this gauge is managed from the Corporations page.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-sm">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <p className="font-medium text-muted-foreground">Type</p>
+                                <p>{gauge.calibrationType}</p>
                             </div>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                            {gauge.calibrationType === 'External' && (
+                                <div>
+                                    <p className="font-medium text-muted-foreground">Corporation</p>
+                                    <p>{gauge.calibratingCorporation}</p>
+                                </div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
             )}
+
 
             <DialogFooter>
               <DialogClose asChild>
@@ -426,7 +355,6 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         </Form>
       </DialogContent>
     </Dialog>
-    <CorporationForm open={isCorpFormOpen} onOpenChange={handleCorpFormOpenChange} />
     </>
   );
 }

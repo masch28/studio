@@ -3,9 +3,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData } from './data';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, assignGaugesToCorporation } from './data';
 import type { GaugeFormData, CorporationFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES } from './types';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -18,16 +18,6 @@ const gaugeFormSchema = z.object({
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
   imageUrl: z.string().optional(),
-  calibrationType: z.enum(CALIBRATION_TYPES),
-  calibratingCorporation: z.string().optional(),
-}).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length < 1)) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['calibratingCorporation'],
-            message: 'Corporation is required for external calibration.',
-        });
-    }
 });
 
 const baseCalibrationSchema = z.object({
@@ -205,6 +195,20 @@ export async function deleteCorporationAction(id: string) {
         return {
             success: false,
             message: 'Database Error: Failed to delete corporation.',
+        };
+    }
+}
+
+export async function assignGaugesToCorporationAction(corporationId: string, gaugeIds: string[]) {
+    try {
+        await assignGaugesToCorporation(corporationId, gaugeIds);
+        revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to assign gauges.',
         };
     }
 }
