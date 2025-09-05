@@ -41,9 +41,11 @@ export type Gauge = {
   status: GaugeStatus;
   calibrationHistory: CalibrationRecord[];
   notificationsSent: number;
+  imageUrl?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
+
 
 
 

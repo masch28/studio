@@ -17,6 +17,7 @@ const gaugeFormSchema = z.object({
   responsible: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
+  imageUrl: z.string().url('Please enter a valid URL.').or(z.literal('')).optional(),
 });
 
 export async function createGaugeAction(formData: GaugeFormData) {

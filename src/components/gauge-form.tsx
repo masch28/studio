@@ -46,6 +46,7 @@ const gaugeFormSchema = z.object({
   responsible: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
+  imageUrl: z.string().url('Please enter a valid URL.').or(z.literal('')).optional(),
 });
 
 type GaugeFormValues = z.infer<typeof gaugeFormSchema>;
@@ -72,6 +73,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       responsible: gauge?.responsible ?? '',
       calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
       lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
+      imageUrl: gauge?.imageUrl ?? '',
     },
   });
 
@@ -263,6 +265,19 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                       />
                     </PopoverContent>
                   </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Image URL</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://example.com/image.png" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

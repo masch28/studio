@@ -8,7 +8,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -52,7 +52,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             <CardContent>
                 <div className="aspect-video relative">
                     <Image 
-                        src="https://picsum.photos/600/400" 
+                        src={gauge.imageUrl || "https://picsum.photos/600/400"}
                         alt={gauge.name} 
                         fill
                         className="rounded-md object-cover"

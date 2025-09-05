@@ -79,6 +79,7 @@ let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
     status,
     calibrationHistory,
     notificationsSent: 0,
+    imageUrl: gauge.imageUrl || `https://picsum.photos/seed/${gauge.id}/600/400`,
   };
 });
 
@@ -109,6 +110,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         status,
         calibrationHistory: generateCalibrationHistory(newId, lastCalibrationDate, frequencyInDays, 1),
         notificationsSent: 0,
+        imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
     };
     gauges.push(newGauge);
     return newGauge;
@@ -132,6 +134,7 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
         lastCalibrationDate: lastCalibrationDate.toISOString(),
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
+        imageUrl: gaugeData.imageUrl || originalGauge.imageUrl,
     };
     gauges[gaugeIndex] = updatedGauge;
     return updatedGauge;
