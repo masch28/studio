@@ -1,5 +1,6 @@
 
 
+
 import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -9,13 +10,15 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer, FileText, Ruler } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Mail, Building, PlusCircle, Paperclip, Printer, FileText, Ruler, Ban } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
 import { FREQUENCY_OPTIONS } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
+import { BlockGaugeButton } from '@/components/block-gauge-button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
@@ -41,10 +44,21 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
         </div>
         <div className='flex items-center gap-2'>
+            <BlockGaugeButton gauge={gauge} />
             <EditGaugeButton gauge={gauge} />
             <DeleteGaugeButton gaugeId={gauge.id} />
         </div>
       </header>
+      
+      {gauge.isBlocked && (
+        <Alert variant="destructive">
+          <Ban className="h-4 w-4" />
+          <AlertTitle>This Gauge is Blocked</AlertTitle>
+          <AlertDescription>
+            This gauge is currently out of service and cannot be used. Calibration records cannot be added.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-1 md:col-span-2">
@@ -133,7 +147,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                     <span className="text-right font-mono text-xs">{gauge.calibrationMethod}</span>
                 </div>
             )}
-            {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
+            {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
               <div className="flex justify-between items-center border-t pt-4 mt-2">
                 <span className="text-muted-foreground">Notifications Sent</span>
                 <span className='flex items-center gap-2'>
@@ -152,7 +166,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               </div>
             )}
           </CardContent>
-           {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && (
+           {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
             <CardFooter>
                 <EmailNotificationButton gauge={gauge} />
             </CardFooter>

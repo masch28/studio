@@ -122,7 +122,7 @@ const getColumns = (): ColumnDef<Gauge>[] => [
   },
 ];
 
-const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue'];
+const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
 
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();

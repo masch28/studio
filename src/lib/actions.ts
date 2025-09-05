@@ -1,9 +1,10 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData } from './data';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus } from './data';
 import type { CorporationFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
@@ -144,6 +145,20 @@ export async function markNotificationSentAction(id: string) {
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to mark notification as sent.' };
+    }
+}
+
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean) {
+    try {
+        const result = await setGaugeBlockedStatus(id, isBlocked);
+        if (result.success) {
+            revalidatePath(`/dashboard/gauges/${id}`);
+            revalidatePath('/dashboard');
+            return { success: true, newStatus: result.newStatus };
+        }
+        return { success: false, message: 'Failed to update blocked status.' };
+    } catch (error) {
+        return { success: false, message: 'Database Error: Failed to set gauge blocked status.' };
     }
 }
 

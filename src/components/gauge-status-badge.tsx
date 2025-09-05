@@ -6,6 +6,7 @@ export function GaugeStatusBadge({ status }: { status: GaugeStatus }) {
     OK: { dot: 'bg-chart-2', text: 'text-chart-2' },
     'Due Soon': { dot: 'bg-chart-4', text: 'text-chart-4' },
     Overdue: { dot: 'bg-destructive', text: 'text-destructive' },
+    Blocked: { dot: 'bg-slate-500', text: 'text-slate-500' },
   };
 
   return (

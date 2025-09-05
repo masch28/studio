@@ -1,5 +1,6 @@
 
-export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue';
+
+export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked';
 
 export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge'] as const;
 export type GaugeType = (typeof GAUGE_TYPES)[number];
@@ -57,6 +58,7 @@ export type Gauge = {
   lastCalibrationDate: string; // ISO string
   nextCalibrationDate: string; // ISO string
   status: GaugeStatus;
+  isBlocked: boolean;
   calibrationHistory: CalibrationRecord[];
   notificationsSent: number;
   imageUrl?: string;
@@ -66,7 +68,7 @@ export type Gauge = {
   approvedMeasurements?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 

@@ -11,7 +11,7 @@ export function AddCalibrationRecordButton({ gauge }: { gauge: Gauge }) {
 
   return (
     <>
-      <Button onClick={() => setIsDialogOpen(true)}>
+      <Button onClick={() => setIsDialogOpen(true)} disabled={gauge.isBlocked}>
         <PlusCircle />
         Add Record
       </Button>

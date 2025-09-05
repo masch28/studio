@@ -1,5 +1,6 @@
 
 
+
 import { add, sub, differenceInDays } from 'date-fns';
 import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData, Corporation, CorporationFormData } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
@@ -8,9 +9,15 @@ let today = new Date();
 
 const calculateCalibrationDetails = (
   lastCalibrationDate: Date,
-  calibrationFrequency: number
+  calibrationFrequency: number,
+  isBlocked: boolean,
 ): { nextCalibrationDate: Date; status: GaugeStatus } => {
   const nextCalibrationDate = add(lastCalibrationDate, { days: calibrationFrequency });
+
+  if (isBlocked) {
+    return { nextCalibrationDate, status: 'Blocked' };
+  }
+
   const daysUntilDue = differenceInDays(nextCalibrationDate, today);
 
   let status: GaugeStatus;
@@ -76,7 +83,7 @@ const CORPORATION_DATA: Corporation[] = [
 let corporations: Corporation[] = [...CORPORATION_DATA];
 
 
-const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>[] = [
+const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked'>[] = [
     { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm' },
     { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsible: 'Jane Smith', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), calibrationType: 'External', calibratingCorporation: 'Precision Metrology', approvedMeasurements: '±0.005 mm' },
     { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsible: 'Peter Jones', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI' },
@@ -95,16 +102,18 @@ const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHis
 ];
 
 
-let gauges: Gauge[] = GAUGE_DATA.map(gauge => {
+let gauges: Gauge[] = GAUGE_DATA.map((gauge, index) => {
+  const isBlocked = index === 6; // Block gauge with id '7' for demonstration
   const lastCalDate = new Date(gauge.lastCalibrationDate);
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-  const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays);
+  const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, isBlocked);
   const calibrationHistory = generateCalibrationHistory(gauge.id, gauge.calibrationType, lastCalDate, frequencyInDays, 5);
 
   return {
     ...gauge,
     nextCalibrationDate: nextCalibrationDate.toISOString(),
     status,
+    isBlocked,
     calibrationHistory,
     notificationsSent: 0,
     imageUrl: gauge.imageUrl || `https://picsum.photos/seed/${gauge.id}/600/400`,
@@ -147,13 +156,14 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     const newId = (Math.max(...gauges.map(g => parseInt(g.id))) + 1).toString();
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
     const frequencyInDays = FREQUENCY_OPTIONS[gaugeData.calibrationFrequency];
-    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, frequencyInDays);
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, frequencyInDays, false);
     const newGauge: Gauge = {
         id: newId,
         ...gaugeData,
         lastCalibrationDate: lastCalibrationDate.toISOString(),
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
+        isBlocked: false,
         calibrationHistory: [], // Start with empty history
         notificationsSent: 0,
         imageUrl: gaugeData.imageUrl || `https://picsum.photos/seed/${newId}/600/400`,
@@ -186,7 +196,7 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
     const originalGauge = gauges[gaugeIndex];
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
     const frequencyInDays = FREQUENCY_OPTIONS[gaugeData.calibrationFrequency];
-    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, frequencyInDays);
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalibrationDate, frequencyInDays, originalGauge.isBlocked);
 
     const updatedGauge: Gauge = {
         ...originalGauge,
@@ -217,6 +227,24 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
     return { success: true };
 }
 
+export async function setGaugeBlockedStatus(id: string, isBlocked: boolean): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    today = new Date();
+    const gaugeIndex = gauges.findIndex(g => g.id === id);
+    if (gaugeIndex === -1) {
+        return { success: false };
+    }
+    const gauge = gauges[gaugeIndex];
+    gauge.isBlocked = isBlocked;
+    
+    const lastCalDate = new Date(gauge.lastCalibrationDate);
+    const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+    const { status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, isBlocked);
+    gauge.status = status;
+
+    return { success: true, newStatus: status };
+}
+
 
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
     await new Promise(resolve => setTimeout(resolve, 300));
@@ -227,6 +255,10 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     }
     
     const gauge = gauges[gaugeIndex];
+
+    if (gauge.isBlocked) {
+        throw new Error("Cannot add calibration record to a blocked gauge.");
+    }
     
     const newRecord: CalibrationRecord = {
         id: `cal-${gaugeId}-${gauge.calibrationHistory.length}`,
@@ -246,7 +278,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     // If the new record is the most recent, update the gauge's main calibration dates and status
     if (new Date(newRecord.date).getTime() >= latestCalibrationDate.getTime()) {
         const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-        const { nextCalibrationDate, status } = calculateCalibrationDetails(new Date(newRecord.date), frequencyInDays);
+        const { nextCalibrationDate, status } = calculateCalibrationDetails(new Date(newRecord.date), frequencyInDays, gauge.isBlocked);
         gauge.lastCalibrationDate = newRecord.date;
         gauge.nextCalibrationDate = nextCalibrationDate.toISOString();
         gauge.status = status;
