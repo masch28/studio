@@ -34,6 +34,10 @@ const corporationFormSchema = z.object({
   contactPerson: z.string().min(1, 'Contact person is required.'),
   email: z.string().email('Invalid email address.'),
   phone: z.string().min(1, 'Phone number is required.'),
+  address: z.string().min(1, 'Address is required.'),
+  city: z.string().min(1, 'City is required.'),
+  state: z.string().min(1, 'State is required.'),
+  zip: z.string().min(1, 'ZIP code is required.'),
 });
 
 type CorporationFormValues = z.infer<typeof corporationFormSchema>;
@@ -55,6 +59,10 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
       contactPerson: corporation?.contactPerson ?? '',
       email: corporation?.email ?? '',
       phone: corporation?.phone ?? '',
+      address: corporation?.address ?? '',
+      city: corporation?.city ?? '',
+      state: corporation?.state ?? '',
+      zip: corporation?.zip ?? '',
     },
   });
 
@@ -80,7 +88,7 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit Corporation' : 'Add New Corporation'}</DialogTitle>
           <DialogDescription>
@@ -102,19 +110,34 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="contactPerson"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contact Person</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Dr. Evelyn Reed" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="contactPerson"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contact Person</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Dr. Evelyn Reed" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., 555-0101" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="email"
@@ -129,18 +152,61 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
               )}
             />
             <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 555-0101" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Street Address</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., 123 Measurement Ave" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
             />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., Metropolis" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>State / Province</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., CA" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="zip"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>ZIP / Postal Code</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., 90210" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+
+
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">

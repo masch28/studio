@@ -33,20 +33,27 @@ const getColumns = (): ColumnDef<Corporation>[] => [
   },
   {
     accessorKey: 'contactPerson',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Contact Person
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: 'Contact Person',
   },
   {
     accessorKey: 'email',
-    header: 'Email',
+    header: 'Contact Info',
+     cell: ({ row }) => (
+      <div>
+        <div>{row.original.email}</div>
+        <div className="text-xs text-muted-foreground">{row.original.phone}</div>
+      </div>
+    ),
   },
   {
-    accessorKey: 'phone',
-    header: 'Phone',
+    accessorKey: 'address',
+    header: 'Address',
+    cell: ({ row }) => (
+      <div>
+        <div>{row.original.address}</div>
+        <div className="text-xs text-muted-foreground">{row.original.city}, {row.original.state} {row.original.zip}</div>
+      </div>
+    ),
   },
   {
     id: 'actions',

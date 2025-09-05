@@ -38,10 +38,14 @@ export type Corporation = {
   contactPerson: string;
   email: string;
   phone: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
 }
 
 export type Gauge = {
-  id: string;
+  id:string;
   name: string;
   serialNumber: string;
   itemNumber: string;
