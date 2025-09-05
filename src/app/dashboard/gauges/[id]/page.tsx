@@ -102,6 +102,18 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
               <span className="text-muted-foreground">Responsible</span>
               <span>{gauge.responsible}</span>
             </div>
+             {gauge.approvedMeasurements && (
+                <div className="space-y-1 border-t pt-4">
+                    <h3 className='font-medium text-foreground'>Acceptance Criteria</h3>
+                    <p className='text-sm text-muted-foreground'>{gauge.approvedMeasurements}</p>
+                </div>
+            )}
+             {gauge.calibrationType === 'Internal' && gauge.calibrationMethod && (
+                 <div className="space-y-1 border-t pt-4">
+                    <h3 className='font-medium text-foreground'>Calibration Method</h3>
+                    <p className='text-sm text-muted-foreground'>{gauge.calibrationMethod}</p>
+                </div>
+            )}
           </CardContent>
         </Card>
         <Card className="flex flex-col">
@@ -180,7 +192,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead>Date</TableHead>
                 <TableHead>Technician</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Method/Criteria</TableHead>
                 <TableHead className="text-right">As Found</TableHead>
                 <TableHead className="text-right">As Left</TableHead>
                 <TableHead className="text-center">OOT</TableHead>
@@ -195,12 +206,6 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                   <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                   <TableCell>{record.technician}</TableCell>
                   <TableCell>{record.type}</TableCell>
-                  <TableCell>
-                    <div className='text-xs space-y-1'>
-                      {record.calibrationMethod && <p><span className='font-semibold'>Method:</span> {record.calibrationMethod}</p>}
-                      {gauge.approvedMeasurements && <p><span className='font-semibold'>Criteria:</span> {gauge.approvedMeasurements}</p>}
-                    </div>
-                  </TableCell>
                    <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                   <TableCell className="text-center">
