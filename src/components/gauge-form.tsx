@@ -86,13 +86,16 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   }, []);
 
   useEffect(() => {
-    fetchCorporations();
-  }, [fetchCorporations]);
+    // Fetch corporations whenever the dialog is opened
+    if (open) {
+      fetchCorporations();
+    }
+  }, [open, fetchCorporations]);
 
   const handleCorpFormOpenChange = (isOpen: boolean) => {
     setIsCorpFormOpen(isOpen);
     if (!isOpen) {
-        // Refetch corporations when dialog is closed
+        // Refetch corporations when dialog is closed to get the new entry
         fetchCorporations();
     }
   }
@@ -114,6 +117,25 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       calibratingCorporation: gauge?.calibratingCorporation ?? '',
     },
   });
+  
+   // We need to reset the form if the gauge prop changes (e.g. from Add to Edit)
+  useEffect(() => {
+    form.reset({
+      name: gauge?.name ?? '',
+      serialNumber: gauge?.serialNumber ?? '',
+      itemNumber: gauge?.itemNumber ?? '',
+      supplier: gauge?.supplier ?? '',
+      type: gauge?.type ?? undefined,
+      location: gauge?.location ?? '',
+      responsible: gauge?.responsible ?? '',
+      calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
+      lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
+      imageUrl: gauge?.imageUrl ?? '',
+      calibrationType: gauge?.calibrationType ?? 'Internal',
+      calibratingCorporation: gauge?.calibratingCorporation ?? '',
+    });
+  }, [gauge, form]);
+
 
   const calibrationType = form.watch('calibrationType');
 
@@ -194,87 +216,145 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                 )}
                 />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+             <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="itemNumber"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Item Number</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., MIT-500-196-30" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
                 <FormField
-                control={form.control}
-                name="itemNumber"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Item Number</FormLabel>
-                    <FormControl>
-                        <Input placeholder="e.g., MIT-500-196-30" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="supplier"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Supplier</FormLabel>
-                    <FormControl>
-                        <Input placeholder="e.g., Mitutoyo" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
+                    control={form.control}
+                    name="supplier"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Supplier</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., Mitutoyo" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
             </div>
-            <FormField
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a gauge type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {GAUGE_TYPES.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-2 gap-4">
+
+             <div className="grid grid-cols-2 gap-4">
                 <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                        <Input placeholder="e.g., Lab 1" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
+                    control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Gauge Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a gauge type" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {GAUGE_TYPES.map(type => (
+                                <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
                 <FormField
+                    control={form.control}
+                    name="location"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Location</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., Lab 1, QC Department" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+             <FormField
                 control={form.control}
                 name="responsible"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Responsible</FormLabel>
+                    <FormLabel>Responsible Person</FormLabel>
                     <FormControl>
                         <Input placeholder="e.g., John Doe" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
                 )}
-                />
-            </div>
-
+            />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="calibrationFrequency"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Calibration Frequency</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a frequency" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {GAUGE_FREQUENCIES.map(freq => (
+                                    <SelectItem key={freq} value={freq}>{freq}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="lastCalibrationDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Last Calibration Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn(
+                                    'w-full pl-3 text-left font-normal',
+                                    !field.value && 'text-muted-foreground'
+                                )}
+                                >
+                                {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+             </div>
+             
             <FormField
                 control={form.control}
                 name="calibrationType"
@@ -285,15 +365,15 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                         <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        className="flex items-center space-x-4"
+                        className="flex flex-col space-y-1"
                         >
-                        <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormItem className="flex items-center space-x-3 space-y-0">
                             <FormControl>
                             <RadioGroupItem value="Internal" />
                             </FormControl>
                             <FormLabel className="font-normal">Internal</FormLabel>
                         </FormItem>
-                        <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormItem className="flex items-center space-x-3 space-y-0">
                             <FormControl>
                             <RadioGroupItem value="External" />
                             </FormControl>
@@ -307,102 +387,36 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
             />
 
             {calibrationType === 'External' && (
-                <div className="space-y-2">
-                    <FormLabel>Calibrating Corporation</FormLabel>
-                    <div className="flex items-center gap-2">
-                        <FormField
-                            control={form.control}
-                            name="calibratingCorporation"
-                            render={({ field }) => (
-                                <FormItem className='flex-grow'>
-                                <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                 <FormField
+                    control={form.control}
+                    name="calibratingCorporation"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Calibrating Corporation</FormLabel>
+                            <div className="flex gap-2">
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Select a corporation" />
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                    {corporations.map((corp) => (
-                                        <SelectItem key={corp.id} value={corp.name}>
-                                        {corp.name}
-                                        </SelectItem>
+                                    {corporations.map(corp => (
+                                        <SelectItem key={corp.id} value={corp.name}>{corp.name}</SelectItem>
                                     ))}
                                     </SelectContent>
                                 </Select>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <Button type="button" variant="outline" size="sm" onClick={() => setIsCorpFormOpen(true)}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            New
-                        </Button>
-                    </div>
-                </div>
+                                <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
+                                    <PlusCircle />
+                                    <span className='sr-only'>Add new corporation</span>
+                                </Button>
+                            </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
             )}
 
-
-            <div className='grid grid-cols-2 gap-4'>
-                 <FormField
-                control={form.control}
-                name="calibrationFrequency"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Calibration Frequency</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select a frequency" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        {GAUGE_FREQUENCIES.map((freq) => (
-                            <SelectItem key={freq} value={freq}>
-                            {freq}
-                            </SelectItem>
-                        ))}
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="lastCalibrationDate"
-                render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                    <FormLabel>Last Calibration Date</FormLabel>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                        <FormControl>
-                            <Button
-                            variant={'outline'}
-                            className={cn(
-                                'w-full pl-3 text-left font-normal',
-                                !field.value && 'text-muted-foreground'
-                            )}
-                            >
-                            {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                        </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
-                            initialFocus
-                        />
-                        </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-            </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
