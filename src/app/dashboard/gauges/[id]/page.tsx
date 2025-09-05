@@ -9,7 +9,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode } from 'lucide-react';
 import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -43,6 +43,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
         </div>
         <div className='flex items-center gap-2'>
+            <Button variant="outline" asChild>
+                <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
+                    <QrCode className="mr-2 h-4 w-4" />
+                    Print Label
+                </Link>
+            </Button>
             <BlockGaugeButton gauge={gauge} />
             <EditGaugeButton gauge={gauge} />
             <DeleteGaugeButton gaugeId={gauge.id} />
