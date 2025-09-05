@@ -3,8 +3,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord } from './data';
-import type { GaugeFormData } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData } from './data';
+import type { GaugeFormData, CorporationFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
@@ -25,7 +25,7 @@ const gaugeFormSchema = z.object({
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['calibratingCorporation'],
-            message: 'Calibrating corporation is required for external calibrations.',
+            message: 'Corporation is required for external calibration.',
         });
     }
 });
@@ -53,6 +53,13 @@ const externalSchema = baseCalibrationSchema.extend({
 });
 
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
+
+const corporationFormSchema = z.object({
+    name: z.string().min(1, 'Corporation name is required.'),
+    contactPerson: z.string().min(1, 'Contact person is required.'),
+    email: z.string().email('Invalid email address.'),
+    phone: z.string().min(1, 'Phone number is required.'),
+});
 
 
 export async function createGaugeAction(formData: GaugeFormData) {
@@ -141,4 +148,42 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
     revalidatePath('/dashboard');
     revalidatePath(`/dashboard/gauges/${gaugeId}`);
     return { success: true };
+}
+
+export async function createCorporationAction(formData: CorporationFormData) {
+    const validatedFields = corporationFormSchema.safeParse(formData);
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors };
+    }
+    try {
+        await addCorporation(validatedFields.data);
+        revalidatePath('/dashboard/corporations');
+        return { success: true };
+    } catch (error) {
+        return { message: 'Database Error: Failed to create corporation.' };
+    }
+}
+
+export async function updateCorporationAction(id: string, formData: CorporationFormData) {
+    const validatedFields = corporationFormSchema.safeParse(formData);
+     if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors };
+    }
+    try {
+        await updateCorporation(id, validatedFields.data);
+        revalidatePath('/dashboard/corporations');
+        return { success: true };
+    } catch (error) {
+        return { message: 'Database Error: Failed to update corporation.' };
+    }
+}
+
+export async function deleteCorporationAction(id: string) {
+    try {
+        await deleteCorporationData(id);
+        revalidatePath('/dashboard/corporations');
+        return { success: true };
+    } catch (error) {
+        return { message: 'Database Error: Failed to delete corporation.' };
+    }
 }

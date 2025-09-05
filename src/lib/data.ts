@@ -1,7 +1,7 @@
 
 
 import { add, sub, differenceInDays } from 'date-fns';
-import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData } from '@/lib/types';
+import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData, Corporation, CorporationFormData } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
 
 let today = new Date();
@@ -64,6 +64,16 @@ const generateCalibrationHistory = (gaugeId: string, gaugeType: 'Internal' | 'Ex
     }
     return history.reverse();
 }
+
+const CORPORATION_DATA: Corporation[] = [
+    { id: '1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101' },
+    { id: '2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102' },
+    { id: '3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103' },
+    { id: '4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104' },
+];
+
+let corporations: Corporation[] = [...CORPORATION_DATA];
+
 
 const GAUGE_DATA: Omit<Gauge, 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>[] = [
     { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), calibrationType: 'Internal' },
@@ -245,4 +255,40 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     }
 
     return newRecord;
+}
+
+// Corporation Data Functions
+
+export async function getAllCorporations(): Promise<Corporation[]> {
+  await new Promise(resolve => setTimeout(resolve, 300));
+  return corporations;
+}
+
+export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const newId = (Math.max(...corporations.map(c => parseInt(c.id))) + 1).toString();
+  const newCorporation: Corporation = {
+    id: newId,
+    ...corporationData,
+  };
+  corporations.push(newCorporation);
+  return newCorporation;
+}
+
+export async function updateCorporation(id: string, corporationData: CorporationFormData): Promise<Corporation | undefined> {
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const corpIndex = corporations.findIndex(c => c.id === id);
+  if (corpIndex === -1) {
+    return undefined;
+  }
+  const updatedCorporation = { ...corporations[corpIndex], ...corporationData };
+  corporations[corpIndex] = updatedCorporation;
+  return updatedCorporation;
+}
+
+export async function deleteCorporation(id: string): Promise<{ success: boolean }> {
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const initialLength = corporations.length;
+  corporations = corporations.filter(c => c.id !== id);
+  return { success: corporations.length < initialLength };
 }

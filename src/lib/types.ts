@@ -32,6 +32,14 @@ export type CalibrationRecord = {
   certificateUrl?: string | null;
 };
 
+export type Corporation = {
+  id: string;
+  name: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+}
+
 export type Gauge = {
   id: string;
   name: string;
@@ -55,3 +63,5 @@ export type Gauge = {
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
+
+export type CorporationFormData = Omit<Corporation, 'id'>;

@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -31,12 +32,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, Corporation } from '@/lib/types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { getAllCorporations } from '@/lib/data';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -73,6 +75,15 @@ interface GaugeFormProps {
 export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
   const isEditMode = !!gauge;
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
+
+  useEffect(() => {
+    async function fetchCorporations() {
+      const corps = await getAllCorporations();
+      setCorporations(corps);
+    }
+    fetchCorporations();
+  }, []);
 
   const form = useForm<GaugeFormValues>({
     resolver: zodResolver(gaugeFormSchema),
@@ -284,17 +295,28 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
 
             {calibrationType === 'External' && (
                 <FormField
-                control={form.control}
-                name="calibratingCorporation"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Calibrating Corporation</FormLabel>
-                    <FormControl>
-                        <Input placeholder="e.g., Precision Metrology" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
+                    control={form.control}
+                    name="calibratingCorporation"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Calibrating Corporation</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a corporation" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {corporations.map((corp) => (
+                                <SelectItem key={corp.id} value={corp.name}>
+                                {corp.name}
+                                </SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                 />
             )}
 

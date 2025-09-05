@@ -12,7 +12,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 
@@ -87,6 +87,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Link href="/dashboard">
                   <SlidersHorizontal />
                   <span>Inventory</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/corporations">
+                  <Building />
+                  <span>Corporations</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
