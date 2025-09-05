@@ -125,7 +125,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Next Calibration</span>
-              <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
+              <span>{format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}</span>
             </div>
              <div className="flex justify-between">
               <span className="text-muted-foreground">Frequency</span>

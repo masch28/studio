@@ -119,7 +119,7 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-    cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'MM/dd/yyyy'),
+    cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), "'CW' II, yyyy"),
   },
 ];
 

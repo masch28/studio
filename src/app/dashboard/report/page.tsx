@@ -55,7 +55,7 @@ export default async function ReportPage() {
                   <TableCell>
                     <GaugeStatusBadge status={gauge.status} />
                   </TableCell>
-                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</TableCell>
+                  <TableCell>{format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}</TableCell>
                 </TableRow>
               ))
             ) : (
