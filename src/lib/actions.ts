@@ -147,6 +147,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
     if (!validatedFields.success) {
         return {
             success: false,
+            message: 'Invalid data provided.',
             errors: validatedFields.error.flatten().fieldErrors,
         };
     }
@@ -198,6 +199,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
     try {
         await updateCorporation(id, validatedFields.data);
         revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a corp name changed
         return { success: true };
     } catch (error) {
         return {
@@ -211,6 +213,8 @@ export async function deleteCorporationAction(id: string) {
     try {
         await deleteCorporationData(id);
         revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard');
+        revalidatePath('/dashboard/gauges/*');
         return { success: true };
     } catch (error) {
         return {

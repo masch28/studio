@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -79,16 +79,16 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
 
-  const fetchCorporations = async () => {
+  const fetchCorporations = useCallback(async () => {
     const corpData = await getAllCorporations();
     setCorporations(corpData);
-  };
+  }, []);
 
   useEffect(() => {
     if (open) {
       fetchCorporations();
     }
-  }, [open]);
+  }, [open, fetchCorporations]);
 
   const form = useForm<GaugeFormValues>({
     resolver: zodResolver(gaugeFormSchema),
@@ -129,11 +129,13 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
     }
   }, [gauge, open, form]);
   
-  const handleCorporationFormClose = () => {
-      setIsCorpFormOpen(false);
-      // Refetch corporations to update the dropdown
+  const handleCorporationFormOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      // Refetch corporations when the dialog is closed
       fetchCorporations();
-  }
+    }
+    setIsCorpFormOpen(isOpen);
+  };
 
   const onSubmit = async (values: GaugeFormValues) => {
     const action = isEditMode ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
@@ -149,7 +151,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       toast({
         variant: 'destructive',
         title: 'Something went wrong',
-        description: 'There was a problem with your request. Please try again.',
+        description: result.message || 'There was a problem with your request. Please try again.',
       });
     }
   };
@@ -389,7 +391,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                         <FormItem>
                         <FormLabel>Calibrating Corporation</FormLabel>
                         <div className="flex items-center gap-2">
-                             <Select onValueChange={field.onChange} defaultValue={field.value}>
+                             <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select a corporation" />
@@ -430,7 +432,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
 
     <CorporationForm 
         open={isCorpFormOpen}
-        onOpenChange={handleCorporationFormClose}
+        onOpenChange={handleCorporationFormOpenChange}
     />
     </>
   );
