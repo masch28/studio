@@ -220,6 +220,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
     try {
         await updateCorporation(id, validatedFields.data);
         revalidatePath('/dashboard/corporations');
+        revalidatePath(`/dashboard/corporations/${id}`);
         revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a corp name changed
         return { success: true };
     } catch (error) {

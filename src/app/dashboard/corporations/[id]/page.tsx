@@ -1,0 +1,80 @@
+
+import { getCorporationById } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowLeft, Mail, Phone, User, Home } from 'lucide-react';
+import { EditCorporationButton } from '@/components/edit-corporation-button';
+import { DeleteCorporationButton } from '@/components/delete-corporation-button';
+
+export default async function CorporationDetailPage({ params }: { params: { id: string } }) {
+  const corporation = await getCorporationById(params.id);
+  if (!corporation) {
+    notFound();
+  }
+
+  return (
+    <div className="p-4 md:p-6 space-y-6">
+       <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/dashboard/corporations">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="sr-only">Back to Corporations</span>
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight">{corporation.name}</h1>
+                <p className="text-muted-foreground">Corporation Details</p>
+            </div>
+        </div>
+        <div className='flex items-center gap-2'>
+            <EditCorporationButton corporation={corporation} />
+            <DeleteCorporationButton corporationId={corporation.id} redirectOnDelete />
+        </div>
+      </header>
+
+       <Card>
+          <CardHeader>
+            <CardTitle>Contact Information</CardTitle>
+            <CardDescription>Primary contact and location details for {corporation.name}.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <User className="h-5 w-5 text-muted-foreground" />
+                <div>
+                    <p className="text-sm text-muted-foreground">Contact Person</p>
+                    <p className="font-medium">{corporation.contactPerson}</p>
+                </div>
+            </div>
+             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <Mail className="h-5 w-5 text-muted-foreground" />
+                <div>
+                    <p className="text-sm text-muted-foreground">Email Address</p>
+                    <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
+                        {corporation.email}
+                    </a>
+                </div>
+            </div>
+             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <Phone className="h-5 w-5 text-muted-foreground" />
+                <div>
+                    <p className="text-sm text-muted-foreground">Phone Number</p>
+                    <p className="font-medium">{corporation.phone}</p>
+                </div>
+            </div>
+             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <Home className="h-5 w-5 text-muted-foreground" />
+                <div>
+                    <p className="text-sm text-muted-foreground">Address</p>
+                    <p className="font-medium">{corporation.address}</p>
+                    <p className="font-medium">{corporation.city}, {corporation.state} {corporation.zip}</p>
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+    </div>
+  );
+}
+

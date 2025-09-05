@@ -18,8 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Corporation } from '@/lib/types';
-import { EditCorporationButton } from './edit-corporation-button';
-import { DeleteCorporationButton } from './delete-corporation-button';
+import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 const columns: ColumnDef<Corporation>[] = [
   {
@@ -55,23 +55,12 @@ const columns: ColumnDef<Corporation>[] = [
       </div>
     ),
   },
-  {
-    id: 'actions',
-    cell: ({ row }) => {
-      const corporation = row.original;
-      return (
-        <div className="flex justify-end gap-2">
-            <EditCorporationButton corporation={corporation} />
-            <DeleteCorporationButton corporationId={corporation.id} />
-        </div>
-      );
-    },
-  },
 ];
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
+  const router = useRouter();
 
   const table = useReactTable({
     data: corporations,
@@ -87,6 +76,10 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
       globalFilter,
     },
   });
+  
+  const handleRowClick = (id: string) => {
+    router.push(`/dashboard/corporations/${id}`);
+  };
 
   return (
     <div className="w-full">
@@ -117,7 +110,12 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+                <TableRow 
+                  key={row.id} 
+                  data-state={row.getIsSelected() && 'selected'}
+                  onClick={() => handleRowClick(row.original.id)}
+                  className={cn("cursor-pointer hover:bg-accent/50")}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}

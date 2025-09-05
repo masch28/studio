@@ -1,6 +1,7 @@
 
 
 
+
 import { add, sub, differenceInDays } from 'date-fns';
 import type { Gauge, CalibrationRecord, GaugeStatus, GaugeFormData, CalibrationRecordFormData, Corporation, CorporationFormData } from '@/lib/types';
 import { GAUGE_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
@@ -293,6 +294,12 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
 export async function getAllCorporations(): Promise<Corporation[]> {
   await new Promise(resolve => setTimeout(resolve, 300));
   return corporations;
+}
+
+export async function getCorporationById(id: string): Promise<Corporation | undefined> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 200));
+  return corporations.find(c => c.id === id);
 }
 
 export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {

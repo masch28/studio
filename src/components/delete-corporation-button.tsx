@@ -16,10 +16,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { deleteCorporationAction } from '@/lib/actions';
+import { useRouter } from 'next/navigation';
 
-export function DeleteCorporationButton({ corporationId }: { corporationId: string }) {
+export function DeleteCorporationButton({ corporationId, redirectOnDelete = false }: { corporationId: string, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleDelete = async () => {
     const result = await deleteCorporationAction(corporationId);
@@ -28,6 +30,9 @@ export function DeleteCorporationButton({ corporationId }: { corporationId: stri
         title: 'Corporation Deleted',
         description: 'The corporation has been successfully removed.',
       });
+       if (redirectOnDelete) {
+        router.push('/dashboard/corporations');
+      }
     } else {
       toast({
         variant: 'destructive',
@@ -48,7 +53,7 @@ export function DeleteCorporationButton({ corporationId }: { corporationId: stri
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the corporation.
+              This action cannot be undone. This will permanently delete the corporation. Any gauges assigned to this corporation for external calibration will be reset to 'Internal'.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
