@@ -1,4 +1,5 @@
-import { getGaugeById, deleteGauge } from '@/lib/data';
+
+import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -11,12 +12,15 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
+import { FREQUENCY_OPTIONS } from '@/lib/types';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
   if (!gauge) {
     notFound();
   }
+  
+  const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
 
   return (
     <div className="p-4 md:p-6 space-y-6">
@@ -67,7 +71,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Calibration Frequency</span>
-              <span>{gauge.calibrationFrequency} days</span>
+              <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
             </div>
           </CardContent>
         </Card>

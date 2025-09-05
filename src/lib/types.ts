@@ -4,6 +4,17 @@ export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue';
 export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge'] as const;
 export type GaugeType = (typeof GAUGE_TYPES)[number];
 
+export const FREQUENCY_OPTIONS = {
+  Monthly: 30,
+  Quarterly: 90,
+  'Semi-annually': 180,
+  Annually: 365,
+} as const;
+
+export type FrequencyOption = keyof typeof FREQUENCY_OPTIONS;
+
+export const GAUGE_FREQUENCIES = Object.keys(FREQUENCY_OPTIONS) as FrequencyOption[];
+
 export type CalibrationRecord = {
   id: string;
   gaugeId: string;
@@ -24,7 +35,7 @@ export type Gauge = {
   type: GaugeType;
   location: string;
   responsible: string;
-  calibrationFrequency: number; // in days
+  calibrationFrequency: FrequencyOption; 
   lastCalibrationDate: string; // ISO string
   nextCalibrationDate: string; // ISO string
   status: GaugeStatus;
@@ -33,5 +44,6 @@ export type Gauge = {
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent'>;
+
 
 

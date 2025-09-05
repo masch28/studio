@@ -1,10 +1,11 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData } from './data';
 import type { GaugeFormData } from './types';
-import { GAUGE_TYPES } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES } from './types';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -14,7 +15,7 @@ const gaugeFormSchema = z.object({
   type: z.enum(GAUGE_TYPES),
   location: z.string().min(1, 'Location is required.'),
   responsible: z.string().min(1, 'Responsible person is required.'),
-  calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
+  calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
 });
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -31,7 +32,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge } from '@/lib/types';
-import { GAUGE_TYPES } from '@/lib/types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
@@ -43,7 +44,7 @@ const gaugeFormSchema = z.object({
   type: z.enum(GAUGE_TYPES, { required_error: 'Please select a gauge type.' }),
   location: z.string().min(1, 'Location is required.'),
   responsible: z.string().min(1, 'Responsible person is required.'),
-  calibrationFrequency: z.coerce.number().int().positive('Must be a positive number.'),
+  calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
 });
 
@@ -69,7 +70,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
       type: gauge?.type ?? undefined,
       location: gauge?.location ?? '',
       responsible: gauge?.responsible ?? '',
-      calibrationFrequency: gauge?.calibrationFrequency ?? 365,
+      calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
       lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : undefined,
     },
   });
@@ -212,10 +213,21 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
               name="calibrationFrequency"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Calibration Frequency (days)</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
+                  <FormLabel>Calibration Frequency</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a frequency" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {GAUGE_FREQUENCIES.map((freq) => (
+                        <SelectItem key={freq} value={freq}>
+                          {freq}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
