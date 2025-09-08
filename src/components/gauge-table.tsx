@@ -13,10 +13,11 @@ import {
   type ColumnFiltersState,
   type SortingState,
   type VisibilityState,
+  Header,
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -136,28 +137,44 @@ const getColumns = (): ColumnDef<Gauge>[] => [
 
 const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
 
+const reorderColumn = (
+  draggedColumnId: string,
+  targetColumnId: string,
+  columnOrder: string[]
+): string[] => {
+  const newColumnOrder = [...columnOrder];
+  const draggedColumnIndex = newColumnOrder.indexOf(draggedColumnId);
+  const targetColumnIndex = newColumnOrder.indexOf(targetColumnId);
+  
+  newColumnOrder.splice(draggedColumnIndex, 1);
+  newColumnOrder.splice(targetColumnIndex, 0, draggedColumnId);
+  return newColumnOrder;
+};
+
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
-    // Hide some columns by default
     supplier: false,
     responsible: false,
     lastCalibrationDate: false,
   });
 
+  const columns = React.useMemo(() => getColumns(), []);
+  const [columnOrder, setColumnOrder] = React.useState<string[]>(
+    columns.map(c => c.id || c.accessorKey as string)
+  );
+
   React.useEffect(() => {
     if (initialStatusFilter) {
       setColumnFilters([{ id: 'status', value: [initialStatusFilter] }]);
     } else {
-        // Clear status filter if prop is removed/undefined
         setColumnFilters(prev => prev.filter(f => f.id !== 'status'));
     }
   }, [initialStatusFilter]);
 
-
-  const columns = React.useMemo(() => getColumns(), []);
+  const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
 
   const table = useReactTable({
     data: gauges,
@@ -169,15 +186,32 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
+    onColumnOrderChange: setColumnOrder,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
+      columnOrder,
     },
   });
 
   const handleRowClick = (id: string) => {
     router.push(`/dashboard/gauges/${id}`);
+  };
+
+  const handleDragStart = (header: Header<Gauge, unknown>) => {
+    setDraggedColumn(header.id);
+  };
+
+  const handleDrop = (header: Header<Gauge, unknown>) => {
+    if (draggedColumn) {
+      setColumnOrder(reorderColumn(draggedColumn, header.id, columnOrder));
+    }
+    setDraggedColumn(null);
+  };
+  
+  const handleDragOver = (e: React.DragEvent<HTMLTableCellElement>) => {
+    e.preventDefault();
   };
 
   return (
@@ -279,8 +313,20 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                  <TableHead 
+                    key={header.id}
+                    draggable={true}
+                    onDragStart={() => handleDragStart(header)}
+                    onDragOver={handleDragOver}
+                    onDrop={() => handleDrop(header)}
+                    className={cn('cursor-grab', {
+                        'opacity-50': draggedColumn === header.id
+                    })}
+                  >
+                   <div className="flex items-center">
+                    <GripVertical className="h-4 w-4 mr-2 hidden group-hover:inline-block" />
+                     {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
+                   </div>
                   </TableHead>
                 ))}
               </TableRow>
