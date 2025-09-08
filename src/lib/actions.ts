@@ -3,8 +3,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus } from './data';
-import type { CorporationFormData } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData } from './data';
+import type { CorporationFormData, PersonFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
 const gaugeFormSchema = z.object({
@@ -14,24 +14,24 @@ const gaugeFormSchema = z.object({
   supplier: z.string().min(1, 'Supplier is required.'),
   type: z.enum(GAUGE_TYPES),
   location: z.string().min(1, 'Location is required.'),
-  responsible: z.string().min(1, 'Responsible person is required.'),
+  responsibleId: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
   lastCalibrationDate: z.coerce.date(),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES),
-  calibratingCorporation: z.string().optional(),
+  calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && (!data.calibratingCorporation || data.calibratingCorporation.length === 0)) {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.length === 0)) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating corporation is required for external calibrations.',
-            path: ['calibratingCorporation'],
+            path: ['calibratingCorporationId'],
         });
     }
      if (data.calibrationType === 'Internal') {
-        data.calibratingCorporation = undefined;
+        data.calibratingCorporationId = undefined;
     }
     if (data.calibrationType === 'External') {
         data.calibrationMethod = undefined;
@@ -72,6 +72,11 @@ const corporationFormSchema = z.object({
     city: z.string().min(1, 'City is required.'),
     state: z.string().min(1, 'State is required.'),
     zip: z.string().min(1, 'ZIP code is required.'),
+});
+
+const personFormSchema = z.object({
+  name: z.string().min(1, 'Name is required.'),
+  email: z.string().email('A valid email is required.'),
 });
 
 
@@ -281,6 +286,65 @@ export async function deleteCorporationAction(id: string) {
         return {
             success: false,
             message: 'Database Error: Failed to delete corporation.',
+        };
+    }
+}
+
+
+export async function createPersonAction(formData: PersonFormData) {
+    const validatedFields = personFormSchema.safeParse(formData);
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+    try {
+        await addPerson(validatedFields.data);
+        revalidatePath('/dashboard/people');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to create person.',
+        };
+    }
+}
+
+export async function updatePersonAction(id: string, formData: PersonFormData) {
+    const validatedFields = personFormSchema.safeParse(formData);
+     if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+    try {
+        await updatePerson(id, formData);
+        revalidatePath('/dashboard/people');
+        revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a person's name changed
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to update person.',
+        };
+    }
+}
+
+export async function deletePersonAction(id: string) {
+    try {
+        await deletePersonData(id);
+        revalidatePath('/dashboard/people');
+        revalidatePath('/dashboard');
+        revalidatePath('/dashboard/gauges/*');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to delete person.',
         };
     }
 }

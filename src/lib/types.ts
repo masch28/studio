@@ -45,6 +45,12 @@ export type Corporation = {
   zip: string;
 }
 
+export type Person = {
+  id: string;
+  name: string;
+  email: string;
+}
+
 export type Gauge = {
   id:string;
   name: string;
@@ -53,7 +59,7 @@ export type Gauge = {
   supplier: string;
   type: GaugeType;
   location: string;
-  responsible: string;
+  responsible: Person;
   calibrationFrequency: FrequencyOption; 
   lastCalibrationDate: string; // ISO string
   nextCalibrationDate: string; // ISO string
@@ -64,16 +70,15 @@ export type Gauge = {
   notificationsSent: number;
   imageUrl?: string;
   calibrationType: CalibrationType;
-  calibratingCorporation?: string;
+  calibratingCorporation?: Corporation;
   calibrationMethod?: string;
   approvedMeasurements?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason'>;
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
 
-
-      
+export type PersonFormData = Omit<Person, 'id'>;

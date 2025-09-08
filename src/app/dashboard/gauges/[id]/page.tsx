@@ -110,7 +110,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">Responsible</span>
-                <span>{gauge.responsible}</span>
+                <span>{gauge.responsible.name}</span>
                 </div>
             </CardContent>
             </Card>
@@ -142,7 +142,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                     <div className="flex justify-between items-start">
                         <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> Corporation</span>
-                        <span className="text-right">{gauge.calibratingCorporation}</span>
+                        <span className="text-right">{gauge.calibratingCorporation.name}</span>
                     </div>
                 )}
                 {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (

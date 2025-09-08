@@ -69,7 +69,7 @@ const columns: ColumnDef<Gauge>[] = [
     header: ({ column }) => <SortableHeader column={column}>Supplier</SortableHeader>,
   },
   {
-    accessorKey: 'responsible',
+    accessorKey: 'responsible.name',
     header: ({ column }) => <SortableHeader column={column}>Responsible</SortableHeader>,
   },
   {
@@ -126,7 +126,7 @@ const defaultColumnOrder = [
     'type',
     'status',
     'location',
-    'responsible',
+    'responsible.name',
     'serialNumber',
     'supplier',
     'lastCalibrationDate',
@@ -269,7 +269,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                       column.toggleVisibility(!!value)
                     }
                   >
-                    {column.id.replace(/([A-Z])/g, ' $1')}
+                    {column.id.replace(/([A-Z])/g, ' $1').replace('.name', '')}
                   </DropdownMenuCheckboxItem>
                 )
               })}

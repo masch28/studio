@@ -20,7 +20,7 @@ export function EmailNotificationButton({ gauge }: EmailNotificationButtonProps)
     const isOverdue = gauge.status === 'Overdue';
     const emailSubject = `Gauge Calibration ${isOverdue ? 'Overdue' : 'Due Soon'}: ${gauge.name}`;
     const emailBody = `
-Hello ${gauge.responsible},
+Hello ${gauge.responsible.name},
 
 This is a reminder that the following gauge is ${isOverdue ? 'overdue for' : 'due soon for'} calibration:
 
@@ -38,7 +38,7 @@ Thank you,
 GaugeWise System
     `.trim().replace(/^\s+/gm, '');
     
-    const mailtoLink = `mailto:${gauge.responsible.toLowerCase().replace(' ', '.')}@example.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    const mailtoLink = `mailto:${gauge.responsible.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
     const result = await markNotificationSentAction(gauge.id);
     
@@ -65,12 +65,12 @@ GaugeWise System
       {gauge.notificationsSent > 0 ? (
         <>
             <Mail className="mr-2 h-4 w-4" />
-            Send Reminder to {gauge.responsible}
+            Send Reminder to {gauge.responsible.name}
         </>
       ) : (
         <>
             <Mail className="mr-2 h-4 w-4" />
-            Email Reminder to {gauge.responsible}
+            Email Reminder to {gauge.responsible.name}
         </>
       )}
     </Button>
