@@ -56,16 +56,6 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
           </div>
         )}
       </CardContent>
-       {overdueGauges.length > 0 && (
-         <CardFooter>
-            <Button variant="outline" className="w-full" asChild>
-                <Link href="/dashboard?status=Overdue">
-                    View all
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
-      </CardFooter>
-       )}
     </Card>
   );
 }

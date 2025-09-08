@@ -56,16 +56,6 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
           </div>
         )}
       </CardContent>
-       {upcomingGauges.length > 0 && (
-        <CardFooter>
-            <Button variant="outline" className="w-full" asChild>
-                <Link href="/dashboard?status=Due Soon">
-                    View all
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
-        </CardFooter>
-       )}
     </Card>
   );
 }

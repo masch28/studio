@@ -132,27 +132,19 @@ const defaultColumnOrder = [
     'nextCalibrationDate'
 ]
 
-export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
+export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
+    serialNumber: false,
     supplier: false,
     responsible: false,
     lastCalibrationDate: false,
-    serialNumber: false,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
   
   const [columnOrder, setColumnOrder] = React.useState<string[]>(defaultColumnOrder);
-
-  React.useEffect(() => {
-    if (initialStatusFilter) {
-      setColumnFilters([{ id: 'status', value: [initialStatusFilter] }]);
-    } else {
-        setColumnFilters(prev => prev.filter(f => f.id !== 'status'));
-    }
-  }, [initialStatusFilter]);
 
   const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
 
