@@ -17,7 +17,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, GripVertical, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -33,81 +33,53 @@ import type { Gauge, GaugeStatus } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+    const isSorted = column.getIsSorted();
+    return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+            {children}
+            {isSorted === 'asc' && <ArrowUp className="ml-2 h-4 w-4" />}
+            {isSorted === 'desc' && <ArrowDown className="ml-2 h-4 w-4" />}
+        </Button>
+    )
+}
+
+
 const columns: ColumnDef<Gauge>[] = [
   {
     accessorKey: 'name',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Name
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Name</SortableHeader>,
   },
   {
     accessorKey: 'serialNumber',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Serial Number
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Serial Number</SortableHeader>,
   },
   {
     accessorKey: 'itemNumber',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Item Number
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Item Number</SortableHeader>,
   },
   {
     accessorKey: 'supplier',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Supplier
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Supplier</SortableHeader>,
   },
   {
     accessorKey: 'responsible',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Responsible
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Responsible</SortableHeader>,
   },
   {
     accessorKey: 'location',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Location
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Location</SortableHeader>,
   },
   {
     accessorKey: 'type',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Type
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Type</SortableHeader>,
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
   },
   {
     accessorKey: 'status',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Status
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Status</SortableHeader>,
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
@@ -115,22 +87,12 @@ const columns: ColumnDef<Gauge>[] = [
   },
   {
     accessorKey: 'lastCalibrationDate',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Last Calibration
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Last Calibration</SortableHeader>,
     cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'MM/dd/yyyy'),
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Next Calibration
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortableHeader column={column}>Next Calibration</SortableHeader>,
     cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'MM/dd/yyyy'),
   },
 ];
@@ -372,5 +334,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     </div>
   );
 }
+
+    
 
     
