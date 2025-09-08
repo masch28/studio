@@ -85,7 +85,7 @@ export default function CalendarPage() {
             </Button>
         </div>
       </header>
-      <div className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto">
         {loading ? (
             <div className="flex h-full items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -95,7 +95,7 @@ export default function CalendarPage() {
         ) : (
           <MonthlyCalendarView gauges={gauges} currentDate={currentDate} />
         )}
-      </div>
+      </main>
     </div>
   );
 }

@@ -15,8 +15,8 @@ export default async function CorporationDetailPage({ params }: { params: { id: 
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
-       <header className="flex items-center justify-between gap-4">
+    <div className="flex h-full flex-col">
+       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/corporations">
@@ -25,8 +25,8 @@ export default async function CorporationDetailPage({ params }: { params: { id: 
                 </Link>
             </Button>
             <div>
-                <h1 className="text-2xl font-bold tracking-tight">{corporation.name}</h1>
-                <p className="text-muted-foreground">Corporation Details</p>
+                <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
+                <p className="text-sm text-muted-foreground">Corporation Details</p>
             </div>
         </div>
         <div className='flex items-center gap-2'>
@@ -34,7 +34,7 @@ export default async function CorporationDetailPage({ params }: { params: { id: 
             <DeleteCorporationButton corporationId={corporation.id} redirectOnDelete />
         </div>
       </header>
-
+       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
        <Card>
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
@@ -74,7 +74,7 @@ export default async function CorporationDetailPage({ params }: { params: { id: 
             </div>
           </CardContent>
         </Card>
+      </main>
     </div>
   );
 }
-
