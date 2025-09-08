@@ -53,19 +53,19 @@ export const de = {
   distributionByGaugeType: 'Verteilung der verschiedenen Messgerätetypen im Inventar.',
   
   // Gauge Status
-  'OK': 'OK',
-  'Due Soon': 'Bald fällig',
-  'Overdue': 'Überfällig',
-  'Blocked': 'Gesperrt',
+  'ok': 'OK',
+  'duesoon': 'Bald fällig',
+  'overdue': 'Überfällig',
+  'blocked': 'Gesperrt',
 
   // Gauge Types
-  'Caliper': 'Messschieber',
-  'Micrometer': 'Mikrometer',
-  'Pressure Gauge': 'Manometer',
-  'Torque Wrench': 'Drehmomentschlüssel',
-  'Height Gauge': 'Höhenmessgerät',
-  'Depth Gauge': 'Tiefenmessgerät',
-  'Temperatur Gauge': 'Temperaturmessgerät',
+  'caliper': 'Messschieber',
+  'micrometer': 'Mikrometer',
+  'pressuregauge': 'Manometer',
+  'torquewrench': 'Drehmomentschlüssel',
+  'heightgauge': 'Höhenmessgerät',
+  'depthgauge': 'Tiefenmessgerät',
+  'temperaturgauge': 'Temperaturmessgerät',
 
   // Inventory Page
   createReport: 'Bericht erstellen',
@@ -132,9 +132,6 @@ export const de = {
   general: 'Allgemein',
   calibration: 'Kalibrierung',
   criteria: 'Kriterien',
-  uploadImage: 'Klicken Sie zum Hochladen',
-  dragAndDrop: 'oder ziehen Sie per Drag-and-Drop',
-  imageFormatHint: 'SVG, PNG, JPG oder GIF (MAX. 2MB)',
   gaugeName: 'Messgerätename',
   gaugeNamePlaceholder: 'z.B. Digitaler Messschieber 6"',
   serialNumberPlaceholder: 'z.B. SN-12345',
@@ -149,8 +146,6 @@ export const de = {
   pickADate: 'Wählen Sie ein Datum',
   nextCalibrationDueOn: 'Die nächste Kalibrierung ist fällig am',
   basedOnYourSelections: 'Basierend auf Ihrer Auswahl,',
-
-  // Calibration Form
   internal: 'Intern',
   external: 'Extern',
   standardCalibrationMethod: 'Standard-Kalibriermethode',
@@ -160,7 +155,7 @@ export const de = {
   addNewCorporation: 'Neue Firma hinzufügen',
   approvedMeasurements: 'Freigegebene Messungen',
   approvedMeasurementsPlaceholder: 'Beschreiben Sie die genehmigten Messungen, Toleranzen oder Akzeptanzkriterien für dieses Messgerät. z.B. ±0,05mm',
-  
+
   // Add/Edit Record Form
   addCalibrationRecord: 'Kalibrierdatensatz hinzufügen',
   editCalibrationRecord: 'Kalibrierdatensatz bearbeiten',
@@ -394,19 +389,19 @@ export const en: I18n = {
   distributionByGaugeType: 'Distribution of different gauge types in inventory.',
   
   // Gauge Status
-  'OK': 'OK',
-  'Due Soon': 'Due Soon',
-  'Overdue': 'Overdue',
-  'Blocked': 'Blocked',
+  'ok': 'OK',
+  'duesoon': 'Due Soon',
+  'overdue': 'Overdue',
+  'blocked': 'Blocked',
 
   // Gauge Types
-  'Caliper': 'Caliper',
-  'Micrometer': 'Micrometer',
-  'Pressure Gauge': 'Pressure Gauge',
-  'Torque Wrench': 'Torque Wrench',
-  'Height Gauge': 'Height Gauge',
-  'Depth Gauge': 'Depth Gauge',
-  'Temperatur Gauge': 'Temperature Gauge',
+  'caliper': 'Caliper',
+  'micrometer': 'Micrometer',
+  'pressuregauge': 'Pressure Gauge',
+  'torquewrench': 'Torque Wrench',
+  'heightgauge': 'Height Gauge',
+  'depthgauge': 'Depth Gauge',
+  'temperaturgauge': 'Temperature Gauge',
 
   // Inventory Page
   createReport: 'Create Report',
@@ -473,9 +468,6 @@ export const en: I18n = {
   general: 'General',
   calibration: 'Calibration',
   criteria: 'Criteria',
-  uploadImage: 'Click to upload',
-  dragAndDrop: 'or drag and drop',
-  imageFormatHint: 'SVG, PNG, JPG or GIF (MAX. 2MB)',
   gaugeName: 'Gauge Name',
   gaugeNamePlaceholder: 'e.g., Digital Caliper 6"',
   serialNumberPlaceholder: 'e.g., SN-12345',
@@ -490,8 +482,6 @@ export const en: I18n = {
   pickADate: 'Pick a date',
   nextCalibrationDueOn: 'Next calibration will be due on',
   basedOnYourSelections: 'Based on your selections,',
-
-  // Calibration Form
   internal: 'Internal',
   external: 'External',
   standardCalibrationMethod: 'Standard Calibration Method',

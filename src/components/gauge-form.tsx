@@ -43,6 +43,7 @@ import { CorporationForm } from './corporation-form';
 import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { useI18n } from '@/hooks/use-i18n';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -80,6 +81,7 @@ interface GaugeFormProps {
 
 export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
+  const { i18n } = useI18n();
   const isEditMode = !!gauge;
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
@@ -152,15 +154,15 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
 
     if (result.success) {
       toast({
-        title: isEditMode ? 'Gauge Updated' : 'Gauge Created',
-        description: `The gauge "${values.name}" has been saved.`,
+        title: isEditMode ? i18n.gaugeUpdated : i18n.gaugeCreated,
+        description: i18n.gaugeSaved.replace('{gaugeName}', values.name),
       });
       onOpenChange(false);
     } else {
       toast({
         variant: 'destructive',
-        title: 'Something went wrong',
-        description: result.message || 'There was a problem with your request. Please try again.',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
       });
     }
   };
@@ -170,18 +172,18 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Gauge' : 'Add New Gauge'}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Make changes to the gauge details below.' : 'Fill in the details for the new gauge.'}
+            {isEditMode ? i18n.makeChangesToGauge : i18n.fillInDetails}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <Tabs defaultValue="general" className="w-full">
                 <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="general">General</TabsTrigger>
-                    <TabsTrigger value="calibration">Calibration</TabsTrigger>
-                    <TabsTrigger value="criteria">Criteria</TabsTrigger>
+                    <TabsTrigger value="general">{i18n.general}</TabsTrigger>
+                    <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
+                    <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
                 </TabsList>
                 <div className="py-6">
                     <TabsContent value="general" className="space-y-6">
@@ -190,7 +192,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="imageUrl"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Gauge Image</FormLabel>
+                                <FormLabel>{i18n.gaugeImage}</FormLabel>
                                 <FormControl>
                                     <ImageDropzone 
                                         currentImageUrl={field.value}
@@ -208,9 +210,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Gauge Name</FormLabel>
+                                <FormLabel>{i18n.gaugeName}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g., Digital Caliper 6" {...field} />
+                                    <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -221,9 +223,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="serialNumber"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Serial Number</FormLabel>
+                                <FormLabel>{i18n.serialNumber}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g., SN-12345" {...field} />
+                                    <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -236,9 +238,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="itemNumber"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Item Number</FormLabel>
+                                    <FormLabel>{i18n.itemNumber}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g., MIT-500-196-30" {...field} />
+                                        <Input placeholder={i18n.itemNumberPlaceholder} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -249,9 +251,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="supplier"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Supplier</FormLabel>
+                                    <FormLabel>{i18n.supplier}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g., Mitutoyo" {...field} />
+                                        <Input placeholder={i18n.supplierPlaceholder} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -265,16 +267,16 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="type"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Gauge Type</FormLabel>
+                                    <FormLabel>{i18n.type}</FormLabel>
                                     <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a gauge type" />
+                                            <SelectValue placeholder={i18n.selectGaugeType} />
                                         </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                         {GAUGE_TYPES.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}</SelectItem>
                                         ))}
                                         </SelectContent>
                                     </Select>
@@ -287,9 +289,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="location"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Location</FormLabel>
+                                    <FormLabel>{i18n.location}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g., Lab 1, QC Department" {...field} />
+                                        <Input placeholder={i18n.locationPlaceholder} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -301,11 +303,11 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="responsibleId"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Responsible Person</FormLabel>
+                                <FormLabel>{i18n.responsiblePerson}</FormLabel>
                                  <Select onValueChange={field.onChange} value={field.value} name={field.name}>
                                     <FormControl>
                                     <SelectTrigger>
-                                        <SelectValue placeholder="Select a person" />
+                                        <SelectValue placeholder={i18n.selectPerson} />
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
@@ -327,11 +329,11 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="calibrationFrequency"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Calibration Frequency</FormLabel>
+                                    <FormLabel>{i18n.calibrationFrequency}</FormLabel>
                                     <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a frequency" />
+                                            <SelectValue placeholder={i18n.selectFrequency} />
                                         </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
@@ -349,7 +351,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="lastCalibrationDate"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-col">
-                                    <FormLabel>Last Calibration Date</FormLabel>
+                                    <FormLabel>{i18n.lastCalibrationDate}</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
                                         <FormControl>
@@ -360,7 +362,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                                 !field.value && 'text-muted-foreground'
                                             )}
                                             >
-                                            {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                                            {field.value ? format(field.value, 'PPP') : <span>{i18n.pickADate}</span>}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                             </Button>
                                         </FormControl>
@@ -385,7 +387,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             <Alert>
                                 <Info className="h-4 w-4" />
                                 <AlertDescription>
-                                    Based on your selections, the next calibration will be due on <span className="font-semibold">{format(nextCalibrationDate, 'PPP')}</span>.
+                                    {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'PPP')}</span>.
                                 </AlertDescription>
                             </Alert>
                         )}
@@ -395,7 +397,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="calibrationType"
                             render={({ field }) => (
                                 <FormItem className="space-y-3">
-                                <FormLabel>Calibration Type</FormLabel>
+                                <FormLabel>{i18n.calibrationType}</FormLabel>
                                 <FormControl>
                                     <RadioGroup
                                     onValueChange={(value) => {
@@ -413,13 +415,13 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                         <FormControl>
                                         <RadioGroupItem value="Internal" />
                                         </FormControl>
-                                        <FormLabel className="font-normal">Internal</FormLabel>
+                                        <FormLabel className="font-normal">{i18n.internal}</FormLabel>
                                     </FormItem>
                                     <FormItem className="flex items-center space-x-2 space-y-0">
                                         <FormControl>
                                         <RadioGroupItem value="External" />
                                         </FormControl>
-                                        <FormLabel className="font-normal">External</FormLabel>
+                                        <FormLabel className="font-normal">{i18n.external}</FormLabel>
                                     </FormItem>
                                     </RadioGroup>
                                 </FormControl>
@@ -434,9 +436,9 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="calibrationMethod"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Standard Calibration Method</FormLabel>
+                                    <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                                        <Input placeholder={i18n.methodPlaceholder} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -449,12 +451,12 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 name="calibratingCorporationId"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Calibrating Corporation</FormLabel>
+                                    <FormLabel>{i18n.calibratingCorporation}</FormLabel>
                                     <div className="flex items-center gap-2">
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select a corporation" />
+                                                <SelectValue placeholder={i18n.selectCorporation} />
                                             </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
@@ -465,7 +467,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                         </Select>
                                         <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
                                             <PlusCircle className="h-4 w-4" />
-                                            <span className="sr-only">Add new corporation</span>
+                                            <span className="sr-only">{i18n.addNewCorporation}</span>
                                         </Button>
                                     </div>
                                     <FormMessage />
@@ -480,10 +482,10 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             name="approvedMeasurements"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Approved Measurements</FormLabel>
+                                <FormLabel>{i18n.approvedMeasurements}</FormLabel>
                                 <FormControl>
                                     <Textarea
-                                        placeholder="Describe the approved measurements, tolerance, or acceptance criteria for this gauge. e.g. ±0.05mm"
+                                        placeholder={i18n.approvedMeasurementsPlaceholder}
                                         className="resize-none"
                                         rows={5}
                                         {...field}
@@ -501,12 +503,12 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancel
+                  {i18n.cancel}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? 'Save Changes' : 'Create Gauge'}
+                {isEditMode ? i18n.saveChanges : i18n.create}
               </Button>
             </DialogFooter>
           </form>
