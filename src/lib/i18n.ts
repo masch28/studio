@@ -210,6 +210,8 @@ export const de = {
   
   // People Page
   addPerson: 'Person hinzufügen',
+  searchPeople: 'Nach Name oder E-Mail suchen...',
+  noPeopleFound: 'Keine Personen gefunden. Fügen Sie eine hinzu, um zu beginnen.',
   
   // Person Detail Page
   personDetails: 'Personendaten',
@@ -219,11 +221,14 @@ export const de = {
   // Person Form
   addNewPerson: 'Neue Person hinzufügen',
   editPerson: 'Person bearbeiten',
+  editPersonTooltip: 'Person bearbeiten',
+  deletePersonTooltip: 'Person löschen',
   fillInPersonDetails: 'Füllen Sie die Details für die neue Person oder den Kontakt aus.',
   makeChangesToPerson: 'Nehmen Sie Änderungen an den Personendaten unten vor.',
   personNamePlaceholder: 'z.B. John Doe',
   personEmailPlaceholder: 'z.B. john.doe@example.com',
   selectRole: 'Wählen Sie eine Rolle',
+  createPerson: 'Person erstellen',
 
   // Calendar Page
   calibrationCalendar: 'Kalender',
@@ -546,6 +551,8 @@ export const en: I18n = {
   
   // People Page
   addPerson: 'Add Person',
+  searchPeople: 'Search by name or email...',
+  noPeopleFound: 'No people found. Add one to get started.',
   
   // Person Detail Page
   personDetails: 'Person Details',
@@ -555,11 +562,14 @@ export const en: I18n = {
   // Person Form
   addNewPerson: 'Add New Person',
   editPerson: 'Edit Person',
+  editPersonTooltip: 'Edit Person',
+  deletePersonTooltip: 'Delete Person',
   fillInPersonDetails: 'Fill in the details for the new person or contact.',
-  makeChangesToPerson: 'Make changes to the person\'s details below.',
+  makeChangesToPerson: "Make changes to the person's details below.",
   personNamePlaceholder: 'e.g., John Doe',
   personEmailPlaceholder: 'e.g., john.doe@example.com',
   selectRole: 'Select a role',
+  createPerson: 'Create Person',
 
   // Calendar Page
   calibrationCalendar: 'Calibration Calendar',
@@ -627,7 +637,7 @@ export const en: I18n = {
   areYouSure: 'Are you sure?',
   deleteGaugeDescription: 'This action cannot be undone. This will permanently delete the gauge and all its calibration data.',
   deleteCorporationDescription: 'This action cannot be undone. This will permanently delete the corporation. Any gauges assigned to this corporation for external calibration will be reset to \'Internal\'.',
-  deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
+  deletePersonDescription: "This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.",
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
   resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',

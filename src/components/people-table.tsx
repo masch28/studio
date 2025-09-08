@@ -86,7 +86,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
             <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-                placeholder="Search by name or email..."
+                placeholder={i18n.searchPeople}
                 value={globalFilter}
                 onChange={(event) => setGlobalFilter(event.target.value)}
                 className="pl-10"
@@ -123,7 +123,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No people found. Add one to get started.
+                  {i18n.noPeopleFound}
                 </TableCell>
               </TableRow>
             )}

@@ -30,6 +30,7 @@ import type { Person } from '@/lib/types';
 import { USER_ROLES } from '@/lib/types';
 import { createPersonAction, updatePersonAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
 
 const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
@@ -47,6 +48,7 @@ interface PersonFormProps {
 
 export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
   const { toast } = useToast();
+  const { i18n } = useI18n();
   const isEditMode = !!person;
 
   const form = useForm<PersonFormValues>({
@@ -64,16 +66,16 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
 
     if (result.success) {
       toast({
-        title: isEditMode ? 'Person Updated' : 'Person Created',
-        description: 'The person data has been saved.',
+        title: isEditMode ? i18n.personUpdated : i18n.personCreated,
+        description: i18n.personSaved,
       });
       onOpenChange(false);
       form.reset();
     } else {
        toast({
         variant: 'destructive',
-        title: 'Something went wrong',
-        description: result.message || 'There was a problem with your request.',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
       });
     }
   };
@@ -82,9 +84,9 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Person' : 'Add New Person'}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editPerson : i18n.addNewPerson}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? "Make changes to the person's details below." : "Fill in the details for the new person or contact."}
+            {isEditMode ? i18n.makeChangesToPerson : i18n.fillInPersonDetails}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -94,9 +96,9 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>{i18n.fullName}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., John Doe" {...field} />
+                    <Input placeholder={i18n.personNamePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -107,9 +109,9 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>{i18n.emailAddress}</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
+                    <Input type="email" placeholder={i18n.personEmailPlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -120,16 +122,16 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>{i18n.role}</FormLabel>
                    <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
+                        <SelectValue placeholder={i18n.selectRole} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {USER_ROLES.map(role => (
-                        <SelectItem key={role} value={role}>{role}</SelectItem>
+                        <SelectItem key={role} value={role}>{i18n[role.toLowerCase() as keyof typeof i18n] || role}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -140,12 +142,12 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancel
+                  {i18n.cancel}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? 'Save Changes' : 'Create Person'}
+                {isEditMode ? i18n.saveChanges : i18n.createPerson}
               </Button>
             </DialogFooter>
           </form>

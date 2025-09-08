@@ -6,11 +6,13 @@ import { AddPersonButton } from '@/components/add-person-button';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useEffect, useState } from 'react';
 import type { Person } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 
 export default function PeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
   const { hasPermission } = usePermissions();
+  const { i18n } = useI18n();
   
   useEffect(() => {
     getAllPeople().then(setPeople)
@@ -19,7 +21,7 @@ export default function PeoplePage() {
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">People</h1>
+        <h1 className="text-xl font-semibold">{i18n.people}</h1>
         {hasPermission('canManagePeople') && (
           <div className="flex items-center gap-2">
             <AddPersonButton />
