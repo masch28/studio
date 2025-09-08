@@ -29,6 +29,7 @@ export const de = {
   settings: 'Einstellungen',
   month: 'Monat',
   week: 'Woche',
+  days: 'Tage',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -68,6 +69,12 @@ export const de = {
   'heightgauge': 'Höhenmessgerät',
   'depthgauge': 'Tiefenmessgerät',
   'temperaturgauge': 'Temperaturmessgerät',
+
+  // Frequency
+  'monthly': 'Monatlich',
+  'quarterly': 'Vierteljährlich',
+  'semiannually': 'Halbjährlich',
+  'annually': 'Jährlich',
 
   // Inventory Page
   createReport: 'Bericht erstellen',
@@ -370,6 +377,7 @@ export const en: I18n = {
   settings: 'Settings',
   month: 'Month',
   week: 'Week',
+  days: 'days',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -409,6 +417,12 @@ export const en: I18n = {
   'heightgauge': 'Height Gauge',
   'depthgauge': 'Depth Gauge',
   'temperaturgauge': 'Temperature Gauge',
+
+  // Frequency
+  'monthly': 'Monthly',
+  'quarterly': 'Quarterly',
+  'semiannually': 'Semi-annually',
+  'annually': 'Annually',
 
   // Inventory Page
   createReport: 'Create Report',
@@ -684,5 +698,3 @@ export const translations = {
     en,
     de,
 };
-
-    

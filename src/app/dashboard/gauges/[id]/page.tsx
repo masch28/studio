@@ -56,6 +56,9 @@ export default function GaugeDetailPage() {
   const gaugeTypeKey = (gauge.type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
   const translatedType = i18n[gaugeTypeKey] || gauge.type;
 
+  const frequencyKey = gauge.calibrationFrequency.toLowerCase().replace('-', '') as keyof typeof i18n;
+  const translatedFrequency = i18n[frequencyKey] || gauge.calibrationFrequency;
+
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -152,15 +155,15 @@ export default function GaugeDetailPage() {
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.lastCalibration}</span>
-                <span>{format(new Date(gauge.lastCalibrationDate), 'PPP', { locale })}</span>
+                <span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span>
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.nextCalibration}</span>
-                <span>{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</span>
+                <span>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</span>
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
-                <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
+                <span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span>
                 </div>
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">{i18n.calibrationType}</span>
@@ -228,7 +231,7 @@ export default function GaugeDetailPage() {
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
                     <TableRow key={record.id}>
-                    <TableCell>{format(new Date(record.date), 'PPP', { locale })}</TableCell>
+                    <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
                     <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
