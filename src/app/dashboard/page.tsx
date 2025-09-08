@@ -12,7 +12,7 @@ interface DashboardPageProps {
     permissions: Permission[];
 }
 
-export default async function DashboardPage({ currentUserRole, permissions }: DashboardPageProps) {
+export default async function DashboardPage({ currentUserRole, permissions = [] }: DashboardPageProps) {
   const gauges = await getAllGauges();
   const hasPermission = (permission: Permission) => permissions.includes(permission);
 
