@@ -1,17 +1,40 @@
 
+'use client';
 
+import { useEffect, useState } from 'react';
 import { getAllGauges } from '@/lib/data';
-import { ReportPrintButton } from '@/components/report-print-button';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Printer, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import Link from 'next/link';
+import type { Gauge } from '@/lib/types';
 
-export default async function ReportPage() {
-  const gauges = await getAllGauges();
-  gauges.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+export default function ReportPage() {
+  const [gauges, setGauges] = useState<Gauge[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAllGauges().then((data) => {
+      data.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+      setGauges(data);
+      setLoading(false);
+    });
+  }, []);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-4 text-lg">Loading Report...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-6 print:p-0">
@@ -25,7 +48,10 @@ export default async function ReportPage() {
           </Button>
           <h1 className="text-2xl font-bold tracking-tight">Full Inventory Report</h1>
         </div>
-        <ReportPrintButton />
+        <Button onClick={handlePrint}>
+          <Printer className="mr-2 h-4 w-4" />
+          Print
+        </Button>
       </header>
       
       <div className="prose dark:prose-invert max-w-none">
