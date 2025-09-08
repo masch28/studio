@@ -135,7 +135,7 @@ export const de = {
   
   // Gauge Form
   addNewGauge: 'Neues Prüfmittel hinzufügen',
-  editGauge: 'bearbeiten',
+  editGauge: 'Bearbeiten',
   fillInDetails: 'Füllen Sie die Details für das neue Prüfmittel aus.',
   makeChangesToGauge: 'Nehmen Sie Änderungen an den Prüfmitteldetails unten vor.',
   general: 'Allgemein',
@@ -483,7 +483,7 @@ export const en: I18n = {
   
   // Gauge Form
   addNewGauge: 'Add New Gauge',
-  editGauge: 'bearbeiten',
+  editGauge: 'Edit Gauge',
   fillInDetails: 'Fill in the details for the new gauge.',
   makeChangesToGauge: 'Make changes to the gauge details below.',
   general: 'General',
