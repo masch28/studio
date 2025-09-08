@@ -11,17 +11,22 @@ import {
   isSameDay,
   isToday,
 } from 'date-fns';
+import { de } from 'date-fns/locale/de';
+import { enUS } from 'date-fns/locale/en-US';
 import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function WeeklyCalendarView({ gauges, currentDate }: { gauges: Gauge[], currentDate: Date }) {
+  const { language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
 
   const week = useMemo(() => {
     return eachDayOfInterval({
-      start: startOfWeek(currentDate, { weekStartsOn: 1 }),
-      end: endOfWeek(currentDate, { weekStartsOn: 1 }),
+      start: startOfWeek(currentDate, { locale }),
+      end: endOfWeek(currentDate, { locale }),
     });
-  }, [currentDate]);
+  }, [currentDate, locale]);
 
   const gaugesByDay = useMemo(() => {
     const grouped: { [key: string]: Gauge[] } = {};
@@ -49,8 +54,8 @@ export function WeeklyCalendarView({ gauges, currentDate }: { gauges: Gauge[], c
           {week.map(day => (
             <div key={day.toString()} className="flex flex-col border-r last:border-r-0">
                 <div className={cn("flex flex-col justify-between text-center p-2 h-14 border-b", isToday(day) && "bg-accent/50")}>
-                    <p className="font-semibold text-sm">{format(day, 'E')}</p>
-                    <p className={cn("text-xl", isToday(day) && "text-primary font-bold")}>{format(day, 'd')}</p>
+                    <p className="font-semibold text-sm">{format(day, 'E', { locale })}</p>
+                    <p className={cn("text-xl", isToday(day) && "text-primary font-bold")}>{format(day, 'd', { locale })}</p>
                 </div>
               <div className="relative grid grid-rows-[repeat(13,minmax(0,1fr))] flex-1">
                  {timeSlots.map(time => (

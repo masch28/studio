@@ -13,17 +13,24 @@ import {
   isSameDay,
   isSameMonth,
   isToday,
+  getDay
 } from 'date-fns';
+import { de } from 'date-fns/locale/de';
+import { enUS } from 'date-fns/locale/en-US';
 import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from './ui/scroll-area';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], currentDate: Date }) {
+  const { language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
+
   const daysInMonth = useMemo(() => {
-    const start = startOfWeek(startOfMonth(currentDate), { weekStartsOn: 1 });
-    const end = endOfWeek(endOfMonth(currentDate), { weekStartsOn: 1 });
+    const start = startOfWeek(startOfMonth(currentDate), { locale });
+    const end = endOfWeek(endOfMonth(currentDate), { locale });
     return eachDayOfInterval({ start, end });
-  }, [currentDate]);
+  }, [currentDate, locale]);
 
   const gaugesByDay = useMemo(() => {
     const grouped: { [key: string]: Gauge[] } = {};
@@ -34,7 +41,11 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
     return grouped;
   }, [daysInMonth, gauges]);
 
-  const weekHeaders = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weekHeaders = useMemo(() => {
+    const firstDayOfWeek = startOfWeek(new Date(), { locale });
+    return Array.from({ length: 7 }).map((_, i) => format(eachDayOfInterval({start: firstDayOfWeek, end: endOfWeek(firstDayOfWeek, { locale }) })[i], 'E', { locale }));
+  }, [locale]);
+
 
   return (
     <div className="flex h-full flex-col p-4 md:p-6">

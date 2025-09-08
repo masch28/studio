@@ -9,11 +9,15 @@ import { MonthlyCalendarView } from '@/components/monthly-calendar-view';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import { de } from 'date-fns/locale/de';
+import { enUS } from 'date-fns/locale/en-US';
 import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/hooks/use-i18n';
 
 
 export default function CalendarPage() {
+  const { i18n, language } = useI18n();
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -45,25 +49,27 @@ export default function CalendarPage() {
   const handleGoToToday = () => {
     setCurrentDate(new Date());
   };
+  
+  const locale = language === 'de' ? de : enUS;
 
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
-            <h1 className="text-xl font-semibold hidden md:block">Calibration Calendar</h1>
+            <h1 className="text-xl font-semibold hidden md:block">{i18n.calibrationCalendar}</h1>
             <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={handlePrev}>
                     <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <Button variant="outline" onClick={handleGoToToday}>
-                    Today
+                    {i18n.today}
                 </Button>
                 <Button variant="outline" size="icon" onClick={handleNext}>
                     <ChevronRight className="h-4 w-4" />
                 </Button>
             </div>
              <h2 className="text-lg font-semibold">
-                {format(currentDate, 'MMMM yyyy')}
+                {format(currentDate, 'MMMM yyyy', { locale })}
             </h2>
         </div>
         <div className='flex items-center gap-2 rounded-md bg-muted p-1'>
@@ -73,7 +79,7 @@ export default function CalendarPage() {
                 onClick={() => setView('month')}
                 className={cn("h-8 px-3", view === 'month' && 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90')}
                 >
-                Month
+                {i18n.month}
             </Button>
             <Button 
                 variant={view === 'week' ? 'default' : 'ghost'} 
@@ -81,7 +87,7 @@ export default function CalendarPage() {
                 onClick={() => setView('week')}
                 className={cn("h-8 px-3", view === 'week' && 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90')}
                 >
-                Week
+                {i18n.week}
             </Button>
         </div>
       </header>

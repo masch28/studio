@@ -27,6 +27,8 @@ export const de = {
   corporations: 'Firmen',
   people: 'Personen',
   settings: 'Einstellungen',
+  month: 'Monat',
+  week: 'Woche',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -224,10 +226,8 @@ export const de = {
   selectRole: 'Wählen Sie eine Rolle',
 
   // Calendar Page
-  calibrationCalendar: 'Kalibrierkalender',
-  month: 'Monat',
-  week: 'Woche',
-
+  calibrationCalendar: 'Kalender',
+  
   // Report Page
   fullInventoryReport: 'Vollständiger Inventarbericht',
   filterByLocation: 'Nach Standort filtern...',
@@ -363,6 +363,8 @@ export const en: I18n = {
   corporations: 'Corporations',
   people: 'People',
   settings: 'Settings',
+  month: 'Month',
+  week: 'Week',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -561,9 +563,7 @@ export const en: I18n = {
 
   // Calendar Page
   calibrationCalendar: 'Calibration Calendar',
-  month: 'Month',
-  week: 'Week',
-
+  
   // Report Page
   fullInventoryReport: 'Full Inventory Report',
   filterByLocation: 'Filter by Location...',
