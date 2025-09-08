@@ -55,7 +55,8 @@ export function PeopleTable({ people }: { people: Person[] }) {
       cell: ({ row }) => {
         const role = row.getValue('role') as UserRole;
         const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
-        return <Badge variant={variant as any}>{i18n[role]}</Badge>;
+        const translatedRole = i18n[role.toLowerCase() as keyof typeof i18n] || role;
+        return <Badge variant={variant as any}>{translatedRole}</Badge>;
       }
     },
   ], [i18n]);

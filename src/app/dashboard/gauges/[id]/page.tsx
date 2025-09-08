@@ -15,7 +15,7 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, UserRole, Permission, Gauge } from '@/lib/types';
+import { FREQUENCY_OPTIONS, UserRole, Permission, Gauge, GaugeType } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -54,6 +54,9 @@ export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetai
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
   const hasPermission = (permission: Permission) => permissions.includes(permission);
+  
+  const gaugeTypeKey = gauge.type.replace(/\s+/g, '') as keyof typeof i18n;
+  const translatedType = i18n[gaugeTypeKey] || gauge.type;
 
   return (
     <div className="flex h-full flex-col">
@@ -128,7 +131,7 @@ export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetai
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.type}</span>
-                <span>{i18n[gauge.type] || gauge.type}</span>
+                <span>{translatedType}</span>
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.location}</span>
@@ -163,7 +166,7 @@ export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetai
                 </div>
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">{i18n.calibrationType}</span>
-                    <span>{i18n[gauge.calibrationType]}</span>
+                    <span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span>
                 </div>
                 {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                     <div className="flex justify-between items-start">
@@ -229,7 +232,7 @@ export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetai
                     <TableRow key={record.id}>
                     <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                     <TableCell>{record.technician}</TableCell>
-                    <TableCell>{i18n[record.type]}</TableCell>
+                    <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
                     <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                     <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                     <TableCell className="text-center">
