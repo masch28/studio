@@ -4,9 +4,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData } from './data';
-import type { CorporationFormData, PersonFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions } from './data';
+import type { CorporationFormData, PersonFormData, UserRole, Permission } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES, PERMISSIONS } from './types';
 import { createLogEntry } from './logging';
 
 const gaugeFormSchema = z.object({
@@ -453,6 +453,27 @@ export async function resetAllDataAction() {
         return {
             success: false,
             message: 'Database Error: Failed to reset application data.',
+        };
+    }
+}
+
+export async function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
+    if (role !== 'User') {
+         return { success: false, message: 'Only User role permissions can be modified.' };
+    }
+    try {
+        await updateRolePermissions(role, permissions);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Permissions',
+            details: `Updated permissions for role: ${role}.`,
+        });
+        revalidatePath('/dashboard/settings');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to update permissions.',
         };
     }
 }

@@ -9,12 +9,20 @@ import { ArrowLeft, Mail, User, ShieldCheck } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
+import type { Permission } from '@/lib/types';
 
-export default async function PersonDetailPage({ params }: { params: { id: string } }) {
+interface PersonDetailPageProps {
+    params: { id: string };
+    permissions: Permission[];
+}
+
+export default async function PersonDetailPage({ params, permissions = [] }: PersonDetailPageProps) {
   const person = await getPersonById(params.id);
   if (!person) {
     notFound();
   }
+  const hasPermission = (permission: Permission) => permissions.includes(permission);
+
 
   return (
     <div className="flex h-full flex-col">
@@ -31,10 +39,12 @@ export default async function PersonDetailPage({ params }: { params: { id: strin
                 <p className="text-sm text-muted-foreground">Person Details</p>
             </div>
         </div>
-        <div className='flex items-center gap-2'>
-            <EditPersonButton person={person} />
-            <DeletePersonButton personId={person.id} redirectOnDelete />
-        </div>
+        {hasPermission('canManagePeople') && (
+            <div className='flex items-center gap-2'>
+                <EditPersonButton person={person} />
+                <DeletePersonButton personId={person.id} redirectOnDelete />
+            </div>
+        )}
       </header>
        <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
        <Card>

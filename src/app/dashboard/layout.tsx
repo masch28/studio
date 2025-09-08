@@ -1,3 +1,5 @@
+
+import * as React from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +17,8 @@ import {
 import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
-import type { UserRole } from '@/lib/types';
+import type { UserRole, Permission } from '@/lib/types';
+import { getRolePermissions } from '@/lib/data';
 
 function GaugeWiseIcon() {
   return (
@@ -59,9 +62,20 @@ function GaugeWiseIcon() {
   );
 }
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // TODO: Replace this with a real authentication check
   const currentUserRole: UserRole = 'Admin';
+  const allPermissions = await getRolePermissions();
+  const permissions = allPermissions[currentUserRole] ?? [];
+  const hasPermission = (permission: Permission) => permissions.includes(permission);
+
+  const childrenWithProps = React.Children.map(children, child => {
+    if (React.isValidElement(child)) {
+        // @ts-ignore
+        return React.cloneElement(child, { currentUserRole, permissions });
+    }
+    return child;
+  });
 
   return (
     <SidebarProvider>
@@ -102,32 +116,38 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             {currentUserRole === 'Admin' && (
+             {(hasPermission('canManageCorporations') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
                 <>
-                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                        <Link href="/dashboard/corporations">
-                        <Building />
-                        <span>Corporations</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                        <Link href="/dashboard/people">
-                        <Users />
-                        <span>People</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                        <Link href="/dashboard/settings">
-                        <Settings />
-                        <span>Settings</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
+                    {hasPermission('canManageCorporations') && (
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/corporations">
+                            <Building />
+                            <span>Corporations</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )}
+                    {hasPermission('canManagePeople') && (
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/people">
+                            <Users />
+                            <span>People</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )}
+                    {hasPermission('canAccessSettings') && (
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/settings">
+                            <Settings />
+                            <span>Settings</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )}
                 </>
              )}
           </SidebarMenu>
@@ -147,7 +167,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex h-14 items-center border-b bg-background px-4 md:hidden">
           <SidebarTrigger />
         </div>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1">{childrenWithProps}</main>
       </SidebarInset>
     </SidebarProvider>
   );

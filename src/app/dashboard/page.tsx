@@ -5,12 +5,17 @@ import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
 import { FileText } from 'lucide-react';
 import Link from 'next/link';
-import type { UserRole } from '@/lib/types';
+import type { UserRole, Permission } from '@/lib/types';
 
-export default async function DashboardPage() {
+interface DashboardPageProps {
+    currentUserRole: UserRole;
+    permissions: Permission[];
+}
+
+export default async function DashboardPage({ currentUserRole, permissions }: DashboardPageProps) {
   const gauges = await getAllGauges();
-  // TODO: Replace with real role from auth
-  const currentUserRole: UserRole = 'Admin';
+  const hasPermission = (permission: Permission) => permissions.includes(permission);
+
 
   return (
     <div className="flex h-full flex-col">
@@ -23,11 +28,11 @@ export default async function DashboardPage() {
               Create Report
             </Link>
           </Button>
-          {currentUserRole === 'Admin' && <AddGaugeButton />}
+          {hasPermission('canCreateEditGauges') && <AddGaugeButton />}
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
-        <GaugeTable gauges={gauges} />
+        <GaugeTable gauges={gauges} permissions={permissions} />
       </main>
     </div>
   );

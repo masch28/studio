@@ -29,7 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus } from '@/lib/types';
+import type { Gauge, GaugeStatus, Permission } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -132,7 +132,7 @@ const defaultColumnOrder = [
     'lastCalibrationDate',
 ]
 
-export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
+export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissions: Permission[] }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -166,6 +166,9 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       globalFilter,
       columnOrder,
     },
+    meta: {
+        permissions,
+    }
   });
 
   const handleRowClick = (id: string) => {

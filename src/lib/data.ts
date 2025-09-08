@@ -3,8 +3,8 @@
 'use server';
 
 import { add, differenceInDays, sub } from 'date-fns';
-import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole } from './types';
-import { FREQUENCY_OPTIONS } from './types';
+import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission } from './types';
+import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
 const today = new Date();
 
@@ -12,6 +12,7 @@ let people: Person[] = [];
 let corporations: Corporation[] = [];
 let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string })[] = [];
 let calibrationHistory: CalibrationRecord[] = [];
+let rolePermissions: RolePermissions = {};
 
 const seedData = () => {
     people = [
@@ -53,6 +54,12 @@ const seedData = () => {
             .filter(record => record.gaugeId === gauge.id)
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     });
+
+    rolePermissions = {
+      Admin: [...PERMISSIONS],
+      User: ['canAddCalibrationRecords'],
+      Contact: [],
+    };
 };
 
 // Initialize data on first load
@@ -381,4 +388,18 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
     const initialLength = people.length;
     people = people.filter(p => p.id !== id);
     return { success: people.length < initialLength };
+}
+
+// PERMISSIONS FUNCTIONS
+export async function getRolePermissions(): Promise<RolePermissions> {
+    return rolePermissions;
+}
+
+export async function updateRolePermissions(role: UserRole, permissions: Permission[]): Promise<{ success: boolean }> {
+    if (role === 'Admin' || role === 'Contact') {
+        // Do not allow changing Admin or Contact permissions from the UI
+        return { success: false };
+    }
+    rolePermissions[role] = permissions;
+    return { success: true };
 }

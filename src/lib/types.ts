@@ -22,6 +22,22 @@ export const GAUGE_FREQUENCIES = Object.keys(FREQUENCY_OPTIONS) as FrequencyOpti
 export const USER_ROLES = ['Admin', 'User', 'Contact'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const PERMISSIONS = [
+    'canCreateEditGauges',
+    'canDeleteGauges',
+    'canBlockGauges',
+    'canAddCalibrationRecords',
+    'canManagePeople',
+    'canManageCorporations',
+    'canAccessSettings',
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+export type RolePermissions = {
+  [key in UserRole]?: Permission[];
+};
+
+
 export type CalibrationRecord = {
   id: string;
   gaugeId: string;

@@ -14,24 +14,27 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, UserRole } from '@/lib/types';
+import { FREQUENCY_OPTIONS, UserRole, Permission } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 
-export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
+interface GaugeDetailPageProps {
+    params: { id: string };
+    currentUserRole: UserRole;
+    permissions: Permission[];
+}
+
+export default async function GaugeDetailPage({ params, permissions = [] }: GaugeDetailPageProps) {
   const gauge = await getGaugeById(params.id);
   if (!gauge) {
     notFound();
   }
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-
-  // TODO: Replace this with a real authentication check
-  const currentUserRole: UserRole = 'Admin';
-
+  const hasPermission = (permission: Permission) => permissions.includes(permission);
 
   return (
     <div className="flex h-full flex-col">
@@ -55,13 +58,9 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                     Print Label
                 </Link>
             </Button>
-            {currentUserRole === 'Admin' && (
-              <>
-                <BlockGaugeButton gauge={gauge} />
-                <EditGaugeButton gauge={gauge} />
-                <DeleteGaugeButton gaugeId={gauge.id} />
-              </>
-            )}
+            {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} />}
+            {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} />}
+            {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} />}
         </div>
       </header>
       
@@ -189,7 +188,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                     <CardTitle>Calibration History</CardTitle>
                     <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
                 </div>
-                <AddCalibrationRecordButton gauge={gauge} />
+                {hasPermission('canAddCalibrationRecords') && <AddCalibrationRecordButton gauge={gauge} />}
             </CardHeader>
             <CardContent>
             <Table>
@@ -240,7 +239,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                                     <span className="sr-only">Print Report</span>
                                 </Link>
                             </Button>
-                            {currentUserRole === 'Admin' && (
+                            {hasPermission('canAddCalibrationRecords') && (
                                 <>
                                     <EditCalibrationRecordButton gauge={gauge} record={record} />
                                     <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} />
