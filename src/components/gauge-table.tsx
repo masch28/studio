@@ -17,7 +17,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, GripVertical } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -160,6 +160,7 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     responsible: false,
     lastCalibrationDate: false,
   });
+  const [globalFilter, setGlobalFilter] = React.useState('');
   
   const [columnOrder, setColumnOrder] = React.useState<string[]>(
     columns.map(c => (c as any).accessorKey)
@@ -185,11 +186,13 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: setGlobalFilter,
     onColumnOrderChange: setColumnOrder,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
+      globalFilter,
       columnOrder,
     },
   });
@@ -216,6 +219,15 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search all columns..."
+            value={globalFilter ?? ''}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            className="pl-10"
+          />
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
