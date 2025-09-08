@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -15,7 +16,7 @@ export function EditGaugeButton({ gauge }: { gauge: Gauge }) {
     <>
       <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
         <Pencil className="mr-2 h-4 w-4" />
-        {i18n.edit}
+        {i18n.editGauge}
       </Button>
       <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>
