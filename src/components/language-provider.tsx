@@ -29,22 +29,21 @@ export function LanguageProvider({
   storageKey = 'gaugewise-language',
   ...props
 }: LanguageProviderProps) {
-  const [language, setLanguage] = useState<Language>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem(storageKey) as Language) || defaultLanguage;
-    }
-    return defaultLanguage;
-  });
+  const [language, setLanguage] = useState<Language>(defaultLanguage);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(storageKey, language);
+    const storedLanguage = localStorage.getItem(storageKey) as Language;
+    if (storedLanguage) {
+      setLanguage(storedLanguage);
     }
-  }, [language, storageKey]);
+  }, [storageKey]);
 
   const value = {
     language,
-    setLanguage,
+    setLanguage: (lang: Language) => {
+        localStorage.setItem(storageKey, lang);
+        setLanguage(lang);
+    },
   };
 
   return (
