@@ -1,30 +1,88 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { getAllGauges } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Printer, Loader2 } from 'lucide-react';
+import { ArrowLeft, Printer, Loader2, FileDown } from 'lucide-react';
 import { format } from 'date-fns';
 import Link from 'next/link';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, Person } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function ReportPage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [responsiblePeople, setResponsiblePeople] = useState<Person[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<string>('all');
+  const [selectedResponsible, setSelectedResponsible] = useState<string>('all');
 
   useEffect(() => {
     getAllGauges().then((data) => {
       data.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
       setGauges(data);
+
+      const uniqueLocations = [...new Set(data.map(g => g.location))].sort();
+      setLocations(uniqueLocations);
+
+      const uniquePeopleMap = new Map<string, Person>();
+      data.forEach(g => {
+        if (!uniquePeopleMap.has(g.responsible.id)) {
+          uniquePeopleMap.set(g.responsible.id, g.responsible);
+        }
+      });
+      const uniquePeople = Array.from(uniquePeopleMap.values()).sort((a,b) => a.name.localeCompare(b.name));
+      setResponsiblePeople(uniquePeople);
+      
       setLoading(false);
     });
   }, []);
 
+  const filteredGauges = useMemo(() => {
+    return gauges.filter(gauge => {
+        const locationMatch = selectedLocation === 'all' || gauge.location === selectedLocation;
+        const responsibleMatch = selectedResponsible === 'all' || gauge.responsible.id === selectedResponsible;
+        return locationMatch && responsibleMatch;
+    });
+  }, [gauges, selectedLocation, selectedResponsible]);
+
+
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+        "Name", "Item Number", "Serial Number", "Location", "Responsible", 
+        "Status", "Last Calibration", "Next Calibration", "Type", "Supplier"
+    ];
+    const rows = filteredGauges.map(gauge => [
+        `"${gauge.name.replace(/"/g, '""')}"`,
+        `"${gauge.itemNumber}"`,
+        `"${gauge.serialNumber}"`,
+        `"${gauge.location}"`,
+        `"${gauge.responsible.name}"`,
+        `"${gauge.status}"`,
+        `"${format(new Date(gauge.lastCalibrationDate), 'yyyy-MM-dd')}"`,
+        `"${format(new Date(gauge.nextCalibrationDate), 'yyyy-MM-dd')}"`,
+        `"${gauge.type}"`,
+        `"${gauge.supplier}"`
+    ].join(','));
+
+    const csvContent = "data:text/csv;charset=utf-8," 
+        + headers.join(',') + "\n" 
+        + rows.join('\n');
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "gauge_report.csv");
+    document.body.appendChild(link); 
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (loading) {
@@ -48,16 +106,46 @@ export default function ReportPage() {
           </Button>
           <h1 className="text-2xl font-bold tracking-tight">Full Inventory Report</h1>
         </div>
-        <Button onClick={handlePrint}>
-          <Printer className="mr-2 h-4 w-4" />
-          Print
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleExportCsv} disabled={filteredGauges.length === 0}>
+              <FileDown className="mr-2 h-4 w-4" />
+              Export CSV
+            </Button>
+            <Button onClick={handlePrint}>
+              <Printer className="mr-2 h-4 w-4" />
+              Print
+            </Button>
+        </div>
       </header>
+       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 print:hidden">
+            <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Filter by Location..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Locations</SelectItem>
+                    {locations.map(loc => (
+                        <SelectItem key={loc} value={loc}>{loc}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Select value={selectedResponsible} onValueChange={setSelectedResponsible}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Filter by Responsible..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Responsible</SelectItem>
+                    {responsiblePeople.map(person => (
+                        <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+      </div>
       
       <div className="prose dark:prose-invert max-w-none">
         <h2 className="text-xl font-semibold border-b pb-2 mb-4">Complete Gauge Inventory List</h2>
         <p className="text-muted-foreground">
-          The following is a complete list of all gauges in the system as of {format(new Date(), 'PPP')}. The list is sorted by Item Number.
+          Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP')}.
         </p>
 
         <Table>
@@ -72,13 +160,13 @@ export default function ReportPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {gauges.length > 0 ? (
-              gauges.map((gauge) => (
+            {filteredGauges.length > 0 ? (
+              filteredGauges.map((gauge) => (
                 <TableRow key={gauge.id}>
                   <TableCell>{gauge.name}</TableCell>
                   <TableCell>{gauge.itemNumber}</TableCell>
                   <TableCell>{gauge.location}</TableCell>
-                  <TableCell>{gauge.responsible}</TableCell>
+                  <TableCell>{gauge.responsible.name}</TableCell>
                   <TableCell>
                     <GaugeStatusBadge status={gauge.status} />
                   </TableCell>
@@ -88,7 +176,7 @@ export default function ReportPage() {
             ) : (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center h-24">
-                    There are no gauges in the inventory.
+                    No gauges match the current filters.
                     </TableCell>
                 </TableRow>
             )}
