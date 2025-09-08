@@ -10,6 +10,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type Column,
   type ColumnFiltersState,
   type SortingState,
   type VisibilityState,
@@ -33,87 +34,112 @@ import type { Gauge, GaugeStatus } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+
+function Filter({ column }: { column: Column<any, unknown> }) {
+    const columnFilterValue = column.getFilterValue();
+
+    return (
+        <div className="relative mt-2" onClick={(e) => e.stopPropagation()}>
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="text"
+                value={(columnFilterValue as string) ?? ''}
+                onChange={(e) => column.setFilterValue(e.target.value)}
+                placeholder={`Search...`}
+                className="w-full border shadow rounded pl-10"
+            />
+        </div>
+    );
+}
+
+
 const getColumns = (): ColumnDef<Gauge>[] => [
   {
     accessorKey: 'name',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Name
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Name
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    filterFn: 'includesString',
   },
   {
     accessorKey: 'serialNumber',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Serial Number
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Serial Number
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+     filterFn: 'includesString',
   },
   {
     accessorKey: 'itemNumber',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Item Number
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Item Number
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+     filterFn: 'includesString',
   },
   {
     accessorKey: 'supplier',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Supplier
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Supplier
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+     filterFn: 'includesString',
   },
   {
     accessorKey: 'responsible',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Responsible
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Responsible
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+     filterFn: 'includesString',
   },
   {
     accessorKey: 'location',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Location
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Location
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+     filterFn: 'includesString',
   },
   {
     accessorKey: 'type',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Type
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Type
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id))
+      return value.includes(row.getValue(id));
     },
   },
   {
     accessorKey: 'status',
     header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Status
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Status
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
     filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id))
+      return value.includes(row.getValue(id));
     },
   },
-   {
+  {
     accessorKey: 'lastCalibrationDate',
     header: ({ column }) => (
       <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
@@ -214,22 +240,11 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     e.preventDefault();
   };
 
+  const textBasedColumns = ["name", "serialNumber", "itemNumber", "supplier", "responsible", "location"];
+
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search by name, serial, or item number..."
-            value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
-            onChange={(event) => {
-                table.getColumn('name')?.setFilterValue(event.target.value)
-                table.getColumn('serialNumber')?.setFilterValue(event.target.value)
-                table.getColumn('itemNumber')?.setFilterValue(event.target.value)
-            }}
-            className="pl-10"
-          />
-        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
@@ -327,6 +342,9 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                     <GripVertical className="h-4 w-4 mr-2 hidden group-hover:inline-block" />
                      {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
                    </div>
+                   {header.column.getCanFilter() && textBasedColumns.includes(header.column.id) ? (
+                      <Filter column={header.column} />
+                    ) : null}
                   </TableHead>
                 ))}
               </TableRow>
@@ -374,3 +392,4 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     </div>
   );
 }
+
