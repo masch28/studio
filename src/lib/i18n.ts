@@ -126,7 +126,7 @@ export const de = {
   
   // Gauge Form
   addNewGauge: 'Neues Messgerät hinzufügen',
-  editGauge: 'Messgerät bearbeiten',
+  editGauge: 'bearbeiten',
   fillInDetails: 'Füllen Sie die Details für das neue Messgerät aus.',
   makeChangesToGauge: 'Nehmen Sie Änderungen an den Messgerätedetails unten vor.',
   general: 'Allgemein',
