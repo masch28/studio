@@ -10,7 +10,6 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  type Column,
   type ColumnFiltersState,
   type SortingState,
   type VisibilityState,
@@ -18,7 +17,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, GripVertical, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,26 +33,7 @@ import type { Gauge, GaugeStatus } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-
-function Filter({ column }: { column: Column<any, unknown> }) {
-    const columnFilterValue = column.getFilterValue();
-
-    return (
-        <div className="relative mt-2" onClick={(e) => e.stopPropagation()}>
-             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-                type="text"
-                value={(columnFilterValue as string) ?? ''}
-                onChange={(e) => column.setFilterValue(e.target.value)}
-                placeholder={`Search...`}
-                className="w-full border shadow rounded pl-10"
-            />
-        </div>
-    );
-}
-
-
-const getColumns = (): ColumnDef<Gauge>[] => [
+const columns: ColumnDef<Gauge>[] = [
   {
     accessorKey: 'name',
     header: ({ column }) => (
@@ -62,7 +42,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-    filterFn: 'includesString',
   },
   {
     accessorKey: 'serialNumber',
@@ -72,7 +51,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-     filterFn: 'includesString',
   },
   {
     accessorKey: 'itemNumber',
@@ -82,7 +60,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-     filterFn: 'includesString',
   },
   {
     accessorKey: 'supplier',
@@ -92,7 +69,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-     filterFn: 'includesString',
   },
   {
     accessorKey: 'responsible',
@@ -102,7 +78,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-     filterFn: 'includesString',
   },
   {
     accessorKey: 'location',
@@ -112,7 +87,6 @@ const getColumns = (): ColumnDef<Gauge>[] => [
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
-     filterFn: 'includesString',
   },
   {
     accessorKey: 'type',
@@ -186,8 +160,8 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     responsible: false,
     lastCalibrationDate: false,
   });
-
-  const columns = React.useMemo(() => getColumns(), []);
+  
+  const columns = React.useMemo(() => columns, []);
   const [columnOrder, setColumnOrder] = React.useState<string[]>(
     columns.map(c => c.id || c.accessorKey as string)
   );
@@ -239,8 +213,6 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
   const handleDragOver = (e: React.DragEvent<HTMLTableCellElement>) => {
     e.preventDefault();
   };
-
-  const textBasedColumns = ["name", "serialNumber", "itemNumber", "supplier", "responsible", "location"];
 
   return (
     <div className="w-full">
@@ -342,9 +314,6 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                     <GripVertical className="h-4 w-4 mr-2 hidden group-hover:inline-block" />
                      {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
                    </div>
-                   {header.column.getCanFilter() && textBasedColumns.includes(header.column.id) ? (
-                      <Filter column={header.column} />
-                    ) : null}
                   </TableHead>
                 ))}
               </TableRow>
@@ -392,4 +361,3 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     </div>
   );
 }
-
