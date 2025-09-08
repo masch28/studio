@@ -74,3 +74,6 @@ export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
+
+
+      

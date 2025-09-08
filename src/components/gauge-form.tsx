@@ -4,8 +4,8 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle } from 'lucide-react';
+import { format, add } from 'date-fns';
+import { CalendarIcon, Loader2, PlusCircle, Info } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -32,8 +32,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { Gauge, Corporation } from '@/lib/types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from '@/lib/types';
+import type { Gauge, Corporation, FrequencyOption } from '@/lib/types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
@@ -42,6 +42,7 @@ import { getAllCorporations } from '@/lib/data';
 import { CorporationForm } from './corporation-form';
 import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -121,6 +122,16 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   }, [gauge, open, form]);
 
   const calibrationType = form.watch('calibrationType');
+  const lastCalibrationDate = form.watch('lastCalibrationDate');
+  const calibrationFrequency = form.watch('calibrationFrequency');
+
+  const nextCalibrationDate = React.useMemo(() => {
+    if (lastCalibrationDate && calibrationFrequency) {
+      const frequencyInDays = FREQUENCY_OPTIONS[calibrationFrequency as FrequencyOption];
+      return add(lastCalibrationDate, { days: frequencyInDays });
+    }
+    return null;
+  }, [lastCalibrationDate, calibrationFrequency]);
   
   const handleCorporationFormOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -356,6 +367,15 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                 />
                         </div>
                         
+                        {nextCalibrationDate && (
+                            <Alert>
+                                <Info className="h-4 w-4" />
+                                <AlertDescription>
+                                    Based on your selections, the next calibration will be due on <span className="font-semibold">{format(nextCalibrationDate, 'PPP')}</span>.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        
                         <FormField
                             control={form.control}
                             name="calibrationType"
@@ -489,3 +509,5 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
 }
 
     
+
+      
