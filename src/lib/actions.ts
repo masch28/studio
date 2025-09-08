@@ -147,9 +147,9 @@ export async function markNotificationSentAction(id: string) {
     }
 }
 
-export async function setGaugeBlockedAction(id: string, isBlocked: boolean) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string) {
     try {
-        const result = await setGaugeBlockedStatus(id, isBlocked);
+        const result = await setGaugeBlockedStatus(id, isBlocked, reason);
         if (result.success) {
             revalidatePath(`/dashboard/gauges/${id}`);
             revalidatePath('/dashboard');

@@ -61,6 +61,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
           <AlertTitle>This Gauge is Blocked</AlertTitle>
           <AlertDescription>
             This gauge is currently out of service and cannot be used. Calibration records cannot be added.
+            {gauge.blockReason && <p className="mt-2 font-semibold">Reason: <span className="font-normal">{gauge.blockReason}</span></p>}
           </AlertDescription>
         </Alert>
       )}

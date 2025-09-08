@@ -24,16 +24,19 @@ import { useToast } from '@/hooks/use-toast';
 import { setGaugeBlockedAction } from '@/lib/actions';
 import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
 
 export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [blockReason, setBlockReason] = useState('');
   const { toast } = useToast();
   const { isBlocked } = gauge;
 
   const handleAction = async () => {
     setIsSubmitting(true);
-    const result = await setGaugeBlockedAction(gauge.id, !isBlocked);
+    const result = await setGaugeBlockedAction(gauge.id, !isBlocked, blockReason);
     if (result.success) {
       toast({
         title: `Gauge ${isBlocked ? 'Unblocked' : 'Blocked'}`,
@@ -48,6 +51,7 @@ export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
     }
     setIsSubmitting(false);
     setIsDialogOpen(false);
+    setBlockReason('');
   };
 
   return (
@@ -83,6 +87,17 @@ export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
                 }
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {!isBlocked && (
+            <div className="grid gap-2">
+                <Label htmlFor="block-reason">Reason for Blocking (Optional)</Label>
+                <Textarea
+                    id="block-reason"
+                    placeholder="e.g., Sent for maintenance, screen broken..."
+                    value={blockReason}
+                    onChange={(e) => setBlockReason(e.target.value)}
+                />
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleAction} disabled={isSubmitting} className={isBlocked ? '' : 'bg-destructive hover:bg-destructive/90'}>

@@ -20,7 +20,7 @@ let gauges: Gauge[] = [
     { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsible: 'Mary Williams', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/4/600/400`, calibrationType: 'External', calibratingCorporation: 'ACME Torque Labs', approvedMeasurements: '' },
     { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm' },
     { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsible: 'David Brown', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporation: 'Precision Metrology', approvedMeasurements: '' },
-    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI' },
+    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsible: 'Jane Smith', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI' },
     { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsible: 'John Doe', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm' },
 ].map(g => ({
     ...g,
@@ -160,10 +160,15 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
     return { success: false };
 }
 
-export async function setGaugeBlockedStatus(id: string, isBlocked: boolean): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
+export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
     const gauge = gauges.find(g => g.id === id);
     if (gauge) {
         gauge.isBlocked = isBlocked;
+        if (isBlocked) {
+            gauge.blockReason = reason;
+        } else {
+            gauge.blockReason = undefined;
+        }
          const lastCalDate = new Date(gauge.lastCalibrationDate);
         const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
         const { status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);

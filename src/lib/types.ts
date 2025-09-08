@@ -59,6 +59,7 @@ export type Gauge = {
   nextCalibrationDate: string; // ISO string
   status: GaugeStatus;
   isBlocked: boolean;
+  blockReason?: string;
   calibrationHistory: CalibrationRecord[];
   notificationsSent: number;
   imageUrl?: string;
@@ -68,7 +69,7 @@ export type Gauge = {
   approvedMeasurements?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked'>;
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
