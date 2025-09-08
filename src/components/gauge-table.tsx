@@ -113,6 +113,19 @@ const reorderColumn = (
   return newColumnOrder;
 };
 
+const defaultColumnOrder = [
+    'itemNumber',
+    'name',
+    'serialNumber',
+    'supplier',
+    'responsible',
+    'location',
+    'type',
+    'status',
+    'lastCalibrationDate',
+    'nextCalibrationDate'
+]
+
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
@@ -121,12 +134,11 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     supplier: false,
     responsible: false,
     lastCalibrationDate: false,
+    serialNumber: false,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
   
-  const [columnOrder, setColumnOrder] = React.useState<string[]>(
-    columns.map(c => (c as any).accessorKey)
-  );
+  const [columnOrder, setColumnOrder] = React.useState<string[]>(defaultColumnOrder);
 
   React.useEffect(() => {
     if (initialStatusFilter) {
@@ -338,3 +350,4 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     
 
     
+
