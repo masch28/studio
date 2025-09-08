@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -19,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Person } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
 
 
 const columns: ColumnDef<Person>[] = [
@@ -34,6 +36,19 @@ const columns: ColumnDef<Person>[] = [
   {
     accessorKey: 'email',
     header: 'Email Address',
+  },
+   {
+    accessorKey: 'role',
+    header: ({ column }) => (
+      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        Role
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const role = row.getValue('role') as string;
+      return <Badge variant={role === 'Admin' ? 'default' : 'secondary'}>{role}</Badge>;
+    }
   },
 ];
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -24,13 +25,16 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Person } from '@/lib/types';
+import { USER_ROLES } from '@/lib/types';
 import { createPersonAction, updatePersonAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
 const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Invalid email address.'),
+  role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
 });
 
 type PersonFormValues = z.infer<typeof personFormSchema>;
@@ -50,6 +54,7 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
     defaultValues: {
       name: person?.name ?? '',
       email: person?.email ?? '',
+      role: person?.role ?? 'User',
     },
   });
 
@@ -106,6 +111,28 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
                   <FormControl>
                     <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Role</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {USER_ROLES.map(role => (
+                        <SelectItem key={role} value={role}>{role}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

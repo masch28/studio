@@ -19,6 +19,9 @@ export type FrequencyOption = keyof typeof FREQUENCY_OPTIONS;
 
 export const GAUGE_FREQUENCIES = Object.keys(FREQUENCY_OPTIONS) as FrequencyOption[];
 
+export const USER_ROLES = ['Admin', 'User'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 export type CalibrationRecord = {
   id: string;
   gaugeId: string;
@@ -49,6 +52,7 @@ export type Person = {
   id: string;
   name: string;
   email: string;
+  role: UserRole;
 }
 
 export type Gauge = {

@@ -1,12 +1,14 @@
 
+
 import { getPersonById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, User } from 'lucide-react';
+import { ArrowLeft, Mail, User, ShieldCheck } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
+import { Badge } from '@/components/ui/badge';
 
 export default async function PersonDetailPage({ params }: { params: { id: string } }) {
   const person = await getPersonById(params.id);
@@ -38,7 +40,7 @@ export default async function PersonDetailPage({ params }: { params: { id: strin
        <Card>
           <CardHeader>
             <CardTitle>Contact Information</CardTitle>
-            <CardDescription>Contact details for {person.name}.</CardDescription>
+            <CardDescription>Contact details and role for {person.name}.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
@@ -55,6 +57,13 @@ export default async function PersonDetailPage({ params }: { params: { id: strin
                     <a href={`mailto:${person.email}`} className="font-medium text-primary hover:underline">
                         {person.email}
                     </a>
+                </div>
+            </div>
+             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <ShieldCheck className="h-5 w-5 text-muted-foreground" />
+                <div>
+                    <p className="text-sm text-muted-foreground">Role</p>
+                    <Badge variant={person.role === 'Admin' ? 'default' : 'secondary'}>{person.role}</Badge>
                 </div>
             </div>
           </CardContent>

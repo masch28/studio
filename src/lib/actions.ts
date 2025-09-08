@@ -1,11 +1,12 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData } from './data';
 import type { CorporationFormData, PersonFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -77,6 +78,7 @@ const corporationFormSchema = z.object({
 const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('A valid email is required.'),
+  role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
 });
 
 
@@ -324,6 +326,7 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
     try {
         await updatePerson(id, formData);
         revalidatePath('/dashboard/people');
+        revalidatePath(`/dashboard/people/${id}`);
         revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a person's name changed
         return { success: true };
     } catch (error) {

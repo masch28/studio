@@ -1,18 +1,19 @@
 
+
 'use server';
 
 import { add, differenceInDays, sub } from 'date-fns';
-import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData } from './types';
+import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole } from './types';
 import { FREQUENCY_OPTIONS } from './types';
 
 const today = new Date();
 
 let people: Person[] = [
-    { id: 'person-1', name: 'John Doe', email: 'john.doe@example.com' },
-    { id: 'person-2', name: 'Jane Smith', email: 'jane.smith@example.com' },
-    { id: 'person-3', name: 'Peter Jones', email: 'peter.jones@example.com' },
-    { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com' },
-    { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com' },
+    { id: 'person-1', name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
+    { id: 'person-2', name: 'Jane Smith', email: 'jane.smith@example.com', role: 'User' },
+    { id: 'person-3', name: 'Peter Jones', email: 'peter.jones@example.com', role: 'User' },
+    { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com', role: 'User' },
+    { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com', role: 'User' },
 ];
 
 let corporations: Corporation[] = [
@@ -357,7 +358,7 @@ export async function updatePerson(id: string, personData: PersonFormData): Prom
     const personIndex = people.findIndex(p => p.id === id);
     if (personIndex === -1) return undefined;
     
-    const updatedPerson = { ...personData, id };
+    const updatedPerson = { ...people[personIndex], ...personData };
     people[personIndex] = updatedPerson;
     return updatedPerson;
 }
