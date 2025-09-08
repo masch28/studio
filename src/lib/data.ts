@@ -312,3 +312,10 @@ export async function deleteCorporation(id: string): Promise<{ success: boolean 
 
     return { success: true };
 }
+
+// USER/RESPONSIBLE FUNCTIONS
+export async function getResponsiblePeople(): Promise<string[]> {
+    const allGauges = await getAllGauges();
+    const uniqueNames = [...new Set(allGauges.map(g => g.responsible))];
+    return uniqueNames.sort((a,b) => a.localeCompare(b));
+}

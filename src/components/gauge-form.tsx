@@ -38,7 +38,7 @@ import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
-import { getAllCorporations } from '@/lib/data';
+import { getAllCorporations, getResponsiblePeople } from '@/lib/data';
 import { CorporationForm } from './corporation-form';
 import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -82,18 +82,23 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
   const isEditMode = !!gauge;
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [responsiblePeople, setResponsiblePeople] = useState<string[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
 
-  const fetchCorporations = useCallback(async () => {
-    const corpData = await getAllCorporations();
+  const fetchInitialData = useCallback(async () => {
+    const [corpData, responsibleData] = await Promise.all([
+      getAllCorporations(),
+      getResponsiblePeople()
+    ]);
     setCorporations(corpData);
+    setResponsiblePeople(responsibleData);
   }, []);
 
   useEffect(() => {
     if (open) {
-      fetchCorporations();
+      fetchInitialData();
     }
-  }, [open, fetchCorporations]);
+  }, [open, fetchInitialData]);
 
   const form = useForm<GaugeFormValues>({
     resolver: zodResolver(gaugeFormSchema),
@@ -136,7 +141,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const handleCorporationFormOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
       // Refetch corporations when the dialog is closed
-      fetchCorporations();
+      fetchInitialData();
     }
     setIsCorpFormOpen(isOpen);
   };
@@ -297,9 +302,18 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Responsible Person</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g., John Doe" {...field} />
-                                </FormControl>
+                                 <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a person" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {responsiblePeople.map(person => (
+                                        <SelectItem key={person} value={person}>{person}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
