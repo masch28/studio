@@ -5,15 +5,17 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { CorporationForm } from './corporation-form';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function AddCorporationButton() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { i18n } = useI18n();
 
   return (
     <>
       <Button onClick={() => setIsDialogOpen(true)}>
         <PlusCircle />
-        Add Corporation
+        {i18n.addCorporation}
       </Button>
       <CorporationForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>

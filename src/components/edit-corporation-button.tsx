@@ -6,14 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Pencil } from 'lucide-react';
 import { CorporationForm } from './corporation-form';
 import type { Corporation } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function EditCorporationButton({ corporation }: { corporation: Corporation }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { i18n } = useI18n();
 
   return (
     <>
       <Button variant="outline" size="icon" onClick={() => setIsDialogOpen(true)}>
         <Pencil className="h-4 w-4" />
+        <span className="sr-only">{i18n.edit}</span>
       </Button>
       <CorporationForm corporation={corporation} open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>

@@ -28,6 +28,7 @@ import {
 import type { Corporation } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
@@ -50,6 +51,7 @@ interface CorporationFormProps {
 
 export function CorporationForm({ corporation, open, onOpenChange }: CorporationFormProps) {
   const { toast } = useToast();
+  const { i18n } = useI18n();
   const isEditMode = !!corporation;
 
   const form = useForm<CorporationFormValues>({
@@ -72,16 +74,16 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
 
     if (result.success) {
       toast({
-        title: isEditMode ? 'Corporation Updated' : 'Corporation Created',
-        description: 'The corporation data has been saved.',
+        title: isEditMode ? i18n.corporationUpdated : i18n.corporationCreated,
+        description: i18n.corporationSaved,
       });
       onOpenChange(false);
       form.reset();
     } else {
        toast({
         variant: 'destructive',
-        title: 'Something went wrong',
-        description: result.message || 'There was a problem with your request.',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
       });
     }
   };
@@ -90,9 +92,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Corporation' : 'Add New Corporation'}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editCorporationTitle : i18n.addNewCorporationTitle}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Make changes to the corporation details below.' : 'Fill in the details for the new corporation.'}
+            {isEditMode ? i18n.makeChangesToCorporation : i18n.fillInCorporationDetails}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -102,9 +104,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Corporation Name</FormLabel>
+                  <FormLabel>{i18n.corporationName}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Precision Metrology" {...field} />
+                    <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -116,9 +118,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                 name="contactPerson"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contact Person</FormLabel>
+                    <FormLabel>{i18n.contactPerson}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Dr. Evelyn Reed" {...field} />
+                      <Input placeholder={i18n.contactPersonPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -129,9 +131,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone</FormLabel>
+                    <FormLabel>{i18n.phoneNumber}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 555-0101" {...field} />
+                      <Input placeholder={i18n.phonePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -143,9 +145,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{i18n.emailAddress}</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="e.g., contact@example.com" {...field} />
+                    <Input type="email" placeholder={i18n.emailPlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -156,9 +158,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                 name="address"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Street Address</FormLabel>
+                    <FormLabel>{i18n.streetAddress}</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., 123 Measurement Ave" {...field} />
+                        <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -170,9 +172,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                     name="city"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>City</FormLabel>
+                        <FormLabel>{i18n.city}</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., Metropolis" {...field} />
+                            <Input placeholder={i18n.cityPlaceholder} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -183,9 +185,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                     name="state"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>State / Province</FormLabel>
+                        <FormLabel>{i18n.state}</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., CA" {...field} />
+                            <Input placeholder={i18n.statePlaceholder} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -196,9 +198,9 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
                     name="zip"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>ZIP / Postal Code</FormLabel>
+                        <FormLabel>{i18n.zip}</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., 90210" {...field} />
+                            <Input placeholder={i18n.zipPlaceholder} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -210,12 +212,12 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancel
+                  {i18n.cancel}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? 'Save Changes' : 'Create Corporation'}
+                {isEditMode ? i18n.saveChanges : i18n.create}
               </Button>
             </DialogFooter>
           </form>

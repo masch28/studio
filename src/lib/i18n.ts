@@ -2,7 +2,7 @@
 export const de = {
   // General
   add: 'Hinzufügen',
-  edit: 'Bearbeiten',
+  edit: 'bearbeiten',
   delete: 'Löschen',
   cancel: 'Abbrechen',
   save: 'Speichern',
@@ -180,7 +180,7 @@ export const de = {
   // Corporation Page
   addCorporation: 'Firma hinzufügen',
   contactPerson: 'Ansprechpartner',
-  contactInfo: 'Kontaktinformation',
+  contactInfo: 'Kontaktinformationen',
   address: 'Adresse',
 
   // Corporation Detail Page
@@ -464,7 +464,7 @@ export const en: I18n = {
   
   // Gauge Form
   addNewGauge: 'Add New Gauge',
-  editGauge: 'Edit Gauge',
+  editGauge: 'bearbeiten',
   fillInDetails: 'Fill in the details for the new gauge.',
   makeChangesToGauge: 'Make changes to the gauge details below.',
   general: 'General',

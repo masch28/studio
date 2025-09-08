@@ -6,11 +6,13 @@ import { AddCorporationButton } from '@/components/add-corporation-button';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useState, useEffect } from 'react';
 import type { Corporation } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 
 export default function CorporationsPage() {
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const { hasPermission } = usePermissions();
+  const { i18n } = useI18n();
 
   useEffect(() => {
     getAllCorporations().then(setCorporations);
@@ -19,7 +21,7 @@ export default function CorporationsPage() {
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">Corporations</h1>
+        <h1 className="text-xl font-semibold">{i18n.corporations}</h1>
         {hasPermission('canManageCorporations') && (
             <div className="flex items-center gap-2">
                 <AddCorporationButton />

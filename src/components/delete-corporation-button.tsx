@@ -17,18 +17,20 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteCorporationAction } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function DeleteCorporationButton({ corporationId, redirectOnDelete = false }: { corporationId: string, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const { i18n } = useI18n();
 
   const handleDelete = async () => {
     const result = await deleteCorporationAction(corporationId);
     if (result.success) {
       toast({
-        title: 'Corporation Deleted',
-        description: 'The corporation has been successfully removed.',
+        title: i18n.corporationDeleted,
+        description: i18n.corporationDeletedMessage,
       });
        if (redirectOnDelete) {
         router.push('/dashboard/corporations');
@@ -36,8 +38,8 @@ export function DeleteCorporationButton({ corporationId, redirectOnDelete = fals
     } else {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: result.message || 'Failed to delete corporation.',
+        title: i18n.error,
+        description: result.message || i18n.deleteCorporationError,
       });
     }
     setIsDialogOpen(false);
@@ -47,18 +49,19 @@ export function DeleteCorporationButton({ corporationId, redirectOnDelete = fals
     <>
       <Button variant="destructive" size="icon" onClick={() => setIsDialogOpen(true)}>
         <Trash2 className="h-4 w-4" />
+        <span className="sr-only">{i18n.delete}</span>
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the corporation. Any gauges assigned to this corporation for external calibration will be reset to 'Internal'.
+              {i18n.deleteCorporationDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+            <AlertDialogCancel>{i18n.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>{i18n.continue}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -12,12 +12,14 @@ import { DeleteCorporationButton } from '@/components/delete-corporation-button'
 import type { Corporation } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useI18n } from '@/hooks/use-i18n';
 
 
 export default function CorporationDetailPage() {
   const params = useParams<{ id: string }>();
   const [corporation, setCorporation] = useState<Corporation | null>(null);
   const { hasPermission } = usePermissions();
+  const { i18n } = useI18n();
 
   useEffect(() => {
     async function fetchCorporation() {
@@ -47,7 +49,7 @@ export default function CorporationDetailPage() {
             </Button>
             <div>
                 <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
-                <p className="text-sm text-muted-foreground">Corporation Details</p>
+                <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
         </div>
         {hasPermission('canManageCorporations') && (
@@ -60,21 +62,21 @@ export default function CorporationDetailPage() {
        <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
        <Card>
           <CardHeader>
-            <CardTitle>Contact Information</CardTitle>
-            <CardDescription>Primary contact and location details for {corporation.name}.</CardDescription>
+            <CardTitle>{i18n.contactInfo}</CardTitle>
+            <CardDescription>{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <User className="h-5 w-5 text-muted-foreground" />
                 <div>
-                    <p className="text-sm text-muted-foreground">Contact Person</p>
+                    <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
                     <p className="font-medium">{corporation.contactPerson}</p>
                 </div>
             </div>
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Mail className="h-5 w-5 text-muted-foreground" />
                 <div>
-                    <p className="text-sm text-muted-foreground">Email Address</p>
+                    <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
                     <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
                         {corporation.email}
                     </a>
@@ -83,14 +85,14 @@ export default function CorporationDetailPage() {
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Phone className="h-5 w-5 text-muted-foreground" />
                 <div>
-                    <p className="text-sm text-muted-foreground">Phone Number</p>
+                    <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
                     <p className="font-medium">{corporation.phone}</p>
                 </div>
             </div>
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Home className="h-5 w-5 text-muted-foreground" />
                 <div>
-                    <p className="text-sm text-muted-foreground">Address</p>
+                    <p className="text-sm text-muted-foreground">{i18n.address}</p>
                     <p className="font-medium">{corporation.address}</p>
                     <p className="font-medium">{corporation.city}, {corporation.state} {corporation.zip}</p>
                 </div>
