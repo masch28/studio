@@ -15,6 +15,7 @@ import {
 import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
+import type { UserRole } from '@/lib/types';
 
 function GaugeWiseIcon() {
   return (
@@ -59,6 +60,9 @@ function GaugeWiseIcon() {
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // TODO: Replace this with a real authentication check
+  const currentUserRole: UserRole = 'User';
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -98,30 +102,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/dashboard/corporations">
-                  <Building />
-                  <span>Corporations</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/dashboard/people">
-                  <Users />
-                  <span>People</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/dashboard/settings">
-                  <Settings />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+             {currentUserRole === 'Admin' && (
+                <>
+                    <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                        <Link href="/dashboard/corporations">
+                        <Building />
+                        <span>Corporations</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                        <Link href="/dashboard/people">
+                        <Users />
+                        <span>People</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                        <Link href="/dashboard/settings">
+                        <Settings />
+                        <span>Settings</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </>
+             )}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="flex items-center justify-between p-2">

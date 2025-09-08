@@ -14,7 +14,7 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS } from '@/lib/types';
+import { FREQUENCY_OPTIONS, UserRole } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -28,6 +28,10 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
   }
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
+
+  // TODO: Replace this with a real authentication check
+  const currentUserRole: UserRole = 'User';
+
 
   return (
     <div className="flex h-full flex-col">
@@ -51,9 +55,13 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                     Print Label
                 </Link>
             </Button>
-            <BlockGaugeButton gauge={gauge} />
-            <EditGaugeButton gauge={gauge} />
-            <DeleteGaugeButton gaugeId={gauge.id} />
+            {currentUserRole === 'Admin' && (
+              <>
+                <BlockGaugeButton gauge={gauge} />
+                <EditGaugeButton gauge={gauge} />
+                <DeleteGaugeButton gaugeId={gauge.id} />
+              </>
+            )}
         </div>
       </header>
       
@@ -232,8 +240,12 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                                     <span className="sr-only">Print Report</span>
                                 </Link>
                             </Button>
-                            <EditCalibrationRecordButton gauge={gauge} record={record} />
-                            <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} />
+                            {currentUserRole === 'Admin' && (
+                                <>
+                                    <EditCalibrationRecordButton gauge={gauge} record={record} />
+                                    <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} />
+                                </>
+                            )}
                         </div>
                     </TableCell>
                     </TableRow>

@@ -8,6 +8,8 @@ import Link from 'next/link';
 
 export default async function DashboardPage() {
   const gauges = await getAllGauges();
+  // TODO: Replace with real role from auth
+  const currentUserRole = 'User';
 
   return (
     <div className="flex h-full flex-col">
@@ -20,7 +22,7 @@ export default async function DashboardPage() {
               Print Report
             </Link>
           </Button>
-          <AddGaugeButton />
+          {currentUserRole === 'Admin' && <AddGaugeButton />}
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
