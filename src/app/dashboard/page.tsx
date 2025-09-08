@@ -5,11 +5,12 @@ import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import Link from 'next/link';
+import type { UserRole } from '@/lib/types';
 
 export default async function DashboardPage() {
   const gauges = await getAllGauges();
   // TODO: Replace with real role from auth
-  const currentUserRole = 'Admin';
+  const currentUserRole: UserRole = 'Admin';
 
   return (
     <div className="flex h-full flex-col">
