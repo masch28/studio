@@ -1,5 +1,6 @@
 
 
+'use client';
 import { getGaugeById } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -14,12 +15,14 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, UserRole, Permission } from '@/lib/types';
+import { FREQUENCY_OPTIONS, UserRole, Permission, Gauge } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
+import { useI18n } from '@/hooks/use-i18n';
+import { useEffect, useState } from 'react';
 
 interface GaugeDetailPageProps {
     params: { id: string };
@@ -27,10 +30,26 @@ interface GaugeDetailPageProps {
     permissions: Permission[];
 }
 
-export default async function GaugeDetailPage({ params, permissions = [] }: GaugeDetailPageProps) {
-  const gauge = await getGaugeById(params.id);
-  if (!gauge) {
-    notFound();
+export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetailPageProps) {
+  const { i18n } = useI18n();
+  const [gauge, setGauge] = useState<Gauge | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+      async function fetchGauge() {
+          const gaugeData = await getGaugeById(params.id);
+          if (!gaugeData) {
+            notFound();
+          }
+          setGauge(gaugeData);
+          setLoading(false);
+      }
+      fetchGauge();
+  },[params.id]);
+
+
+  if (loading || !gauge) {
+    return <div>Loading...</div>; // Or a proper loader
   }
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
@@ -43,19 +62,19 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
             <Button variant="outline" size="icon" asChild>
             <Link href="/dashboard">
                 <ArrowLeft className="h-4 w-4" />
-                <span className="sr-only">Back</span>
+                <span className="sr-only">{i18n.back}</span>
             </Link>
             </Button>
             <div>
                 <h1 className="text-xl font-semibold tracking-tight">{gauge.name}</h1>
-                <p className="text-sm text-muted-foreground">Serial: {gauge.serialNumber}</p>
+                <p className="text-sm text-muted-foreground">{i18n.serialNumber}: {gauge.serialNumber}</p>
             </div>
         </div>
         <div className='flex items-center gap-2'>
             <Button variant="outline" asChild>
                 <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
                     <QrCode className="mr-2 h-4 w-4" />
-                    Print Label
+                    {i18n.printLabel}
                 </Link>
             </Button>
             {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} />}
@@ -68,10 +87,10 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
         {gauge.isBlocked && (
             <Alert variant="destructive">
             <Ban className="h-4 w-4" />
-            <AlertTitle>This Gauge is Blocked</AlertTitle>
+            <AlertTitle>{i18n.thisGaugeIsBlocked}</AlertTitle>
             <AlertDescription>
-                This gauge is currently out of service and cannot be used. Calibration records cannot be added.
-                {gauge.blockReason && <p className="mt-2 font-semibold">Reason: <span className="font-normal">{gauge.blockReason}</span></p>}
+                {i18n.blockedGaugeDescription}
+                {gauge.blockReason && <p className="mt-2 font-semibold">{i18n.reason}: <span className="font-normal">{gauge.blockReason}</span></p>}
             </AlertDescription>
             </Alert>
         )}
@@ -79,7 +98,7 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card className="lg:col-span-1 md:col-span-2">
                 <CardHeader>
-                    <CardTitle>Gauge Image</CardTitle>
+                    <CardTitle>{i18n.gaugeImage}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="aspect-video relative">
@@ -95,66 +114,66 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
             </Card>
             <Card>
             <CardHeader>
-                <CardTitle>Details</CardTitle>
-                <CardDescription>General information about the gauge.</CardDescription>
+                <CardTitle>{i18n.details}</CardTitle>
+                <CardDescription>{i18n.generalInformation}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Item Number</span>
+                <span className="text-muted-foreground">{i18n.itemNumber}</span>
                 <span>{gauge.itemNumber}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Supplier</span>
+                <span className="text-muted-foreground">{i18n.supplier}</span>
                 <span>{gauge.supplier}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Type</span>
-                <span>{gauge.type}</span>
+                <span className="text-muted-foreground">{i18n.type}</span>
+                <span>{i18n[gauge.type] || gauge.type}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Location</span>
+                <span className="text-muted-foreground">{i18n.location}</span>
                 <span>{gauge.location}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Responsible</span>
+                <span className="text-muted-foreground">{i18n.responsible}</span>
                 <span>{gauge.responsible.name}</span>
                 </div>
             </CardContent>
             </Card>
             <Card className="flex flex-col">
             <CardHeader>
-                <CardTitle>Calibration Status</CardTitle>
+                <CardTitle>{i18n.calibrationStatus}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm flex-grow">
                 <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Status</span>
+                <span className="text-muted-foreground">{i18n.status}</span>
                 <GaugeStatusBadge status={gauge.status} />
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Last Calibration</span>
+                <span className="text-muted-foreground">{i18n.lastCalibration}</span>
                 <span>{format(new Date(gauge.lastCalibrationDate), 'PPP')}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Next Calibration</span>
+                <span className="text-muted-foreground">{i18n.nextCalibration}</span>
                 <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">Frequency</span>
+                <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
                 <span>{gauge.calibrationFrequency} ({frequencyInDays} days)</span>
                 </div>
                 <div className="flex justify-between">
-                    <span className="text-muted-foreground">Calibration Type</span>
-                    <span>{gauge.calibrationType}</span>
+                    <span className="text-muted-foreground">{i18n.calibrationType}</span>
+                    <span>{i18n[gauge.calibrationType]}</span>
                 </div>
                 {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                     <div className="flex justify-between items-start">
-                        <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> Corporation</span>
+                        <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.corporation}</span>
                         <span className="text-right">{gauge.calibratingCorporation.name}</span>
                     </div>
                 )}
                 {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
                 <div className="flex justify-between items-center border-t pt-4 mt-2">
-                    <span className="text-muted-foreground">Notifications Sent</span>
+                    <span className="text-muted-foreground">{i18n.notificationsSent}</span>
                     <span className='flex items-center gap-2'>
                     {gauge.notificationsSent > 0 ? (
                         <>
@@ -164,7 +183,7 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
                     ) : (
                         <>
                         <BellOff className="h-5 w-5 text-destructive" />
-                        <span>None</span>
+                        <span>{i18n.none}</span>
                         </>
                     )}
                     </span>
@@ -185,8 +204,8 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
         <Card>
             <CardHeader className='flex-row items-center justify-between'>
                 <div>
-                    <CardTitle>Calibration History</CardTitle>
-                    <CardDescription>A complete log of all calibration events for this gauge.</CardDescription>
+                    <CardTitle>{i18n.calibrationHistory}</CardTitle>
+                    <CardDescription>{i18n.calibrationHistoryDescription}</CardDescription>
                 </div>
                 {hasPermission('canAddCalibrationRecords') && <AddCalibrationRecordButton gauge={gauge} />}
             </CardHeader>
@@ -194,15 +213,15 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
             <Table>
                 <TableHeader>
                 <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Technician</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead className="text-right">As Found</TableHead>
-                    <TableHead className="text-right">As Left</TableHead>
-                    <TableHead className="text-center">OOT</TableHead>
-                    <TableHead>Notes</TableHead>
-                    <TableHead>Certificate</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{i18n.date}</TableHead>
+                    <TableHead>{i18n.technician}</TableHead>
+                    <TableHead>{i18n.type}</TableHead>
+                    <TableHead className="text-right">{i18n.asFound}</TableHead>
+                    <TableHead className="text-right">{i18n.asLeft}</TableHead>
+                    <TableHead className="text-center">{i18n.oot}</TableHead>
+                    <TableHead>{i18n.notes}</TableHead>
+                    <TableHead>{i18n.certificate}</TableHead>
+                    <TableHead className="text-right">{i18n.actions}</TableHead>
                 </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -210,7 +229,7 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
                     <TableRow key={record.id}>
                     <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
                     <TableCell>{record.technician}</TableCell>
-                    <TableCell>{record.type}</TableCell>
+                    <TableCell>{i18n[record.type]}</TableCell>
                     <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
                     <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
                     <TableCell className="text-center">
@@ -226,17 +245,17 @@ export default async function GaugeDetailPage({ params, permissions = [] }: Gaug
                         <Button variant="outline" size="sm" asChild>
                             <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
                             <Paperclip className="mr-2 h-3 w-3" />
-                            View PDF
+                            {i18n.viewPDF}
                             </a>
                         </Button>
-                        ) : 'None'}
+                        ) : i18n.none}
                     </TableCell>
                     <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
                             <Button variant="outline" size="icon" asChild>
                                 <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
                                     <Printer className="h-4 w-4" />
-                                    <span className="sr-only">Print Report</span>
+                                    <span className="sr-only">{i18n.printReport}</span>
                                 </Link>
                             </Button>
                             {hasPermission('canAddCalibrationRecords') && (

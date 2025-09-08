@@ -18,46 +18,48 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Person } from '@/lib/types';
+import type { Person, UserRole } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
+import { useI18n } from '@/hooks/use-i18n';
 
-
-const columns: ColumnDef<Person>[] = [
-  {
-    accessorKey: 'name',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Name
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: 'email',
-    header: 'Email Address',
-  },
-   {
-    accessorKey: 'role',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Role
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const role = row.getValue('role') as string;
-      const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
-      return <Badge variant={variant as any}>{role}</Badge>;
-    }
-  },
-];
 
 export function PeopleTable({ people }: { people: Person[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
+  const { i18n } = useI18n();
   
+  const columns: ColumnDef<Person>[] = React.useMemo(() => [
+    {
+      accessorKey: 'name',
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          {i18n.name}
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+    },
+    {
+      accessorKey: 'email',
+      header: i18n.email,
+    },
+    {
+      accessorKey: 'role',
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          {i18n.role}
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const role = row.getValue('role') as UserRole;
+        const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
+        return <Badge variant={variant as any}>{i18n[role]}</Badge>;
+      }
+    },
+  ], [i18n]);
+
   const table = useReactTable({
     data: people,
     columns,
@@ -134,10 +136,10 @@ export function PeopleTable({ people }: { people: Person[] }) {
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          {i18n.previous}
         </Button>
         <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          Next
+          {i18n.next}
         </Button>
       </div>
     </div>
