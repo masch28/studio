@@ -3,7 +3,7 @@ import { getAllGauges } from '@/lib/data';
 import { GaugeTable } from '@/components/gauge-table';
 import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
 
@@ -19,8 +19,8 @@ export default async function DashboardPage() {
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
             <Link href="/dashboard/report">
-              <Printer className="mr-2 h-4 w-4" />
-              Print Report
+              <FileText className="mr-2 h-4 w-4" />
+              Create Report
             </Link>
           </Button>
           {currentUserRole === 'Admin' && <AddGaugeButton />}
