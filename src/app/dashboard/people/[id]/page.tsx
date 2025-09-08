@@ -16,12 +16,12 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useState, useEffect } from 'react';
 
 interface PersonDetailPageProps {
-    params: { id: string };
     permissions?: Permission[];
 }
 
-export default function PersonDetailPage({ params, permissions = [] }: PersonDetailPageProps) {
+export default function PersonDetailPage({ permissions = [] }: PersonDetailPageProps) {
     const { i18n } = useI18n();
+    const params = useParams<{ id: string }>();
     const [person, setPerson] = useState<Person | null>(null);
 
     useEffect(() => {

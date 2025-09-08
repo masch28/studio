@@ -1,27 +1,43 @@
 
+
+'use client';
 import { getCorporationById } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, Mail, Phone, User, Home } from 'lucide-react';
 import { EditCorporationButton } from '@/components/edit-corporation-button';
 import { DeleteCorporationButton } from '@/components/delete-corporation-button';
-import type { Permission } from '@/lib/types';
+import type { Permission, Corporation } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
 interface CorporationDetailPageProps {
-    params: { id: string };
     permissions: Permission[];
 }
 
 
-export default async function CorporationDetailPage({ params, permissions = [] }: CorporationDetailPageProps) {
-  const corporation = await getCorporationById(params.id);
-  if (!corporation) {
-    notFound();
-  }
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
+export default function CorporationDetailPage({ permissions = [] }: CorporationDetailPageProps) {
+  const params = useParams<{ id: string }>();
+  const [corporation, setCorporation] = useState<Corporation | null>(null);
 
+  useEffect(() => {
+    async function fetchCorporation() {
+        const corpData = await getCorporationById(params.id);
+        if(!corpData) {
+            notFound();
+        }
+        setCorporation(corpData);
+    }
+    fetchCorporation();
+  }, [params.id]);
+
+
+  if (!corporation) {
+    return <div>Loading...</div>;
+  }
+  
+  const hasPermission = (permission: Permission) => permissions.includes(permission);
 
   return (
     <div className="flex h-full flex-col">

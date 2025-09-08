@@ -2,7 +2,7 @@
 
 'use client';
 import { getGaugeById } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -25,13 +25,12 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState } from 'react';
 
 interface GaugeDetailPageProps {
-    params: { id: string };
-    currentUserRole: UserRole;
-    permissions: Permission[];
+    permissions?: Permission[];
 }
 
-export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetailPageProps) {
+export default function GaugeDetailPage({ permissions = [] }: GaugeDetailPageProps) {
   const { i18n } = useI18n();
+  const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,7 +54,7 @@ export default function GaugeDetailPage({ params, permissions = [] }: GaugeDetai
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
   const hasPermission = (permission: Permission) => permissions.includes(permission);
   
-  const gaugeTypeKey = gauge.type.replace(/\s+/g, '') as keyof typeof i18n;
+  const gaugeTypeKey = (gauge.type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
   const translatedType = i18n[gaugeTypeKey] || gauge.type;
 
   return (
