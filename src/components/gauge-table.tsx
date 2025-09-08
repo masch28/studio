@@ -12,6 +12,7 @@ import {
   useReactTable,
   type ColumnFiltersState,
   type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
@@ -78,6 +79,15 @@ const getColumns = (): ColumnDef<Gauge>[] => [
       ),
   },
   {
+    accessorKey: 'location',
+    header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          Location
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+  },
+  {
     accessorKey: 'type',
     header: ({ column }) => (
         <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
@@ -130,6 +140,12 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
+    // Hide some columns by default
+    supplier: false,
+    responsible: false,
+    lastCalibrationDate: false,
+  });
 
   React.useEffect(() => {
     if (initialStatusFilter) {
@@ -152,9 +168,11 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
+    onColumnVisibilityChange: setColumnVisibility,
     state: {
       sorting,
       columnFilters,
+      columnVisibility,
     },
   });
 
@@ -168,9 +186,13 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by name or serial..."
+            placeholder="Search by name, serial, or item number..."
             value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
-            onChange={(event) => table.getColumn('name')?.setFilterValue(event.target.value)}
+            onChange={(event) => {
+                table.getColumn('name')?.setFilterValue(event.target.value)
+                table.getColumn('serialNumber')?.setFilterValue(event.target.value)
+                table.getColumn('itemNumber')?.setFilterValue(event.target.value)
+            }}
             className="pl-10"
           />
         </div>
@@ -222,6 +244,32 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
                 {status}
               </DropdownMenuCheckboxItem>
             ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+         <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              Columns <ChevronDown className="ml-2 h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {table
+              .getAllColumns()
+              .filter((column) => column.getCanHide())
+              .map((column) => {
+                return (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    className="capitalize"
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
+                  >
+                    {column.id.replace(/([A-Z])/g, ' $1')}
+                  </DropdownMenuCheckboxItem>
+                )
+              })}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
