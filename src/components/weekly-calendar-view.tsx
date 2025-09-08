@@ -38,7 +38,7 @@ export function WeeklyCalendarView({ gauges, currentDate }: { gauges: Gauge[], c
     <div className="flex h-full flex-col p-4 md:p-6">
       <div className="flex-1 grid grid-cols-[auto_1fr] overflow-auto border rounded-lg">
         <div className="row-span-1 grid grid-rows-[auto_repeat(13,minmax(0,1fr))] border-r">
-          <div className="h-12"></div>
+          <div className="h-14"></div>
            {timeSlots.map(time => (
             <div key={time} className="flex items-center justify-center p-2 text-xs text-muted-foreground border-t">
               {time}
@@ -48,7 +48,7 @@ export function WeeklyCalendarView({ gauges, currentDate }: { gauges: Gauge[], c
         <div className="grid grid-cols-7">
           {week.map(day => (
             <div key={day.toString()} className="flex flex-col border-r last:border-r-0">
-                <div className={cn("text-center p-2 h-12 border-b", isToday(day) && "bg-accent/50")}>
+                <div className={cn("flex flex-col justify-between text-center p-2 h-14 border-b", isToday(day) && "bg-accent/50")}>
                     <p className="font-semibold text-sm">{format(day, 'E')}</p>
                     <p className={cn("text-xl", isToday(day) && "text-primary font-bold")}>{format(day, 'd')}</p>
                 </div>
