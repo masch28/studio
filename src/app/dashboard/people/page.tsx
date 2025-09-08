@@ -1,15 +1,20 @@
+
+'use client';
 import { getAllPeople } from '@/lib/data';
 import { PeopleTable } from '@/components/people-table';
 import { AddPersonButton } from '@/components/add-person-button';
-import type { Permission } from '@/lib/types';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useEffect, useState } from 'react';
+import type { Person } from '@/lib/types';
 
-interface PeoplePageProps {
-    permissions: Permission[];
-}
 
-export default async function PeoplePage({ permissions = [] }: PeoplePageProps) {
-  const people = await getAllPeople();
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
+export default function PeoplePage() {
+  const [people, setPeople] = useState<Person[]>([]);
+  const { hasPermission } = usePermissions();
+  
+  useEffect(() => {
+    getAllPeople().then(setPeople)
+  }, []);
 
   return (
     <div className="flex h-full flex-col">

@@ -9,17 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ArrowLeft, Mail, Phone, User, Home } from 'lucide-react';
 import { EditCorporationButton } from '@/components/edit-corporation-button';
 import { DeleteCorporationButton } from '@/components/delete-corporation-button';
-import type { Permission, Corporation } from '@/lib/types';
+import type { Corporation } from '@/lib/types';
 import { useEffect, useState } from 'react';
-
-interface CorporationDetailPageProps {
-    permissions: Permission[];
-}
+import { usePermissions } from '@/hooks/use-permissions';
 
 
-export default function CorporationDetailPage({ permissions = [] }: CorporationDetailPageProps) {
+export default function CorporationDetailPage() {
   const params = useParams<{ id: string }>();
   const [corporation, setCorporation] = useState<Corporation | null>(null);
+  const { hasPermission } = usePermissions();
 
   useEffect(() => {
     async function fetchCorporation() {
@@ -37,8 +35,6 @@ export default function CorporationDetailPage({ permissions = [] }: CorporationD
     return <div>Loading...</div>;
   }
   
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
-
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">

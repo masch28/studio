@@ -1,17 +1,20 @@
 
+'use client';
 import { getAllCorporations } from '@/lib/data';
 import { CorporationTable } from '@/components/corporation-table';
 import { AddCorporationButton } from '@/components/add-corporation-button';
-import type { Permission } from '@/lib/types';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useState, useEffect } from 'react';
+import type { Corporation } from '@/lib/types';
 
-interface CorporationsPageProps {
-    permissions: Permission[];
-}
 
-export default async function CorporationsPage({ permissions = [] }: CorporationsPageProps) {
-  const corporations = await getAllCorporations();
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
+export default function CorporationsPage() {
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const { hasPermission } = usePermissions();
 
+  useEffect(() => {
+    getAllCorporations().then(setCorporations);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">

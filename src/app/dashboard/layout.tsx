@@ -19,10 +19,10 @@ import {
 import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
-import type { UserRole, Permission } from '@/lib/types';
-import { getRolePermissions } from '@/lib/data';
 import { LanguageToggle } from '@/components/language-toggle';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { PermissionsProvider } from '@/components/permissions-provider';
 
 function GaugeWiseIcon() {
   return (
@@ -68,28 +68,7 @@ function GaugeWiseIcon() {
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
-     // TODO: Replace this with a real authentication check
-    const currentUserRole: UserRole = 'Admin';
-    const [permissions, setPermissions] = React.useState<Permission[]>([]);
-
-    React.useEffect(() => {
-        const fetchPermissions = async () => {
-            const allPermissions = await getRolePermissions();
-            setPermissions(allPermissions[currentUserRole] ?? []);
-        };
-        fetchPermissions();
-    }, [currentUserRole]);
-
-
-    const hasPermission = (permission: Permission) => permissions.includes(permission);
-
-    const childrenWithProps = React.Children.map(children, child => {
-        if (React.isValidElement(child)) {
-            // @ts-ignore
-            return React.cloneElement(child, { currentUserRole, permissions });
-        }
-        return child;
-    });
+    const { hasPermission } = usePermissions();
     
     return (
         <SidebarProvider>
@@ -184,12 +163,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <div className="flex h-14 items-center border-b bg-background px-4 md:hidden">
                 <SidebarTrigger />
                 </div>
-                <main className="flex-1">{childrenWithProps}</main>
+                <main className="flex-1">{children}</main>
             </SidebarInset>
         </SidebarProvider>
     )
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-    return <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    return (
+        <PermissionsProvider>
+            <DashboardLayoutContent>{children}</DashboardLayoutContent>
+        </PermissionsProvider>
+    )
 }

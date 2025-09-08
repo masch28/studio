@@ -15,7 +15,7 @@ import { format } from 'date-fns';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, UserRole, Permission, Gauge, GaugeType } from '@/lib/types';
+import { FREQUENCY_OPTIONS, Gauge } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -23,16 +23,14 @@ import { EditCalibrationRecordButton } from '@/components/edit-calibration-recor
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState } from 'react';
+import { usePermissions } from '@/hooks/use-permissions';
 
-interface GaugeDetailPageProps {
-    permissions?: Permission[];
-}
-
-export default function GaugeDetailPage({ permissions = [] }: GaugeDetailPageProps) {
+export default function GaugeDetailPage() {
   const { i18n } = useI18n();
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
 
   useEffect(() => {
       async function fetchGauge() {
@@ -52,7 +50,6 @@ export default function GaugeDetailPage({ permissions = [] }: GaugeDetailPagePro
   }
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
   
   const gaugeTypeKey = (gauge.type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
   const translatedType = i18n[gaugeTypeKey] || gauge.type;

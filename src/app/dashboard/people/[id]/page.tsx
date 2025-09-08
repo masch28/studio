@@ -11,18 +11,16 @@ import { ArrowLeft, Mail, User, ShieldCheck } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
-import type { Permission, Person, UserRole } from '@/lib/types';
+import type { Person, UserRole } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useState, useEffect } from 'react';
+import { usePermissions } from '@/hooks/use-permissions';
 
-interface PersonDetailPageProps {
-    permissions?: Permission[];
-}
-
-export default function PersonDetailPage({ permissions = [] }: PersonDetailPageProps) {
+export default function PersonDetailPage() {
     const { i18n } = useI18n();
     const params = useParams<{ id: string }>();
     const [person, setPerson] = useState<Person | null>(null);
+    const { hasPermission } = usePermissions();
 
     useEffect(() => {
         async function fetchPerson() {
@@ -40,7 +38,6 @@ export default function PersonDetailPage({ permissions = [] }: PersonDetailPageP
     return <div>Loading...</div>;
   }
 
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
   const role = person.role as UserRole;
   const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
   const translatedRole = i18n[role.toLowerCase() as keyof typeof i18n] || role;

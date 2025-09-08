@@ -7,18 +7,15 @@ import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
 import { FileText, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import type { UserRole, Permission, Gauge } from '@/lib/types';
+import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
 
-interface DashboardPageProps {
-    currentUserRole: UserRole;
-    permissions?: Permission[];
-}
-
-export default function DashboardPage({ currentUserRole, permissions = [] }: DashboardPageProps) {
+export default function DashboardPage() {
   const { i18n } = useI18n();
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
 
   useEffect(() => {
     getAllGauges().then(data => {
@@ -27,7 +24,6 @@ export default function DashboardPage({ currentUserRole, permissions = [] }: Das
     });
   }, []);
 
-  const hasPermission = (permission: Permission) => permissions.includes(permission);
 
   return (
     <div className="flex h-full flex-col">
@@ -49,7 +45,7 @@ export default function DashboardPage({ currentUserRole, permissions = [] }: Das
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <GaugeTable gauges={gauges} permissions={permissions} />
+            <GaugeTable gauges={gauges} />
         )}
       </main>
     </div>

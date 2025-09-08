@@ -29,7 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, Permission, GaugeType } from '@/lib/types';
+import type { Gauge, GaugeStatus, GaugeType } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
@@ -74,7 +74,7 @@ const defaultColumnOrder = [
     'lastCalibrationDate',
 ]
 
-export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissions: Permission[] }) {
+export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
   const { i18n } = useI18n();
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
@@ -126,7 +126,8 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
       header: ({ column }) => <SortableHeader column={column}>{i18n.type}</SortableHeader>,
       cell: ({ row }) => {
           const type = row.getValue('type') as GaugeType;
-          return i18n[type] || type;
+          const typeKey = (type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+          return i18n[typeKey] || type;
       },
       filterFn: (row, id, value) => {
         return value.includes(row.getValue(id));
@@ -171,9 +172,6 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
       globalFilter,
       columnOrder,
     },
-    meta: {
-        permissions,
-    }
   });
 
   const handleRowClick = (id: string) => {
@@ -227,7 +225,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
                   table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {i18n[type] || type}
+                {i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>
