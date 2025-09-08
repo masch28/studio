@@ -9,7 +9,7 @@ import Link from 'next/link';
 export default async function DashboardPage() {
   const gauges = await getAllGauges();
   // TODO: Replace with real role from auth
-  const currentUserRole = 'User';
+  const currentUserRole = 'Admin';
 
   return (
     <div className="flex h-full flex-col">

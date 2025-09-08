@@ -61,7 +61,7 @@ function GaugeWiseIcon() {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   // TODO: Replace this with a real authentication check
-  const currentUserRole: UserRole = 'User';
+  const currentUserRole: UserRole = 'Admin';
 
   return (
     <SidebarProvider>

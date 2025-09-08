@@ -30,7 +30,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
 
   // TODO: Replace this with a real authentication check
-  const currentUserRole: UserRole = 'User';
+  const currentUserRole: UserRole = 'Admin';
 
 
   return (
