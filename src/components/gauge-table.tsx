@@ -161,9 +161,8 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     lastCalibrationDate: false,
   });
   
-  const columns = React.useMemo(() => columns, []);
   const [columnOrder, setColumnOrder] = React.useState<string[]>(
-    columns.map(c => c.id || c.accessorKey as string)
+    columns.map(c => (c as any).accessorKey)
   );
 
   React.useEffect(() => {
@@ -361,3 +360,5 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     </div>
   );
 }
+
+    
