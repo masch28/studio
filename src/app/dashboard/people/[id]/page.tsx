@@ -63,7 +63,7 @@ export default async function PersonDetailPage({ params }: { params: { id: strin
                 <ShieldCheck className="h-5 w-5 text-muted-foreground" />
                 <div>
                     <p className="text-sm text-muted-foreground">Role</p>
-                    <Badge variant={person.role === 'Admin' ? 'default' : 'secondary'}>{person.role}</Badge>
+                    <Badge variant={person.role === 'Admin' ? 'default' : person.role === 'User' ? 'secondary' : 'outline'}>{person.role}</Badge>
                 </div>
             </div>
           </CardContent>

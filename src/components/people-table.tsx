@@ -47,7 +47,8 @@ const columns: ColumnDef<Person>[] = [
     ),
     cell: ({ row }) => {
       const role = row.getValue('role') as string;
-      return <Badge variant={role === 'Admin' ? 'default' : 'secondary'}>{role}</Badge>;
+      const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
+      return <Badge variant={variant as any}>{role}</Badge>;
     }
   },
 ];

@@ -54,7 +54,7 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
     defaultValues: {
       name: person?.name ?? '',
       email: person?.email ?? '',
-      role: person?.role ?? 'User',
+      role: person?.role ?? 'Contact',
     },
   });
 
@@ -84,7 +84,7 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit Person' : 'Add New Person'}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Make changes to the person\'s details below.' : 'Fill in the details for the new person.'}
+            {isEditMode ? "Make changes to the person's details below." : "Fill in the details for the new person or contact."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -121,7 +121,7 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a role" />
