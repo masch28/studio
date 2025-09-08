@@ -26,6 +26,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { resetAllDataAction, updateRolePermissionsAction } from '@/lib/actions';
 import { getRolePermissions } from '@/lib/data';
+import { useI18n } from '@/hooks/use-i18n';
 
 interface PermissionRowProps {
   label: string;
@@ -54,20 +55,21 @@ function ApplicationSettings() {
     const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const { toast } = useToast();
+    const { i18n } = useI18n();
 
     const handleReset = async () => {
         setIsResetting(true);
         const result = await resetAllDataAction();
         if (result.success) {
             toast({
-                title: 'Application Reset',
-                description: 'All data has been successfully reset to its initial state.',
+                title: i18n.applicationReset,
+                description: i18n.applicationResetDescription,
             });
         } else {
              toast({
                 variant: 'destructive',
-                title: 'Error',
-                description: result.message || 'Failed to reset application data.',
+                title: i18n.error,
+                description: result.message || i18n.resetError,
             });
         }
         setIsResetting(false);
@@ -78,34 +80,34 @@ function ApplicationSettings() {
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle>Application Settings</CardTitle>
-                    <CardDescription>Manage general application preferences.</CardDescription>
+                    <CardTitle>{i18n.applicationSettings}</CardTitle>
+                    <CardDescription>{i18n.manageGeneralPreferences}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="flex items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">
-                            <Label className="text-base font-semibold">Data Management</Label>
+                            <Label className="text-base font-semibold">{i18n.dataManagement}</Label>
                             <p className="text-sm text-muted-foreground">
-                               This will permanently delete all current data and reset the application to its initial state.
+                               {i18n.resetDataDescription}
                             </p>
                         </div>
-                        <Button variant="destructive" onClick={() => setIsResetDialogOpen(true)}>Reset Application Data</Button>
+                        <Button variant="destructive" onClick={() => setIsResetDialogOpen(true)}>{i18n.resetApplicationData}</Button>
                     </div>
                 </CardContent>
             </Card>
             <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
                  <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>{i18n.resetDialogTitle}</AlertDialogTitle>
                         <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.
+                        {i18n.resetDialogDescription}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel disabled={isResetting}>{i18n.cancel}</AlertDialogCancel>
                         <AlertDialogAction onClick={handleReset} disabled={isResetting} className="bg-destructive hover:bg-destructive/90">
                            {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                           Yes, Reset Data
+                           {i18n.yesResetData}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -114,21 +116,22 @@ function ApplicationSettings() {
     )
 }
 
-const PERMISSION_METADATA: { [key in Permission]: { label: string; description: string } } = {
-    canCreateEditGauges: { label: 'Create & Edit Gauges', description: 'Can create new gauges and edit existing ones.' },
-    canDeleteGauges: { label: 'Delete Gauges', description: 'Can delete gauges and all their associated data.' },
-    canBlockGauges: { label: 'Block & Unblock Gauges', description: 'Can take gauges out of service and return them.' },
-    canAddCalibrationRecords: { label: 'Add Calibration Records', description: 'Can add new calibration records for existing gauges.' },
-    canManagePeople: { label: 'Manage People', description: 'Can add, edit, and remove people and contacts.' },
-    canManageCorporations: { label: 'Manage Corporations', description: 'Can add, edit, and remove external calibration corporations.' },
-    canAccessSettings: { label: 'Access Settings', description: 'Can view and modify application settings and user access.' },
-};
-
 function UserAccessSettings() {
+    const { i18n } = useI18n();
     const [permissions, setPermissions] = useState<RolePermissions>({});
     const [isLoading, setIsLoading] = useState(true);
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
+
+    const PERMISSION_METADATA: { [key in Permission]: { label: string; description: string } } = {
+        canCreateEditGauges: { label: i18n.canCreateEditGauges, description: i18n.canCreateEditGaugesDescription },
+        canDeleteGauges: { label: i18n.canDeleteGauges, description: i18n.canDeleteGaugesDescription },
+        canBlockGauges: { label: i18n.canBlockGauges, description: i18n.canBlockGaugesDescription },
+        canAddCalibrationRecords: { label: i18n.canAddCalibrationRecords, description: i18n.canAddCalibrationRecordsDescription },
+        canManagePeople: { label: i18n.canManagePeople, description: i18n.canManagePeopleDescription },
+        canManageCorporations: { label: i18n.canManageCorporations, description: i18n.canManageCorporationsDescription },
+        canAccessSettings: { label: i18n.canAccessSettings, description: i18n.canAccessSettingsDescription },
+    };
 
     useEffect(() => {
         getRolePermissions().then(data => {
@@ -154,14 +157,14 @@ function UserAccessSettings() {
             const result = await updateRolePermissionsAction('User', newUserPermissions);
              if (result.success) {
                 toast({
-                    title: 'Permissions Updated',
-                    description: `Successfully updated permissions for the User role.`,
+                    title: i18n.permissionsUpdated,
+                    description: i18n.permissionsUpdatedMessage,
                 });
             } else {
                 toast({
                     variant: 'destructive',
-                    title: 'Error',
-                    description: result.message || 'Failed to update permissions.',
+                    title: i18n.error,
+                    description: result.message || i18n.updatePermissionError,
                 });
                 // Revert optimistic update on failure
                 getRolePermissions().then(setPermissions);
@@ -180,23 +183,23 @@ function UserAccessSettings() {
     return (
         <Card>
         <CardHeader>
-            <CardTitle>User Access Control</CardTitle>
-            <CardDescription>Define what different roles can see and do within the application.</CardDescription>
+            <CardTitle>{i18n.userAccessControl}</CardTitle>
+            <CardDescription>{i18n.defineRoles}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
             <div className='space-y-4'>
                 <div className='flex items-center gap-2'>
                     <ShieldCheck className='h-5 w-5 text-primary' />
-                    <h3 className='text-lg font-semibold'>Admin</h3>
+                    <h3 className='text-lg font-semibold'>{i18n.admin}</h3>
                 </div>
                 <div className='pl-7 space-y-4'>
-                    <PermissionRow label="Full Access" description="Admins have unrestricted access to all features." checked={true} disabled />
+                    <PermissionRow label={i18n.fullAccess} description={i18n.fullAccessDescription} checked={true} disabled />
                 </div>
             </div>
             <div className='space-y-4'>
                 <div className='flex items-center gap-2'>
                     <ShieldCheck className='h-5 w-5 text-muted-foreground' />
-                    <h3 className='text-lg font-semibold'>User</h3>
+                    <h3 className='text-lg font-semibold'>{i18n.user}</h3>
                 </div>
                     <div className='pl-7 space-y-4'>
                         {Object.entries(PERMISSION_METADATA).map(([key, { label, description }]) => (
@@ -218,6 +221,7 @@ function UserAccessSettings() {
 }
 
 export default function SettingsPage() {
+    const { i18n } = useI18n();
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
     useEffect(() => {
@@ -227,64 +231,64 @@ export default function SettingsPage() {
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-                <h1 className="text-xl font-semibold">Settings</h1>
+                <h1 className="text-xl font-semibold">{i18n.settings}</h1>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">
                     <TabsList className="grid w-full grid-cols-5 max-w-2xl">
-                        <TabsTrigger value="profile">Profile</TabsTrigger>
-                        <TabsTrigger value="notifications">Notifications</TabsTrigger>
-                        <TabsTrigger value="user-access">User Access</TabsTrigger>
-                        <TabsTrigger value="activity-log">Activity Log</TabsTrigger>
-                        <TabsTrigger value="application">Application</TabsTrigger>
+                        <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
+                        <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
+                        <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
+                        <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
+                        <TabsTrigger value="application">{i18n.application}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Profile Settings</CardTitle>
-                                <CardDescription>Update your personal information.</CardDescription>
+                                <CardTitle>{i18n.profileSettings}</CardTitle>
+                                <CardDescription>{i18n.updateYourInfo}</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="name">Name</Label>
+                                    <Label htmlFor="name">{i18n.name}</Label>
                                     <Input id="name" defaultValue="John Doe" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="email">Email</Label>
+                                    <Label htmlFor="email">{i18n.email}</Label>
                                     <Input id="email" type="email" defaultValue="john.doe@example.com" />
                                 </div>
                             </CardContent>
                             <CardFooter>
-                                <Button>Save Changes</Button>
+                                <Button>{i18n.saveChanges}</Button>
                             </CardFooter>
                         </Card>
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Notification Settings</CardTitle>
-                                <CardDescription>Configure how you receive alerts.</CardDescription>
+                                <CardTitle>{i18n.notificationSettings}</CardTitle>
+                                <CardDescription>{i18n.configureAlerts}</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="due-soon-days">"Due Soon" Threshold (Days)</Label>
+                                    <Label htmlFor="due-soon-days">{i18n.dueSoonThreshold}</Label>
                                     <Input id="due-soon-days" type="number" defaultValue="30" />
                                     <p className="text-sm text-muted-foreground">
-                                        Gauges will be marked as "Due Soon" this many days before their calibration date.
+                                        {i18n.dueSoonThresholdDescription}
                                     </p>
                                 </div>
                                  <div className="flex items-center justify-between rounded-lg border p-4">
                                     <div className="space-y-0.5">
-                                        <Label htmlFor="email-reminders" className="text-base">Email Reminders</Label>
+                                        <Label htmlFor="email-reminders" className="text-base">{i18n.emailReminders}</Label>
                                         <p className="text-sm text-muted-foreground">
-                                            Receive email notifications for gauges that are due soon or overdue.
+                                            {i18n.emailRemindersDescription}
                                         </p>
                                     </div>
                                     <Switch id="email-reminders" defaultChecked />
                                 </div>
                             </CardContent>
                              <CardFooter>
-                                <Button>Save Changes</Button>
+                                <Button>{i18n.saveChanges}</Button>
                              </CardFooter>
                         </Card>
                     </TabsContent>
@@ -294,8 +298,8 @@ export default function SettingsPage() {
                     <TabsContent value="activity-log" className='max-w-4xl'>
                          <Card>
                             <CardHeader>
-                                <CardTitle>Activity Log</CardTitle>
-                                <CardDescription>A chronological record of all actions performed in the system.</CardDescription>
+                                <CardTitle>{i18n.activityLogTitle}</CardTitle>
+                                <CardDescription>{i18n.activityLogDescription}</CardDescription>
                             </CardHeader>
                             <CardContent>
                                <ActivityLogTable logs={logs} />

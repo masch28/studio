@@ -18,39 +18,41 @@ import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { LogEntry } from '@/lib/types';
-
-const columns: ColumnDef<LogEntry>[] = [
-  {
-    accessorKey: 'timestamp',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Timestamp
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => {
-      const date = new Date(row.getValue('timestamp'));
-      return <div>{format(date, 'PPP p')}</div>;
-    },
-  },
-  {
-    accessorKey: 'user',
-    header: 'User',
-  },
-  {
-    accessorKey: 'action',
-    header: 'Action',
-  },
-  {
-    accessorKey: 'details',
-    header: 'Details',
-  },
-];
+import { useI18n } from '@/hooks/use-i18n';
 
 export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: 'timestamp', desc: true }
   ]);
+  const { i18n } = useI18n();
+
+  const columns: ColumnDef<LogEntry>[] = React.useMemo(() => [
+    {
+      accessorKey: 'timestamp',
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          {i18n.timestamp}
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const date = new Date(row.getValue('timestamp'));
+        return <div>{format(date, 'PPP p')}</div>;
+      },
+    },
+    {
+      accessorKey: 'user',
+      header: i18n.user,
+    },
+    {
+      accessorKey: 'action',
+      header: i18n.action,
+    },
+    {
+      accessorKey: 'details',
+      header: i18n.details,
+    },
+  ], [i18n]);
 
   const table = useReactTable({
     data: logs,
@@ -91,7 +93,7 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No log entries found.
+                  {i18n.noLogEntries}
                 </TableCell>
               </TableRow>
             )}
@@ -105,10 +107,10 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          {i18n.previous}
         </Button>
         <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          Next
+          {i18n.next}
         </Button>
       </div>
     </div>
