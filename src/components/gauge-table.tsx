@@ -29,9 +29,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, Permission } from '@/lib/types';
+import type { Gauge, GaugeStatus, Permission, GaugeType } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { de } from '@/lib/i18n';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -44,15 +45,14 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     )
 }
 
-
 const columns: ColumnDef<Gauge>[] = [
   {
     accessorKey: 'itemNumber',
-    header: ({ column }) => <SortableHeader column={column}>Item Number</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.itemNumber}</SortableHeader>,
   },
   {
     accessorKey: 'name',
-    header: ({ column }) => <SortableHeader column={column}>Name</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.name}</SortableHeader>,
      cell: ({ row }) => (
       <div className="flex items-center gap-2">
         {row.original.isBlocked && <Ban className="h-4 w-4 text-inherit" />}
@@ -62,30 +62,34 @@ const columns: ColumnDef<Gauge>[] = [
   },
   {
     accessorKey: 'serialNumber',
-    header: ({ column }) => <SortableHeader column={column}>Serial Number</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.serialNumber}</SortableHeader>,
   },
   {
     accessorKey: 'supplier',
-    header: ({ column }) => <SortableHeader column={column}>Supplier</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.supplier}</SortableHeader>,
   },
   {
     accessorKey: 'responsible.name',
-    header: ({ column }) => <SortableHeader column={column}>Responsible</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.responsible}</SortableHeader>,
   },
   {
     accessorKey: 'location',
-    header: ({ column }) => <SortableHeader column={column}>Location</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.location}</SortableHeader>,
   },
   {
     accessorKey: 'type',
-    header: ({ column }) => <SortableHeader column={column}>Type</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.type}</SortableHeader>,
+    cell: ({ row }) => {
+        const type = row.getValue('type') as GaugeType;
+        return de[type] || type;
+    },
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
   },
   {
     accessorKey: 'status',
-    header: ({ column }) => <SortableHeader column={column}>Status</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.status}</SortableHeader>,
     cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
@@ -93,12 +97,12 @@ const columns: ColumnDef<Gauge>[] = [
   },
   {
     accessorKey: 'lastCalibrationDate',
-    header: ({ column }) => <SortableHeader column={column}>Last Calibration</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.lastCalibration}</SortableHeader>,
     cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'MM/dd/yyyy'),
   },
   {
     accessorKey: 'nextCalibrationDate',
-    header: ({ column }) => <SortableHeader column={column}>Next Calibration</SortableHeader>,
+    header: ({ column }) => <SortableHeader column={column}>{de.nextCalibration}</SortableHeader>,
     cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'MM/dd/yyyy'),
   },
 ];
@@ -196,7 +200,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search all columns..."
+            placeholder={de.searchAllColumns}
             value={globalFilter ?? ''}
             onChange={(event) => setGlobalFilter(event.target.value)}
             className="pl-10"
@@ -205,7 +209,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
-              Type <ChevronDown className="ml-2 h-4 w-4" />
+              {de.type} <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -222,7 +226,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
                   table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {type}
+                {de[type] || type}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>
@@ -230,7 +234,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
-              Status <ChevronDown className="ml-2 h-4 w-4" />
+              {de.status} <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -247,7 +251,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
                     table.getColumn('status')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {status}
+                {de[status] || status}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>
@@ -255,7 +259,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">
-              Columns <ChevronDown className="ml-2 h-4 w-4" />
+              {de.columns} <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -263,6 +267,8 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
               .getAllColumns()
               .filter((column) => column.getCanHide())
               .map((column) => {
+                const headerId = column.id.replace('.name','');
+                const translatedHeader = de[headerId as keyof typeof de] || headerId;
                 return (
                   <DropdownMenuCheckboxItem
                     key={column.id}
@@ -272,7 +278,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
                       column.toggleVisibility(!!value)
                     }
                   >
-                    {column.id.replace(/([A-Z])/g, ' $1').replace('.name', '')}
+                    {translatedHeader}
                   </DropdownMenuCheckboxItem>
                 )
               })}
@@ -323,7 +329,7 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
+                  {de.noResults}
                 </TableCell>
               </TableRow>
             )}
@@ -337,10 +343,10 @@ export function GaugeTable({ gauges, permissions }: { gauges: Gauge[], permissio
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          {de.previous}
         </Button>
         <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          Next
+          {de.next}
         </Button>
       </div>
     </div>

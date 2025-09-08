@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
+import { de } from '@/lib/i18n';
 
 export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
   const overdueGauges = gauges
@@ -20,8 +21,8 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
         <div className="flex items-center gap-2">
             <AlertTriangle className="h-6 w-6 text-destructive" />
             <div>
-                <CardTitle>{overdueGauges.length} Overdue</CardTitle>
-                <CardDescription>Gauges past their calibration due date.</CardDescription>
+                <CardTitle>{overdueGauges.length} {de.overdue}</CardTitle>
+                <CardDescription>{de.gaugesPastDueDate}</CardDescription>
             </div>
         </div>
       </CardHeader>
@@ -41,7 +42,7 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
                                     </div>
                                     <div className="text-right flex-shrink-0 ml-4">
                                         <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP')}</p>
-                                        <p className="text-xs text-destructive">{daysOverdue} day{daysOverdue !== 1 ? 's' : ''} overdue</p>
+                                        <p className="text-xs text-destructive">{daysOverdue} {daysOverdue !== 1 ? de.daysOverdue : de.dayOverdue}</p>
                                     </div>
                                 </div>
                             </Link>
@@ -52,7 +53,7 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
           </ScrollArea>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <p className="text-muted-foreground">No gauges are currently overdue.</p>
+            <p className="text-muted-foreground">{de.noGaugesOverdue}</p>
           </div>
         )}
       </CardContent>

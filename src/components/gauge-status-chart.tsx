@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
@@ -15,6 +16,7 @@ import {
   ChartContainer,
 } from "@/components/ui/chart"
 import type { Gauge } from "@/lib/types"
+import { de } from "@/lib/i18n"
 
 export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
   const okGauges = gauges.filter((g) => g.status === "OK").length;
@@ -23,10 +25,10 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
   const blockedGauges = gauges.filter((g) => g.status === "Blocked").length;
 
   const chartData = [
-    { status: "OK", count: okGauges, fill: "var(--color-ok)" },
-    { status: "Due Soon", count: dueSoonGauges, fill: "var(--color-due-soon)" },
-    { status: "Overdue", count: overdueGauges, fill: "var(--color-overdue)" },
-     { status: "Blocked", count: blockedGauges, fill: "var(--color-blocked)" },
+    { status: de['OK'], count: okGauges, fill: "var(--color-ok)" },
+    { status: de['Due Soon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
+    { status: de['Overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
+     { status: de['Blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
   ]
 
   const chartConfig = {
@@ -56,11 +58,11 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
-                 <CardTitle>Calibration Status</CardTitle>
-                <CardDescription>Distribution of gauges by their calibration status.</CardDescription>
+                 <CardTitle>{de.calibrationStatus}</CardTitle>
+                <CardDescription>{de.distributionByStatus}</CardDescription>
             </div>
             <div className="text-right">
-                <p className="text-sm text-muted-foreground">Total Gauges</p>
+                <p className="text-sm text-muted-foreground">{de.totalGauges}</p>
                 <p className="text-2xl font-bold">{gauges.length}</p>
             </div>
         </div>

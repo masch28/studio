@@ -1,5 +1,7 @@
+
 import { cn } from '@/lib/utils';
 import type { GaugeStatus } from '@/lib/types';
+import { de } from '@/lib/i18n';
 
 export function GaugeStatusBadge({ status }: { status: GaugeStatus }) {
   const statusStyles: { [key in GaugeStatus]: { dot: string; text: string } } = {
@@ -12,7 +14,7 @@ export function GaugeStatusBadge({ status }: { status: GaugeStatus }) {
   return (
     <div className="flex items-center gap-2">
       <span className={cn('h-2 w-2 rounded-full', statusStyles[status].dot)} />
-      <span className="text-sm capitalize">{status}</span>
+      <span className="text-sm capitalize">{de[status]}</span>
     </div>
   );
 }

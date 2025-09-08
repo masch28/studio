@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import type { UserRole, Permission } from '@/lib/types';
 import { getRolePermissions } from '@/lib/data';
+import { de } from '@/lib/i18n';
 
 function GaugeWiseIcon() {
   return (
@@ -86,7 +87,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <GaugeWiseIcon />
             </Button>
             <div className="flex flex-col">
-              <span className="font-headline text-lg font-semibold tracking-tight">GaugeWise</span>
+              <span className="font-headline text-lg font-semibold tracking-tight">{de.gaugeWise}</span>
             </div>
           </div>
         </SidebarHeader>
@@ -96,7 +97,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <SidebarMenuButton asChild>
                 <Link href="/dashboard/overview">
                   <LayoutDashboard />
-                  <span>Overview</span>
+                  <span>{de.overview}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -104,7 +105,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <SidebarMenuButton asChild>
                 <Link href="/dashboard">
                   <SlidersHorizontal />
-                  <span>Inventory</span>
+                  <span>{de.inventory}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -112,7 +113,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <SidebarMenuButton asChild>
                 <Link href="/dashboard/calendar">
                   <Calendar />
-                  <span>Calendar</span>
+                  <span>{de.calendar}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -123,7 +124,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         <SidebarMenuButton asChild>
                             <Link href="/dashboard/corporations">
                             <Building />
-                            <span>Corporations</span>
+                            <span>{de.corporations}</span>
                             </Link>
                         </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -133,7 +134,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         <SidebarMenuButton asChild>
                             <Link href="/dashboard/people">
                             <Users />
-                            <span>People</span>
+                            <span>{de.people}</span>
                             </Link>
                         </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -143,7 +144,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                         <SidebarMenuButton asChild>
                             <Link href="/dashboard/settings">
                             <Settings />
-                            <span>Settings</span>
+                            <span>{de.settings}</span>
                             </Link>
                         </SidebarMenuButton>
                         </SidebarMenuItem>

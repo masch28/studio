@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/chart"
 import type { Gauge } from "@/lib/types"
 import { GAUGE_TYPES } from "@/lib/types"
+import { de } from "@/lib/i18n"
 
 const COLORS = [
   "hsl(var(--chart-1))",
@@ -32,7 +34,7 @@ const COLORS = [
 
 export function GaugeTypeChart({ gauges }: { gauges: Gauge[] }) {
   const typeCounts = GAUGE_TYPES.map((type) => ({
-    type,
+    type: de[type] || type,
     count: gauges.filter((g) => g.type === type).length,
   })).filter(item => item.count > 0);
 
@@ -47,8 +49,8 @@ export function GaugeTypeChart({ gauges }: { gauges: Gauge[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Gauge Types</CardTitle>
-        <CardDescription>Distribution of different types of gauges in the inventory.</CardDescription>
+        <CardTitle>{de.gaugeTypes}</CardTitle>
+        <CardDescription>{de.distributionByGaugeType}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
