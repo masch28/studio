@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { format, differenceInDays } from 'date-fns';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Clock } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
@@ -27,7 +27,7 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
       </CardHeader>
       <CardContent className="flex-grow">
         {upcomingGauges.length > 0 ? (
-            <ScrollArea className="h-72">
+            <ScrollArea className="h-64">
                 <ul className="space-y-4 pr-4">
                     {upcomingGauges.map((gauge) => {
                     const daysLeft = differenceInDays(new Date(gauge.nextCalibrationDate), new Date());
@@ -53,15 +53,19 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <p className="text-muted-foreground">No gauges are due for calibration soon.</p>
-             <Button variant="link" asChild>
-                <Link href="/dashboard">
-                    View All Gauges
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
           </div>
         )}
       </CardContent>
+       {upcomingGauges.length > 0 && (
+        <CardFooter>
+            <Button variant="outline" className="w-full" asChild>
+                <Link href="/dashboard?status=Due Soon">
+                    View all
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+            </Button>
+        </CardFooter>
+       )}
     </Card>
   );
 }

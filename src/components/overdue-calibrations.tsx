@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { format, differenceInDays } from 'date-fns';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
@@ -27,7 +27,7 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
       </CardHeader>
       <CardContent className="flex-grow">
         {overdueGauges.length > 0 ? (
-            <ScrollArea className="h-72">
+            <ScrollArea className="h-64">
                 <ul className="space-y-4 pr-4">
                     {overdueGauges.map((gauge) => {
                     const daysOverdue = Math.abs(differenceInDays(new Date(gauge.nextCalibrationDate), new Date()));
@@ -53,15 +53,19 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <p className="text-muted-foreground">No gauges are currently overdue.</p>
-             <Button variant="link" asChild>
-                <Link href="/dashboard?status=OK">
-                    View OK Gauges
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
           </div>
         )}
       </CardContent>
+       {overdueGauges.length > 0 && (
+         <CardFooter>
+            <Button variant="outline" className="w-full" asChild>
+                <Link href="/dashboard?status=Overdue">
+                    View all
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+            </Button>
+      </CardFooter>
+       )}
     </Card>
   );
 }

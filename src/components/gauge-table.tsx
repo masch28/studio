@@ -17,7 +17,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -47,16 +47,22 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
 
 const columns: ColumnDef<Gauge>[] = [
   {
+    accessorKey: 'itemNumber',
+    header: ({ column }) => <SortableHeader column={column}>Item Number</SortableHeader>,
+  },
+  {
     accessorKey: 'name',
     header: ({ column }) => <SortableHeader column={column}>Name</SortableHeader>,
+     cell: ({ row }) => (
+      <div className="flex items-center gap-2">
+        {row.original.isBlocked && <Ban className="h-4 w-4 text-inherit" />}
+        <span>{row.getValue('name')}</span>
+      </div>
+    ),
   },
   {
     accessorKey: 'serialNumber',
     header: ({ column }) => <SortableHeader column={column}>Serial Number</SortableHeader>,
-  },
-  {
-    accessorKey: 'itemNumber',
-    header: ({ column }) => <SortableHeader column={column}>Item Number</SortableHeader>,
   },
   {
     accessorKey: 'supplier',
@@ -346,8 +352,3 @@ export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], i
     </div>
   );
 }
-
-    
-
-    
-
