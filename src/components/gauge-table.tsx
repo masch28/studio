@@ -122,14 +122,14 @@ const reorderColumn = (
 const defaultColumnOrder = [
     'itemNumber',
     'name',
-    'serialNumber',
-    'supplier',
-    'responsible',
-    'location',
+    'nextCalibrationDate',
     'type',
     'status',
+    'location',
+    'responsible',
+    'serialNumber',
+    'supplier',
     'lastCalibrationDate',
-    'nextCalibrationDate'
 ]
 
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
@@ -139,7 +139,6 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
     serialNumber: false,
     supplier: false,
-    responsible: false,
     lastCalibrationDate: false,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
