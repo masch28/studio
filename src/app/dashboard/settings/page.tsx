@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
@@ -109,7 +109,7 @@ function ApplicationSettings() {
 export default function SettingsPage() {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
-    useState(() => {
+    useEffect(() => {
         getAllLogs().then(setLogs);
     }, []);
     
