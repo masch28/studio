@@ -1,19 +1,40 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { FileText, UploadCloud, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 
 interface PdfDropzoneProps {
   onFileChange: (dataUrl: string) => void;
+  initialFileUrl?: string | null;
 }
 
-export function PdfDropzone({ onFileChange }: PdfDropzoneProps) {
+export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialFileUrl) {
+      if (initialFileUrl.startsWith('data:application/pdf;base64,')) {
+         setFileName('Uploaded PDF'); // Cannot infer name from data URL
+      } else {
+        // Assuming it's a regular URL, extract the file name
+        try {
+          const url = new URL(initialFileUrl);
+          const path = url.pathname;
+          setFileName(path.substring(path.lastIndexOf('/') + 1));
+        } catch (e) {
+            setFileName("Certificate PDF"); // Fallback
+        }
+      }
+    } else {
+      setFileName(null);
+    }
+  }, [initialFileUrl]);
+
 
   const handleFileChange = (file: File | null) => {
     if (file) {
@@ -29,7 +50,7 @@ export function PdfDropzone({ onFileChange }: PdfDropzoneProps) {
       reader.onload = (e) => {
         const dataUrl = e.target?.result as string;
         setFileName(file.name);
-        onFileChange(dataUrl); // For now, we pass the data URL. In a real app, you'd upload and pass a URL.
+        onFileChange(dataUrl);
       };
       reader.readAsDataURL(file);
     }

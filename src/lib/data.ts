@@ -1,4 +1,6 @@
 
+'use server';
+
 import { add, differenceInDays, sub } from 'date-fns';
 import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData } from './types';
 import { FREQUENCY_OPTIONS } from './types';
@@ -177,6 +179,24 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
     return { success: false };
 }
 
+const updateGaugeLastCalibration = (gaugeId: string) => {
+    const gauge = gauges.find(g => g.id === gaugeId);
+    if (!gauge) return;
+
+    const gaugeHistory = calibrationHistory.filter(r => r.gaugeId === gaugeId);
+    if (gaugeHistory.length > 0) {
+        const latestRecord = gaugeHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+        gauge.lastCalibrationDate = latestRecord.date;
+        gauge.notificationsSent = 0;
+    } else {
+        // This case should ideally not happen if we always have at least an initial record.
+        // If it does, we might need a default behavior, like setting a very old date.
+        gauge.lastCalibrationDate = new Date('1970-01-01').toISOString();
+    }
+     gauge.calibrationHistory = gaugeHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+};
+
+
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
     const gauge = gauges.find(g => g.id === gaugeId);
     if (!gauge) {
@@ -194,18 +214,38 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     };
 
     calibrationHistory.push(newRecord);
-    gauge.calibrationHistory.unshift(newRecord); // Add to beginning of history
-
-    // Check if it's the latest one and update the gauge
-    const latestDate = new Date(gauge.calibrationHistory.reduce((max, r) => (new Date(r.date) > new Date(max) ? r.date : max), gauge.lastCalibrationDate));
-    
-    if (new Date(newRecord.date) >= latestDate) {
-        gauge.lastCalibrationDate = newRecord.date;
-        gauge.notificationsSent = 0;
-    }
-
+    updateGaugeLastCalibration(gaugeId);
     return newRecord;
 }
+
+
+export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
+    const recordIndex = calibrationHistory.findIndex(r => r.id === recordId && r.gaugeId === gaugeId);
+    if (recordIndex === -1) {
+        throw new Error('Calibration record not found');
+    }
+    const updatedRecord = {
+        ...calibrationHistory[recordIndex],
+        ...recordData,
+        date: new Date(recordData.date).toISOString(),
+    };
+
+    calibrationHistory[recordIndex] = updatedRecord;
+    updateGaugeLastCalibration(gaugeId);
+    return updatedRecord;
+}
+
+
+export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
+    const initialLength = calibrationHistory.length;
+    calibrationHistory = calibrationHistory.filter(r => r.id !== recordId);
+    if (calibrationHistory.length < initialLength) {
+        updateGaugeLastCalibration(gaugeId);
+        return { success: true };
+    }
+    return { success: false };
+}
+
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
   const gauge = await getGaugeById(gaugeId);

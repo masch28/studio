@@ -18,6 +18,8 @@ import { FREQUENCY_OPTIONS } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
+import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 
 export default async function GaugeDetailPage({ params }: { params: { id: string } }) {
   const gauge = await getGaugeById(params.id);
@@ -192,7 +194,7 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                 <TableHead className="text-center">OOT</TableHead>
                 <TableHead>Notes</TableHead>
                 <TableHead>Certificate</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -221,13 +223,17 @@ export default async function GaugeDetailPage({ params }: { params: { id: string
                       </Button>
                     ) : 'None'}
                   </TableCell>
-                  <TableCell>
-                    <Button variant="outline" size="icon" asChild>
-                        <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
-                            <Printer className="h-4 w-4" />
-                            <span className="sr-only">Print Report</span>
-                        </Link>
-                    </Button>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                        <Button variant="outline" size="icon" asChild>
+                            <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
+                                <Printer className="h-4 w-4" />
+                                <span className="sr-only">Print Report</span>
+                            </Link>
+                        </Button>
+                        <EditCalibrationRecordButton gauge={gauge} record={record} />
+                        <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

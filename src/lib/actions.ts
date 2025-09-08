@@ -3,7 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus } from './data';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus } from './data';
 import type { CorporationFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from './types';
 
@@ -185,6 +185,46 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
     revalidatePath(`/dashboard/gauges/${gaugeId}`);
     return { success: true };
 }
+
+export async function updateCalibrationRecordAction(gaugeId: string, recordId: string, formData: z.infer<typeof calibrationRecordSchema>) {
+    const validatedFields = calibrationRecordSchema.safeParse(formData);
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    try {
+        await updateCalibrationRecord(gaugeId, recordId, validatedFields.data);
+    } catch (error) {
+         return {
+            success: false,
+            message: error instanceof Error ? error.message : 'Database Error: Failed to Update Calibration Record.',
+        };
+    }
+
+    revalidatePath('/dashboard');
+    revalidatePath(`/dashboard/gauges/${gaugeId}`);
+    return { success: true };
+}
+
+export async function deleteCalibrationRecordAction(gaugeId: string, recordId: string) {
+    try {
+        await deleteCalibrationRecordData(gaugeId, recordId);
+        revalidatePath('/dashboard');
+        revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to delete calibration record.',
+        };
+    }
+}
+
 
 export async function createCorporationAction(formData: CorporationFormData) {
     const validatedFields = corporationFormSchema.safeParse(formData);

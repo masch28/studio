@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -30,11 +31,11 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { addCalibrationRecordAction } from '@/lib/actions';
+import { addCalibrationRecordAction, updateCalibrationRecordAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { PdfDropzone } from './pdf-dropzone';
 
 const baseSchema = z.object({
@@ -67,17 +68,25 @@ type CalibrationRecordFormValues = z.infer<typeof calibrationRecordSchema>;
 
 interface AddCalibrationRecordFormProps {
   gauge: Gauge;
+  record?: CalibrationRecord;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalibrationRecordFormProps) {
+export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: AddCalibrationRecordFormProps) {
   const { toast } = useToast();
-  const isExternal = gauge.calibrationType === 'External';
+  const isEditMode = !!record;
+  const calibrationType = record?.type ?? gauge.calibrationType;
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
-    defaultValues: isExternal ? {
+    defaultValues: isEditMode && record ? {
+      ...record,
+      date: new Date(record.date),
+      asFound: record.asFound ?? undefined,
+      asLeft: record.asLeft ?? undefined,
+      isOOT: record.isOOT ?? false,
+    } : (calibrationType === 'External' ? {
       type: 'External',
       date: new Date(),
       technician: gauge.calibratingCorporation || '',
@@ -92,19 +101,50 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
       asLeft: undefined,
       isOOT: false,
       calibrationMethod: gauge.calibrationMethod || '',
-    },
+    })
   });
+  
+   useEffect(() => {
+    if (open) {
+      const defaultValues = isEditMode && record ? {
+        ...record,
+        date: new Date(record.date),
+        asFound: record.asFound ?? undefined,
+        asLeft: record.asLeft ?? undefined,
+        isOOT: record.isOOT ?? false,
+      } : (calibrationType === 'External' ? {
+        type: 'External',
+        date: new Date(),
+        technician: gauge.calibratingCorporation || '',
+        notes: '',
+        certificateUrl: '',
+      } : {
+        type: 'Internal',
+        date: new Date(),
+        technician: '',
+        notes: '',
+        asFound: undefined,
+        asLeft: undefined,
+        isOOT: false,
+        calibrationMethod: gauge.calibrationMethod || '',
+      });
+      form.reset(defaultValues as any);
+    }
+  }, [open, isEditMode, record, form, gauge, calibrationType]);
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
-    const result = await addCalibrationRecordAction(gauge.id, values);
+    const action = isEditMode
+        ? updateCalibrationRecordAction.bind(null, gauge.id, record.id)
+        : addCalibrationRecordAction.bind(null, gauge.id);
+
+    const result = await action(values);
 
     if (result.success) {
       toast({
-        title: 'Calibration Record Added',
-        description: 'The new calibration record has been saved.',
+        title: isEditMode ? 'Record Updated' : 'Record Added',
+        description: `The calibration record has been ${isEditMode ? 'updated' : 'saved'}.`,
       });
       onOpenChange(false);
-      form.reset();
     } else {
        toast({
         variant: 'destructive',
@@ -118,9 +158,9 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Calibration Record</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit' : 'Add'} Calibration Record</DialogTitle>
           <DialogDescription>
-            Log a new {isExternal ? 'external' : 'internal'} calibration event for this gauge.
+             {isEditMode ? 'Update the details for this calibration event.' : `Log a new ${calibrationType} calibration event for this gauge.`}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -166,9 +206,9 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
                     name="technician"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{isExternal ? 'Corporation' : 'Technician'}</FormLabel>
+                        <FormLabel>{calibrationType === 'External' ? 'Corporation' : 'Technician'}</FormLabel>
                         <FormControl>
-                            <Input placeholder={isExternal ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
+                            <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -229,7 +269,7 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
                         <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
                         <FormControl>
                             <Checkbox
-                            checked={field.value}
+                            checked={field.value as boolean}
                             onCheckedChange={field.onChange}
                             />
                         </FormControl>
@@ -255,6 +295,7 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
                         <FormControl>
                             <PdfDropzone 
                                 onFileChange={field.onChange}
+                                initialFileUrl={field.value}
                             />
                         </FormControl>
                          <FormDescription>
@@ -292,7 +333,7 @@ export function AddCalibrationRecordForm({ gauge, open, onOpenChange }: AddCalib
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Add Record
+                 {isEditMode ? 'Save Changes' : 'Add Record'}
               </Button>
             </DialogFooter>
           </form>
