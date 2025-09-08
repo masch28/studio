@@ -16,19 +16,20 @@ import {
   ChartContainer,
 } from "@/components/ui/chart"
 import type { Gauge } from "@/lib/types"
-import { de } from "@/lib/i18n"
+import { useI18n } from "@/hooks/use-i18n"
 
 export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
+  const { i18n } = useI18n();
   const okGauges = gauges.filter((g) => g.status === "OK").length;
   const dueSoonGauges = gauges.filter((g) => g.status === "Due Soon").length;
   const overdueGauges = gauges.filter((g) => g.status === "Overdue").length;
   const blockedGauges = gauges.filter((g) => g.status === "Blocked").length;
 
   const chartData = [
-    { status: de['OK'], count: okGauges, fill: "var(--color-ok)" },
-    { status: de['Due Soon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
-    { status: de['Overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
-     { status: de['Blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
+    { status: i18n['OK'], count: okGauges, fill: "var(--color-ok)" },
+    { status: i18n['Due Soon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
+    { status: i18n['Overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
+     { status: i18n['Blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
   ]
 
   const chartConfig = {
@@ -58,11 +59,11 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
-                 <CardTitle>{de.calibrationStatus}</CardTitle>
-                <CardDescription>{de.distributionByStatus}</CardDescription>
+                 <CardTitle>{i18n.calibrationStatus}</CardTitle>
+                <CardDescription>{i18n.distributionByStatus}</CardDescription>
             </div>
             <div className="text-right">
-                <p className="text-sm text-muted-foreground">{de.totalGauges}</p>
+                <p className="text-sm text-muted-foreground">{i18n.totalGauges}</p>
                 <p className="text-2xl font-bold">{gauges.length}</p>
             </div>
         </div>

@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Clock } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
 import { ScrollArea } from './ui/scroll-area';
-import { de } from '@/lib/i18n';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
+  const { i18n } = useI18n();
   const upcomingGauges = gauges
     .filter((g) => g.status === 'Due Soon')
     .sort((a, b) => new Date(a.nextCalibrationDate).getTime() - new Date(b.nextCalibrationDate).getTime());
@@ -21,8 +22,8 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
         <div className="flex items-center gap-2">
             <Clock className="h-6 w-6 text-chart-4" />
             <div>
-                <CardTitle>{upcomingGauges.length} {de.upcoming}</CardTitle>
-                <CardDescription>{de.gaugesDueIn30Days}</CardDescription>
+                <CardTitle>{upcomingGauges.length} {i18n.upcoming}</CardTitle>
+                <CardDescription>{i18n.gaugesDueIn30Days}</CardDescription>
             </div>
         </div>
       </CardHeader>
@@ -42,7 +43,7 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
                                     </div>
                                     <div className="text-right flex-shrink-0 ml-4">
                                         <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP')}</p>
-                                        <p className="text-xs text-chart-4">{daysLeft} {daysLeft !== 1 ? de.daysLeft : de.dayLeft}</p>
+                                        <p className="text-xs text-chart-4">{daysLeft} {daysLeft !== 1 ? i18n.daysLeft : i18n.dayLeft}</p>
                                     </div>
                                 </div>
                             </Link>
@@ -53,7 +54,7 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
           </ScrollArea>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <p className="text-muted-foreground">{de.noGaugesDueSoon}</p>
+            <p className="text-muted-foreground">{i18n.noGaugesDueSoon}</p>
           </div>
         )}
       </CardContent>

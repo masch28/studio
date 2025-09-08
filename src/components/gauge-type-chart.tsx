@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/chart"
 import type { Gauge } from "@/lib/types"
 import { GAUGE_TYPES } from "@/lib/types"
-import { de } from "@/lib/i18n"
+import { useI18n } from "@/hooks/use-i18n"
 
 const COLORS = [
   "hsl(var(--chart-1))",
@@ -33,8 +33,9 @@ const COLORS = [
 ]
 
 export function GaugeTypeChart({ gauges }: { gauges: Gauge[] }) {
+  const { i18n } = useI18n();
   const typeCounts = GAUGE_TYPES.map((type) => ({
-    type: de[type] || type,
+    type: i18n[type] || type,
     count: gauges.filter((g) => g.type === type).length,
   })).filter(item => item.count > 0);
 
@@ -49,8 +50,8 @@ export function GaugeTypeChart({ gauges }: { gauges: Gauge[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{de.gaugeTypes}</CardTitle>
-        <CardDescription>{de.distributionByGaugeType}</CardDescription>
+        <CardTitle>{i18n.gaugeTypes}</CardTitle>
+        <CardDescription>{i18n.distributionByGaugeType}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer

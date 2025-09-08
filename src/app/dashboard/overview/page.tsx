@@ -1,15 +1,38 @@
 
+'use client';
+import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/data';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Clock, AlertTriangle } from 'lucide-react';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
 import { GaugeTypeChart } from '@/components/gauge-type-chart';
 import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
 import { OverdueCalibrations } from '@/components/overdue-calibrations';
-import { de } from '@/lib/i18n';
+import { useI18n } from '@/hooks/use-i18n';
+import type { Gauge } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
 
-export default async function OverviewPage() {
-  const gauges = await getAllGauges();
+
+export default function OverviewPage() {
+  const { i18n } = useI18n();
+  const [gauges, setGauges] = useState<Gauge[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+        const gaugesData = await getAllGauges();
+        setGauges(gaugesData);
+        setLoading(false);
+    };
+    fetchData();
+  }, []);
+
+
+  if (loading) {
+      return (
+          <div className="flex h-full items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+      )
+  }
 
   const dueSoonGauges = gauges.filter((g) => g.status === 'Due Soon');
   const overdueGauges = gauges.filter((g) => g.status === 'Overdue');
@@ -17,7 +40,7 @@ export default async function OverviewPage() {
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{de.dashboardOverview}</h1>
+        <h1 className="text-xl font-semibold">{i18n.dashboardOverview}</h1>
       </header>
       <main className="flex-1 space-y-6 p-4 sm:p-6">
         <div className="grid gap-6 md:grid-cols-2">
