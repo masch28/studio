@@ -5,18 +5,21 @@ import {
   ColumnDef,
   flexRender,
   getCoreRowModel,
+  getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Person } from '@/lib/types';
-import { EditPersonButton } from './edit-person-button';
-import { DeletePersonButton } from './delete-person-button';
+import { cn } from '@/lib/utils';
+
 
 const columns: ColumnDef<Person>[] = [
   {
@@ -32,22 +35,12 @@ const columns: ColumnDef<Person>[] = [
     accessorKey: 'email',
     header: 'Email Address',
   },
-  {
-    id: 'actions',
-    cell: ({ row }) => {
-      const person = row.original;
-      return (
-        <div className="flex justify-end gap-2">
-            <EditPersonButton person={person} />
-            <DeletePersonButton personId={person.id} />
-        </div>
-      );
-    },
-  },
 ];
 
 export function PeopleTable({ people }: { people: Person[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = React.useState('');
+  const router = useRouter();
   
   const table = useReactTable({
     data: people,
@@ -56,13 +49,31 @@ export function PeopleTable({ people }: { people: Person[] }) {
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
+      globalFilter,
     },
   });
 
+  const handleRowClick = (id: string) => {
+    router.push(`/dashboard/people/${id}`);
+  };
+
   return (
     <div className="w-full">
+        <div className="flex items-center py-4">
+            <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                placeholder="Search by name or email..."
+                value={globalFilter}
+                onChange={(event) => setGlobalFilter(event.target.value)}
+                className="pl-10"
+            />
+            </div>
+      </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -79,7 +90,12 @@ export function PeopleTable({ people }: { people: Person[] }) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+                <TableRow 
+                    key={row.id} 
+                    data-state={row.getIsSelected() && 'selected'}
+                    onClick={() => handleRowClick(row.original.id)}
+                    className={cn("cursor-pointer hover:bg-accent/50")}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}

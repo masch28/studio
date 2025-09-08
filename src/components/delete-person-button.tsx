@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Trash2, Loader2 } from 'lucide-react';
 import {
@@ -16,10 +17,11 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deletePersonAction } from '@/lib/actions';
 
-export function DeletePersonButton({ personId }: { personId: string }) {
+export function DeletePersonButton({ personId, redirectOnDelete = false }: { personId: string, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleDelete = async () => {
     setIsSubmitting(true);
@@ -29,6 +31,9 @@ export function DeletePersonButton({ personId }: { personId: string }) {
         title: 'Person Deleted',
         description: 'The person has been removed.',
       });
+       if (redirectOnDelete) {
+        router.push('/dashboard/people');
+      }
     } else {
       toast({
         variant: 'destructive',
