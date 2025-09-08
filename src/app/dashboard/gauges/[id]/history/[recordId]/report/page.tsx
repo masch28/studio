@@ -4,11 +4,13 @@
 import { getCalibrationRecordById } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 function ReportPrintButton() {
   const handlePrint = () => {
@@ -27,6 +29,8 @@ export default function CalibrationRecordReportPage() {
   const params = useParams<{ id: string, recordId: string }>();
   const [data, setData] = useState<{gauge: Gauge, record: CalibrationRecord} | null>(null);
   const [loading, setLoading] = useState(true);
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
     if (params.id && params.recordId) {
@@ -85,7 +89,7 @@ export default function CalibrationRecordReportPage() {
         <section className='not-prose grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
             <div className="flex justify-between border-b pb-2">
               <span className="font-medium text-muted-foreground">Calibration Date</span>
-              <span className='font-mono'>{format(new Date(record.date), 'PPP')}</span>
+              <span className='font-mono'>{format(new Date(record.date), 'PPP', { locale })}</span>
             </div>
              <div className="flex justify-between border-b pb-2">
               <span className="font-medium text-muted-foreground">Technician / Corporation</span>
@@ -152,7 +156,7 @@ export default function CalibrationRecordReportPage() {
         </section>
         
         <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
-            <p>Report generated on {format(new Date(), 'PPP p')} by GaugeWise</p>
+            <p>Report generated on {format(new Date(), 'PPP p', { locale })} by GaugeWise</p>
         </footer>
 
       </div>

@@ -8,9 +8,11 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ArrowLeft, Printer, Loader2, FileDown } from 'lucide-react';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import Link from 'next/link';
 import type { Gauge, Person, GaugeStatus } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useI18n } from '@/hooks/use-i18n';
 
 const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
 
@@ -22,6 +24,8 @@ export default function ReportPage() {
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [selectedResponsible, setSelectedResponsible] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
     getAllGauges().then((data) => {
@@ -160,7 +164,7 @@ export default function ReportPage() {
       <div className="prose dark:prose-invert max-w-none">
         <h2 className="text-xl font-semibold border-b pb-2 mb-4">Complete Gauge Inventory List</h2>
         <p className="text-muted-foreground">
-          Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP')}.
+          Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP', { locale })}.
         </p>
 
         <Table>
@@ -185,7 +189,7 @@ export default function ReportPage() {
                   <TableCell>
                     <GaugeStatusBadge status={gauge.status} />
                   </TableCell>
-                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</TableCell>
+                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</TableCell>
                 </TableRow>
               ))
             ) : (

@@ -9,6 +9,8 @@ import QRCode from 'react-qr-code';
 import { Button } from '@/components/ui/button';
 import { Printer, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { useI18n } from '@/hooks/use-i18n';
 
 function GaugeWiseIcon() {
   return (
@@ -58,7 +60,7 @@ export default function GaugeLabelPage() {
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
   const [qrUrl, setQrUrl] = useState('');
-
+  const { i18n, language } = useI18n();
   const labelRef = useRef(null);
 
   const handlePrint = () => {
@@ -92,6 +94,9 @@ export default function GaugeLabelPage() {
   if (!gauge) {
     return notFound();
   }
+  
+  const dateFormat = language === 'de' ? "'KW' II, yyyy" : "'CW' II, yyyy";
+  const locale = language === 'de' ? de : enUS;
 
   return (
     <div className="bg-muted min-h-screen p-8 print:bg-white">
@@ -112,9 +117,9 @@ export default function GaugeLabelPage() {
                 </div>
                  <div className="flex justify-between items-end gap-2">
                     <div className='text-left'>
-                         <p className="text-[10px] text-gray-600">Next Cal.</p>
+                         <p className="text-[10px] text-gray-600">{i18n.nextCalibration}</p>
                         <p className="text-sm font-bold leading-tight">
-                            {format(new Date(gauge.nextCalibrationDate), "'CW' II, yyyy")}
+                            {format(new Date(gauge.nextCalibrationDate), dateFormat, { locale })}
                         </p>
                     </div>
                     <div className="self-center">

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 
@@ -33,6 +34,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { addCalibrationRecordAction, updateCalibrationRecordAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
@@ -75,8 +77,10 @@ interface AddCalibrationRecordFormProps {
 
 export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: AddCalibrationRecordFormProps) {
   const { toast } = useToast();
+  const { i18n, language } = useI18n();
   const isEditMode = !!record;
   const calibrationType = record?.type ?? gauge.calibrationType;
+  const locale = language === 'de' ? de : enUS;
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
@@ -89,7 +93,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
     } : (calibrationType === 'External' ? {
       type: 'External',
       date: new Date(),
-      technician: gauge.calibratingCorporation || '',
+      technician: gauge.calibratingCorporation?.name || '',
       notes: '',
       certificateUrl: '',
     } : {
@@ -115,7 +119,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
       } : (calibrationType === 'External' ? {
         type: 'External',
         date: new Date(),
-        technician: gauge.calibratingCorporation || '',
+        technician: gauge.calibratingCorporation?.name || '',
         notes: '',
         certificateUrl: '',
       } : {
@@ -141,14 +145,14 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
 
     if (result.success) {
       toast({
-        title: isEditMode ? 'Record Updated' : 'Record Added',
-        description: `The calibration record has been ${isEditMode ? 'updated' : 'saved'}.`,
+        title: isEditMode ? i18n.recordUpdated : i18n.recordAdded,
+        description: isEditMode ? i18n.calibrationRecordUpdated : i18n.calibrationRecordSaved,
       });
       onOpenChange(false);
     } else {
        toast({
         variant: 'destructive',
-        title: 'Something went wrong',
+        title: i18n.error,
         description: result.message || 'There was a problem with your request.',
       });
     }
@@ -158,9 +162,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit' : 'Add'} Calibration Record</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editCalibrationRecord : i18n.addCalibrationRecord}</DialogTitle>
           <DialogDescription>
-             {isEditMode ? 'Update the details for this calibration event.' : `Log a new ${calibrationType} calibration event for this gauge.`}
+             {isEditMode ? i18n.updateCalibrationEvent : i18n.logNewCalibrationEvent.replace('{calibrationType}', calibrationType)}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -171,7 +175,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                     name="date"
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
-                        <FormLabel>Calibration Date</FormLabel>
+                        <FormLabel>{i18n.calibrationDate}</FormLabel>
                         <Popover>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -182,7 +186,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                                     !field.value && 'text-muted-foreground'
                                 )}
                                 >
-                                {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                             </FormControl>
@@ -194,6 +198,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                                 onSelect={field.onChange}
                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                 initialFocus
+                                locale={locale}
                             />
                             </PopoverContent>
                         </Popover>
@@ -206,7 +211,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                     name="technician"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{calibrationType === 'External' ? 'Corporation' : 'Technician'}</FormLabel>
+                        <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician}</FormLabel>
                         <FormControl>
                             <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
                         </FormControl>
@@ -224,9 +229,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                         name="asFound"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>As Found</FormLabel>
+                            <FormLabel>{i18n.asFound}</FormLabel>
                             <FormControl>
-                                <Input type="number" step="any" placeholder="e.g., 0.0012" {...field} />
+                                <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -237,9 +242,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                         name="asLeft"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>As Left</FormLabel>
+                            <FormLabel>{i18n.asLeft}</FormLabel>
                             <FormControl>
-                            <Input type="number" step="any" placeholder="e.g., 0.0008" {...field} />
+                            <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -251,12 +256,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                     name="calibrationMethod"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Calibration Method</FormLabel>
+                        <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., SOP-CAL-001" {...field} />
+                            <Input placeholder={i18n.methodPlaceholder} {...field} />
                         </FormControl>
                         <FormDescription>
-                            The standard operating procedure used for calibration.
+                            {i18n.calibrationMethodDescription}
                         </FormDescription>
                         <FormMessage />
                         </FormItem>
@@ -274,9 +279,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                             />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                            <FormLabel>Out of Tolerance (OOT)</FormLabel>
+                            <FormLabel>{i18n.outOfTolerance}</FormLabel>
                             <FormDescription>
-                            Check this box if the 'As Found' measurement was out of tolerance.
+                           {i18n.ootDescription}
                             </FormDescription>
                         </div>
                         </FormItem>
@@ -291,7 +296,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                     name="certificateUrl"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Calibration Certificate (PDF)</FormLabel>
+                        <FormLabel>{i18n.calibrationCertificate}</FormLabel>
                         <FormControl>
                             <PdfDropzone 
                                 onFileChange={field.onChange}
@@ -299,7 +304,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                             />
                         </FormControl>
                          <FormDescription>
-                            Drag and drop a PDF file here, or click to select a file.
+                            {i18n.pdfDragAndDrop}
                         </FormDescription>
                         <FormMessage />
                         </FormItem>
@@ -312,10 +317,10 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                 name="notes"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Notes</FormLabel>
+                    <FormLabel>{i18n.notes}</FormLabel>
                     <FormControl>
                         <Textarea
-                        placeholder="Enter any notes about the calibration..."
+                        placeholder={i18n.notesPlaceholder}
                         className="resize-none"
                         {...field}
                         />
@@ -328,12 +333,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Cancel
+                  {i18n.cancel}
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                 {isEditMode ? 'Save Changes' : 'Add Record'}
+                 {isEditMode ? i18n.saveChanges : i18n.addRecord}
               </Button>
             </DialogFooter>
           </form>

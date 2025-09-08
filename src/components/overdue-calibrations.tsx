@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import { format, differenceInDays } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
@@ -11,7 +12,8 @@ import { ScrollArea } from './ui/scroll-area';
 import { useI18n } from '@/hooks/use-i18n';
 
 export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
   const overdueGauges = gauges
     .filter((g) => g.status === 'Overdue')
     .sort((a, b) => new Date(a.nextCalibrationDate).getTime() - new Date(b.nextCalibrationDate).getTime());
@@ -42,7 +44,7 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
                                         <p className="text-sm text-muted-foreground">{gauge.location}</p>
                                     </div>
                                     <div className="text-right flex-shrink-0 ml-4">
-                                        <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP')}</p>
+                                        <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</p>
                                         <p className="text-xs text-destructive">{daysOverdue} {daysOverdue !== 1 ? i18n.daysOverdue : i18n.dayOverdue}</p>
                                     </div>
                                 </div>

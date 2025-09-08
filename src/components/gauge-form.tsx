@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, add } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2, PlusCircle, Info } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
@@ -81,7 +82,8 @@ interface GaugeFormProps {
 
 export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   const { toast } = useToast();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
   const isEditMode = !!gauge;
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
@@ -362,7 +364,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                                 !field.value && 'text-muted-foreground'
                                             )}
                                             >
-                                            {field.value ? format(field.value, 'PPP') : <span>{i18n.pickADate}</span>}
+                                            {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                             </Button>
                                         </FormControl>
@@ -374,6 +376,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                                             onSelect={field.onChange}
                                             disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                             initialFocus
+                                            locale={locale}
                                         />
                                         </PopoverContent>
                                     </Popover>
@@ -387,7 +390,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
                             <Alert>
                                 <Info className="h-4 w-4" />
                                 <AlertDescription>
-                                    {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'PPP')}</span>.
+                                    {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'PPP', { locale })}</span>.
                                 </AlertDescription>
                             </Alert>
                         )}

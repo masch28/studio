@@ -17,6 +17,7 @@ import {
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -76,7 +77,8 @@ const defaultColumnOrder = [
 
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
@@ -144,14 +146,14 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     {
       accessorKey: 'lastCalibrationDate',
       header: ({ column }) => <SortableHeader column={column}>{i18n.lastCalibration}</SortableHeader>,
-      cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'MM/dd/yyyy'),
+      cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'P', { locale }),
     },
     {
       accessorKey: 'nextCalibrationDate',
       header: ({ column }) => <SortableHeader column={column}>{i18n.nextCalibration}</SortableHeader>,
-      cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'MM/dd/yyyy'),
+      cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'P', { locale }),
     },
-  ], [i18n]);
+  ], [i18n, locale]);
 
   const table = useReactTable({
     data: gauges,

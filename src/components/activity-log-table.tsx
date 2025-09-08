@@ -13,6 +13,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { ArrowUpDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,8 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: 'timestamp', desc: true }
   ]);
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
 
   const columns: ColumnDef<LogEntry>[] = React.useMemo(() => [
     {
@@ -37,7 +39,7 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
       ),
       cell: ({ row }) => {
         const date = new Date(row.getValue('timestamp'));
-        return <div>{format(date, 'PPP p')}</div>;
+        return <div>{format(date, 'PPP p', { locale })}</div>;
       },
     },
     {
@@ -52,7 +54,7 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
       accessorKey: 'details',
       header: i18n.details,
     },
-  ], [i18n]);
+  ], [i18n, locale]);
 
   const table = useReactTable({
     data: logs,

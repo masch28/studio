@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode } from 'lucide-react';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
@@ -26,11 +27,12 @@ import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 
 export default function GaugeDetailPage() {
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
+  const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
       async function fetchGauge() {
@@ -150,11 +152,11 @@ export default function GaugeDetailPage() {
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.lastCalibration}</span>
-                <span>{format(new Date(gauge.lastCalibrationDate), 'PPP')}</span>
+                <span>{format(new Date(gauge.lastCalibrationDate), 'PPP', { locale })}</span>
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.nextCalibration}</span>
-                <span>{format(new Date(gauge.nextCalibrationDate), 'PPP')}</span>
+                <span>{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</span>
                 </div>
                 <div className="flex justify-between">
                 <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
@@ -226,7 +228,7 @@ export default function GaugeDetailPage() {
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
                     <TableRow key={record.id}>
-                    <TableCell>{format(new Date(record.date), 'PPP')}</TableCell>
+                    <TableCell>{format(new Date(record.date), 'PPP', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
                     <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
