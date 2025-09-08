@@ -9,8 +9,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ArrowLeft, Printer, Loader2, FileDown } from 'lucide-react';
 import { format } from 'date-fns';
 import Link from 'next/link';
-import type { Gauge, Person } from '@/lib/types';
+import type { Gauge, Person, GaugeStatus } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
 
 export default function ReportPage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -19,6 +21,7 @@ export default function ReportPage() {
   const [responsiblePeople, setResponsiblePeople] = useState<Person[]>([]);
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [selectedResponsible, setSelectedResponsible] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
 
   useEffect(() => {
     getAllGauges().then((data) => {
@@ -45,9 +48,10 @@ export default function ReportPage() {
     return gauges.filter(gauge => {
         const locationMatch = selectedLocation === 'all' || gauge.location === selectedLocation;
         const responsibleMatch = selectedResponsible === 'all' || gauge.responsible.id === selectedResponsible;
-        return locationMatch && responsibleMatch;
+        const statusMatch = selectedStatus === 'all' || gauge.status === selectedStatus;
+        return locationMatch && responsibleMatch && statusMatch;
     });
-  }, [gauges, selectedLocation, selectedResponsible]);
+  }, [gauges, selectedLocation, selectedResponsible, selectedStatus]);
 
 
   const handlePrint = () => {
@@ -137,6 +141,17 @@ export default function ReportPage() {
                     <SelectItem value="all">All Responsible</SelectItem>
                     {responsiblePeople.map(person => (
                         <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Filter by Status..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    {GAUGE_STATUSES.map(status => (
+                        <SelectItem key={status} value={status}>{status}</SelectItem>
                     ))}
                 </SelectContent>
             </Select>
