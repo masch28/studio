@@ -4,7 +4,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData } from './data';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData } from './data';
 import type { CorporationFormData, PersonFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
@@ -435,6 +435,24 @@ export async function deletePersonAction(id: string) {
         return {
             success: false,
             message: 'Database Error: Failed to delete person.',
+        };
+    }
+}
+
+export async function resetAllDataAction() {
+    try {
+        await resetData();
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Reset Application Data',
+            details: 'All application data has been reset to its initial state.',
+        });
+        revalidatePath('/');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to reset application data.',
         };
     }
 }

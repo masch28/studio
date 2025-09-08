@@ -8,47 +8,60 @@ import { FREQUENCY_OPTIONS } from './types';
 
 const today = new Date();
 
-let people: Person[] = [
-    { id: 'person-1', name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
-    { id: 'person-2', name: 'Jane Smith', email: 'jane.smith@example.com', role: 'User' },
-    { id: 'person-3', name: 'Peter Jones', email: 'peter.jones@example.com', role: 'User' },
-    { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com', role: 'Contact' },
-    { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com', role: 'Contact' },
-];
+let people: Person[] = [];
+let corporations: Corporation[] = [];
+let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string })[] = [];
+let calibrationHistory: CalibrationRecord[] = [];
 
-let corporations: Corporation[] = [
-    { id: 'corp-1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', state: 'CA', zip: '90210' },
-    { id: 'corp-2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', state: 'AZ', zip: '85001' },
-    { id: 'corp-3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', state: 'NM', zip: '87544' },
-    { id: 'corp-4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', state: 'TX', zip: '75001' },
-];
+const seedData = () => {
+    people = [
+        { id: 'person-1', name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
+        { id: 'person-2', name: 'Jane Smith', email: 'jane.smith@example.com', role: 'User' },
+        { id: 'person-3', name: 'Peter Jones', email: 'peter.jones@example.com', role: 'User' },
+        { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com', role: 'Contact' },
+        { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com', role: 'Contact' },
+    ];
 
+    corporations = [
+        { id: 'corp-1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', state: 'CA', zip: '90210' },
+        { id: 'corp-2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', state: 'AZ', zip: '85001' },
+        { id: 'corp-3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', state: 'NM', zip: '87544' },
+        { id: 'corp-4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', state: 'TX', zip: '75001' },
+    ];
 
-let gauges: Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string }[] = [
-    { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
-    { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsibleId: 'person-2', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '±0.005 mm', calibrationHistory: [] },
-    { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsibleId: 'person-3', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI', calibrationHistory: [] },
-    { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsibleId: 'person-4', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/4/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-2', approvedMeasurements: '', calibrationHistory: [] },
-    { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', calibrationHistory: [] },
-    { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', calibrationHistory: [] },
-    { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', calibrationHistory: [] },
-    { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
-];
+    gauges = [
+        { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
+        { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsibleId: 'person-2', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '±0.005 mm', calibrationHistory: [] },
+        { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsibleId: 'person-3', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI', calibrationHistory: [] },
+        { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsibleId: 'person-4', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/4/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-2', approvedMeasurements: '', calibrationHistory: [] },
+        { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', calibrationHistory: [] },
+        { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', calibrationHistory: [] },
+        { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', calibrationHistory: [] },
+        { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
+    ];
 
+    calibrationHistory = [
+        { id: 'cal-1', gaugeId: '1', date: sub(today, { days: 15 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
+        { id: 'cal-2', gaugeId: '1', date: sub(today, { days: 195 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
+        { id: 'cal-3', gaugeId: '2', date: sub(today, { days: 340 }).toISOString(), technician: 'Precision Metrology', notes: 'External calibration.', asFound: null, asLeft: null, isOOT: null, type: 'External', certificateUrl: 'https://example.com/sample.pdf' },
+        { id: 'cal-4', gaugeId: '3', date: sub(today, { days: 100 }).toISOString(), technician: 'Peter Jones', notes: 'Adjusted.', asFound: 103, asLeft: 100, isOOT: true, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
+        { id: 'cal-5', gaugeId: '3', date: sub(today, { days: 190 }).toISOString(), technician: 'Peter Jones', notes: 'Checked.', asFound: 99.5, asLeft: 99.5, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
+    ];
 
-let calibrationHistory: CalibrationRecord[] = [
-    { id: 'cal-1', gaugeId: '1', date: sub(today, { days: 15 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
-    { id: 'cal-2', gaugeId: '1', date: sub(today, { days: 195 }).toISOString(), technician: 'John Doe', notes: 'Routine check.', asFound: 0.01, asLeft: 0.01, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-001' },
-    { id: 'cal-3', gaugeId: '2', date: sub(today, { days: 340 }).toISOString(), technician: 'Precision Metrology', notes: 'External calibration.', asFound: null, asLeft: null, isOOT: null, type: 'External', certificateUrl: 'https://example.com/sample.pdf' },
-    { id: 'cal-4', gaugeId: '3', date: sub(today, { days: 100 }).toISOString(), technician: 'Peter Jones', notes: 'Adjusted.', asFound: 103, asLeft: 100, isOOT: true, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
-    { id: 'cal-5', gaugeId: '3', date: sub(today, { days: 190 }).toISOString(), technician: 'Peter Jones', notes: 'Checked.', asFound: 99.5, asLeft: 99.5, isOOT: false, type: 'Internal', calibrationMethod: 'SOP-CAL-002' },
-];
+    gauges.forEach(gauge => {
+        gauge.calibrationHistory = calibrationHistory
+            .filter(record => record.gaugeId === gauge.id)
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    });
+};
 
-gauges.forEach(gauge => {
-    gauge.calibrationHistory = calibrationHistory
-        .filter(record => record.gaugeId === gauge.id)
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-});
+// Initialize data on first load
+seedData();
+
+export async function resetData() {
+    seedData();
+}
+
 
 const calculateCalibrationDetails = (
   lastCalibrationDate: Date,

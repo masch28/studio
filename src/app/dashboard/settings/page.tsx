@@ -1,14 +1,31 @@
 
 
+'use client';
+
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History } from 'lucide-react';
+import { ShieldCheck, History, Loader2 } from 'lucide-react';
 import { getAllLogs } from '@/lib/logging';
 import { ActivityLogTable } from '@/components/activity-log-table';
+import type { LogEntry } from '@/lib/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { resetAllDataAction } from '@/lib/actions';
+
 
 function PermissionRow({ label, description, checked, onCheckedChange }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void }) {
     return (
@@ -24,9 +41,77 @@ function PermissionRow({ label, description, checked, onCheckedChange }: { label
     )
 }
 
+function ApplicationSettings() {
+    const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
+    const [isResetting, setIsResetting] = useState(false);
+    const { toast } = useToast();
 
-export default async function SettingsPage() {
-    const logs = await getAllLogs();
+    const handleReset = async () => {
+        setIsResetting(true);
+        const result = await resetAllDataAction();
+        if (result.success) {
+            toast({
+                title: 'Application Reset',
+                description: 'All data has been successfully reset to its initial state.',
+            });
+        } else {
+             toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: result.message || 'Failed to reset application data.',
+            });
+        }
+        setIsResetting(false);
+        setIsResetDialogOpen(false);
+    }
+    
+    return (
+        <>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Application Settings</CardTitle>
+                    <CardDescription>Manage general application preferences.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                            <Label className="text-base font-semibold">Data Management</Label>
+                            <p className="text-sm text-muted-foreground">
+                               This will permanently delete all current data and reset the application to its initial state.
+                            </p>
+                        </div>
+                        <Button variant="destructive" onClick={() => setIsResetDialogOpen(true)}>Reset Application Data</Button>
+                    </div>
+                </CardContent>
+            </Card>
+            <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+                 <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleReset} disabled={isResetting} className="bg-destructive hover:bg-destructive/90">
+                           {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                           Yes, Reset Data
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
+    )
+}
+
+
+export default function SettingsPage() {
+    const [logs, setLogs] = useState<LogEntry[]>([]);
+    
+    useState(() => {
+        getAllLogs().then(setLogs);
+    }, []);
     
     return (
         <div className="flex h-full flex-col">
@@ -142,23 +227,7 @@ export default async function SettingsPage() {
                         </Card>
                     </TabsContent>
                     <TabsContent value="application" className='max-w-md'>
-                         <Card>
-                            <CardHeader>
-                                <CardTitle>Application Settings</CardTitle>
-                                <CardDescription>Manage general application preferences.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                 <div className="flex items-center justify-between">
-                                    <div className="space-y-0.5">
-                                        <Label className="text-base">Data Management</Label>
-                                        <p className="text-sm text-muted-foreground">
-                                           This will reset the application to its initial state.
-                                        </p>
-                                    </div>
-                                    <Button variant="destructive">Reset Application Data</Button>
-                                </div>
-                            </CardContent>
-                        </Card>
+                         <ApplicationSettings />
                     </TabsContent>
                 </Tabs>
             </main>

@@ -21,3 +21,7 @@ export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): 
     logs.push(newLogEntry);
     return newLogEntry;
 }
+
+export async function clearLogs(): Promise<void> {
+    logs = [];
+}
