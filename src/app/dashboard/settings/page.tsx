@@ -1,11 +1,14 @@
 
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, History } from 'lucide-react';
+import { getAllLogs } from '@/lib/logging';
+import { ActivityLogTable } from '@/components/activity-log-table';
 
 function PermissionRow({ label, description, checked, onCheckedChange }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void }) {
     return (
@@ -22,7 +25,9 @@ function PermissionRow({ label, description, checked, onCheckedChange }: { label
 }
 
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+    const logs = await getAllLogs();
+    
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -30,10 +35,11 @@ export default function SettingsPage() {
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">
-                    <TabsList className="grid w-full grid-cols-4 max-w-lg">
+                    <TabsList className="grid w-full grid-cols-5 max-w-2xl">
                         <TabsTrigger value="profile">Profile</TabsTrigger>
                         <TabsTrigger value="notifications">Notifications</TabsTrigger>
                         <TabsTrigger value="user-access">User Access</TabsTrigger>
+                        <TabsTrigger value="activity-log">Activity Log</TabsTrigger>
                         <TabsTrigger value="application">Application</TabsTrigger>
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
@@ -122,6 +128,17 @@ export default function SettingsPage() {
                              <CardFooter>
                                 <Button>Save Permission Changes</Button>
                             </CardFooter>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="activity-log" className='max-w-4xl'>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle>Activity Log</CardTitle>
+                                <CardDescription>A chronological record of all actions performed in the system.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                               <ActivityLogTable logs={logs} />
+                            </CardContent>
                         </Card>
                     </TabsContent>
                     <TabsContent value="application" className='max-w-md'>

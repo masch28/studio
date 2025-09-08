@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData } from './data';
 import type { CorporationFormData, PersonFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
+import { createLogEntry } from './logging';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -81,6 +82,8 @@ const personFormSchema = z.object({
   role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
 });
 
+// TODO: Replace with actual current user
+const getCurrentUser = () => 'Admin';
 
 export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema>) {
   const validatedFields = gaugeFormSchema.safeParse(formData);
@@ -94,7 +97,12 @@ export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema
   }
 
   try {
-    await addGauge(validatedFields.data);
+    const newGauge = await addGauge(validatedFields.data);
+    await createLogEntry({
+        user: getCurrentUser(),
+        action: 'Create Gauge',
+        details: `Created new gauge: ${newGauge.name} (ID: ${newGauge.id})`,
+    });
   } catch (error) {
     return {
       success: false,
@@ -103,6 +111,7 @@ export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema
   }
 
   revalidatePath('/dashboard');
+  revalidatePath('/dashboard/settings');
   return { success: true };
 }
 
@@ -120,6 +129,11 @@ export async function updateGaugeAction(id: string, formData: z.infer<typeof gau
 
   try {
     await updateGauge(id, validatedFields.data);
+    await createLogEntry({
+        user: getCurrentUser(),
+        action: 'Update Gauge',
+        details: `Updated gauge: ${validatedFields.data.name} (ID: ${id})`,
+    });
   } catch (error) {
     return {
       success: false,
@@ -129,14 +143,21 @@ export async function updateGaugeAction(id: string, formData: z.infer<typeof gau
 
   revalidatePath('/dashboard');
   revalidatePath(`/dashboard/gauges/${id}`);
+  revalidatePath('/dashboard/settings');
   return { success: true };
 }
 
 
 export async function deleteGaugeAction(id: string) {
     try {
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Delete Gauge',
+            details: `Deleted gauge ID: ${id}`,
+        });
         await deleteGaugeData(id);
         revalidatePath('/dashboard');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to Delete Gauge.' };
@@ -146,8 +167,14 @@ export async function deleteGaugeAction(id: string) {
 export async function markNotificationSentAction(id: string) {
     try {
         await markNotificationSentData(id);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Send Notification',
+            details: `Sent calibration reminder for gauge ID: ${id}`,
+        });
         revalidatePath(`/dashboard/gauges/${id}`);
         revalidatePath('/dashboard');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to mark notification as sent.' };
@@ -158,8 +185,14 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
     try {
         const result = await setGaugeBlockedStatus(id, isBlocked, reason);
         if (result.success) {
+            await createLogEntry({
+                user: getCurrentUser(),
+                action: isBlocked ? 'Block Gauge' : 'Unblock Gauge',
+                details: `Set gauge ID ${id} status to ${isBlocked ? 'Blocked' : 'Active'}. Reason: ${reason || 'N/A'}`,
+            });
             revalidatePath(`/dashboard/gauges/${id}`);
             revalidatePath('/dashboard');
+            revalidatePath('/dashboard/settings');
             return { success: true, newStatus: result.newStatus };
         }
         return { success: false, message: 'Failed to update blocked status.' };
@@ -180,7 +213,12 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
     }
 
     try {
-        await addCalibrationRecord(gaugeId, validatedFields.data);
+        const newRecord = await addCalibrationRecord(gaugeId, validatedFields.data);
+         await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Add Calibration Record',
+            details: `Added record for gauge ID ${gaugeId}. Record ID: ${newRecord.id}`,
+        });
     } catch (error) {
          return {
             success: false,
@@ -190,6 +228,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
 
     revalidatePath('/dashboard');
     revalidatePath(`/dashboard/gauges/${gaugeId}`);
+    revalidatePath('/dashboard/settings');
     return { success: true };
 }
 
@@ -206,6 +245,11 @@ export async function updateCalibrationRecordAction(gaugeId: string, recordId: s
 
     try {
         await updateCalibrationRecord(gaugeId, recordId, validatedFields.data);
+         await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Calibration Record',
+            details: `Updated record ID ${recordId} for gauge ID ${gaugeId}.`,
+        });
     } catch (error) {
          return {
             success: false,
@@ -215,14 +259,21 @@ export async function updateCalibrationRecordAction(gaugeId: string, recordId: s
 
     revalidatePath('/dashboard');
     revalidatePath(`/dashboard/gauges/${gaugeId}`);
+    revalidatePath('/dashboard/settings');
     return { success: true };
 }
 
 export async function deleteCalibrationRecordAction(gaugeId: string, recordId: string) {
     try {
         await deleteCalibrationRecordData(gaugeId, recordId);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Delete Calibration Record',
+            details: `Deleted record ID ${recordId} from gauge ID ${gaugeId}.`,
+        });
         revalidatePath('/dashboard');
         revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -243,8 +294,14 @@ export async function createCorporationAction(formData: CorporationFormData) {
         };
     }
     try {
-        await addCorporation(validatedFields.data);
+        const newCorp = await addCorporation(validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Create Corporation',
+            details: `Created corporation: ${newCorp.name} (ID: ${newCorp.id})`,
+        });
         revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -265,9 +322,15 @@ export async function updateCorporationAction(id: string, formData: CorporationF
     }
     try {
         await updateCorporation(id, formData);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Corporation',
+            details: `Updated corporation: ${formData.name} (ID: ${id})`,
+        });
         revalidatePath('/dashboard/corporations');
         revalidatePath(`/dashboard/corporations/${id}`);
-        revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a corp name changed
+        revalidatePath('/dashboard/gauges/*'); 
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -279,10 +342,16 @@ export async function updateCorporationAction(id: string, formData: CorporationF
 
 export async function deleteCorporationAction(id: string) {
     try {
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Delete Corporation',
+            details: `Deleted corporation ID: ${id}`,
+        });
         await deleteCorporationData(id);
         revalidatePath('/dashboard/corporations');
         revalidatePath('/dashboard');
         revalidatePath('/dashboard/gauges/*');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -303,8 +372,14 @@ export async function createPersonAction(formData: PersonFormData) {
         };
     }
     try {
-        await addPerson(validatedFields.data);
+        const newPerson = await addPerson(validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Create Person',
+            details: `Created person: ${newPerson.name} (ID: ${newPerson.id})`,
+        });
         revalidatePath('/dashboard/people');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -325,9 +400,15 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
     }
     try {
         await updatePerson(id, formData);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Person',
+            details: `Updated person: ${formData.name} (ID: ${id})`,
+        });
         revalidatePath('/dashboard/people');
         revalidatePath(`/dashboard/people/${id}`);
-        revalidatePath('/dashboard/gauges/*'); // Revalidate gauge pages in case a person's name changed
+        revalidatePath('/dashboard/gauges/*'); 
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
@@ -339,10 +420,16 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
 
 export async function deletePersonAction(id: string) {
     try {
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Delete Person',
+            details: `Deleted person ID: ${id}`,
+        });
         await deletePersonData(id);
         revalidatePath('/dashboard/people');
         revalidatePath('/dashboard');
         revalidatePath('/dashboard/gauges/*');
+        revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {

@@ -55,6 +55,14 @@ export type Person = {
   role: UserRole;
 }
 
+export type LogEntry = {
+    id: string;
+    timestamp: string; // ISO string
+    user: string;
+    action: string;
+    details: string;
+}
+
 export type Gauge = {
   id:string;
   name: string;

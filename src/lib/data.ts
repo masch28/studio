@@ -12,8 +12,8 @@ let people: Person[] = [
     { id: 'person-1', name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
     { id: 'person-2', name: 'Jane Smith', email: 'jane.smith@example.com', role: 'User' },
     { id: 'person-3', name: 'Peter Jones', email: 'peter.jones@example.com', role: 'User' },
-    { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com', role: 'User' },
-    { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com', role: 'User' },
+    { id: 'person-4', name: 'Mary Williams', email: 'mary.williams@example.com', role: 'Contact' },
+    { id: 'person-5', name: 'David Brown', email: 'david.brown@example.com', role: 'Contact' },
 ];
 
 let corporations: Corporation[] = [
@@ -116,7 +116,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     const responsible = people.find(p => p.id === gaugeData.responsibleId);
     if (!responsible) throw new Error("Responsible person not found");
 
-    const newGauge: Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string } = {
+    const newGaugeData = {
         id: newId,
         name: gaugeData.name,
         serialNumber: gaugeData.serialNumber,
@@ -135,11 +135,8 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         calibratingCorporationId: gaugeData.calibratingCorporationId,
         calibrationMethod: gaugeData.calibrationMethod,
         approvedMeasurements: gaugeData.approvedMeasurements,
-        // These are calculated by joinGaugeData, just need to satisfy the type
-        nextCalibrationDate: '',
-        status: 'OK',
     };
-    gauges.push(newGauge);
+    gauges.push(newGaugeData);
 
     // Add first record based on form data
     addCalibrationRecord(newId, {
@@ -152,20 +149,20 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         type: 'Internal',
     });
 
-    return joinGaugeData(newGauge);
+    return joinGaugeData(newGaugeData);
 }
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge | undefined> {
     const gaugeIndex = gauges.findIndex(g => g.id === id);
     if (gaugeIndex === -1) return undefined;
 
-    const updatedGauge = {
+    const updatedGaugeData = {
         ...gauges[gaugeIndex],
         ...gaugeData,
         lastCalibrationDate: new Date(gaugeData.lastCalibrationDate).toISOString(),
     };
-    gauges[gaugeIndex] = updatedGauge;
-    return joinGaugeData(updatedGauge);
+    gauges[gaugeIndex] = updatedGaugeData;
+    return joinGaugeData(updatedGaugeData);
 }
 
 
