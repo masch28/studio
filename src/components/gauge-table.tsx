@@ -115,7 +115,7 @@ const reorderColumn = (
 
 export function GaugeTable({ gauges, initialStatusFilter }: { gauges: Gauge[], initialStatusFilter?: GaugeStatus }) {
   const router = useRouter();
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
     supplier: false,
