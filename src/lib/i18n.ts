@@ -72,7 +72,7 @@ export const de = {
   addGauge: 'Messgerät hinzufügen',
   searchAllColumns: 'Alle Spalten durchsuchen...',
   columns: 'Spalten',
-  itemNumber: 'Artikelnummer',
+  itemNumber: 'Prüfmittel-Nr.',
   serialNumber: 'Seriennummer',
   lastCalibration: 'Letzte Kalibrierung',
   nextCalibration: 'Nächste Kalibrierung',
