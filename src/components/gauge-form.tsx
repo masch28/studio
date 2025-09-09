@@ -78,9 +78,10 @@ interface GaugeFormProps {
   gauge?: Gauge;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
+export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -151,7 +152,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
   };
 
   const onSubmit = async (values: GaugeFormValues) => {
-    const action = isEditMode ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
+    const action = isEditMode && gauge ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
     const result = await action(values);
 
     if (result.success) {
@@ -159,6 +160,7 @@ export function GaugeForm({ gauge, open, onOpenChange }: GaugeFormProps) {
         title: isEditMode ? i18n.gaugeUpdated : i18n.gaugeCreated,
         description: i18n.gaugeSaved.replace('{gaugeName}', values.name),
       });
+      onSuccess?.();
       onOpenChange(false);
     } else {
       toast({

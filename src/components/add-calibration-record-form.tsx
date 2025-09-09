@@ -74,9 +74,10 @@ interface AddCalibrationRecordFormProps {
   record?: CalibrationRecord;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: AddCalibrationRecordFormProps) {
+export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, onSuccess }: AddCalibrationRecordFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const isEditMode = !!record;
@@ -174,7 +175,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
   };
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
-    const action = isEditMode
+    const action = isEditMode && record
         ? updateCalibrationRecordAction.bind(null, gauge.id, record.id)
         : addCalibrationRecordAction.bind(null, gauge.id);
 
@@ -185,6 +186,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
         title: isEditMode ? i18n.recordUpdated : i18n.recordAdded,
         description: isEditMode ? i18n.calibrationRecordUpdated : i18n.calibrationRecordSaved,
       });
+      onSuccess?.();
       onOpenChange(false);
     } else {
        toast({

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -28,7 +29,12 @@ import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
+interface BlockGaugeButtonProps {
+    gauge: Gauge;
+    onActionSuccess?: () => void;
+}
+
+export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [blockReason, setBlockReason] = useState('');
@@ -46,6 +52,7 @@ export function BlockGaugeButton({ gauge }: { gauge: Gauge }) {
             ? i18n.gaugeHasBeenUnblocked.replace('{gaugeName}', gauge.name) 
             : i18n.gaugeHasBeenBlocked.replace('{gaugeName}', gauge.name),
       });
+      onActionSuccess?.();
     } else {
       toast({
         variant: 'destructive',

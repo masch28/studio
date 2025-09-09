@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -10,9 +11,10 @@ import type { Gauge, CalibrationRecord } from '@/lib/types';
 interface EditCalibrationRecordButtonProps {
   gauge: Gauge;
   record: CalibrationRecord;
+  onRecordUpdate?: () => void;
 }
 
-export function EditCalibrationRecordButton({ gauge, record }: EditCalibrationRecordButtonProps) {
+export function EditCalibrationRecordButton({ gauge, record, onRecordUpdate }: EditCalibrationRecordButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   return (
@@ -26,6 +28,7 @@ export function EditCalibrationRecordButton({ gauge, record }: EditCalibrationRe
         record={record}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+        onSuccess={onRecordUpdate}
       />
     </>
   );

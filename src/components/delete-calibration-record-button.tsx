@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +18,13 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteCalibrationRecordAction } from '@/lib/actions';
 
-export function DeleteCalibrationRecordButton({ gaugeId, recordId }: { gaugeId: string, recordId: string }) {
+interface DeleteCalibrationRecordButtonProps {
+    gaugeId: string;
+    recordId: string;
+    onRecordDelete?: () => void;
+}
+
+export function DeleteCalibrationRecordButton({ gaugeId, recordId, onRecordDelete }: DeleteCalibrationRecordButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -30,6 +37,7 @@ export function DeleteCalibrationRecordButton({ gaugeId, recordId }: { gaugeId: 
         title: 'Record Deleted',
         description: 'The calibration record has been removed.',
       });
+      onRecordDelete?.();
     } else {
       toast({
         variant: 'destructive',

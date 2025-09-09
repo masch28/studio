@@ -7,7 +7,7 @@ import { AddCalibrationRecordForm } from './add-calibration-record-form';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function AddCalibrationRecordButton({ gauge }: { gauge: Gauge }) {
+export function AddCalibrationRecordButton({ gauge, onRecordAdd }: { gauge: Gauge, onRecordAdd?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
@@ -21,6 +21,7 @@ export function AddCalibrationRecordButton({ gauge }: { gauge: Gauge }) {
         gauge={gauge}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+        onSuccess={onRecordAdd}
       />
     </>
   );

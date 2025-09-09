@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -23,6 +24,7 @@ import { LanguageToggle } from '@/components/language-toggle';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
+import { RefreshProvider } from '@/components/refresh-provider';
 
 function GaugeWiseIcon() {
   return (
@@ -172,7 +174,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     return (
         <PermissionsProvider>
-            <DashboardLayoutContent>{children}</DashboardLayoutContent>
+            <RefreshProvider>
+                <DashboardLayoutContent>{children}</DashboardLayoutContent>
+            </RefreshProvider>
         </PermissionsProvider>
     )
 }

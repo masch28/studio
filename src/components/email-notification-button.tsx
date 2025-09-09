@@ -9,9 +9,10 @@ import { markNotificationSentAction } from '@/lib/actions';
 
 interface EmailNotificationButtonProps {
     gauge: Gauge;
+    onActionSuccess?: () => void;
 }
 
-export function EmailNotificationButton({ gauge }: EmailNotificationButtonProps) {
+export function EmailNotificationButton({ gauge, onActionSuccess }: EmailNotificationButtonProps) {
   const { toast } = useToast();
 
   const handleMailClick = async (e: React.MouseEvent) => {
@@ -47,6 +48,7 @@ GaugeWise System
         title: 'Notification Logged',
         description: 'The email client has been opened to send a notification.',
       });
+      onActionSuccess?.();
       window.location.href = mailtoLink;
     } else {
       toast({

@@ -23,8 +23,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 import { useI18n } from '@/hooks/use-i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -33,18 +34,21 @@ export default function GaugeDetailPage() {
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const locale = language === 'de' ? de : enUS;
+  const { refreshKey, triggerRefresh } = useRefresh();
+
+  const fetchGauge = useCallback(async () => {
+    setLoading(true);
+    const gaugeData = await getGaugeById(params.id);
+    if (!gaugeData) {
+      notFound();
+    }
+    setGauge(gaugeData);
+    setLoading(false);
+  }, [params.id]);
 
   useEffect(() => {
-      async function fetchGauge() {
-          const gaugeData = await getGaugeById(params.id);
-          if (!gaugeData) {
-            notFound();
-          }
-          setGauge(gaugeData);
-          setLoading(false);
-      }
-      fetchGauge();
-  },[params.id]);
+    fetchGauge();
+  }, [params.id, refreshKey, fetchGauge]);
 
 
   if (loading || !gauge) {
@@ -81,8 +85,8 @@ export default function GaugeDetailPage() {
                     {i18n.printLabel}
                 </Link>
             </Button>
-            {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} />}
-            {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} />}
+            {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} onActionSuccess={triggerRefresh} />}
+            {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} />}
             {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} />}
         </div>
       </header>
@@ -196,7 +200,7 @@ export default function GaugeDetailPage() {
             </CardContent>
             {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
                 <CardFooter>
-                    <EmailNotificationButton gauge={gauge} />
+                    <EmailNotificationButton gauge={gauge} onActionSuccess={triggerRefresh} />
                 </CardFooter>
             )}
             </Card>
@@ -211,7 +215,7 @@ export default function GaugeDetailPage() {
                     <CardTitle>{i18n.calibrationHistory}</CardTitle>
                     <CardDescription>{i18n.calibrationHistoryDescription}</CardDescription>
                 </div>
-                {hasPermission('canAddCalibrationRecords') && <AddCalibrationRecordButton gauge={gauge} />}
+                {hasPermission('canAddCalibrationRecords') && <AddCalibrationRecordButton gauge={gauge} onRecordAdd={triggerRefresh} />}
             </CardHeader>
             <CardContent>
             <Table>
@@ -264,8 +268,8 @@ export default function GaugeDetailPage() {
                             </Button>
                             {hasPermission('canAddCalibrationRecords') && (
                                 <>
-                                    <EditCalibrationRecordButton gauge={gauge} record={record} />
-                                    <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} />
+                                    <EditCalibrationRecordButton gauge={gauge} record={record} onRecordUpdate={triggerRefresh} />
+                                    <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
                                 </>
                             )}
                         </div>
