@@ -6,7 +6,7 @@ import { getAllGauges } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Wrench, Loader2 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import Link from 'next/link';
 import type { Gauge } from '@/lib/types';
@@ -84,24 +84,37 @@ export default function ServicePage() {
                 </TableHeader>
                 <TableBody>
                     {gauges.length > 0 ? (
-                    gauges.map((gauge) => (
-                        <TableRow 
-                            key={gauge.id}
-                             onClick={() => handleRowClick(gauge.id)}
-                            className={cn("cursor-pointer hover:bg-accent/50")}
-                        >
-                        <TableCell>
-                            <div className="font-medium">{gauge.name}</div>
-                            <div className="text-sm text-muted-foreground">{gauge.itemNumber}</div>
-                        </TableCell>
-                        <TableCell>{gauge.serviceProvider?.name ?? 'N/A'}</TableCell>
-                        <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</TableCell>
-                        <TableCell>{gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}</TableCell>
-                        <TableCell>
-                           {getReplacementInfo(gauge)}
-                        </TableCell>
-                        </TableRow>
-                    ))
+                    gauges.map((gauge) => {
+                        const isReturnDateOverdue = gauge.expectedReturnDate && new Date(gauge.expectedReturnDate) < new Date() && !isToday(new Date(gauge.expectedReturnDate));
+                        return (
+                            <TableRow 
+                                key={gauge.id}
+                                onClick={() => handleRowClick(gauge.id)}
+                                className={cn(
+                                    "cursor-pointer hover:bg-accent/50",
+                                    isReturnDateOverdue && "bg-destructive/10 hover:bg-destructive/20 text-destructive"
+                                    )}
+                            >
+                            <TableCell>
+                                <div className="font-medium">{gauge.name}</div>
+                                <div className="text-sm text-muted-foreground">{gauge.itemNumber}</div>
+                            </TableCell>
+                            <TableCell>{gauge.serviceProvider?.name ?? 'N/A'}</TableCell>
+                            <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</TableCell>
+                            <TableCell className={cn(isReturnDateOverdue && "font-bold")}>
+                                {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}
+                                {isReturnDateOverdue && (
+                                    <div className="text-xs font-normal">
+                                        ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate))} days overdue)
+                                    </div>
+                                )}
+                            </TableCell>
+                            <TableCell>
+                            {getReplacementInfo(gauge)}
+                            </TableCell>
+                            </TableRow>
+                        )
+                    })
                     ) : (
                     <TableRow>
                         <TableCell colSpan={5} className="text-center h-24">
