@@ -30,6 +30,7 @@ export const PERMISSIONS = [
     'canManagePeople',
     'canManageServiceProviders',
     'canAccessSettings',
+    'canManageContracts',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -78,6 +79,16 @@ export type LogEntry = {
     details: string;
 }
 
+export type ServiceContract = {
+  id: string;
+  contractId: string;
+  cost: number;
+  notes?: string;
+  gaugeIds: string[];
+  // For display purposes, we might want to populate this
+  gauges?: Gauge[]; 
+};
+
 export type Gauge = {
   id:string;
   name: string;
@@ -109,18 +120,16 @@ export type Gauge = {
   replacementGauge?: Gauge;
   serviceNotes?: string;
 
-  // Service Contract fields
-  hasServiceContract?: boolean;
+  // Link to a contract
   serviceContractId?: string;
-  serviceContractCost?: number;
-  serviceContractNotes?: string;
+  serviceContract?: ServiceContract;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
-export type CorporationFormData = Omit<Corporation, 'id' | 'state'>;
+export type CorporationFormData = Omit<Corporation, 'id'>;
 
 export type PersonFormData = Omit<Person, 'id'>;
 
@@ -131,3 +140,5 @@ export type ServiceFormData = {
   replacementGaugeId?: string;
   serviceNotes?: string;
 }
+
+export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges'>;

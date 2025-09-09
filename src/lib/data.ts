@@ -1,17 +1,19 @@
 
+
 'use server';
 
 import { add, differenceInDays, sub } from 'date-fns';
-import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission, ServiceFormData } from './types';
+import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission, ServiceFormData, ServiceContract, ServiceContractFormData } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
 const today = new Date();
 
 let people: Person[] = [];
 let corporations: Corporation[] = [];
-let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string })[] = [];
+let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string })[] = [];
 let calibrationHistory: CalibrationRecord[] = [];
 let rolePermissions: RolePermissions = {};
+let serviceContracts: ServiceContract[] = [];
 
 const seedData = () => {
     people = [
@@ -56,9 +58,13 @@ const seedData = () => {
             expectedReturnDate: sub(today, { days: 5 }).toISOString(),
         },
         { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', calibrationHistory: [] },
-        { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', calibrationHistory: [], hasServiceContract: true, serviceContractId: 'SC-MET-001', serviceContractCost: 350, serviceContractNotes: 'Annual contract with Precision Metrology for all micrometers.' },
+        { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', calibrationHistory: [], serviceContractId: 'SC-MET-001' },
         { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', calibrationHistory: [] },
         { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
+    ];
+    
+    serviceContracts = [
+        { id: 'SC-MET-001', contractId: 'SC-2024-MET-01', cost: 1200, notes: 'Annual contract with Precision Metrology for all micrometers and high-precision calipers.', gaugeIds: ['6', '2'] }
     ];
 
     calibrationHistory = [
@@ -120,7 +126,7 @@ const calculateCalibrationDetails = (
   return { nextCalibrationDate, status };
 };
 
-const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string, replacementGaugeId?: string }) ): Gauge => {
+const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string, replacementGaugeId?: string }) ): Gauge => {
     const responsible = people.find(p => p.id === gauge.responsibleId);
     if (!responsible) {
         throw new Error(`Data integrity issue: Responsible person with ID ${gauge.responsibleId} not found for gauge ${gauge.id}`);
@@ -140,7 +146,8 @@ const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporati
     const lastCalDate = new Date(gauge.lastCalibrationDate);
     const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
     const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked, !!gauge.serviceProviderId);
-
+    
+    const serviceContract = gauge.serviceContractId ? serviceContracts.find(sc => sc.id === gauge.serviceContractId) : undefined;
 
     return {
         ...gauge,
@@ -150,6 +157,7 @@ const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporati
         replacementGauge,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
+        serviceContract,
     };
 };
 
@@ -191,10 +199,6 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         calibratingCorporationId: gaugeData.calibratingCorporationId,
         calibrationMethod: gaugeData.calibrationMethod,
         approvedMeasurements: gaugeData.approvedMeasurements,
-        hasServiceContract: gaugeData.hasServiceContract,
-        serviceContractId: gaugeData.serviceContractId,
-        serviceContractCost: gaugeData.serviceContractCost,
-        serviceContractNotes: gaugeData.serviceContractNotes,
     };
     gauges.push(newGaugeData);
 
@@ -477,6 +481,89 @@ export async function updateRolePermissions(role: UserRole, permissions: Permiss
     return { success: true };
 }
 
+// SERVICE CONTRACT FUNCTIONS
+export async function getAllServiceContracts(): Promise<ServiceContract[]> {
+    return serviceContracts.map(contract => ({
+        ...contract,
+        gauges: contract.gaugeIds.map(id => joinGaugeData(gauges.find(g => g.id === id)!)).filter(Boolean),
+    })).sort((a,b) => a.contractId.localeCompare(b.contractId));
+}
+
+export async function getServiceContractById(id: string): Promise<ServiceContract | undefined> {
+    const contract = serviceContracts.find(sc => sc.id === id);
+    if (!contract) return undefined;
+    return {
+        ...contract,
+        gauges: contract.gaugeIds.map(id => joinGaugeData(gauges.find(g => g.id === id)!)).filter(Boolean),
+    };
+}
+
+export async function addServiceContract(contractData: ServiceContractFormData): Promise<ServiceContract> {
+    const newContract: ServiceContract = {
+        ...contractData,
+        id: `sc-${Date.now()}`
+    };
+    serviceContracts.push(newContract);
+    
+    // Update gauges
+    newContract.gaugeIds.forEach(gaugeId => {
+        const gauge = gauges.find(g => g.id === gaugeId);
+        if (gauge) {
+            gauge.serviceContractId = newContract.id;
+        }
+    });
+
+    return newContract;
+}
+
+export async function updateServiceContract(id: string, contractData: ServiceContractFormData): Promise<ServiceContract | undefined> {
+    const contractIndex = serviceContracts.findIndex(sc => sc.id === id);
+    if (contractIndex === -1) return undefined;
+
+    const oldContract = serviceContracts[contractIndex];
+    const updatedContract = { ...oldContract, ...contractData };
+    serviceContracts[contractIndex] = updatedContract;
+
+    // Find gauges to remove from contract
+    const gaugesToRemove = oldContract.gaugeIds.filter(id => !updatedContract.gaugeIds.includes(id));
+    gaugesToRemove.forEach(gaugeId => {
+        const gauge = gauges.find(g => g.id === gaugeId);
+        if (gauge && gauge.serviceContractId === id) {
+            gauge.serviceContractId = undefined;
+        }
+    });
+
+    // Find gauges to add to contract
+    const gaugesToAdd = updatedContract.gaugeIds.filter(id => !oldContract.gaugeIds.includes(id));
+     gaugesToAdd.forEach(gaugeId => {
+        const gauge = gauges.find(g => g.id === gaugeId);
+        if (gauge) {
+            gauge.serviceContractId = id;
+        }
+    });
+
+    return updatedContract;
+}
+
+export async function deleteServiceContract(id: string): Promise<{ success: boolean }> {
+    const contractIndex = serviceContracts.findIndex(sc => sc.id === id);
+    if (contractIndex === -1) return { success: false };
+
+    const contractToDelete = serviceContracts[contractIndex];
+    serviceContracts.splice(contractIndex, 1);
+
+    // Update gauges that were part of the contract
+    contractToDelete.gaugeIds.forEach(gaugeId => {
+         const gauge = gauges.find(g => g.id === gaugeId);
+        if (gauge && gauge.serviceContractId === id) {
+            gauge.serviceContractId = undefined;
+        }
+    });
+    
+    return { success: true };
+}
+
     
 
     
+
