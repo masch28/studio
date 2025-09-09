@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, LabelList } from "recharts"
 
 import {
   Card,
@@ -84,7 +84,9 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
                         cursor={false}
                         content={<ChartTooltipContent indicator="dot" />}
                     />
-                    <Bar dataKey="count" radius={4} />
+                    <Bar dataKey="count" radius={4}>
+                      <LabelList dataKey="count" position="top" />
+                    </Bar>
                 </BarChart>
             </ResponsiveContainer>
         </ChartContainer>
