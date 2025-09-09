@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1] - 2024-09-10
+
+This version marks a stable checkpoint for the application, reverting to the reliable in-memory sample data after encountering instability during the initial Firebase migration. It serves as a solid foundation for future development.
+
+### Fixed
+
+- **Reverted to Sample Data**: Rolled back the database integration to use the original in-memory mock data (`src/lib/data.ts`) to restore full application stability and functionality. All data operations are now synchronous and predictable.
+- **Build & Runtime Errors**: Corrected various build and runtime errors caused by the incomplete/incorrect database migration, including issues with module resolution, duplicate function declarations, and infinite loops in data-joining logic.
+- **UI Component Errors**: Fixed bugs in the `GaugeTable` and `GaugeStatusChart` components that prevented them from loading or displaying data correctly.
+
+### Changed
+
+- **Version Bump**: Increased the application version from `0.2.0` to `0.2.1` to signify this stable, mock-data-based version.
+
 ## [0.2.0] - 2024-09-09
 
 This version introduced several major features focused on improving workflow efficiency, bridging the gap between physical and digital records, and enhancing the user interface.
