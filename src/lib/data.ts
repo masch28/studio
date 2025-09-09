@@ -6,7 +6,7 @@ import { add } from 'date-fns';
 import { db } from './firebase';
 import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission, ServiceFormData, ServiceContract, ServiceContractFormData } from './types';
 import { FREQUENCY_OPTIONS } from './types';
-import { createLogEntry }d from './logging'; // Assuming logging might be updated too
+import { createLogEntry } from './logging'; // Assuming logging might be updated too
 
 const today = new Date();
 
