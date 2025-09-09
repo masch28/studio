@@ -39,6 +39,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getAllCorporations, getAllGauges } from '@/lib/data';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
+import { Label } from './ui/label';
 
 
 const serviceFormSchema = z.object({
@@ -234,14 +235,17 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Replacement Gauge (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select 
+                        onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} 
+                        value={field.value ?? "none"}
+                    >
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select a temporary replacement" />
                         </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                            <SelectItem value="">None</SelectItem>
+                            <SelectItem value="none">None</SelectItem>
                             {availableGauges.map(g => (
                                 <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
                             ))}
@@ -288,5 +292,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
+    
 
     
