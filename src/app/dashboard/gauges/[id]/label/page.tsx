@@ -61,7 +61,6 @@ export default function GaugeLabelPage() {
   const [loading, setLoading] = useState(true);
   const [qrUrl, setQrUrl] = useState('');
   const { i18n, language } = useI18n();
-  const labelRef = useRef(null);
 
   const handlePrint = () => {
     window.print();
@@ -76,6 +75,7 @@ export default function GaugeLabelPage() {
             notFound();
           } else {
             setGauge(gaugeData);
+            // Ensure this runs only on the client-side
             setQrUrl(window.location.origin + `/dashboard/gauges/${params.id}`);
           }
         })
@@ -95,20 +95,19 @@ export default function GaugeLabelPage() {
     return notFound();
   }
   
-  const dateFormat = language === 'de' ? "'KW' II, yyyy" : "'CW' II, yyyy";
+  const dateFormat = "'CW' II, yyyy";
   const locale = language === 'de' ? de : enUS;
 
   return (
     <div className="bg-muted min-h-screen p-8 print:bg-white">
         <div className="max-w-md mx-auto text-center print:m-0 print:p-0">
-            <div className="print:hidden">
+            <div className="print:hidden mb-8">
               <h1 className="text-2xl font-bold tracking-tight mb-2">Print Gauge Label</h1>
-              <p className="text-muted-foreground mb-8">
+              <p className="text-muted-foreground">
                   Use the button below to print this label. You can then attach it to the physical gauge for easy identification and tracking.
               </p>
             </div>
             <div 
-                ref={labelRef} 
                 className="bg-white p-2 rounded-md shadow-md w-[160px] h-[100px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
                 <div className='flex items-start justify-between'>
@@ -122,12 +121,12 @@ export default function GaugeLabelPage() {
                             {format(new Date(gauge.nextCalibrationDate), dateFormat, { locale })}
                         </p>
                     </div>
-                    <div className="self-center">
+                    <div className="self-end">
                         {qrUrl ? (
                             <QRCode
                                 value={qrUrl}
                                 size={50}
-                                style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                                style={{ height: "auto", maxWidth: "100%", width: "50px" }}
                                 viewBox={`0 0 256 256`}
                             />
                         ) : (
