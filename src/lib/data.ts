@@ -7,8 +7,8 @@ import {
   GaugeStatus,
   GaugeFormData,
   CalibrationRecord,
-  Person,
   CalibrationRecordFormData,
+  Person,
   Corporation,
   CorporationFormData,
   PersonFormData,
@@ -22,7 +22,7 @@ import {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import { createLogEntry } from './logging';
+import { createLogEntry as createLogEntryFromLogging } from './logging';
 
 // Mock Data
 let gauges: Gauge[] = [];
@@ -56,7 +56,7 @@ const calculateCalibrationDetails = (
     return { nextCalibrationDate, status: 'Blocked' };
   }
 
-  const daysUntilDue = differenceInDays(nextCalibrationDate, today);
+  const daysUntilDue = differenceInDays(nextCalibrationDate, new Date());
 
   let status: GaugeStatus;
   if (daysUntilDue < 0) {
@@ -106,7 +106,7 @@ function joinContractData(contract: ServiceContract): ServiceContract {
     return {
         ...contract,
         serviceProvider,
-        gauges: contractGauges,
+        gauges: contractGauges.map(g => joinGaugeData(g)),
     };
 }
 
