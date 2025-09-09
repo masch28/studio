@@ -370,17 +370,8 @@ export async function updateCorporation(id: string, corporationData: Corporation
     const corpIndex = corporations.findIndex(c => c.id === id);
     if (corpIndex === -1) return undefined;
     
-    const oldCorp = corporations[corpIndex];
-    const updatedCorporation = { ...corporationData, id };
+    const updatedCorporation = { ...corporations[corpIndex], ...corporationData };
     corporations[corpIndex] = updatedCorporation;
-
-    if (oldCorp.name !== updatedCorporation.name) {
-        gauges.forEach(gauge => {
-            if (gauge.calibratingCorporationId === oldCorp.id) {
-                gauge.calibratingCorporationId = updatedCorporation.id;
-            }
-        });
-    }
 
     return updatedCorporation;
 }
