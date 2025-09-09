@@ -6,8 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +39,7 @@ import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { PdfDropzone } from './pdf-dropzone';
+import { analyzeCalibrationCertificate } from '@/ai/flows/analyze-calibration-certificate';
 
 const baseSchema = z.object({
   date: z.date({ required_error: 'Calibration date is required.' }),
@@ -81,6 +82,8 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
   const isEditMode = !!record;
   const calibrationType = record?.type ?? gauge.calibrationType;
   const locale = language === 'de' ? de : enUS;
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
@@ -135,6 +138,40 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
       form.reset(defaultValues as any);
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
+
+  const handleAnalyzeCertificate = async () => {
+    const certificateUrl = form.getValues('certificateUrl');
+    if (!certificateUrl) {
+      toast({
+        variant: 'destructive',
+        title: "No Certificate",
+        description: "Please upload a PDF certificate first.",
+      });
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const result = await analyzeCalibrationCertificate({ certificatePdf: certificateUrl });
+      if (result.asFound) form.setValue('asFound', result.asFound);
+      if (result.asLeft) form.setValue('asLeft', result.asLeft);
+      if (result.isOOT !== undefined) form.setValue('isOOT', result.isOOT);
+      if (result.notes) form.setValue('notes', result.notes);
+      toast({
+        title: "Analysis Complete",
+        description: "The form has been populated with data from the certificate.",
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: "Analysis Failed",
+        description: "Could not analyze the PDF. Please enter the data manually.",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode
@@ -291,6 +328,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
             )}
 
             {form.getValues('type') === 'External' && (
+                <>
                 <FormField
                     control={form.control}
                     name="certificateUrl"
@@ -310,6 +348,67 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                         </FormItem>
                     )}
                 />
+                 {form.getValues('certificateUrl') && (
+                    <div className="space-y-4">
+                      <Button type="button" variant="secondary" onClick={handleAnalyzeCertificate} disabled={isAnalyzing} className='w-full'>
+                         {isAnalyzing ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Sparkles className="mr-2 h-4 w-4 text-accent" />
+                          )}
+                        Analyze Certificate with AI
+                      </Button>
+                       <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="asFound"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.asFound}</FormLabel>
+                                <FormControl>
+                                    <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        <FormField
+                            control={form.control}
+                            name="asLeft"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.asLeft}</FormLabel>
+                                <FormControl>
+                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                      </div>
+                       <FormField
+                          control={form.control}
+                          name="isOOT"
+                          render={({ field }) => (
+                              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                              <FormControl>
+                                  <Checkbox
+                                  checked={field.value as boolean}
+                                  onCheckedChange={field.onChange}
+                                  />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                  <FormLabel>{i18n.outOfTolerance}</FormLabel>
+                                  <FormDescription>
+                                {i18n.ootDescription}
+                                  </FormDescription>
+                              </div>
+                              </FormItem>
+                          )}
+                      />
+                    </div>
+                )}
+                </>
             )}
 
              <FormField
