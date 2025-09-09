@@ -1,0 +1,23 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
+import { ContractForm } from './contract-form';
+import { useI18n } from '@/hooks/use-i18n';
+
+export function AddContractButton() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { i18n } = useI18n();
+
+  return (
+    <>
+      <Button onClick={() => setIsDialogOpen(true)}>
+        <PlusCircle />
+        {'Add Contract'}
+      </Button>
+      <ContractForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+    </>
+  );
+}
