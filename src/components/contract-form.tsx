@@ -35,6 +35,7 @@ import { getAllGauges } from '@/lib/data';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
 import { ScrollArea } from './ui/scroll-area';
+import { Input } from './ui/input';
 
 const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
