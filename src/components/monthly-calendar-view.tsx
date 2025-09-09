@@ -21,6 +21,7 @@ import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from './ui/scroll-area';
 import { useI18n } from '@/hooks/use-i18n';
+import { Truck, AlertTriangle } from 'lucide-react';
 
 export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], currentDate: Date }) {
   const { language } = useI18n();
@@ -32,13 +33,17 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
     return eachDayOfInterval({ start, end });
   }, [currentDate, locale]);
 
-  const gaugesByDay = useMemo(() => {
-    const grouped: { [key: string]: Gauge[] } = {};
+  const { calibrationsByDay, returnsByDay } = useMemo(() => {
+    const calibrations: { [key: string]: Gauge[] } = {};
+    const returns: { [key: string]: Gauge[] } = {};
+    
     daysInMonth.forEach(day => {
       const dayKey = format(day, 'yyyy-MM-dd');
-      grouped[dayKey] = gauges.filter(gauge => isSameDay(new Date(gauge.nextCalibrationDate), day));
+      calibrations[dayKey] = gauges.filter(gauge => isSameDay(new Date(gauge.nextCalibrationDate), day));
+      returns[dayKey] = gauges.filter(gauge => gauge.expectedReturnDate && isSameDay(new Date(gauge.expectedReturnDate), day));
     });
-    return grouped;
+
+    return { calibrationsByDay: calibrations, returnsByDay: returns };
   }, [daysInMonth, gauges]);
 
   const weekHeaders = useMemo(() => {
@@ -59,7 +64,10 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
       <div className="grid grid-cols-7 grid-rows-5 flex-1 border-l border-b rounded-b-lg">
         {daysInMonth.map(day => {
           const dayKey = format(day, 'yyyy-MM-dd');
-          const gaugesForDay = gaugesByDay[dayKey] || [];
+          const calibrationsForDay = calibrationsByDay[dayKey] || [];
+          const returnsForDay = returnsByDay[dayKey] || [];
+          const now = new Date();
+
           return (
             <div
               key={day.toString()}
@@ -78,17 +86,40 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
               </div>
               <ScrollArea className="flex-1 mt-8">
                 <div className="space-y-1">
-                    {gaugesForDay.map(gauge => (
+                    {calibrationsForDay.map(gauge => (
                         <Link
                             href={`/dashboard/gauges/${gauge.id}`}
-                            key={gauge.id}
+                            key={`cal-${gauge.id}`}
                             className={cn("block p-1.5 rounded-md text-xs",
-                                gauge.status === 'Overdue' ? 'bg-destructive/80 text-destructive-foreground hover:bg-destructive/90' : 'bg-chart-4/80 text-primary-foreground hover:bg-chart-4/90'
+                                gauge.status === 'Overdue' ? 'bg-destructive/80 text-destructive-foreground hover:bg-destructive/90' : 'bg-primary/70 text-primary-foreground hover:bg-primary/80'
                             )}
                         >
                             <p className="font-semibold truncate">{gauge.name}</p>
+                            <p className="truncate opacity-80">{gauge.itemNumber}</p>
                         </Link>
                     ))}
+                     {returnsForDay.map(gauge => {
+                        const isReturnOverdue = new Date(gauge.expectedReturnDate!) < now && !isSameDay(new Date(gauge.expectedReturnDate!), now);
+                        return (
+                            <Link
+                                href={`/dashboard/gauges/${gauge.id}`}
+                                key={`ret-${gauge.id}`}
+                                className={cn("block p-1.5 rounded-md text-xs",
+                                    isReturnOverdue 
+                                    ? 'bg-amber-500/80 text-white hover:bg-amber-500/90' 
+                                    : 'bg-chart-2/80 text-white hover:bg-chart-2/90'
+                                )}
+                            >
+                                <div className="flex items-center gap-1.5">
+                                    {isReturnOverdue ? <AlertTriangle className="h-3 w-3 shrink-0" /> : <Truck className="h-3 w-3 shrink-0" />}
+                                    <div className="truncate">
+                                        <p className="font-semibold truncate">{gauge.name}</p>
+                                        <p className="truncate opacity-80">Return Expected</p>
+                                    </div>
+                                </div>
+                            </Link>
+                        )
+                     })}
                 </div>
               </ScrollArea>
             </div>
