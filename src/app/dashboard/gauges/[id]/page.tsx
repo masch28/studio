@@ -28,6 +28,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
+import { Label } from '@/components/ui/label';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
