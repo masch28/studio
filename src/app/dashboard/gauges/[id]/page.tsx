@@ -10,8 +10,8 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench } from 'lucide-react';
-import { format } from 'date-fns';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle } from 'lucide-react';
+import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
@@ -27,6 +27,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
+import { cn } from '@/lib/utils';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -63,6 +64,8 @@ export default function GaugeDetailPage() {
 
   const frequencyKey = gauge.calibrationFrequency.toLowerCase().replace('-', '') as keyof typeof i18n;
   const translatedFrequency = i18n[frequencyKey] || gauge.calibrationFrequency;
+
+  const isReturnDateOverdue = gauge.expectedReturnDate && new Date(gauge.expectedReturnDate) < new Date() && !isToday(new Date(gauge.expectedReturnDate));
 
   return (
     <div className="flex h-full flex-col">
@@ -106,12 +109,30 @@ export default function GaugeDetailPage() {
         )}
         
          {gauge.status === 'In Service' && gauge.serviceProvider && (
-            <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
-                <Wrench className="h-4 w-4 !text-blue-600 dark:!text-blue-400" />
-                <AlertTitle className="text-blue-800 dark:text-blue-300">Out for Service</AlertTitle>
-                <AlertDescription className="text-blue-700 dark:text-blue-300/80">
+            <Alert variant="default" className={cn(
+                isReturnDateOverdue 
+                ? 'bg-amber-50 border-amber-200 dark:bg-amber-950 dark:border-amber-800'
+                : 'bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800'
+            )}>
+                {isReturnDateOverdue 
+                    ? <AlertTriangle className="h-4 w-4 !text-amber-600 dark:!text-amber-400" />
+                    : <Wrench className="h-4 w-4 !text-blue-600 dark:!text-blue-400" />
+                }
+                <AlertTitle className={cn(
+                     isReturnDateOverdue 
+                     ? 'text-amber-800 dark:text-amber-300'
+                     : 'text-blue-800 dark:text-blue-300'
+                )}>
+                    {isReturnDateOverdue ? 'Return Overdue' : 'Out for Service'}
+                </AlertTitle>
+                <AlertDescription className={cn(
+                     isReturnDateOverdue 
+                     ? 'text-amber-700 dark:text-amber-300/80'
+                     : 'text-blue-700 dark:text-blue-300/80'
+                )}>
                     This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'PPP', { locale })}.
-                    {gauge.expectedReturnDate && ` It is expected back on ${format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}.`}
+                    {gauge.expectedReturnDate && ` It was expected back on ${format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}.`}
+                    {isReturnDateOverdue && ` It is now ${differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue.`}
                     {gauge.replacementGaugeId === 'provider-replacement' && ` A replacement has been provided by the service provider.`}
                     {gauge.replacementGauge && ` It has been temporarily replaced by ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}).`}
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
