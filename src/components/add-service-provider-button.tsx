@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { ServiceProviderForm } from './service-provider-form';
+import { CorporationForm } from './corporation-form';
 import { useI18n } from '@/hooks/use-i18n';
 
 export function AddServiceProviderButton() {
@@ -17,7 +17,7 @@ export function AddServiceProviderButton() {
         <PlusCircle />
         {i18n.addServiceProvider}
       </Button>
-      <ServiceProviderForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <CorporationForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>
   );
 }

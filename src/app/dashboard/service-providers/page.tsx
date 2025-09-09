@@ -21,7 +21,7 @@ export default function CorporationsPage() {
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.corporations}</h1>
+        <h1 className="text-xl font-semibold">{i18n.serviceProviders}</h1>
         {hasPermission('canManageServiceProviders') && (
             <div className="flex items-center gap-2">
                 <AddServiceProviderButton />
@@ -34,5 +34,3 @@ export default function CorporationsPage() {
     </div>
   );
 }
-
-    

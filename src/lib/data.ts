@@ -124,7 +124,7 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
         serviceContract = { 
             id: serviceContractDoc.id, 
             ...contractData, 
-            serviceProvider: contractProviderDoc?.data() 
+            serviceProvider: contractProviderDoc?.exists() ? contractProviderDoc.data() : undefined
         } as ServiceContract;
     }
     
@@ -136,9 +136,9 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
     return {
         id: gaugeDoc.id,
         ...data,
-        responsible: responsible?.data(),
-        calibratingCorporation: calibratingCorporation?.data(),
-        serviceProvider: serviceProvider?.data(),
+        responsible: responsible?.exists() ? responsible.data() : undefined,
+        calibratingCorporation: calibratingCorporation?.exists() ? calibratingCorporation.data() : undefined,
+        serviceProvider: serviceProvider?.exists() ? serviceProvider.data() : undefined,
         serviceContract,
         replacementGauge,
         calibrationHistory,

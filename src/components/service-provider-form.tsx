@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -45,32 +44,32 @@ const corporationFormSchema = z.object({
 type ServiceProviderFormValues = z.infer<typeof corporationFormSchema>;
 
 interface ServiceProviderFormProps {
-  serviceProvider?: Corporation;
+  corporation?: Corporation;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function ServiceProviderForm({ serviceProvider, open, onOpenChange }: ServiceProviderFormProps) {
+export function ServiceProviderForm({ corporation, open, onOpenChange }: ServiceProviderFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
-  const isEditMode = !!serviceProvider;
+  const isEditMode = !!corporation;
 
   const form = useForm<ServiceProviderFormValues>({
     resolver: zodResolver(corporationFormSchema),
     defaultValues: {
-      name: serviceProvider?.name ?? '',
-      contactPerson: serviceProvider?.contactPerson ?? '',
-      email: serviceProvider?.email ?? '',
-      phone: serviceProvider?.phone ?? '',
-      address: serviceProvider?.address ?? '',
-      city: serviceProvider?.city ?? '',
-      state: serviceProvider?.state ?? '',
-      zip: serviceProvider?.zip ?? '',
+      name: corporation?.name ?? '',
+      contactPerson: corporation?.contactPerson ?? '',
+      email: corporation?.email ?? '',
+      phone: corporation?.phone ?? '',
+      address: corporation?.address ?? '',
+      city: corporation?.city ?? '',
+      state: corporation?.state ?? '',
+      zip: corporation?.zip ?? '',
     },
   });
 
   const onSubmit = async (values: ServiceProviderFormValues) => {
-    const action = isEditMode ? updateCorporationAction.bind(null, serviceProvider.id) : createCorporationAction;
+    const action = isEditMode ? updateCorporationAction.bind(null, corporation.id) : createCorporationAction;
     const result = await action(values);
 
     if (result.success) {
@@ -91,7 +90,7 @@ export function ServiceProviderForm({ serviceProvider, open, onOpenChange }: Ser
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{isEditMode ? i18n.editServiceProviderTitle : i18n.addNewServiceProviderTitle}</DialogTitle>
           <DialogDescription>

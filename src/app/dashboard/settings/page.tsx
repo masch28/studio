@@ -124,15 +124,15 @@ function UserAccessSettings() {
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
 
-    const PERMISSION_METADATA: { [key in Permission]: { label: string; description: string } } = {
-        canCreateEditGauges: { label: i18n.canCreateEditGauges, description: i18n.canCreateEditGaugesDescription },
-        canDeleteGauges: { label: i18n.canDeleteGauges, description: i18n.canDeleteGaugesDescription },
-        canBlockGauges: { label: i18n.canBlockGauges, description: i18n.canBlockGaugesDescription },
-        canAddCalibrationRecords: { label: i18n.canAddCalibrationRecords, description: i18n.canAddCalibrationRecordsDescription },
-        canManagePeople: { label: i18n.canManagePeople, description: i18n.canManagePeopleDescription },
-        canManageServiceProviders: { label: i18n.canManageServiceProviders, description: i18n.canManageServiceProvidersDescription },
-        canAccessSettings: { label: i18n.canAccessSettings, description: i18n.canAccessSettingsDescription },
-        canManageContracts: { label: i18n.canManageContracts, description: i18n.canManageContracts },
+    const PERMISSION_METADATA: { [key in Permission]: { label: keyof I18n; description: keyof I18n } } = {
+        canCreateEditGauges: { label: 'canCreateEditGauges', description: 'canCreateEditGaugesDescription' },
+        canDeleteGauges: { label: 'canDeleteGauges', description: 'canDeleteGaugesDescription' },
+        canBlockGauges: { label: 'canBlockGauges', description: 'canBlockGaugesDescription' },
+        canAddCalibrationRecords: { label: 'canAddCalibrationRecords', description: 'canAddCalibrationRecordsDescription' },
+        canManagePeople: { label: 'canManagePeople', description: 'canManagePeopleDescription' },
+        canManageServiceProviders: { label: 'canManageServiceProviders', description: 'canManageServiceProvidersDescription' },
+        canAccessSettings: { label: 'canAccessSettings', description: 'canAccessSettingsDescription' },
+        canManageContracts: { label: 'canManageContracts', description: 'canManageContractsDescription' },
     };
 
     useEffect(() => {
@@ -210,8 +210,8 @@ function UserAccessSettings() {
                             return (
                                 <PermissionRow 
                                     key={key}
-                                    label={metadata.label} 
-                                    description={metadata.description} 
+                                    label={i18n[metadata.label]} 
+                                    description={i18n[metadata.description]} 
                                     checked={permissions.User?.includes(key as Permission)}
                                     onCheckedChange={(checked) => handlePermissionChange(key as Permission, checked)}
                                     disabled={isPending}

@@ -24,7 +24,6 @@ export const de = {
   overview: 'Übersicht',
   inventory: 'Inventar',
   calendar: 'Kalender',
-  corporations: 'Firmen',
   people: 'Personen',
   settings: 'Einstellungen',
   month: 'Monat',
@@ -32,6 +31,7 @@ export const de = {
   days: 'Tage',
   service: 'Service',
   contracts: 'Verträge',
+  serviceProviders: 'Dienstleister',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -98,7 +98,6 @@ export const de = {
   generalInformation: 'Allgemeine Informationen über das Prüfmittel.',
   calibrationFrequency: 'Kalibrierfrequenz',
   calibrationType: 'Kalibrierart',
-  serviceProvider: 'Dienstleister',
   notificationsSent: 'Benachrichtigungen gesendet',
   none: 'Keine',
   emailReminderTo: 'E-Mail-Erinnerung an',
@@ -200,12 +199,12 @@ export const de = {
   phoneNumber: 'Telefonnummer',
 
   // Corporation Form
-  addNewCorporationTitle: 'Neue Firma hinzufügen',
-  editCorporationTitle: 'Firma bearbeiten',
-  fillInCorporationDetails: 'Füllen Sie die Details für die neue Firma aus.',
-  makeChangesToCorporation: 'Nehmen Sie Änderungen an den Firmendetails unten vor.',
-  corporationName: 'Firmenname',
-  corporationNamePlaceholder: 'z.B. Precision Metrology',
+  addNewServiceProviderTitle: 'Neue Firma hinzufügen',
+  editServiceProviderTitle: 'Firma bearbeiten',
+  fillInServiceProviderDetails: 'Füllen Sie die Details für die neue Firma aus.',
+  makeChangesToServiceProvider: 'Nehmen Sie Änderungen an den Firmendetails unten vor.',
+  serviceProviderName: 'Firmenname',
+  serviceProviderNamePlaceholder: 'z.B. Precision Metrology',
   contactPersonPlaceholder: 'z.B. Dr. Evelyn Reed',
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
@@ -302,6 +301,8 @@ export const de = {
   'canAccessSettings': 'Zugriff auf Einstellungen',
   'canAccessSettingsDescription': 'Kann Anwendungseinstellungen und Benutzerzugriff anzeigen und ändern.',
   'canManageContracts': 'Verträge verwalten',
+  'canManageContractsDescription': 'Kann Serviceverträge hinzufügen, bearbeiten und entfernen.',
+
 
   // Dialogs
   areYouSure: 'Sind Sie sicher?',
@@ -330,6 +331,8 @@ export const de = {
   serviceProviderDeleted: 'Dienstleister gelöscht',
   serviceProviderSaved: 'Die Dienstleisterdaten wurden gespeichert.',
   serviceProviderDeletedMessage: 'Der Dienstleister wurde erfolgreich entfernt.',
+  corporationDeleted: 'Firma gelöscht',
+  corporationDeletedMessage: 'Die Firma wurde erfolgreich entfernt.',
   personCreated: 'Person erstellt',
   personUpdated: 'Person aktualisiert',
   personDeleted: 'Person gelöscht',
@@ -346,7 +349,10 @@ export const de = {
   updatePermissionError: 'Fehler beim Aktualisieren der Berechtigungen.',
   resetError: 'Fehler beim Zurücksetzen der Anwendungsdaten.',
   deletePersonError: 'Fehler beim Löschen der Person.',
+  deleteCorporationError: 'Fehler beim Löschen der Firma.',
   deleteServiceProviderError: 'Fehler beim Löschen des Dienstleisters.',
+  deleteServiceProviderDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird den Dienstleister dauerhaft löschen.',
+
 };
 
 export type I18n = typeof de;
@@ -376,7 +382,6 @@ export const en: I18n = {
   overview: 'Overview',
   inventory: 'Inventory',
   calendar: 'Calendar',
-  corporations: 'Corporations',
   people: 'People',
   settings: 'Settings',
   month: 'Month',
@@ -384,6 +389,8 @@ export const en: I18n = {
   days: 'days',
   service: 'Service',
   contracts: 'Contracts',
+  serviceProviders: 'Service Providers',
+
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -450,7 +457,6 @@ export const en: I18n = {
   generalInformation: 'General information about the gauge.',
   calibrationFrequency: 'Calibration Frequency',
   calibrationType: 'Calibration Type',
-  serviceProvider: 'Service Provider',
   notificationsSent: 'Notifications Sent',
   none: 'None',
   emailReminderTo: 'Email Reminder to',
@@ -552,12 +558,12 @@ export const en: I18n = {
   phoneNumber: 'Phone Number',
 
   // Corporation Form
-  addNewCorporationTitle: 'Add New Corporation',
-  editCorporationTitle: 'Edit Corporation',
-  fillInCorporationDetails: 'Fill in the details for the new corporation.',
-  makeChangesToCorporation: 'Make changes to the corporation details below.',
-  corporationName: 'Corporation Name',
-  corporationNamePlaceholder: 'e.g., Precision Metrology',
+  addNewServiceProviderTitle: 'Add New Corporation',
+  editServiceProviderTitle: 'Edit Corporation',
+  fillInServiceProviderDetails: 'Fill in the details for the new corporation.',
+  makeChangesToServiceProvider: 'Make changes to the corporation details below.',
+  serviceProviderName: 'Corporation Name',
+  serviceProviderNamePlaceholder: 'e.g., Precision Metrology',
   contactPersonPlaceholder: 'e.g., Dr. Evelyn Reed',
   phonePlaceholder: 'e.g., 555-0101',
   emailPlaceholder: 'e.g., contact@example.com',
@@ -649,11 +655,12 @@ export const en: I18n = {
   'canAddCalibrationRecordsDescription': 'Can add new calibration records for existing gauges.',
   'canManagePeople': 'Manage People',
   'canManagePeopleDescription': 'Can add, edit, and remove people and contacts.',
-  'canManageServiceProviders': 'Manage Corporations',
-  'canManageServiceProvidersDescription': 'Can add, edit, and remove external calibration corporations.',
+  'canManageServiceProviders': 'Manage Service Providers',
+  'canManageServiceProvidersDescription': 'Can add, edit, and remove external calibration service providers.',
   'canAccessSettings': 'Access Settings',
   'canAccessSettingsDescription': 'Can view and modify application settings and user access.',
   'canManageContracts': 'Manage Contracts',
+  'canManageContractsDescription': 'Can add, edit, and remove service contracts.',
 
   // Dialogs
   areYouSure: 'Are you sure?',
@@ -673,15 +680,17 @@ export const en: I18n = {
   gaugeUnblocked: 'Gauge Unblocked',
   gaugeSaved: 'The gauge "{gaugeName}" has been saved.',
   gaugeDeletedMessage: 'The gauge has been successfully removed.',
-  gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
+gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
   gaugeHasBeenUnblocked: 'The gauge "{gaugeName}" has been successfully unblocked.',
   notificationLogged: 'Notification Logged',
   notificationLoggedDescription: 'The email client has been opened to send a notification.',
-  serviceProviderCreated: 'Corporation Created',
-  serviceProviderUpdated: 'Corporation Updated',
-  serviceProviderDeleted: 'Corporation Deleted',
-  serviceProviderSaved: 'The corporation data has been saved.',
-  serviceProviderDeletedMessage: 'The corporation has been successfully removed.',
+  serviceProviderCreated: 'Service Provider Created',
+  serviceProviderUpdated: 'Service Provider Updated',
+  serviceProviderDeleted: 'Service Provider Deleted',
+  serviceProviderSaved: 'The service provider data has been saved.',
+  serviceProviderDeletedMessage: 'The service provider has been successfully removed.',
+  corporationDeleted: 'Corporation Deleted',
+  corporationDeletedMessage: 'The corporation has been successfully removed.',
   personCreated: 'Person Created',
   personUpdated: 'Person Updated',
   personDeleted: 'Person Deleted',
@@ -698,7 +707,9 @@ export const en: I18n = {
   updatePermissionError: 'Failed to update permissions.',
   resetError: 'Failed to reset application data.',
   deletePersonError: 'Failed to delete person.',
-  deleteServiceProviderError: 'Failed to delete corporation.',
+  deleteCorporationError: 'Failed to delete corporation.',
+  deleteServiceProviderError: 'Failed to delete service provider.',
+  deleteServiceProviderDescription: 'This action cannot be undone. This will permanently delete this service provider.',
 };
 
 

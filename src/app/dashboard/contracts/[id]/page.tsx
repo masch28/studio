@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -17,6 +16,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { DeleteContractButton } from '@/components/delete-contract-button';
 import { EditContractButton } from '@/components/edit-contract-button';
+import { Loader2 } from 'lucide-react';
 
 export default function ContractDetailPage() {
   const params = useParams<{ id: string }>();
@@ -41,7 +41,11 @@ export default function ContractDetailPage() {
   }, [params.id, refreshKey]);
 
   if (loading || !contract) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex h-full w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
   
   return (
@@ -62,7 +66,7 @@ export default function ContractDetailPage() {
         {hasPermission('canManageContracts') && (
             <div className='flex items-center gap-2'>
                 <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
-                <DeleteContractButton contractId={contract.id} />
+                <DeleteContractButton contractId={contract.id} onActionSuccess={triggerRefresh} />
             </div>
         )}
       </header>
@@ -84,9 +88,13 @@ export default function ContractDetailPage() {
                         <Building className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-sm text-muted-foreground">Service Provider</p>
-                            <Link href={`/dashboard/service-providers/${contract.serviceProviderId}`} className="font-medium text-primary hover:underline">
-                                {contract.serviceProvider?.name}
-                            </Link>
+                             {contract.serviceProvider ? (
+                                <Link href={`/dashboard/service-providers/${contract.serviceProviderId}`} className="font-medium text-primary hover:underline">
+                                    {contract.serviceProvider.name}
+                                </Link>
+                            ) : (
+                                <p className="font-medium text-muted-foreground">N/A</p>
+                            )}
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -130,7 +138,7 @@ export default function ContractDetailPage() {
                     <ul className="divide-y">
                         {contract.gauges?.map(gauge => (
                             <li key={gauge.id}>
-                                 <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-6 hover:bg-accent/50">
+                                 <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-4 hover:bg-accent/50">
                                     <div className="flex items-center justify-between">
                                         <div className='flex items-center gap-3'>
                                             <HardHat className='h-6 w-6 text-muted-foreground' />

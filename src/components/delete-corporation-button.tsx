@@ -19,7 +19,7 @@ import { deleteCorporationAction } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function DeleteCorporationButton({ corporationId, redirectOnDelete = false }: { corporationId: string, redirectOnDelete?: boolean }) {
+export function DeleteServiceProviderButton({ corporationId, redirectOnDelete = false }: { corporationId: string, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
@@ -33,7 +33,7 @@ export function DeleteCorporationButton({ corporationId, redirectOnDelete = fals
         description: i18n.corporationDeletedMessage,
       });
        if (redirectOnDelete) {
-        router.push('/dashboard/corporations');
+        router.push('/dashboard/service-providers');
       }
     } else {
       toast({

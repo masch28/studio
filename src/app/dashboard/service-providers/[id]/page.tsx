@@ -1,12 +1,11 @@
 
-
 'use client';
 import { getCorporationById } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2 } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation } from '@/lib/types';
@@ -34,7 +33,11 @@ export default function ServiceProviderDetailPage() {
 
 
   if (!corporation) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex h-full w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
   
   return (
