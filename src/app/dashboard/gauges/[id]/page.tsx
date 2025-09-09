@@ -10,7 +10,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -18,7 +18,6 @@ import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
 import { FREQUENCY_OPTIONS, Gauge } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
-import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
@@ -26,6 +25,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
+import { ManageServiceButton } from '@/components/manage-service-button';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -85,7 +85,7 @@ export default function GaugeDetailPage() {
                     {i18n.printLabel}
                 </Link>
             </Button>
-            {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} onActionSuccess={triggerRefresh} />}
+            {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} onActionSuccess={triggerRefresh} />}
             {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} />}
             {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} />}
         </div>
@@ -100,6 +100,24 @@ export default function GaugeDetailPage() {
                 {i18n.blockedGaugeDescription}
                 {gauge.blockReason && <p className="mt-2 font-semibold">{i18n.reason}: <span className="font-normal">{gauge.blockReason}</span></p>}
             </AlertDescription>
+            </Alert>
+        )}
+        
+         {gauge.status === 'In Service' && gauge.serviceProvider && (
+            <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
+                <Wrench className="h-4 w-4 !text-blue-600 dark:!text-blue-400" />
+                <AlertTitle className="text-blue-800 dark:text-blue-300">Out for Service</AlertTitle>
+                <AlertDescription className="text-blue-700 dark:text-blue-300/80">
+                    This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'PPP', { locale })}.
+                    {gauge.expectedReturnDate && ` It is expected back on ${format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}.`}
+                    {gauge.replacementGauge && ` It has been temporarily replaced by ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}).`}
+                     <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
+                        <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
+                            <Printer className="mr-2 h-3 w-3" />
+                            Print Delivery Note
+                        </Link>
+                    </Button>
+                </AlertDescription>
             </Alert>
         )}
 

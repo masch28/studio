@@ -3,14 +3,14 @@
 'use server';
 
 import { add, differenceInDays, sub } from 'date-fns';
-import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission } from './types';
+import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission, ServiceFormData } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
 const today = new Date();
 
 let people: Person[] = [];
 let corporations: Corporation[] = [];
-let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string })[] = [];
+let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string })[] = [];
 let calibrationHistory: CalibrationRecord[] = [];
 let rolePermissions: RolePermissions = {};
 
@@ -74,8 +74,13 @@ const calculateCalibrationDetails = (
   lastCalibrationDate: Date,
   calibrationFrequency: number,
   isBlocked: boolean,
+  isInService: boolean
 ): { nextCalibrationDate: Date; status: GaugeStatus } => {
   const nextCalibrationDate = add(lastCalibrationDate, { days: calibrationFrequency });
+
+  if (isInService) {
+    return { nextCalibrationDate, status: 'In Service' };
+  }
 
   if (isBlocked) {
     return { nextCalibrationDate, status: 'Blocked' };
@@ -95,23 +100,34 @@ const calculateCalibrationDetails = (
   return { nextCalibrationDate, status };
 };
 
-const joinGaugeData = (gauge: Omit<Gauge, 'responsible' | 'calibratingCorporation'> & { responsibleId: string; calibratingCorporationId?: string }): Gauge => {
+const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string, replacementGaugeId?: string }) ): Gauge => {
     const responsible = people.find(p => p.id === gauge.responsibleId);
     if (!responsible) {
         throw new Error(`Data integrity issue: Responsible person with ID ${gauge.responsibleId} not found for gauge ${gauge.id}`);
     }
 
     const calibratingCorporation = gauge.calibratingCorporationId ? corporations.find(c => c.id === gauge.calibratingCorporationId) : undefined;
+    const serviceProvider = gauge.serviceProviderId ? corporations.find(c => c.id === gauge.serviceProviderId) : undefined;
+    
+    let replacementGauge: Gauge | undefined;
+    if(gauge.replacementGaugeId) {
+        const tempGauge = gauges.find(g => g.id === gauge.replacementGaugeId);
+        if (tempGauge) {
+            replacementGauge = joinGaugeData(tempGauge);
+        }
+    }
     
     const lastCalDate = new Date(gauge.lastCalibrationDate);
     const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);
+    const { nextCalibrationDate, status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked, !!gauge.serviceProviderId);
 
 
     return {
         ...gauge,
         responsible,
         calibratingCorporation,
+        serviceProvider,
+        replacementGauge,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
     };
@@ -213,11 +229,43 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
         }
          const lastCalDate = new Date(gauge.lastCalibrationDate);
         const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
-        const { status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked);
+        const { status } = calculateCalibrationDetails(lastCalDate, frequencyInDays, gauge.isBlocked, !!gauge.serviceProviderId);
         return { success: true, newStatus: status };
     }
     return { success: false };
 }
+
+export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData) {
+    const gaugeIndex = gauges.findIndex(g => g.id === gaugeId);
+    if (gaugeIndex === -1) throw new Error("Gauge not found");
+    
+    if (gauges[gaugeIndex].isBlocked) throw new Error("A blocked gauge cannot be sent for service.");
+    if (gauges[gaugeIndex].serviceProviderId) throw new Error("Gauge is already out for service.");
+
+    gauges[gaugeIndex] = {
+        ...gauges[gaugeIndex],
+        serviceProviderId: serviceData.serviceProviderId,
+        sentForServiceDate: serviceData.sentForServiceDate.toISOString(),
+        expectedReturnDate: serviceData.expectedReturnDate?.toISOString(),
+        replacementGaugeId: serviceData.replacementGaugeId === 'NONE' ? undefined : serviceData.replacementGaugeId,
+        serviceNotes: serviceData.serviceNotes,
+    }
+}
+
+export async function returnGaugeFromService(gaugeId: string) {
+    const gaugeIndex = gauges.findIndex(g => g.id === gaugeId);
+    if (gaugeIndex === -1) throw new Error("Gauge not found");
+    
+    gauges[gaugeIndex] = {
+        ...gauges[gaugeIndex],
+        serviceProviderId: undefined,
+        sentForServiceDate: undefined,
+        expectedReturnDate: undefined,
+        replacementGaugeId: undefined,
+        serviceNotes: undefined,
+    }
+}
+
 
 const updateGaugeLastCalibration = (gaugeId: string) => {
     const gauge = gauges.find(g => g.id === gaugeId);

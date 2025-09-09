@@ -1,0 +1,286 @@
+
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { CalendarIcon, Loader2 } from 'lucide-react';
+import React, { useEffect, useState, useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import type { Gauge, Corporation } from '@/lib/types';
+import { sendGaugeForServiceAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { getAllCorporations, getAllGauges } from '@/lib/data';
+import { Textarea } from './ui/textarea';
+import { useI18n } from '@/hooks/use-i18n';
+
+
+const serviceFormSchema = z.object({
+  serviceProviderId: z.string().min(1, 'A service provider is required.'),
+  sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
+  expectedReturnDate: z.date().optional(),
+  replacementGaugeId: z.string().optional(),
+  serviceNotes: z.string().optional(),
+});
+
+
+type ServiceFormValues = z.infer<typeof serviceFormSchema>;
+
+interface ServiceFormProps {
+  gauge: Gauge;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFormProps) {
+  const { toast } = useToast();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
+
+  const fetchInitialData = useCallback(async () => {
+    const [corpData, gaugeData] = await Promise.all([
+      getAllCorporations(),
+      getAllGauges()
+    ]);
+    setCorporations(corpData);
+    setAvailableGauges(gaugeData.filter(g => g.id !== gauge.id && g.status !== 'Blocked' && g.status !== 'In Service'));
+  }, [gauge.id]);
+
+  useEffect(() => {
+    if (open) {
+      fetchInitialData();
+    }
+  }, [open, fetchInitialData]);
+
+  const form = useForm<ServiceFormValues>({
+    resolver: zodResolver(serviceFormSchema),
+    defaultValues: {
+      sentForServiceDate: new Date(),
+      serviceProviderId: gauge.calibratingCorporation?.id
+    },
+  });
+  
+  useEffect(() => {
+      if (open) {
+          form.reset({
+            sentForServiceDate: new Date(),
+            serviceProviderId: gauge.calibratingCorporation?.id
+          });
+      }
+  }, [gauge, open, form]);
+
+  const onSubmit = async (values: ServiceFormValues) => {
+    const result = await sendGaugeForServiceAction(gauge.id, values);
+
+    if (result.success) {
+      toast({
+        title: "Gauge Sent for Service",
+        description: `${gauge.name} has been marked as out for service.`,
+      });
+      onSuccess?.();
+      onOpenChange(false);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
+      });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Send Gauge for Service</DialogTitle>
+          <DialogDescription>
+            Log the details for sending "{gauge.name}" for external service or calibration. This will take it out of service.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+            <FormField
+                control={form.control}
+                name="serviceProviderId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Service Provider</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a service provider" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {corporations.map(corp => (
+                                    <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="sentForServiceDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Date Sent</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn(
+                                    'w-full pl-3 text-left font-normal',
+                                    !field.value && 'text-muted-foreground'
+                                )}
+                                >
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                initialFocus
+                                locale={locale}
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="expectedReturnDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Expected Return Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn(
+                                    'w-full pl-3 text-left font-normal',
+                                    !field.value && 'text-muted-foreground'
+                                )}
+                                >
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date (Optional)</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date()}
+                                initialFocus
+                                locale={locale}
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+
+            <FormField
+                control={form.control}
+                name="replacementGaugeId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Replacement Gauge (Optional)</FormLabel>
+                     <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a temporary replacement" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="NONE">No Replacement</SelectItem>
+                            {availableGauges.map(g => (
+                                <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <FormDescription>Select a gauge that will be used while this one is out for service.</FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            
+            <FormField
+                control={form.control}
+                name="serviceNotes"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Service Notes (Optional)</FormLabel>
+                    <FormControl>
+                        <Textarea
+                        placeholder="e.g., Requested 3-point calibration, check for damages..."
+                        className="resize-none"
+                        {...field}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  {i18n.cancel}
+                </Button>
+              </DialogClose>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Confirm and Send
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

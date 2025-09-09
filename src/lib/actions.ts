@@ -4,8 +4,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions } from './data';
-import type { CorporationFormData, PersonFormData, UserRole, Permission } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions, sendGaugeForService, returnGaugeFromService } from './data';
+import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES, PERMISSIONS } from './types';
 import { createLogEntry } from './logging';
 
@@ -80,6 +80,14 @@ const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('A valid email is required.'),
   role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
+});
+
+const serviceFormSchema = z.object({
+  serviceProviderId: z.string().min(1, 'A service provider is required.'),
+  sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
+  expectedReturnDate: z.date().optional(),
+  replacementGaugeId: z.string().optional(),
+  serviceNotes: z.string().optional(),
 });
 
 // TODO: Replace with actual current user
@@ -474,6 +482,58 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
         return {
             success: false,
             message: 'Database Error: Failed to update permissions.',
+        };
+    }
+}
+
+export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
+    const validatedFields = serviceFormSchema.safeParse(formData);
+     if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+     try {
+        await sendGaugeForService(gaugeId, validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Send for Service',
+            details: `Sent gauge ID ${gaugeId} for service.`,
+        });
+        revalidatePath('/dashboard');
+        revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        revalidatePath('/dashboard/service');
+        revalidatePath('/dashboard/settings');
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to send gauge for service.';
+        return {
+            success: false,
+            message: errorMessage
+        };
+    }
+}
+
+export async function returnGaugeFromServiceAction(gaugeId: string) {
+     try {
+        await returnGaugeFromService(gaugeId);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Return from Service',
+            details: `Returned gauge ID ${gaugeId} from service.`,
+        });
+        revalidatePath('/dashboard');
+        revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        revalidatePath('/dashboard/service');
+        revalidatePath('/dashboard/settings');
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to return gauge from service.';
+        return {
+            success: false,
+            message: errorMessage
         };
     }
 }

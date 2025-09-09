@@ -12,12 +12,15 @@ export function GaugeStatusBadge({ status }: { status: GaugeStatus }) {
     'Due Soon': { dot: 'bg-chart-4', text: 'text-chart-4' },
     Overdue: { dot: 'bg-destructive', text: 'text-destructive' },
     Blocked: { dot: 'bg-slate-500', text: 'text-slate-500' },
+    'In Service': { dot: 'bg-blue-500', text: 'text-blue-500' },
   };
+
+  const statusKey = status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n;
 
   return (
     <div className="flex items-center gap-2">
       <span className={cn('h-2 w-2 rounded-full', statusStyles[status].dot)} />
-      <span className="text-sm capitalize">{i18n[status]}</span>
+      <span className="text-sm capitalize">{i18n[statusKey] || status}</span>
     </div>
   );
 }
