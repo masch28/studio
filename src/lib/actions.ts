@@ -86,17 +86,8 @@ const serviceFormSchema = z.object({
   serviceProviderId: z.string().min(1, 'A service provider is required.'),
   sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
   expectedReturnDate: z.date().optional(),
-  replacementType: z.enum(['none', 'inventory', 'provider']),
   replacementGaugeId: z.string().optional(),
   serviceNotes: z.string().optional(),
-}).superRefine((data, ctx) => {
-    if (data.replacementType === 'inventory' && !data.replacementGaugeId) {
-        ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'Please select a replacement gauge from the inventory.',
-            path: ['replacementGaugeId'],
-        });
-    }
 });
 
 // TODO: Replace with actual current user

@@ -107,11 +107,10 @@ export type Gauge = {
   sentForServiceDate?: string;
   expectedReturnDate?: string;
   replacementGauge?: Gauge;
-  isReplacedByServiceProvider?: boolean;
   serviceNotes?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'sentForServiceDate' | 'expectedReturnDate' | 'replacementGauge' | 'isReplacedByServiceProvider' |'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'sentForServiceDate' | 'expectedReturnDate' | 'replacementGauge' | 'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
@@ -123,7 +122,6 @@ export type ServiceFormData = {
   serviceProviderId: string;
   sentForServiceDate: Date;
   expectedReturnDate?: Date;
-  replacementType: 'none' | 'inventory' | 'provider';
   replacementGaugeId?: string;
   serviceNotes?: string;
 }

@@ -113,7 +113,6 @@ export default function GaugeDetailPage() {
                     This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'PPP', { locale })}.
                     {gauge.expectedReturnDate && ` It is expected back on ${format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}.`}
                     {gauge.replacementGauge && ` It has been temporarily replaced by ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}).`}
-                    {gauge.isReplacedByServiceProvider && ` A replacement has been provided by the service provider.`}
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
                         <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
                             <Printer className="mr-2 h-3 w-3" />
