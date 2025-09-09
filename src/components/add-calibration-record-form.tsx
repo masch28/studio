@@ -153,8 +153,8 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
     setIsAnalyzing(true);
     try {
       const result = await analyzeCalibrationCertificate({ certificatePdf: certificateUrl });
-      if (result.asFound) form.setValue('asFound', result.asFound);
-      if (result.asLeft) form.setValue('asLeft', result.asLeft);
+      if (result.asFound !== undefined) form.setValue('asFound', result.asFound);
+      if (result.asLeft !== undefined) form.setValue('asLeft', result.asLeft);
       if (result.isOOT !== undefined) form.setValue('isOOT', result.isOOT);
       if (result.notes) form.setValue('notes', result.notes);
       toast({
@@ -348,7 +348,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                         </FormItem>
                     )}
                 />
-                 {form.getValues('certificateUrl') && (
+                 {form.watch('certificateUrl') && (
                     <div className="space-y-4">
                       <Button type="button" variant="secondary" onClick={handleAnalyzeCertificate} disabled={isAnalyzing} className='w-full'>
                          {isAnalyzing ? (
@@ -356,7 +356,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                           ) : (
                             <Sparkles className="mr-2 h-4 w-4 text-accent" />
                           )}
-                        Analyze Certificate with AI
+                        {i18n.analyzeCertificate}
                       </Button>
                        <div className="grid grid-cols-2 gap-4">
                         <FormField
@@ -366,7 +366,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                                 <FormItem>
                                 <FormLabel>{i18n.asFound}</FormLabel>
                                 <FormControl>
-                                    <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} />
+                                    <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''}/>
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -379,7 +379,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange }: 
                                 <FormItem>
                                 <FormLabel>{i18n.asLeft}</FormLabel>
                                 <FormControl>
-                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} />
+                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>

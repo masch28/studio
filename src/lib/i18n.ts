@@ -183,6 +183,7 @@ export const de = {
   recordUpdated: 'Datensatz aktualisiert',
   calibrationRecordSaved: 'Der Kalibrierdatensatz wurde gespeichert.',
   calibrationRecordUpdated: 'Der Kalibrierdatensatz wurde aktualisiert.',
+  analyzeCertificate: 'Zertifikat mit KI analysieren',
 
   // Corporation Page
   addCorporation: 'Firma hinzufügen',
@@ -531,6 +532,7 @@ export const en: I18n = {
   recordUpdated: 'Record Updated',
   calibrationRecordSaved: 'The calibration record has been saved.',
   calibrationRecordUpdated: 'The calibration record has been updated.',
+  analyzeCertificate: 'Analyze Certificate with AI',
 
   // Corporation Page
   addCorporation: 'Add Corporation',
