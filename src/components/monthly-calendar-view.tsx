@@ -106,8 +106,8 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
                                 key={`ret-${gauge.id}`}
                                 className={cn("block p-1.5 rounded-md text-xs",
                                     isReturnOverdue 
-                                    ? 'bg-amber-500/80 text-white hover:bg-amber-500/90' 
-                                    : 'bg-chart-2/80 text-white hover:bg-chart-2/90'
+                                    ? 'bg-amber-500/80 text-white hover:bg-amber-500/90 rounded-md' 
+                                    : 'bg-chart-2/80 text-white hover:bg-chart-2/90 rounded-md'
                                 )}
                             >
                                 <div className="flex items-center gap-1.5">
