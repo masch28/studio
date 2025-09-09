@@ -72,18 +72,22 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
           <TooltipTrigger asChild>
             <Button
               variant="outline"
+              size="icon"
               className={cn(
                 !isBlocked &&
-                  'border-destructive bg-destructive/10 text-destructive hover:bg-destructive/20'
+                  'border-destructive/50 text-destructive hover:border-destructive/80 hover:bg-destructive/10 hover:text-destructive',
+                isBlocked &&
+                    'text-chart-2 border-chart-2/50 hover:border-chart-2/80 hover:bg-chart-2/10 hover:text-chart-2'
               )}
               onClick={() => setIsDialogOpen(true)}
+              disabled={gauge.status === 'In Service'}
             >
-              {isBlocked ? <Unlock className="mr-2 h-4 w-4" /> : <Ban className="mr-2 h-4 w-4" />}
-              {isBlocked ? i18n.unblock : i18n.block}
+              {isBlocked ? <Unlock className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
+              <span className="sr-only">{isBlocked ? i18n.unblock : i18n.block}</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{isBlocked ? i18n.returnGaugeToService : i18n.takeGaugeOutOfService}</p>
+            <p>{gauge.status === 'In Service' ? 'Cannot block a gauge that is out for service.' : (isBlocked ? i18n.returnGaugeToService : i18n.takeGaugeOutOfService)}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -111,9 +115,9 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSubmitting}>{i18n.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleAction} disabled={isSubmitting} className={isBlocked ? '' : 'bg-destructive hover:bg-destructive/90'}>
+            <AlertDialogAction onClick={handleAction} disabled={isSubmitting} className={isBlocked ? 'bg-chart-2 hover:bg-chart-2/90' : 'bg-destructive hover:bg-destructive/90'}>
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {i18n.continue}
+              {isBlocked ? i18n.unblock : i18n.block}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

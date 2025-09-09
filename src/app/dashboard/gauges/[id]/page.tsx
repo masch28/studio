@@ -26,6 +26,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
+import { BlockGaugeButton } from '@/components/block-gauge-button';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -87,6 +88,7 @@ export default function GaugeDetailPage() {
             </Button>
             {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} onActionSuccess={triggerRefresh} />}
             {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} />}
+            {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} onActionSuccess={triggerRefresh} />}
             {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} />}
         </div>
       </header>
