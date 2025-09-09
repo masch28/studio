@@ -1,3 +1,4 @@
+
 'use client';
 import { getAllCorporations } from '@/lib/data';
 import { ServiceProviderTable } from '@/components/service-provider-table';
@@ -8,7 +9,7 @@ import type { Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 
 
-export default function ServiceProvidersPage() {
+export default function CorporationsPage() {
   const [serviceProviders, setServiceProviders] = useState<Corporation[]>([]);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
@@ -33,3 +34,5 @@ export default function ServiceProvidersPage() {
     </div>
   );
 }
+
+    

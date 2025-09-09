@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getAllCorporations } from '@/lib/data';
 import { ServiceProviderTable } from '@/components/service-provider-table';
@@ -35,3 +34,5 @@ export default function ServiceProvidersPage() {
     </div>
   );
 }
+
+    

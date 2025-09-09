@@ -6,7 +6,7 @@ import { add } from 'date-fns';
 import { db } from './firebase';
 import type { Gauge, GaugeStatus, GaugeFormData, CalibrationRecord, CalibrationRecordFormData, Corporation, CorporationFormData, Person, PersonFormData, UserRole, RolePermissions, Permission, ServiceFormData, ServiceContract, ServiceContractFormData } from './types';
 import { FREQUENCY_OPTIONS } from './types';
-import { createLogEntry } from './logging'; // Assuming logging might be updated too
+import { createLogEntry } from './logging';
 
 const today = new Date();
 
@@ -437,3 +437,5 @@ export async function resetData() {
     // or this function would be protected.
     console.log("Resetting data is a complex operation and should be handled with care, often with a dedicated seeding script.");
 }
+
+    
