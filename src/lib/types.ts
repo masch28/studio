@@ -82,6 +82,8 @@ export type LogEntry = {
 export type ServiceContract = {
   id: string;
   contractId: string;
+  startDate: string; // ISO string
+  endDate?: string; // ISO string
   cost: number;
   notes?: string;
   gaugeIds: string[];
@@ -121,11 +123,13 @@ export type Gauge = {
   serviceNotes?: string;
 
   // Link to a contract
+  hasServiceContract: boolean;
   serviceContractId?: string;
-  serviceContract?: ServiceContract;
+  serviceContractCost?: number;
+  serviceContractNotes?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'hasServiceContract' | 'serviceContractId' | 'serviceContractCost' | 'serviceContractNotes'> & { responsibleId: string; calibratingCorporationId?: string; };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
@@ -141,4 +145,7 @@ export type ServiceFormData = {
   serviceNotes?: string;
 }
 
-export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges'>;
+export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'startDate' | 'endDate'> & {
+    startDate: Date;
+    endDate?: Date;
+};

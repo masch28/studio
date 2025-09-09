@@ -23,10 +23,6 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
-  hasServiceContract: z.boolean().optional(),
-  serviceContractId: z.string().optional(),
-  serviceContractCost: z.coerce.number().optional(),
-  serviceContractNotes: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
@@ -40,22 +36,6 @@ const gaugeFormSchema = z.object({
     }
     if (data.calibrationType === 'External') {
         data.calibrationMethod = undefined;
-    }
-    if (data.hasServiceContract) {
-        if (!data.serviceContractId) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Contract ID is required when a service contract is enabled.',
-                path: ['serviceContractId'],
-            });
-        }
-        if (data.serviceContractCost === undefined || data.serviceContractCost === null) {
-             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Contract Cost is required when a service contract is enabled.',
-                path: ['serviceContractCost'],
-            });
-        }
     }
 });
 
@@ -110,6 +90,8 @@ const serviceFormSchema = z.object({
 
 const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
+  startDate: z.date({ required_error: 'Start date is required.' }),
+  endDate: z.date().optional(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),

@@ -4,8 +4,10 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Loader2 } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -35,9 +37,14 @@ import { getAllGauges } from '@/lib/data';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 import { Input } from './ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Calendar } from './ui/calendar';
+import { cn } from '@/lib/utils';
 
 const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
+  startDate: z.date({ required_error: 'Start date is required.' }),
+  endDate: z.date().optional(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
@@ -54,7 +61,8 @@ interface ContractFormProps {
 
 export function ContractForm({ contract, open, onOpenChange, onSuccess }: ContractFormProps) {
   const { toast } = useToast();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
   const isEditMode = !!contract;
   const [gauges, setGauges] = useState<Gauge[]>([]);
 
@@ -62,6 +70,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     resolver: zodResolver(contractFormSchema),
     defaultValues: {
       contractId: contract?.contractId ?? '',
+      startDate: contract ? new Date(contract.startDate) : new Date(),
+      endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
       cost: contract?.cost ?? 0,
       notes: contract?.notes ?? '',
       gaugeIds: contract?.gaugeIds ?? [],
@@ -73,6 +83,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       getAllGauges().then(setGauges);
       form.reset({
         contractId: contract?.contractId ?? '',
+        startDate: contract ? new Date(contract.startDate) : new Date(),
+        endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
         cost: contract?.cost ?? 0,
         notes: contract?.notes ?? '',
         gaugeIds: contract?.gaugeIds ?? [],
@@ -124,6 +136,60 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 </FormItem>
               )}
             />
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Start Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                                >
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus locale={locale}/>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>End Date (Optional)</FormLabel>
+                         <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                                >
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus locale={locale}/>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
             <FormField
               control={form.control}
               name="cost"
@@ -171,7 +237,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         return (
                           <FormItem
                             key={gauge.id}
-                            className="flex flex-row items-start space-x-3 space-y-0"
+                            className="flex flex-row items-start space-x-3 space-y-0 mb-2"
                           >
                             <FormControl>
                               <Checkbox
