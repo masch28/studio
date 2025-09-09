@@ -31,6 +31,7 @@ export const de = {
   week: 'Woche',
   days: 'Tage',
   service: 'Service',
+  contracts: 'Verträge',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -91,7 +92,6 @@ export const de = {
   next: 'Weiter',
 
   // Gauge Detail Page
-  back: 'Zurück',
   gaugeImage: 'Prüfmittelbild',
   details: 'Details',
   generalInformation: 'Allgemeine Informationen über das Prüfmittel.',
@@ -300,6 +300,7 @@ export const de = {
   'canManageServiceProvidersDescription': 'Kann externe Kalibrierdienstleister hinzufügen, bearbeiten und entfernen.',
   'canAccessSettings': 'Zugriff auf Einstellungen',
   'canAccessSettingsDescription': 'Kann Anwendungseinstellungen und Benutzerzugriff anzeigen und ändern.',
+  'canManageContracts': 'Verträge verwalten',
 
   // Dialogs
   areYouSure: 'Sind Sie sicher?',
@@ -381,6 +382,7 @@ export const en: I18n = {
   week: 'Week',
   days: 'days',
   service: 'Service',
+  contracts: 'Contracts',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -441,7 +443,6 @@ export const en: I18n = {
   next: 'Next',
 
   // Gauge Detail Page
-  back: 'Back',
   gaugeImage: 'Gauge Image',
   details: 'Details',
   generalInformation: 'General information about the gauge.',
@@ -650,6 +651,7 @@ export const en: I18n = {
   'canManageServiceProvidersDescription': 'Can add, edit, and remove external calibration service providers.',
   'canAccessSettings': 'Access Settings',
   'canAccessSettingsDescription': 'Can view and modify application settings and user access.',
+  'canManageContracts': 'Manage Contracts',
 
   // Dialogs
   areYouSure: 'Are you sure?',
