@@ -46,7 +46,7 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     )
 }
 
-const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
+const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked', 'In Service'];
 
 const reorderColumn = (
   draggedColumnId: string,
@@ -261,7 +261,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                     table.getColumn('status')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {i18n[status] || status}
+                {i18n[status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n] || status}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>
