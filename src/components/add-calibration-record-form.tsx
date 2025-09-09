@@ -84,6 +84,8 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const calibrationType = record?.type ?? gauge.calibrationType;
   const locale = language === 'de' ? de : enUS;
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
 
   const form = useForm<CalibrationRecordFormValues>({
@@ -137,6 +139,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         calibrationMethod: gauge.calibrationMethod || '',
       });
       form.reset(defaultValues as any);
+      setTempDate(isEditMode && record ? new Date(record.date) : new Date());
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
 
@@ -215,7 +218,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
                         <FormLabel>{i18n.calibrationDate}</FormLabel>
-                        <Popover>
+                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
                                 <Button
@@ -233,12 +236,18 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                             <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
                                 mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
+                                selected={tempDate}
+                                onSelect={setTempDate}
                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                 initialFocus
                                 locale={locale}
                             />
+                            <div className="p-2 border-t flex justify-end">
+                                <Button size="sm" onClick={() => {
+                                    if(tempDate) field.onChange(tempDate);
+                                    setIsCalendarOpen(false);
+                                }}>OK</Button>
+                            </div>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />

@@ -66,6 +66,13 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const locale = language === 'de' ? de : enUS;
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
+  
+  const [isSentCalOpen, setIsSentCalOpen] = useState(false);
+  const [tempSentDate, setTempSentDate] = useState<Date | undefined>(new Date());
+  
+  const [isReturnCalOpen, setIsReturnCalOpen] = useState(false);
+  const [tempReturnDate, setTempReturnDate] = useState<Date | undefined>();
+
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, gaugeData] = await Promise.all([
@@ -92,13 +99,16 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   
   useEffect(() => {
       if (open) {
-          form.reset({
+          const initialValues = {
             sentForServiceDate: new Date(),
             serviceProviderId: gauge.calibratingCorporation?.id,
             replacementGaugeId: undefined,
             serviceNotes: '',
             expectedReturnDate: undefined,
-          });
+          };
+          form.reset(initialValues);
+          setTempSentDate(initialValues.sentForServiceDate);
+          setTempReturnDate(initialValues.expectedReturnDate);
       }
   }, [gauge, open, form]);
 
@@ -161,7 +171,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
                         <FormLabel>Date Sent</FormLabel>
-                        <Popover>
+                        <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
                                 <Button
@@ -179,12 +189,18 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                             <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
                                 mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
+                                selected={tempSentDate}
+                                onSelect={setTempSentDate}
                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                 initialFocus
                                 locale={locale}
                             />
+                             <div className="p-2 border-t flex justify-end">
+                                <Button size="sm" onClick={() => {
+                                    if(tempSentDate) field.onChange(tempSentDate);
+                                    setIsSentCalOpen(false);
+                                }}>OK</Button>
+                            </div>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />
@@ -197,7 +213,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
                         <FormLabel>Expected Return Date</FormLabel>
-                        <Popover>
+                        <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
                                 <Button
@@ -215,12 +231,18 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                             <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
                                 mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
+                                selected={tempReturnDate}
+                                onSelect={setTempReturnDate}
                                 disabled={(date) => date < new Date()}
                                 initialFocus
                                 locale={locale}
                             />
+                             <div className="p-2 border-t flex justify-end">
+                                <Button size="sm" onClick={() => {
+                                    field.onChange(tempReturnDate);
+                                    setIsReturnCalOpen(false);
+                                }}>OK</Button>
+                            </div>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />
