@@ -191,7 +191,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 mode="single"
                                 selected={tempSentDate}
                                 onSelect={setTempSentDate}
-                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                disabled={(date) => date < new Date('1900-01-01')}
                                 initialFocus
                                 locale={locale}
                             />
@@ -315,3 +315,4 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
