@@ -246,6 +246,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="none">None</SelectItem>
+                            <SelectItem value="provider-replacement">Replacement by Provider</SelectItem>
                             {availableGauges.map(g => (
                                 <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
                             ))}
@@ -292,7 +293,3 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
-
-    
-
-    

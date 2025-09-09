@@ -34,6 +34,21 @@ export default function ServicePage() {
     router.push(`/dashboard/gauges/${id}`);
   };
 
+  const getReplacementInfo = (gauge: Gauge) => {
+    if (gauge.replacementGaugeId === 'provider-replacement') {
+        return "Provided by service provider";
+    }
+    if (gauge.replacementGauge) {
+        return (
+             <div>
+                <div className="font-medium">{gauge.replacementGauge.name}</div>
+                <div className="text-sm text-muted-foreground">{gauge.replacementGauge.itemNumber}</div>
+            </div>
+        )
+    }
+    return 'None';
+  }
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -83,14 +98,7 @@ export default function ServicePage() {
                         <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</TableCell>
                         <TableCell>{gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}</TableCell>
                         <TableCell>
-                            {gauge.replacementGauge ? (
-                                <div>
-                                    <div className="font-medium">{gauge.replacementGauge.name}</div>
-                                    <div className="text-sm text-muted-foreground">{gauge.replacementGauge.itemNumber}</div>
-                                </div>
-                            ) : (
-                                'None'
-                            )}
+                           {getReplacementInfo(gauge)}
                         </TableCell>
                         </TableRow>
                     ))
@@ -109,4 +117,3 @@ export default function ServicePage() {
     </div>
   );
 }
-

@@ -110,7 +110,7 @@ const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporati
     const serviceProvider = gauge.serviceProviderId ? corporations.find(c => c.id === gauge.serviceProviderId) : undefined;
     
     let replacementGauge: Gauge | undefined;
-    if(gauge.replacementGaugeId) {
+    if(gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') {
         const tempGauge = gauges.find(g => g.id === gauge.replacementGaugeId);
         if (tempGauge) {
             replacementGauge = joinGaugeData(tempGauge);
