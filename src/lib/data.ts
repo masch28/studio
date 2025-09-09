@@ -20,7 +20,6 @@ import {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import { createLogEntry } from './logging';
 
 // Mock Data
 let gauges: Gauge[] = [];
@@ -360,6 +359,16 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
 // --- LOGGING ---
 export async function getAllLogs(): Promise<LogEntry[]> {
     return Promise.resolve([...logs].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+}
+
+export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<LogEntry> {
+    const newLog: LogEntry = {
+        id: `log-${nextLogId++}`,
+        timestamp: new Date().toISOString(),
+        ...data
+    };
+    logs.push(newLog);
+    return Promise.resolve(newLog);
 }
 
 // --- SETTINGS & PERMISSIONS ---
