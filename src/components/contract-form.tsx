@@ -17,10 +17,10 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -80,7 +80,7 @@ export function ContractForm({ contract, open, onOpenChange }: ContractFormProps
   }, [open, contract, form]);
 
   const onSubmit = async (values: ContractFormValues) => {
-    const action = isEditMode ? updateServiceContractAction.bind(null, contract.id) : addServiceContractAction;
+    const action = isEditMode ? updateServiceContractAction.bind(null, contract!.id) : addServiceContractAction;
     const result = await action(values);
 
     if (result.success) {
@@ -216,4 +216,3 @@ export function ContractForm({ contract, open, onOpenChange }: ContractFormProps
     </Dialog>
   );
 }
-
