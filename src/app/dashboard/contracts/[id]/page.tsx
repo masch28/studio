@@ -126,11 +126,11 @@ export default function ContractDetailPage() {
                     <CardTitle>Covered Gauges ({contract.gauges?.length})</CardTitle>
                     <CardDescription>All gauges included under this service contract.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-0">
                     <ul className="divide-y">
                         {contract.gauges?.map(gauge => (
                             <li key={gauge.id}>
-                                 <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-4 -m-4 hover:bg-accent/50 rounded-lg">
+                                 <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-6 hover:bg-accent/50">
                                     <div className="flex items-center justify-between">
                                         <div className='flex items-center gap-3'>
                                             <HardHat className='h-6 w-6 text-muted-foreground' />
@@ -155,4 +155,3 @@ export default function ContractDetailPage() {
     </div>
   );
 }
-
