@@ -24,7 +24,7 @@ export const de = {
   overview: 'Übersicht',
   inventory: 'Inventar',
   calendar: 'Kalender',
-  serviceProviders: 'Dienstleister',
+  corporations: 'Firmen',
   people: 'Personen',
   settings: 'Einstellungen',
   month: 'Monat',
@@ -187,25 +187,25 @@ export const de = {
   calibrationRecordUpdated: 'Der Kalibrierdatensatz wurde aktualisiert.',
   analyzeCertificate: 'Zertifikat mit KI analysieren',
 
-  // Service Provider Page
-  addServiceProvider: 'Dienstleister hinzufügen',
+  // Corporation Page
+  addServiceProvider: 'Firma hinzufügen',
   contactPerson: 'Ansprechpartner',
   contactInfo: 'Kontaktinformationen',
   address: 'Adresse',
 
-  // Service Provider Detail Page
-  serviceProviderDetails: 'Dienstleisterdetails',
-  primaryContactAndLocation: 'Hauptkontakt- und Standortdetails für {serviceProviderName}.',
+  // Corporation Detail Page
+  corporationDetails: 'Firmendetails',
+  primaryContactAndLocation: 'Hauptkontakt- und Standortdetails für {corporationName}.',
   emailAddress: 'E-Mail-Adresse',
   phoneNumber: 'Telefonnummer',
 
-  // Service Provider Form
-  addNewServiceProviderTitle: 'Neuen Dienstleister hinzufügen',
-  editServiceProviderTitle: 'Dienstleister bearbeiten',
-  fillInServiceProviderDetails: 'Füllen Sie die Details für den neuen Dienstleister aus.',
-  makeChangesToServiceProvider: 'Nehmen Sie Änderungen an den Dienstleisterdetails unten vor.',
-  serviceProviderName: 'Name des Dienstleisters',
-  serviceProviderNamePlaceholder: 'z.B. Precision Metrology',
+  // Corporation Form
+  addNewCorporationTitle: 'Neue Firma hinzufügen',
+  editCorporationTitle: 'Firma bearbeiten',
+  fillInCorporationDetails: 'Füllen Sie die Details für die neue Firma aus.',
+  makeChangesToCorporation: 'Nehmen Sie Änderungen an den Firmendetails unten vor.',
+  corporationName: 'Firmenname',
+  corporationNamePlaceholder: 'z.B. Precision Metrology',
   contactPersonPlaceholder: 'z.B. Dr. Evelyn Reed',
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
@@ -306,7 +306,7 @@ export const de = {
   // Dialogs
   areYouSure: 'Sind Sie sicher?',
   deleteGaugeDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird das Prüfmittel und alle seine Kalibrierungsdaten dauerhaft löschen.',
-  deleteServiceProviderDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird den Dienstleister dauerhaft löschen. Alle Prüfmittel, die diesem Dienstleister für die externe Kalibrierung zugewiesen sind, werden auf \'Intern\' zurückgesetzt.',
+  deleteCorporationDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Firma dauerhaft löschen. Alle Prüfmittel, die dieser Firma für die externe Kalibrierung zugewiesen sind, werden auf \'Intern\' zurückgesetzt.',
   deletePersonDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird diese Person dauerhaft löschen. Alle dieser Person zugewiesenen Prüfmittel müssen neu zugewiesen werden.',
   deleteRecordDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird diesen Kalibrierdatensatz dauerhaft löschen. Dies kann den Kalibrierstatus des Prüfmittels beeinflussen.',
   resetDialogTitle: 'Sind Sie absolut sicher?',
@@ -376,7 +376,7 @@ export const en: I18n = {
   overview: 'Overview',
   inventory: 'Inventory',
   calendar: 'Calendar',
-  serviceProviders: 'Service Providers',
+  corporations: 'Corporations',
   people: 'People',
   settings: 'Settings',
   month: 'Month',
@@ -539,25 +539,25 @@ export const en: I18n = {
   calibrationRecordUpdated: 'The calibration record has been updated.',
   analyzeCertificate: 'Analyze Certificate with AI',
 
-  // Service Provider Page
-  addServiceProvider: 'Add Service Provider',
+  // Corporation Page
+  addServiceProvider: 'Add Corporation',
   contactPerson: 'Contact Person',
   contactInfo: 'Contact Info',
   address: 'Address',
 
-  // Service Provider Detail Page
-  serviceProviderDetails: 'Service Provider Details',
-  primaryContactAndLocation: 'Primary contact and location details for {serviceProviderName}.',
+  // Corporation Detail Page
+  corporationDetails: 'Corporation Details',
+  primaryContactAndLocation: 'Primary contact and location details for {corporationName}.',
   emailAddress: 'Email Address',
   phoneNumber: 'Phone Number',
 
-  // Service Provider Form
-  addNewServiceProviderTitle: 'Add New Service Provider',
-  editServiceProviderTitle: 'Edit Service Provider',
-  fillInServiceProviderDetails: 'Fill in the details for the new service provider.',
-  makeChangesToServiceProvider: 'Make changes to the service provider details below.',
-  serviceProviderName: 'Service Provider Name',
-  serviceProviderNamePlaceholder: 'e.g., Precision Metrology',
+  // Corporation Form
+  addNewCorporationTitle: 'Add New Corporation',
+  editCorporationTitle: 'Edit Corporation',
+  fillInCorporationDetails: 'Fill in the details for the new corporation.',
+  makeChangesToCorporation: 'Make changes to the corporation details below.',
+  corporationName: 'Corporation Name',
+  corporationNamePlaceholder: 'e.g., Precision Metrology',
   contactPersonPlaceholder: 'e.g., Dr. Evelyn Reed',
   phonePlaceholder: 'e.g., 555-0101',
   emailPlaceholder: 'e.g., contact@example.com',
@@ -649,8 +649,8 @@ export const en: I18n = {
   'canAddCalibrationRecordsDescription': 'Can add new calibration records for existing gauges.',
   'canManagePeople': 'Manage People',
   'canManagePeopleDescription': 'Can add, edit, and remove people and contacts.',
-  'canManageServiceProviders': 'Manage Service Providers',
-  'canManageServiceProvidersDescription': 'Can add, edit, and remove external calibration service providers.',
+  'canManageServiceProviders': 'Manage Corporations',
+  'canManageServiceProvidersDescription': 'Can add, edit, and remove external calibration corporations.',
   'canAccessSettings': 'Access Settings',
   'canAccessSettingsDescription': 'Can view and modify application settings and user access.',
   'canManageContracts': 'Manage Contracts',
@@ -658,7 +658,7 @@ export const en: I18n = {
   // Dialogs
   areYouSure: 'Are you sure?',
   deleteGaugeDescription: 'This action cannot be undone. This will permanently delete the gauge and all its calibration data.',
-  deleteServiceProviderDescription: 'This action cannot be undone. This will permanently delete the service provider. Any gauges assigned to this service provider for external calibration will be reset to \'Internal\'.',
+  deleteCorporationDescription: 'This action cannot be undone. This will permanently delete the corporation. Any gauges assigned to this corporation for external calibration will be reset to \'Internal\'.',
   deletePersonDescription: "This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.",
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
@@ -677,11 +677,11 @@ export const en: I18n = {
   gaugeHasBeenUnblocked: 'The gauge "{gaugeName}" has been successfully unblocked.',
   notificationLogged: 'Notification Logged',
   notificationLoggedDescription: 'The email client has been opened to send a notification.',
-  serviceProviderCreated: 'Service Provider Created',
-  serviceProviderUpdated: 'Service Provider Updated',
-  serviceProviderDeleted: 'Service Provider Deleted',
-  serviceProviderSaved: 'The service provider data has been saved.',
-  serviceProviderDeletedMessage: 'The service provider has been successfully removed.',
+  serviceProviderCreated: 'Corporation Created',
+  serviceProviderUpdated: 'Corporation Updated',
+  serviceProviderDeleted: 'Corporation Deleted',
+  serviceProviderSaved: 'The corporation data has been saved.',
+  serviceProviderDeletedMessage: 'The corporation has been successfully removed.',
   personCreated: 'Person Created',
   personUpdated: 'Person Updated',
   personDeleted: 'Person Deleted',
@@ -698,7 +698,7 @@ export const en: I18n = {
   updatePermissionError: 'Failed to update permissions.',
   resetError: 'Failed to reset application data.',
   deletePersonError: 'Failed to delete person.',
-  deleteServiceProviderError: 'Failed to delete service provider.',
+  deleteServiceProviderError: 'Failed to delete corporation.',
 };
 
 
@@ -706,5 +706,3 @@ export const translations = {
     en,
     de,
 };
-
-    

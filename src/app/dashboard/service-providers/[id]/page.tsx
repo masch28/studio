@@ -17,7 +17,7 @@ import { useI18n } from '@/hooks/use-i18n';
 
 export default function ServiceProviderDetailPage() {
   const params = useParams<{ id: string }>();
-  const [serviceProvider, setServiceProvider] = useState<Corporation | null>(null);
+  const [corporation, setCorporation] = useState<Corporation | null>(null);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
 
@@ -27,13 +27,13 @@ export default function ServiceProviderDetailPage() {
         if(!corpData) {
             notFound();
         }
-        setServiceProvider(corpData);
+        setCorporation(corpData);
     }
     fetchCorporation();
   }, [params.id]);
 
 
-  if (!serviceProvider) {
+  if (!corporation) {
     return <div>Loading...</div>;
   }
   
@@ -44,18 +44,18 @@ export default function ServiceProviderDetailPage() {
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/service-providers">
                     <ArrowLeft className="h-4 w-4" />
-                    <span className="sr-only">Back to Service Providers</span>
+                    <span className="sr-only">Back to Corporations</span>
                 </Link>
             </Button>
             <div>
-                <h1 className="text-xl font-semibold tracking-tight">{serviceProvider.name}</h1>
-                <p className="text-sm text-muted-foreground">{i18n.serviceProviderDetails}</p>
+                <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
+                <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
         </div>
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
-                <EditServiceProviderButton serviceProvider={serviceProvider} />
-                <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} redirectOnDelete />
+                <EditServiceProviderButton serviceProvider={corporation} />
+                <DeleteServiceProviderButton serviceProviderId={corporation.id} redirectOnDelete />
             </div>
         )}
       </header>
@@ -63,22 +63,22 @@ export default function ServiceProviderDetailPage() {
        <Card>
           <CardHeader>
             <CardTitle>{i18n.contactInfo}</CardTitle>
-            <CardDescription>{i18n.primaryContactAndLocation.replace('{serviceProviderName}', serviceProvider.name)}</CardDescription>
+            <CardDescription>{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <User className="h-5 w-5 text-muted-foreground" />
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
-                    <p className="font-medium">{serviceProvider.contactPerson}</p>
+                    <p className="font-medium">{corporation.contactPerson}</p>
                 </div>
             </div>
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Mail className="h-5 w-5 text-muted-foreground" />
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
-                    <a href={`mailto:${serviceProvider.email}`} className="font-medium text-primary hover:underline">
-                        {serviceProvider.email}
+                    <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
+                        {corporation.email}
                     </a>
                 </div>
             </div>
@@ -86,15 +86,15 @@ export default function ServiceProviderDetailPage() {
                 <Phone className="h-5 w-5 text-muted-foreground" />
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
-                    <p className="font-medium">{serviceProvider.phone}</p>
+                    <p className="font-medium">{corporation.phone}</p>
                 </div>
             </div>
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Home className="h-5 w-5 text-muted-foreground" />
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.address}</p>
-                    <p className="font-medium">{serviceProvider.address}</p>
-                    <p className="font-medium">{serviceProvider.city}, {serviceProvider.state} {serviceProvider.zip}</p>
+                    <p className="font-medium">{corporation.address}</p>
+                    <p className="font-medium">{corporation.city}, {corporation.state} {corporation.zip}</p>
                 </div>
             </div>
           </CardContent>

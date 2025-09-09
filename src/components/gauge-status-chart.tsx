@@ -24,12 +24,14 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
   const dueSoonGauges = gauges.filter((g) => g.status === "Due Soon").length;
   const overdueGauges = gauges.filter((g) => g.status === "Overdue").length;
   const blockedGauges = gauges.filter((g) => g.status === "Blocked").length;
+  const inServiceGauges = gauges.filter((g) => g.status === "In Service").length;
 
   const chartData = [
-    { status: i18n['OK'], count: okGauges, fill: "var(--color-ok)" },
-    { status: i18n['Due Soon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
-    { status: i18n['Overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
-     { status: i18n['Blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
+    { status: i18n['ok'], count: okGauges, fill: "var(--color-ok)" },
+    { status: i18n['duesoon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
+    { status: i18n['overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
+    { status: i18n['blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
+    { status: i18n['inservice'], count: inServiceGauges, fill: "var(--color-in-service)" },
   ]
 
   const chartConfig = {
@@ -51,6 +53,10 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
     blocked: {
       label: "Blocked",
       color: "hsl(var(--muted-foreground))",
+    },
+    "in-service": {
+        label: "In Service",
+        color: "hsl(210, 80%, 60%)"
     }
   }
 

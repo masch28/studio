@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -21,7 +22,7 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function ServiceProviderTable({ serviceProviders }: { serviceProviders: Corporation[] }) {
+export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
@@ -64,7 +65,7 @@ export function ServiceProviderTable({ serviceProviders }: { serviceProviders: C
   ], [i18n]);
 
   const table = useReactTable({
-    data: serviceProviders,
+    data: corporations,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
