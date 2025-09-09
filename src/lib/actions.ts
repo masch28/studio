@@ -3,8 +3,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions, sendGaugeForService, returnGaugeFromService } from './data';
-import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
+import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions, sendGaugeForService, returnGaugeFromService, addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData } from './data';
+import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, ServiceContractFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES, PERMISSIONS } from './types';
 import { createLogEntry } from './logging';
 
@@ -107,6 +107,14 @@ const serviceFormSchema = z.object({
   replacementGaugeId: z.string().optional(),
   serviceNotes: z.string().optional(),
 });
+
+const contractFormSchema = z.object({
+  contractId: z.string().min(1, 'Contract ID is required.'),
+  cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
+  notes: z.string().optional(),
+  gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
+});
+
 
 // TODO: Replace with actual current user
 const getCurrentUser = () => 'Admin';
@@ -556,4 +564,77 @@ export async function returnGaugeFromServiceAction(gaugeId: string) {
     }
 }
 
+export async function addServiceContractAction(formData: z.infer<typeof contractFormSchema>) {
+    const validatedFields = contractFormSchema.safeParse(formData);
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+    try {
+        const newContract = await addServiceContract(validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Create Service Contract',
+            details: `Created new contract: ${newContract.contractId} (ID: ${newContract.id})`,
+        });
+        revalidatePath('/dashboard/contracts');
+        revalidatePath('/dashboard/settings');
+        revalidatePath('/dashboard/gauges');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to create service contract.',
+        };
+    }
+}
+
+export async function updateServiceContractAction(id: string, formData: z.infer<typeof contractFormSchema>) {
+    const validatedFields = contractFormSchema.safeParse(formData);
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+    try {
+        await updateServiceContract(id, validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Service Contract',
+            details: `Updated contract: ${validatedFields.data.contractId} (ID: ${id})`,
+        });
+        revalidatePath('/dashboard/contracts');
+        revalidatePath('/dashboard/settings');
+        revalidatePath('/dashboard/gauges');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to update service contract.',
+        };
+    }
+}
+
+export async function deleteServiceContractAction(id: string) {
+    try {
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Delete Service Contract',
+            details: `Deleted service contract ID: ${id}`,
+        });
+        await deleteServiceContractData(id);
+        revalidatePath('/dashboard/contracts');
+        revalidatePath('/dashboard/gauges');
+        revalidatePath('/dashboard/settings');
+        return { success: true };
+    } catch (error) {
+        return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
+    }
+}
     
+
