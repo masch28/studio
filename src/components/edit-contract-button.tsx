@@ -12,9 +12,10 @@ import { useI18n } from '@/hooks/use-i18n';
 interface EditContractButtonProps {
     contract: ServiceContract;
     onContractUpdate?: () => void;
+    isIcon?: boolean;
 }
 
-export function EditContractButton({ contract, onContractUpdate }: EditContractButtonProps) {
+export function EditContractButton({ contract, onContractUpdate, isIcon = false }: EditContractButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
@@ -25,9 +26,9 @@ export function EditContractButton({ contract, onContractUpdate }: EditContractB
 
   return (
     <>
-      <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
-        <Pencil className="mr-2 h-4 w-4" />
-        {i18n.edit}
+      <Button variant="outline" size={isIcon ? "icon" : "default"} onClick={() => setIsDialogOpen(true)}>
+        <Pencil className={isIcon ? "h-4 w-4" : "mr-2 h-4 w-4"} />
+        {isIcon ? <span className="sr-only">Edit Contract</span> : i18n.edit}
       </Button>
       <ContractForm contract={contract} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>

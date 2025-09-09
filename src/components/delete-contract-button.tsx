@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { deleteServiceContractAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function DeleteContractButton({ contractId, onActionSuccess }: { contractId: string, onActionSuccess?: () => void }) {
+export function DeleteContractButton({ contractId, onActionSuccess, isIcon = false }: { contractId: string, onActionSuccess?: () => void, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -35,7 +35,11 @@ export function DeleteContractButton({ contractId, onActionSuccess }: { contract
         title: 'Contract Deleted',
         description: 'The service contract was successfully deleted.',
       });
-      router.push('/dashboard/contracts');
+      if (onActionSuccess) {
+        onActionSuccess();
+      } else {
+        router.push('/dashboard/contracts');
+      }
     } else {
       toast({
         variant: 'destructive',
@@ -49,9 +53,9 @@ export function DeleteContractButton({ contractId, onActionSuccess }: { contract
 
   return (
     <>
-      <Button variant="destructive" onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="mr-2 h-4 w-4" />
-        {i18n.delete}
+      <Button variant="destructive" size={isIcon ? "icon" : "default"} onClick={() => setIsDialogOpen(true)}>
+        <Trash2 className={isIcon ? "h-4 w-4" : "mr-2 h-4 w-4" } />
+        {isIcon ? <span className="sr-only">Delete Contract</span> : i18n.delete}
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>

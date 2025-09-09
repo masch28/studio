@@ -24,15 +24,20 @@ import type { ServiceContract } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
+import { EditContractButton } from './edit-contract-button';
+import { DeleteContractButton } from './delete-contract-button';
+import { usePermissions } from '@/hooks/use-permissions';
 
-export function ContractsTable({ contracts }: { contracts: ServiceContract[] }) {
+export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+  const { hasPermission } = usePermissions();
 
-  const columns: ColumnDef<ServiceContract>[] = React.useMemo(() => [
+  const columns: ColumnDef<ServiceContract>[] = React.useMemo(() => {
+    const cols: ColumnDef<ServiceContract>[] = [
     {
       accessorKey: 'contractId',
       header: ({ column }) => (
@@ -41,11 +46,13 @@ export function ContractsTable({ contracts }: { contracts: ServiceContract[] }) 
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
+       cell: ({ row }) => (
+        <div className="font-medium">{row.getValue('contractId')}</div>
+       ),
     },
     {
-      accessorKey: 'serviceProvider',
+      accessorKey: 'serviceProvider.name',
       header: 'Service Provider',
-      cell: ({ row }) => row.original.serviceProvider?.name ?? 'N/A'
     },
     {
         accessorKey: 'startDate',
@@ -77,7 +84,27 @@ export function ContractsTable({ contracts }: { contracts: ServiceContract[] }) 
             return gauges.length;
         }
     },
-  ], [i18n, locale]);
+  ];
+  if (hasPermission('canManageContracts')) {
+      cols.push({
+        id: 'actions',
+        header: () => <div className="text-right">Actions</div>,
+        cell: ({ row }) => {
+            const contract = row.original;
+            return (
+                <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-2">
+                         <EditContractButton contract={contract} onContractUpdate={onActionSuccess} isIcon />
+                         <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} isIcon />
+                    </div>
+                </div>
+            )
+        }
+      });
+  }
+
+  return cols;
+}, [i18n, locale, hasPermission, onActionSuccess]);
 
   const table = useReactTable({
     data: contracts,
