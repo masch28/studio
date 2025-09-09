@@ -147,18 +147,23 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     )}
                 </SidebarMenu>
                 </SidebarContent>
-                <SidebarFooter className="flex items-center justify-between p-2">
-                <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent">
-                    <Avatar className="h-8 w-8">
-                    <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
-                    <AvatarFallback>JD</AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <LanguageToggle />
-                    <ThemeToggle />
-                </div>
+                <SidebarFooter className="flex flex-col gap-2 p-2">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent">
+                            <Avatar className="h-8 w-8">
+                            <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
+                            <AvatarFallback>JD</AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <LanguageToggle />
+                            <ThemeToggle />
+                        </div>
+                    </div>
+                     <div className="text-center text-xs text-muted-foreground">
+                        Version {process.env.NEXT_PUBLIC_APP_VERSION}
+                    </div>
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
