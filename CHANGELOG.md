@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.2.0] - 2024-07-30
+## [0.2.0] - 2024-09-09
 
 This version introduced several major features focused on improving workflow efficiency, bridging the gap between physical and digital records, and enhancing the user interface.
 
