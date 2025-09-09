@@ -470,9 +470,7 @@ export async function deletePersonAction(id: string) {
 
 export async function resetAllDataAction() {
     try {
-        // In a real app, this would call a secure backend function to seed the database
-        // For now, we simulate this.
-        console.log("Data reset requested. In a real application, a seeding script would run against the database.");
+        await resetData();
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Reset Application Data',
@@ -638,5 +636,3 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
-
-    

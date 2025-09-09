@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getGaugeById } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
