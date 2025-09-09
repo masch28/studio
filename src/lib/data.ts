@@ -1,13 +1,15 @@
 
+'use server';
+
 import { add, sub, differenceInDays } from 'date-fns';
 import {
   Gauge,
   GaugeStatus,
   GaugeFormData,
   CalibrationRecord,
-  Corporation,
   Person,
   CalibrationRecordFormData,
+  Corporation,
   CorporationFormData,
   PersonFormData,
   FrequencyOption,
@@ -20,6 +22,7 @@ import {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
+import { createLogEntry } from './logging';
 
 // Mock Data
 let gauges: Gauge[] = [];
@@ -82,7 +85,7 @@ function joinGaugeData(gauge: Gauge): Gauge {
     !!gauge.serviceProvider
   );
   
-  const enrichedContract = contract ? joinContractData(contract) : undefined;
+  const enrichedContract = contract ? { ...contract, serviceProvider: corporations.find(c => c.id === (contract as any).serviceProviderId)! } : undefined;
 
   return {
     ...gauge,
@@ -103,7 +106,7 @@ function joinContractData(contract: ServiceContract): ServiceContract {
     return {
         ...contract,
         serviceProvider,
-        gauges: contractGauges.map(joinGaugeData),
+        gauges: contractGauges,
     };
 }
 
@@ -467,7 +470,7 @@ export async function deleteServiceContract(id: string): Promise<{ success: true
 
 
 // --- SEEDING ---
-export function resetData() {
+export async function resetData() {
   console.log('Resetting all data to initial seed.');
   
   nextGaugeId = 1;
