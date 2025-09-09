@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -37,7 +38,6 @@ const corporationFormSchema = z.object({
   phone: z.string().min(1, 'Phone number is required.'),
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
-  state: z.string().min(1, 'State is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
 });
 
@@ -63,7 +63,6 @@ export function ServiceProviderForm({ serviceProvider, open, onOpenChange }: Ser
       phone: serviceProvider?.phone ?? '',
       address: serviceProvider?.address ?? '',
       city: serviceProvider?.city ?? '',
-      state: serviceProvider?.state ?? '',
       zip: serviceProvider?.zip ?? '',
     },
   });
@@ -166,7 +165,7 @@ export function ServiceProviderForm({ serviceProvider, open, onOpenChange }: Ser
                     </FormItem>
                 )}
             />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <FormField
                     control={form.control}
                     name="city"
@@ -175,19 +174,6 @@ export function ServiceProviderForm({ serviceProvider, open, onOpenChange }: Ser
                         <FormLabel>{i18n.city}</FormLabel>
                         <FormControl>
                             <Input placeholder={i18n.cityPlaceholder} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.state}</FormLabel>
-                        <FormControl>
-                            <Input placeholder={i18n.statePlaceholder} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>

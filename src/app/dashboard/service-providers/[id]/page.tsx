@@ -94,7 +94,7 @@ export default function ServiceProviderDetailPage() {
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.address}</p>
                     <p className="font-medium">{serviceProvider.address}</p>
-                    <p className="font-medium">{serviceProvider.city}, {serviceProvider.state} {serviceProvider.zip}</p>
+                    <p className="font-medium">{serviceProvider.city}, {serviceProvider.zip}</p>
                 </div>
             </div>
           </CardContent>
