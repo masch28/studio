@@ -593,6 +593,7 @@ export async function updateServiceContractAction(id: string, formData: z.infer<
             details: `Updated contract: ${validatedFields.data.contractId} (ID: ${id})`,
         });
         revalidatePath('/dashboard/contracts');
+        revalidatePath(`/dashboard/contracts/${id}`);
         revalidatePath('/dashboard/settings');
         revalidatePath('/dashboard/gauges');
         return { success: true };

@@ -10,7 +10,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, Banknote, Landmark } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -28,7 +28,6 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
-import { Label } from '@/components/ui/label';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -248,33 +247,25 @@ export default function GaugeDetailPage() {
             )}
             </Card>
             
-            {gauge.hasServiceContract && (
-                 <Card className="lg:col-span-2">
+            {gauge.serviceContract && (
+                <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle>Service Contract</CardTitle>
-                        <CardDescription>Details for the active service contract on this gauge.</CardDescription>
+                        <CardDescription>This gauge is covered by a service contract.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                            <FileText className="h-5 w-5 text-muted-foreground" />
-                            <div>
-                                <p className="text-sm text-muted-foreground">Contract ID</p>
-                                <p className="font-medium">{gauge.serviceContractId}</p>
+                    <CardContent>
+                        <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-6 mt-0 hover:bg-accent/50 rounded-lg">
+                            <div className="flex items-center justify-between p-6">
+                                <div className="flex items-center gap-4">
+                                    <FileText className="h-6 w-6 text-muted-foreground" />
+                                    <div>
+                                        <p className="font-medium">Contract: {gauge.serviceContract.contractId}</p>
+                                        <p className="text-sm text-muted-foreground">Managed by {gauge.serviceContract.serviceProvider.name}</p>
+                                    </div>
+                                </div>
+                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
                             </div>
-                        </div>
-                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                            <Banknote className="h-5 w-5 text-muted-foreground" />
-                            <div>
-                                <p className="text-sm text-muted-foreground">Contract Cost</p>
-                                <p className="font-medium">${gauge.serviceContractCost?.toFixed(2)}</p>
-                            </div>
-                        </div>
-                        {gauge.serviceContractNotes && (
-                        <div className="space-y-1">
-                            <Label className="text-sm text-muted-foreground">Contract Notes</Label>
-                            <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.serviceContractNotes}</p>
-                        </div>
-                        )}
+                        </Link>
                     </CardContent>
                 </Card>
             )}
