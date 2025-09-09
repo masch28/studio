@@ -33,7 +33,6 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
 import { getAllGauges } from '@/lib/data';
 import { Checkbox } from './ui/checkbox';
-import { Label } from './ui/label';
 import { ScrollArea } from './ui/scroll-area';
 import { Input } from './ui/input';
 
@@ -50,9 +49,10 @@ interface ContractFormProps {
   contract?: ServiceContract;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export function ContractForm({ contract, open, onOpenChange }: ContractFormProps) {
+export function ContractForm({ contract, open, onOpenChange, onSuccess }: ContractFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
   const isEditMode = !!contract;
@@ -89,6 +89,7 @@ export function ContractForm({ contract, open, onOpenChange }: ContractFormProps
         title: isEditMode ? 'Contract Updated' : 'Contract Created',
         description: 'The service contract has been saved.',
       });
+      onSuccess?.();
       onOpenChange(false);
     } else {
        toast({

@@ -7,16 +7,18 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState, useEffect } from 'react';
 import type { ServiceContract } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState<ServiceContract[]>([]);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
+  const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
     getAllServiceContracts().then(setContracts);
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="flex h-full flex-col">
@@ -24,7 +26,7 @@ export default function ContractsPage() {
         <h1 className="text-xl font-semibold">{i18n.contracts}</h1>
         {hasPermission('canManageContracts') && (
             <div className="flex items-center gap-2">
-                <AddContractButton />
+                <AddContractButton onContractAdd={triggerRefresh} />
             </div>
         )}
       </header>
