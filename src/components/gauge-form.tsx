@@ -567,7 +567,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <FormItem>
                                         <FormLabel>Contract Cost ($)</FormLabel>
                                         <FormControl>
-                                            <Input type="number" placeholder="e.g., 250.00" {...field} />
+                                            <Input type="number" placeholder="e.g., 250.00" {...field} value={field.value ?? ''}/>
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
