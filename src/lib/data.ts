@@ -13,7 +13,7 @@ let corporations: Corporation[] = [];
 let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string; serviceContractId?: string })[] = [];
 let calibrationHistory: CalibrationRecord[] = [];
 let rolePermissions: RolePermissions = {};
-let serviceContracts: (Omit<ServiceContract, 'gauges' | 'serviceProvider'>)[] = [];
+let serviceContracts: (Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string })[] = [];
 
 const seedData = () => {
     people = [
@@ -64,7 +64,7 @@ const seedData = () => {
     ];
     
     serviceContracts = [
-        { id: 'SC-MET-001', contractId: 'SC-2024-MET-01', serviceProviderId: 'corp-1', startDate: sub(today, {days: 180}).toISOString(), cost: 1200, notes: 'Annual contract with Precision Metrology for all micrometers and high-precision calipers.', gaugeIds: ['6', '2'] }
+        { id: 'sc-1', contractId: 'SC-2024-MET-01', serviceProviderId: 'corp-1', startDate: sub(today, {days: 180}).toISOString(), cost: 1200, notes: 'Annual contract with Precision Metrology for all micrometers and high-precision calipers.', gaugeIds: ['6', '2'] }
     ];
     
     gauges.forEach(gauge => {
@@ -164,7 +164,7 @@ const joinGaugeData = (gauge: (Omit<Gauge, 'responsible' | 'calibratingCorporati
         replacementGauge,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         status,
-        serviceContract: contract ? { ...contract, serviceProvider: corporations.find(c => c.id === contract.serviceProviderId), gauges: [] } : undefined, // Avoid circular dependency
+        serviceContract: contract ? { ...contract, serviceProvider: corporations.find(c => c.id === contract.serviceProviderId)!, gauges: [] } : undefined, // Avoid circular dependency
         hasServiceContract: !!contract,
         serviceContractId: contract?.contractId,
         serviceContractCost: contract?.cost,
@@ -497,7 +497,7 @@ export async function getAllServiceContracts(): Promise<ServiceContract[]> {
     return serviceContracts.map(contract => ({
         ...contract,
         gauges: contract.gaugeIds.map(id => joinGaugeData(gauges.find(g => g.id === id)!)).filter(Boolean),
-        serviceProvider: corporations.find(c => c.id === contract.serviceProviderId)
+        serviceProvider: corporations.find(c => c.id === contract.serviceProviderId)!
     })).sort((a,b) => a.contractId.localeCompare(b.contractId));
 }
 
@@ -507,12 +507,12 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
     return {
         ...contract,
         gauges: contract.gaugeIds.map(id => joinGaugeData(gauges.find(g => g.id === id)!)).filter(Boolean),
-        serviceProvider: corporations.find(c => c.id === contract.serviceProviderId)
+        serviceProvider: corporations.find(c => c.id === contract.serviceProviderId)!
     };
 }
 
 export async function addServiceContract(contractData: ServiceContractFormData): Promise<ServiceContract> {
-    const newContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> = {
+    const newContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string } = {
         ...contractData,
         id: `sc-${Date.now()}`,
         startDate: contractData.startDate.toISOString(),
@@ -528,7 +528,7 @@ export async function addServiceContract(contractData: ServiceContractFormData):
         }
     });
 
-    return { ...newContract, gauges: [], serviceProvider: corporations.find(c => c.id === newContract.serviceProviderId) };
+    return { ...newContract, gauges: [], serviceProvider: corporations.find(c => c.id === newContract.serviceProviderId)! };
 }
 
 export async function updateServiceContract(id: string, contractData: ServiceContractFormData): Promise<ServiceContract | undefined> {
@@ -536,7 +536,7 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
     if (contractIndex === -1) return undefined;
 
     const oldContract = serviceContracts[contractIndex];
-    const updatedContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> = { 
+    const updatedContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string } = { 
       ...oldContract, 
       ...contractData,
       startDate: contractData.startDate.toISOString(),
@@ -561,7 +561,7 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
         }
     });
 
-    return { ...updatedContract, gauges: [], serviceProvider: corporations.find(c => c.id === updatedContract.serviceProviderId) };
+    return { ...updatedContract, gauges: [], serviceProvider: corporations.find(c => c.id === updatedContract.serviceProviderId)! };
 }
 
 export async function deleteServiceContract(id: string): Promise<{ success: boolean }> {
@@ -589,3 +589,4 @@ export async function deleteServiceContract(id: string): Promise<{ success: bool
 
 
     
+

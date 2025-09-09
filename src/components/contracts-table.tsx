@@ -13,41 +13,24 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { ServiceContract } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
-import { useToast } from '@/hooks/use-toast';
-import { deleteServiceContractAction } from '@/lib/actions';
-import { ContractForm } from './contract-form';
 
-export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess: () => void }) {
+export function ContractsTable({ contracts }: { contracts: ServiceContract[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
-  const [isFormOpen, setIsFormOpen] = React.useState(false);
-  const [selectedContract, setSelectedContract] = React.useState<ServiceContract | undefined>();
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
-  const { toast } = useToast();
-
-  const handleDelete = async (contractId: string) => {
-    const result = await deleteServiceContractAction(contractId);
-    if(result.success) {
-      toast({ title: 'Contract Deleted', description: 'The service contract has been successfully deleted.' });
-      onActionSuccess();
-    } else {
-      toast({ title: 'Error', description: result.message, variant: 'destructive' });
-    }
-  }
 
   const columns: ColumnDef<ServiceContract>[] = React.useMemo(() => [
     {
@@ -94,35 +77,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             return gauges.length;
         }
     },
-     {
-      id: 'actions',
-      cell: ({ row }) => {
-        const contract = row.original;
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => {
-                setSelectedContract(contract);
-                setIsFormOpen(true);
-              }}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDelete(contract.id)} className="text-destructive focus:bg-destructive/10">
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
-    },
   ], [i18n, locale]);
 
   const table = useReactTable({
@@ -139,6 +93,10 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       globalFilter,
     },
   });
+  
+  const handleRowClick = (id: string) => {
+    router.push(`/dashboard/contracts/${id}`);
+  };
 
   return (
     <>
@@ -173,6 +131,8 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                   <TableRow 
                     key={row.id} 
                     data-state={row.getIsSelected() && 'selected'}
+                    onClick={() => handleRowClick(row.original.id)}
+                    className={cn("cursor-pointer hover:bg-accent/50")}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
@@ -203,12 +163,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
           </Button>
         </div>
       </div>
-      <ContractForm
-        contract={selectedContract}
-        open={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        onSuccess={onActionSuccess}
-      />
     </>
   );
 }

@@ -1,0 +1,158 @@
+
+
+'use client';
+
+import { useEffect, useState } from 'react';
+import { notFound, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight } from 'lucide-react';
+import type { ServiceContract } from '@/lib/types';
+import { getServiceContractById } from '@/lib/data';
+import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
+import { DeleteContractButton } from '@/components/delete-contract-button';
+import { EditContractButton } from '@/components/edit-contract-button';
+
+export default function ContractDetailPage() {
+  const params = useParams<{ id: string }>();
+  const [contract, setContract] = useState<ServiceContract | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
+  const { i18n, language } = useI18n();
+  const { refreshKey, triggerRefresh } = useRefresh();
+  const locale = language === 'de' ? de : enUS;
+  
+  useEffect(() => {
+    async function fetchContract() {
+      setLoading(true);
+      const contractData = await getServiceContractById(params.id);
+      if(!contractData) {
+        notFound();
+      }
+      setContract(contractData);
+      setLoading(false);
+    }
+    fetchContract();
+  }, [params.id, refreshKey]);
+
+  if (loading || !contract) {
+    return <div>Loading...</div>;
+  }
+  
+  return (
+    <div className="flex h-full flex-col">
+       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/dashboard/contracts">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="sr-only">Back to Contracts</span>
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-xl font-semibold tracking-tight">Contract: {contract.contractId}</h1>
+                <p className="text-sm text-muted-foreground">Service contract details</p>
+            </div>
+        </div>
+        {hasPermission('canManageContracts') && (
+            <div className='flex items-center gap-2'>
+                <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
+                <DeleteContractButton contractId={contract.id} />
+            </div>
+        )}
+      </header>
+       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Contract Summary</CardTitle>
+                    <CardDescription>Key details for this service agreement.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="text-sm text-muted-foreground">Contract ID</p>
+                            <p className="font-medium">{contract.contractId}</p>
+                        </div>
+                    </div>
+                     <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                        <Building className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="text-sm text-muted-foreground">Service Provider</p>
+                            <Link href={`/dashboard/service-providers/${contract.serviceProviderId}`} className="font-medium text-primary hover:underline">
+                                {contract.serviceProvider?.name}
+                            </Link>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                            <Calendar className="h-5 w-5 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">Start Date</p>
+                                <p className="font-medium">{format(new Date(contract.startDate), 'PPP', { locale })}</p>
+                            </div>
+                        </div>
+                         <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                            <Calendar className="h-5 w-5 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">End Date</p>
+                                <p className="font-medium">{contract.endDate ? format(new Date(contract.endDate), 'PPP', { locale }) : 'N/A'}</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                        <Banknote className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="text-sm text-muted-foreground">Total Cost</p>
+                            <p className="font-medium">${contract.cost.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    {contract.notes && (
+                        <div className="space-y-1">
+                            <p className="text-sm text-muted-foreground pl-1">Notes</p>
+                            <p className="text-sm p-3 bg-background rounded-lg border">{contract.notes}</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Covered Gauges ({contract.gauges?.length})</CardTitle>
+                    <CardDescription>All gauges included under this service contract.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ul className="divide-y">
+                        {contract.gauges?.map(gauge => (
+                            <li key={gauge.id}>
+                                 <Link href={`/dashboard/gauges/${gauge.id}`} className="block p-4 -m-4 hover:bg-accent/50 rounded-lg">
+                                    <div className="flex items-center justify-between">
+                                        <div className='flex items-center gap-3'>
+                                            <HardHat className='h-6 w-6 text-muted-foreground' />
+                                            <div>
+                                                <p className="font-medium">{gauge.name}</p>
+                                                <p className="text-sm text-muted-foreground">{gauge.itemNumber}</p>
+                                            </div>
+                                        </div>
+                                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                                    </div>
+                                </Link>
+                            </li>
+                        ))}
+                         {contract.gauges?.length === 0 && (
+                            <p className="text-center text-muted-foreground py-8">No gauges are associated with this contract.</p>
+                        )}
+                    </ul>
+                </CardContent>
+            </Card>
+
+       </main>
+    </div>
+  );
+}
+
