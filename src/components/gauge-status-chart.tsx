@@ -85,7 +85,7 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
                         content={<ChartTooltipContent indicator="dot" />}
                     />
                     <Bar dataKey="count" radius={4}>
-                      <LabelList dataKey="count" position="top" fill="hsl(var(--primary-foreground))" />
+                      <LabelList dataKey="count" position="top" />
                     </Bar>
                 </BarChart>
             </ResponsiveContainer>
