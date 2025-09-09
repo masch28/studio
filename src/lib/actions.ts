@@ -13,18 +13,22 @@ const gaugeFormSchema = z.object({
   serialNumber: z.string().min(1, 'Serial number is required.'),
   itemNumber: z.string().min(1, 'Item number is required.'),
   supplier: z.string().min(1, 'Supplier is required.'),
-  type: z.enum(GAUGE_TYPES),
+  type: z.enum(GAUGE_TYPES, { required_error: 'Please select a gauge type.' }),
   location: z.string().min(1, 'Location is required.'),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
-  calibrationFrequency: z.enum(GAUGE_FREQUENCIES),
+  calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
   lastCalibrationDate: z.coerce.date(),
   imageUrl: z.string().optional(),
-  calibrationType: z.enum(CALIBRATION_TYPES),
+  calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
   calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  hasServiceContract: z.boolean().optional(),
+  serviceContractId: z.string().optional(),
+  serviceContractCost: z.coerce.number().optional(),
+  serviceContractNotes: z.string().optional(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.length === 0)) {
+    if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating service provider is required for external calibrations.',
@@ -36,6 +40,22 @@ const gaugeFormSchema = z.object({
     }
     if (data.calibrationType === 'External') {
         data.calibrationMethod = undefined;
+    }
+    if (data.hasServiceContract) {
+        if (!data.serviceContractId) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Contract ID is required when a service contract is enabled.',
+                path: ['serviceContractId'],
+            });
+        }
+        if (data.serviceContractCost === undefined || data.serviceContractCost === null) {
+             ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Contract Cost is required when a service contract is enabled.',
+                path: ['serviceContractCost'],
+            });
+        }
     }
 });
 

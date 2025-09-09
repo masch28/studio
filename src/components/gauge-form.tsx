@@ -45,6 +45,7 @@ import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useI18n } from '@/hooks/use-i18n';
+import { Switch } from './ui/switch';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -61,6 +62,10 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  hasServiceContract: z.boolean().optional(),
+  serviceContractId: z.string().optional(),
+  serviceContractCost: z.coerce.number().optional(),
+  serviceContractNotes: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
@@ -68,6 +73,28 @@ const gaugeFormSchema = z.object({
             message: 'A calibrating service provider is required for external calibrations.',
             path: ['calibratingCorporationId'],
         });
+    }
+     if (data.calibrationType === 'Internal') {
+        data.calibratingCorporationId = undefined;
+    }
+    if (data.calibrationType === 'External') {
+        data.calibrationMethod = undefined;
+    }
+     if (data.hasServiceContract) {
+        if (!data.serviceContractId) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Contract ID is required when a service contract is enabled.',
+                path: ['serviceContractId'],
+            });
+        }
+        if (data.serviceContractCost === undefined || data.serviceContractCost === null) {
+             ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Contract Cost is required when a service contract is enabled.',
+                path: ['serviceContractCost'],
+            });
+        }
     }
 });
 
@@ -129,6 +156,10 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
+            hasServiceContract: gauge?.hasServiceContract ?? false,
+            serviceContractId: gauge?.serviceContractId ?? '',
+            serviceContractCost: gauge?.serviceContractCost ?? undefined,
+            serviceContractNotes: gauge?.serviceContractNotes ?? '',
           };
           form.reset(initialValues);
           setTempDate(initialValues.lastCalibrationDate);
@@ -138,6 +169,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const calibrationType = form.watch('calibrationType');
   const lastCalibrationDate = form.watch('lastCalibrationDate');
   const calibrationFrequency = form.watch('calibrationFrequency');
+  const hasServiceContract = form.watch('hasServiceContract');
 
   const nextCalibrationDate = React.useMemo(() => {
     if (lastCalibrationDate && calibrationFrequency) {
@@ -188,9 +220,10 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <Tabs defaultValue="general" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-4">
                     <TabsTrigger value="general">{i18n.general}</TabsTrigger>
                     <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
+                     <TabsTrigger value="service">Service</TabsTrigger>
                     <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
                 </TabsList>
                 <div className="py-6">
@@ -490,6 +523,76 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 )}
                             />
                             )}
+                    </TabsContent>
+                     <TabsContent value="service" className="space-y-6">
+                        <FormField
+                            control={form.control}
+                            name="hasServiceContract"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                    <FormLabel className="text-base">Enable Service Contract</FormLabel>
+                                    <FormDescription>
+                                        Track service contract details for this gauge.
+                                    </FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                         {hasServiceContract && (
+                            <div className="space-y-4 rounded-md border p-4">
+                                 <FormField
+                                    control={form.control}
+                                    name="serviceContractId"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Contract ID</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="e.g., SC-2024-001" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="serviceContractCost"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Contract Cost ($)</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" placeholder="e.g., 250.00" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="serviceContractNotes"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Contract Notes</FormLabel>
+                                        <FormControl>
+                                             <Textarea
+                                                placeholder="e.g., Annual contract covers all standard calibrations and minor adjustments."
+                                                className="resize-none"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                         )}
+
                     </TabsContent>
                      <TabsContent value="criteria" className="space-y-6">
                         <FormField

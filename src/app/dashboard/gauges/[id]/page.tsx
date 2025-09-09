@@ -10,7 +10,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, Banknote, Landmark } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -246,6 +246,39 @@ export default function GaugeDetailPage() {
                 </CardFooter>
             )}
             </Card>
+            
+            {gauge.hasServiceContract && (
+                 <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Service Contract</CardTitle>
+                        <CardDescription>Details for the active service contract on this gauge.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                            <FileText className="h-5 w-5 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">Contract ID</p>
+                                <p className="font-medium">{gauge.serviceContractId}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                            <Banknote className="h-5 w-5 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">Contract Cost</p>
+                                <p className="font-medium">${gauge.serviceContractCost?.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        {gauge.serviceContractNotes && (
+                        <div className="space-y-1">
+                            <Label className="text-sm text-muted-foreground">Contract Notes</Label>
+                            <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.serviceContractNotes}</p>
+                        </div>
+                        )}
+                    </CardContent>
+                </Card>
+            )}
+
+
             <div className="md:col-span-2 lg:col-span-3">
             <AISummary gauge={gauge} />
             </div>

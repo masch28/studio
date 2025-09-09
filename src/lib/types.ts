@@ -108,13 +108,19 @@ export type Gauge = {
   replacementGaugeId?: string; // This can be a gauge ID or a special string
   replacementGauge?: Gauge;
   serviceNotes?: string;
+
+  // Service Contract fields
+  hasServiceContract?: boolean;
+  serviceContractId?: string;
+  serviceContractCost?: number;
+  serviceContractNotes?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
-export type CorporationFormData = Omit<Corporation, 'id'>;
+export type CorporationFormData = Omit<Corporation, 'id' | 'state'>;
 
 export type PersonFormData = Omit<Person, 'id'>;
 
