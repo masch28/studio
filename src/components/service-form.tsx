@@ -39,6 +39,7 @@ import { getAllCorporations, getAllGauges } from '@/lib/data';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { Label } from './ui/label';
 
 
 const serviceFormSchema = z.object({
@@ -346,3 +347,5 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
+    
