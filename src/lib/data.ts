@@ -33,7 +33,28 @@ const seedData = () => {
         { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
         { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsibleId: 'person-2', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '±0.005 mm', calibrationHistory: [] },
         { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsibleId: 'person-3', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI', calibrationHistory: [] },
-        { id: '4', name: 'Torque Wrench 50-250 ft-lb', serialNumber: 'SN-004D', itemNumber: 'SN-QD3RN250', supplier: 'Snap-on', type: 'Torque Wrench', location: 'Assembly Line 2', responsibleId: 'person-4', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 200 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/4/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-2', approvedMeasurements: '', calibrationHistory: [] },
+        { 
+            id: '4', 
+            name: 'Torque Wrench 50-250 ft-lb', 
+            serialNumber: 'SN-004D', 
+            itemNumber: 'SN-QD3RN250', 
+            supplier: 'Snap-on', 
+            type: 'Torque Wrench', 
+            location: 'Assembly Line 2', 
+            responsibleId: 'person-4', 
+            calibrationFrequency: 'Annually', 
+            lastCalibrationDate: sub(today, { days: 200 }).toISOString(), 
+            notificationsSent: 0, 
+            isBlocked: false, 
+            imageUrl: `https://picsum.photos/seed/4/600/400`, 
+            calibrationType: 'External', 
+            calibratingCorporationId: 'corp-2', 
+            approvedMeasurements: '', 
+            calibrationHistory: [],
+            serviceProviderId: 'corp-2',
+            sentForServiceDate: sub(today, { days: 5 }).toISOString(),
+            expectedReturnDate: add(today, { days: 10 }).toISOString(),
+        },
         { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', calibrationHistory: [] },
         { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', calibrationHistory: [] },
         { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', calibrationHistory: [] },
@@ -358,8 +379,14 @@ export async function getCorporationById(id: string): Promise<Corporation | unde
 
 export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {
     const newCorporation: Corporation = {
-        ...corporationData,
         id: `corp-${Date.now()}`,
+        name: corporationData.name,
+        contactPerson: corporationData.contactPerson,
+        email: corporationData.email,
+        phone: corporationData.phone,
+        address: corporationData.address,
+        city: corporationData.city,
+        zip: corporationData.zip,
     };
     corporations.push(newCorporation);
     return newCorporation;
@@ -369,7 +396,10 @@ export async function updateCorporation(id: string, corporationData: Corporation
     const corpIndex = corporations.findIndex(c => c.id === id);
     if (corpIndex === -1) return undefined;
     
-    const updatedCorporation = { ...corporations[corpIndex], ...corporationData };
+    const updatedCorporation: Corporation = { 
+        ...corporations[corpIndex], 
+        ...corporationData
+    };
     corporations[corpIndex] = updatedCorporation;
 
     return updatedCorporation;
