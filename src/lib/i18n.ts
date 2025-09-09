@@ -30,6 +30,7 @@ export const de = {
   month: 'Monat',
   week: 'Woche',
   days: 'Tage',
+  service: 'Service',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -379,6 +380,7 @@ export const en: I18n = {
   month: 'Month',
   week: 'Week',
   days: 'days',
+  service: 'Service',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -550,7 +552,7 @@ export const en: I18n = {
   addNewCorporationTitle: 'Add New Corporation',
   editCorporationTitle: 'Edit Corporation',
   fillInCorporationDetails: 'Fill in the details for the new corporation.',
-  makeChangesToCorporation: 'Make changes to the corporation details below.',
+makeChangesToCorporation: 'Make changes to the corporation details below.',
   corporationName: 'Corporation Name',
   corporationNamePlaceholder: 'e.g., Precision Metrology',
   contactPersonPlaceholder: 'e.g., Dr. Evelyn Reed',
@@ -588,7 +590,7 @@ export const en: I18n = {
   createPerson: 'Create Person',
 
   // Calendar Page
-  calibrationCalendar: 'Calibration Calendar',
+  calibrationCalendar: 'Calendar',
   
   // Report Page
   fullInventoryReport: 'Full Inventory Report',
