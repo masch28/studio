@@ -30,7 +30,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, GaugeType } from '@/lib/types';
+import type { Gauge, GaugeStatus, GaugeType, CalibrationType } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
@@ -67,6 +67,7 @@ const defaultColumnOrder = [
     'name',
     'nextCalibrationDate',
     'type',
+    'calibrationType',
     'status',
     'location',
     'responsible.name',
@@ -133,6 +134,14 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       },
       filterFn: (row, id, value) => {
         return value.includes(row.getValue(id));
+      },
+    },
+     {
+      accessorKey: 'calibrationType',
+      header: ({ column }) => <SortableHeader column={column}>{i18n.calibrationType}</SortableHeader>,
+      cell: ({ row }) => {
+          const calType = row.getValue('calibrationType') as CalibrationType;
+          return i18n[calType.toLowerCase() as keyof typeof i18n] || calType;
       },
     },
     {
