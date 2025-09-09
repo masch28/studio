@@ -567,7 +567,9 @@ export async function addServiceContractAction(formData: z.infer<typeof contract
         });
         revalidatePath('/dashboard/contracts');
         revalidatePath('/dashboard/settings');
-        revalidatePath('/dashboard/gauges');
+        validatedFields.data.gaugeIds.forEach(gaugeId => {
+            revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        });
         return { success: true };
     } catch (error) {
         return {
@@ -587,7 +589,7 @@ export async function updateServiceContractAction(id: string, formData: z.infer<
         };
     }
     try {
-        await updateServiceContract(id, validatedFields.data);
+        const { affectedGaugeIds } = await updateServiceContract(id, validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Update Service Contract',
@@ -596,7 +598,9 @@ export async function updateServiceContractAction(id: string, formData: z.infer<
         revalidatePath('/dashboard/contracts');
         revalidatePath(`/dashboard/contracts/${id}`);
         revalidatePath('/dashboard/settings');
-        revalidatePath('/dashboard/gauges');
+        affectedGaugeIds.forEach(gaugeId => {
+             revalidatePath(`/dashboard/gauges/${gaugeId}`);
+        });
         return { success: true };
     } catch (error) {
         return {
@@ -622,3 +626,4 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
+

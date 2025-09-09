@@ -25,10 +25,10 @@ const seedData = () => {
     ];
 
     corporations = [
-        { id: 'corp-1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', zip: '90210' },
-        { id: 'corp-2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', zip: '85001' },
-        { id: 'corp-3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', zip: '87544' },
-        { id: 'corp-4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', zip: '75001' },
+        { id: 'corp-1', name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', state: 'CA', zip: '90210' },
+        { id: 'corp-2', name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', state: 'AZ', zip: '85001' },
+        { id: 'corp-3', name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', state: 'NM', zip: '87544' },
+        { id: 'corp-4', name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', state: 'TX', zip: '75001' },
     ];
 
     gauges = [
@@ -413,6 +413,7 @@ export async function addCorporation(corporationData: CorporationFormData): Prom
         phone: corporationData.phone,
         address: corporationData.address,
         city: corporationData.city,
+        state: corporationData.state,
         zip: corporationData.zip,
     };
     corporations.push(newCorporation);
@@ -520,12 +521,14 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
 }
 
 export async function addServiceContract(contractData: ServiceContractFormData): Promise<ServiceContract> {
-    const newContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string } = {
+    const newContractData = {
         ...contractData,
         id: `sc-${Date.now()}`,
         startDate: contractData.startDate.toISOString(),
         endDate: contractData.endDate?.toISOString(),
     };
+    const newContract = newContractData as Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string };
+    
     serviceContracts.push(newContract);
     
     // Update gauges
@@ -539,17 +542,21 @@ export async function addServiceContract(contractData: ServiceContractFormData):
     return { ...newContract, gauges: [], serviceProvider: corporations.find(c => c.id === newContract.serviceProviderId)! };
 }
 
-export async function updateServiceContract(id: string, contractData: ServiceContractFormData): Promise<ServiceContract | undefined> {
+export async function updateServiceContract(id: string, contractData: ServiceContractFormData): Promise<{ success: boolean, affectedGaugeIds: string[] }> {
     const contractIndex = serviceContracts.findIndex(sc => sc.id === id);
-    if (contractIndex === -1) return undefined;
+    if (contractIndex === -1) throw new Error("Contract not found");
 
     const oldContract = serviceContracts[contractIndex];
-    const updatedContract: Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string } = { 
+    const allAffectedGaugeIds = new Set([...oldContract.gaugeIds, ...contractData.gaugeIds]);
+    
+    const updatedContractData = { 
       ...oldContract, 
       ...contractData,
       startDate: contractData.startDate.toISOString(),
       endDate: contractData.endDate?.toISOString(),
     };
+    
+    const updatedContract = updatedContractData as Omit<ServiceContract, 'gauges' | 'serviceProvider'> & { serviceProviderId: string };
     serviceContracts[contractIndex] = updatedContract;
 
     // Find gauges to remove from contract
@@ -569,8 +576,9 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
         }
     });
 
-    return { ...updatedContract, gauges: [], serviceProvider: corporations.find(c => c.id === updatedContract.serviceProviderId)! };
+    return { success: true, affectedGaugeIds: Array.from(allAffectedGaugeIds) };
 }
+
 
 export async function deleteServiceContract(id: string): Promise<{ success: boolean }> {
     const contractIndex = serviceContracts.findIndex(sc => sc.id === id);
@@ -597,5 +605,6 @@ export async function deleteServiceContract(id: string): Promise<{ success: bool
 
 
     
+
 
 
