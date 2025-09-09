@@ -196,7 +196,7 @@ export default function GaugeDetailPage() {
                 </div>
                 {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                     <div className="flex justify-between items-start">
-                        <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.corporation}</span>
+                        <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.serviceProvider}</span>
                         <span className="text-right">{gauge.calibratingCorporation.name}</span>
                     </div>
                 )}

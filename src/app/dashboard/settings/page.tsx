@@ -129,7 +129,7 @@ function UserAccessSettings() {
         canBlockGauges: { label: i18n.canBlockGauges, description: i18n.canBlockGaugesDescription },
         canAddCalibrationRecords: { label: i18n.canAddCalibrationRecords, description: i18n.canAddCalibrationRecordsDescription },
         canManagePeople: { label: i18n.canManagePeople, description: i18n.canManagePeopleDescription },
-        canManageCorporations: { label: i18n.canManageCorporations, description: i18n.canManageCorporationsDescription },
+        canManageServiceProviders: { label: i18n.canManageServiceProviders, description: i18n.canManageServiceProvidersDescription },
         canAccessSettings: { label: i18n.canAccessSettings, description: i18n.canAccessSettingsDescription },
     };
 

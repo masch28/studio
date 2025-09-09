@@ -28,7 +28,7 @@ const gaugeFormSchema = z.object({
     if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.length === 0)) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: 'A calibrating corporation is required for external calibrations.',
+            message: 'A calibrating service provider is required for external calibrations.',
             path: ['calibratingCorporationId'],
         });
     }
@@ -66,7 +66,7 @@ const externalSchema = baseCalibrationSchema.extend({
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
 
 const corporationFormSchema = z.object({
-    name: z.string().min(1, 'Corporation name is required.'),
+    name: z.string().min(1, 'Service provider name is required.'),
     contactPerson: z.string().min(1, 'Contact person is required.'),
     email: z.string().email('Invalid email address.'),
     phone: z.string().min(1, 'Phone number is required.'),
@@ -305,16 +305,16 @@ export async function createCorporationAction(formData: CorporationFormData) {
         const newCorp = await addCorporation(validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
-            action: 'Create Corporation',
-            details: `Created corporation: ${newCorp.name} (ID: ${newCorp.id})`,
+            action: 'Create Service Provider',
+            details: `Created service provider: ${newCorp.name} (ID: ${newCorp.id})`,
         });
-        revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard/service-providers');
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to create corporation.',
+            message: 'Database Error: Failed to create service provider.',
         };
     }
 }
@@ -332,18 +332,18 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         await updateCorporation(id, formData);
         await createLogEntry({
             user: getCurrentUser(),
-            action: 'Update Corporation',
-            details: `Updated corporation: ${formData.name} (ID: ${id})`,
+            action: 'Update Service Provider',
+            details: `Updated service provider: ${formData.name} (ID: ${id})`,
         });
-        revalidatePath('/dashboard/corporations');
-        revalidatePath(`/dashboard/corporations/${id}`);
+        revalidatePath('/dashboard/service-providers');
+        revalidatePath(`/dashboard/service-providers/${id}`);
         revalidatePath('/dashboard/gauges/*'); 
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to update corporation.',
+            message: 'Database Error: Failed to update service provider.',
         };
     }
 }
@@ -352,11 +352,11 @@ export async function deleteCorporationAction(id: string) {
     try {
         await createLogEntry({
             user: getCurrentUser(),
-            action: 'Delete Corporation',
-            details: `Deleted corporation ID: ${id}`,
+            action: 'Delete Service Provider',
+            details: `Deleted service provider ID: ${id}`,
         });
         await deleteCorporationData(id);
-        revalidatePath('/dashboard/corporations');
+        revalidatePath('/dashboard/service-providers');
         revalidatePath('/dashboard');
         revalidatePath('/dashboard/gauges/*');
         revalidatePath('/dashboard/settings');
@@ -364,7 +364,7 @@ export async function deleteCorporationAction(id: string) {
     } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to delete corporation.',
+            message: 'Database Error: Failed to delete service provider.',
         };
     }
 }

@@ -1,13 +1,12 @@
-
 'use client';
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { CorporationForm } from './corporation-form';
+import { ServiceProviderForm } from './service-provider-form';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function AddCorporationButton() {
+export function AddServiceProviderButton() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
@@ -15,9 +14,9 @@ export function AddCorporationButton() {
     <>
       <Button onClick={() => setIsDialogOpen(true)}>
         <PlusCircle />
-        {i18n.addCorporation}
+        {i18n.addServiceProvider}
       </Button>
-      <CorporationForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <ServiceProviderForm open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>
   );
 }

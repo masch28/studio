@@ -119,14 +119,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {(hasPermission('canManageCorporations') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
+                    {(hasPermission('canManageServiceProviders') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
                         <>
-                            {hasPermission('canManageCorporations') && (
+                            {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
                                 <SidebarMenuButton asChild>
-                                    <Link href="/dashboard/corporations">
+                                    <Link href="/dashboard/service-providers">
                                     <Building />
-                                    <span>{i18n.corporations}</span>
+                                    <span>{i18n.serviceProviders}</span>
                                     </Link>
                                 </SidebarMenuButton>
                                 </SidebarMenuItem>

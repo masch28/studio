@@ -40,7 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { getAllCorporations, getAllPeople } from '@/lib/data';
-import { CorporationForm } from './corporation-form';
+import { ServiceProviderForm } from './service-provider-form';
 import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
@@ -65,7 +65,7 @@ const gaugeFormSchema = z.object({
     if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: 'A calibrating corporation is required for external calibrations.',
+            message: 'A calibrating service provider is required for external calibrations.',
             path: ['calibratingCorporationId'],
         });
     }
@@ -86,7 +86,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const isEditMode = !!gauge;
-  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [serviceProviders, setServiceProviders] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -97,7 +97,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
       getAllCorporations(),
       getAllPeople()
     ]);
-    setCorporations(corpData);
+    setServiceProviders(corpData);
     setPeople(peopleData);
   }, []);
 
@@ -466,23 +466,23 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 name="calibratingCorporationId"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>{i18n.calibratingCorporation}</FormLabel>
+                                    <FormLabel>{i18n.calibrationServiceProvider}</FormLabel>
                                     <div className="flex items-center gap-2">
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder={i18n.selectCorporation} />
+                                                <SelectValue placeholder={i18n.selectServiceProvider} />
                                             </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {corporations.map(corp => (
+                                                {serviceProviders.map(corp => (
                                                     <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
                                         <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
                                             <PlusCircle className="h-4 w-4" />
-                                            <span className="sr-only">{i18n.addNewCorporation}</span>
+                                            <span className="sr-only">{i18n.addNewServiceProvider}</span>
                                         </Button>
                                     </div>
                                     <FormMessage />
@@ -531,7 +531,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
       </DialogContent>
     </Dialog>
 
-    <CorporationForm 
+    <ServiceProviderForm 
         open={isCorpFormOpen}
         onOpenChange={handleCorporationFormOpenChange}
     />

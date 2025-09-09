@@ -28,7 +28,7 @@ export const PERMISSIONS = [
     'canBlockGauges',
     'canAddCalibrationRecords',
     'canManagePeople',
-    'canManageCorporations',
+    'canManageServiceProviders',
     'canAccessSettings',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
