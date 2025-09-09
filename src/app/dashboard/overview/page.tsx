@@ -9,6 +9,7 @@ import { OverdueCalibrations } from '@/components/overdue-calibrations';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { ServiceStatusCard } from '@/components/service-status-card';
 
 
 export default function OverviewPage() {
@@ -36,6 +37,7 @@ export default function OverviewPage() {
 
   const dueSoonGauges = gauges.filter((g) => g.status === 'Due Soon');
   const overdueGauges = gauges.filter((g) => g.status === 'Overdue');
+  const inServiceGauges = gauges.filter((g) => g.status === 'In Service');
 
   return (
     <div className="flex h-full flex-col">
@@ -43,9 +45,10 @@ export default function OverviewPage() {
         <h1 className="text-xl font-semibold">{i18n.dashboardOverview}</h1>
       </header>
       <main className="flex-1 space-y-6 p-4 sm:p-6">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <UpcomingCalibrations gauges={dueSoonGauges} />
             <OverdueCalibrations gauges={overdueGauges} />
+            <ServiceStatusCard gauges={inServiceGauges} />
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-3">
