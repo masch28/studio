@@ -61,6 +61,7 @@ export type Corporation = {
   phone: string;
   address: string;
   city: string;
+  state: string;
   zip: string;
 }
 

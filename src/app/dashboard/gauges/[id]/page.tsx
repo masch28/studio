@@ -28,6 +28,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -169,25 +170,45 @@ export default function GaugeDetailPage() {
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.itemNumber}</span>
-                <span>{gauge.itemNumber}</span>
+                    <span className="text-muted-foreground">{i18n.itemNumber}</span>
+                    <span>{gauge.itemNumber}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.supplier}</span>
-                <span>{gauge.supplier}</span>
+                    <span className="text-muted-foreground">{i18n.supplier}</span>
+                    <span>{gauge.supplier}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.type}</span>
-                <span>{translatedType}</span>
+                    <span className="text-muted-foreground">{i18n.type}</span>
+                    <span>{translatedType}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.location}</span>
-                <span>{gauge.location}</span>
+                    <span className="text-muted-foreground">{i18n.location}</span>
+                    <span>{gauge.location}</span>
                 </div>
                 <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.responsible}</span>
-                <span>{gauge.responsible.name}</span>
+                    <span className="text-muted-foreground">{i18n.responsible}</span>
+                    <span>{gauge.responsible.name}</span>
                 </div>
+                 {gauge.serviceContract && (
+                    <>
+                        <Separator className="my-2" />
+                        <div className="space-y-2">
+                            <span className="text-muted-foreground">Service Contract</span>
+                            <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <FileText className="h-5 w-5 text-muted-foreground" />
+                                        <div>
+                                            <p className="font-medium">{gauge.serviceContract.contractId}</p>
+                                            <p className="text-xs text-muted-foreground">by {gauge.serviceContract.serviceProvider.name}</p>
+                                        </div>
+                                    </div>
+                                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                                </div>
+                            </Link>
+                        </div>
+                    </>
+                )}
             </CardContent>
             </Card>
             <Card className="flex flex-col">
@@ -246,30 +267,6 @@ export default function GaugeDetailPage() {
                 </CardFooter>
             )}
             </Card>
-            
-            {gauge.serviceContract && (
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle>Service Contract</CardTitle>
-                        <CardDescription>This gauge is covered by a service contract.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-6 mt-0 hover:bg-accent/50 rounded-lg">
-                            <div className="flex items-center justify-between p-6">
-                                <div className="flex items-center gap-4">
-                                    <FileText className="h-6 w-6 text-muted-foreground" />
-                                    <div>
-                                        <p className="font-medium">Contract: {gauge.serviceContract.contractId}</p>
-                                        <p className="text-sm text-muted-foreground">Managed by {gauge.serviceContract.serviceProvider.name}</p>
-                                    </div>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                        </Link>
-                    </CardContent>
-                </Card>
-            )}
-
 
             <div className="md:col-span-2 lg:col-span-3">
             <AISummary gauge={gauge} />

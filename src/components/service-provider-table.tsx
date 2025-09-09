@@ -59,7 +59,7 @@ export function ServiceProviderTable({ serviceProviders }: { serviceProviders: C
       cell: ({ row }) => (
         <div>
           <div>{row.original.address}</div>
-          <div className="text-xs text-muted-foreground">{row.original.city}, {row.original.zip}</div>
+          <div className="text-xs text-muted-foreground">{row.original.city}, {row.original.state} {row.original.zip}</div>
         </div>
       ),
     },
