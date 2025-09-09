@@ -1,6 +1,5 @@
 
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge'] as const;
@@ -108,10 +107,11 @@ export type Gauge = {
   sentForServiceDate?: string;
   expectedReturnDate?: string;
   replacementGauge?: Gauge;
+  isReplacedByServiceProvider?: boolean;
   serviceNotes?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'sentForServiceDate' | 'expectedReturnDate' | 'replacementGauge' | 'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'sentForServiceDate' | 'expectedReturnDate' | 'replacementGauge' | 'isReplacedByServiceProvider' |'serviceNotes'> & { responsibleId: string; calibratingCorporationId?: string };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
@@ -123,6 +123,7 @@ export type ServiceFormData = {
   serviceProviderId: string;
   sentForServiceDate: Date;
   expectedReturnDate?: Date;
+  replacementType: 'none' | 'inventory' | 'provider';
   replacementGaugeId?: string;
   serviceNotes?: string;
 }

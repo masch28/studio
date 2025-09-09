@@ -38,14 +38,24 @@ import { useToast } from '@/hooks/use-toast';
 import { getAllCorporations, getAllGauges } from '@/lib/data';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 
 
 const serviceFormSchema = z.object({
   serviceProviderId: z.string().min(1, 'A service provider is required.'),
   sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
   expectedReturnDate: z.date().optional(),
+  replacementType: z.enum(['none', 'inventory', 'provider'], { required_error: 'Please select a replacement option.'}),
   replacementGaugeId: z.string().optional(),
   serviceNotes: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.replacementType === 'inventory' && !data.replacementGaugeId) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Please select a replacement gauge from the inventory.',
+            path: ['replacementGaugeId'],
+        });
+    }
 });
 
 
@@ -84,7 +94,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     resolver: zodResolver(serviceFormSchema),
     defaultValues: {
       sentForServiceDate: new Date(),
-      serviceProviderId: gauge.calibratingCorporation?.id
+      serviceProviderId: gauge.calibratingCorporation?.id,
+      replacementType: 'none',
     },
   });
   
@@ -92,7 +103,11 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
       if (open) {
           form.reset({
             sentForServiceDate: new Date(),
-            serviceProviderId: gauge.calibratingCorporation?.id
+            serviceProviderId: gauge.calibratingCorporation?.id,
+            replacementType: 'none',
+            replacementGaugeId: undefined,
+            serviceNotes: '',
+            expectedReturnDate: undefined,
           });
       }
   }, [gauge, open, form]);
@@ -115,6 +130,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
       });
     }
   };
+  
+  const replacementType = form.watch('replacementType');
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -225,29 +243,73 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             </div>
 
             <FormField
-                control={form.control}
-                name="replacementGaugeId"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Replacement Gauge (Optional)</FormLabel>
-                     <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select a temporary replacement" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            <SelectItem value="NONE">No Replacement</SelectItem>
-                            {availableGauges.map(g => (
-                                <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <FormDescription>Select a gauge that will be used while this one is out for service.</FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
+              control={form.control}
+              name="replacementType"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Replacement Gauge</FormLabel>
+                   <FormDescription>Is a temporary replacement being used?</FormDescription>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      className="grid grid-cols-3 gap-4"
+                    >
+                      <FormItem>
+                         <FormControl>
+                            <RadioGroupItem value="none" id="r-none" className="sr-only" />
+                         </FormControl>
+                         <Label htmlFor="r-none" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                            No Replacement
+                        </Label>
+                      </FormItem>
+                       <FormItem>
+                         <FormControl>
+                            <RadioGroupItem value="provider" id="r-provider" className="sr-only" />
+                         </FormControl>
+                         <Label htmlFor="r-provider" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                           From Provider
+                        </Label>
+                      </FormItem>
+                       <FormItem>
+                         <FormControl>
+                            <RadioGroupItem value="inventory" id="r-inventory" className="sr-only" />
+                         </FormControl>
+                         <Label htmlFor="r-inventory" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                            From Inventory
+                        </Label>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
+
+            {replacementType === 'inventory' && (
+                <FormField
+                    control={form.control}
+                    name="replacementGaugeId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Select from Inventory</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a temporary replacement" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {availableGauges.map(g => (
+                                    <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
             
             <FormField
                 control={form.control}

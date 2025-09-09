@@ -247,7 +247,8 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
         serviceProviderId: serviceData.serviceProviderId,
         sentForServiceDate: serviceData.sentForServiceDate.toISOString(),
         expectedReturnDate: serviceData.expectedReturnDate?.toISOString(),
-        replacementGaugeId: serviceData.replacementGaugeId === 'NONE' ? undefined : serviceData.replacementGaugeId,
+        replacementGaugeId: serviceData.replacementType === 'inventory' ? serviceData.replacementGaugeId : undefined,
+        isReplacedByServiceProvider: serviceData.replacementType === 'provider',
         serviceNotes: serviceData.serviceNotes,
     }
 }
@@ -262,6 +263,7 @@ export async function returnGaugeFromService(gaugeId: string) {
         sentForServiceDate: undefined,
         expectedReturnDate: undefined,
         replacementGaugeId: undefined,
+        isReplacedByServiceProvider: undefined,
         serviceNotes: undefined,
     }
 }
