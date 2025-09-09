@@ -99,7 +99,7 @@ export function MonthlyCalendarView({ gauges, currentDate }: { gauges: Gauge[], 
                         </Link>
                     ))}
                      {returnsForDay.map(gauge => {
-                        const isReturnOverdue = new Date(gauge.expectedReturnDate!) < now && !isSameDay(new Date(gauge.expectedReturnDate!), now);
+                        const isReturnOverdue = gauge.expectedReturnDate && new Date(gauge.expectedReturnDate) < now && !isSameDay(new Date(gauge.expectedReturnDate), now);
                         return (
                             <Link
                                 href={`/dashboard/gauges/${gauge.id}`}
