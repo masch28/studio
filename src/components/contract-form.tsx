@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -28,21 +29,24 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import type { Gauge, ServiceContract } from '@/lib/types';
+import type { Gauge, ServiceContract, Corporation } from '@/lib/types';
 import { addServiceContractAction, updateServiceContractAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges, getAllCorporations } from '@/lib/data';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+
 
 const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
+  serviceProviderId: z.string().min(1, 'Service provider is required.'),
   startDate: z.date({ required_error: 'Start date is required.' }),
   endDate: z.date().optional(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
@@ -65,11 +69,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const locale = language === 'de' ? de : enUS;
   const isEditMode = !!contract;
   const [gauges, setGauges] = useState<Gauge[]>([]);
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
 
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
     defaultValues: {
       contractId: contract?.contractId ?? '',
+      serviceProviderId: contract?.serviceProviderId ?? '',
       startDate: contract ? new Date(contract.startDate) : new Date(),
       endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
       cost: contract?.cost ?? 0,
@@ -81,8 +87,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   useEffect(() => {
     if (open) {
       getAllGauges().then(setGauges);
+      getAllCorporations().then(setCorporations);
       form.reset({
         contractId: contract?.contractId ?? '',
+        serviceProviderId: contract?.serviceProviderId ?? '',
         startDate: contract ? new Date(contract.startDate) : new Date(),
         endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
         cost: contract?.cost ?? 0,
@@ -114,7 +122,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit Service Contract' : 'Add New Service Contract'}</DialogTitle>
           <DialogDescription>
@@ -123,19 +131,43 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="contractId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contract ID</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., SC-2024-001" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                control={form.control}
+                name="contractId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Contract ID</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., SC-2024-001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="serviceProviderId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Service Provider</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Select a service provider" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {corporations.map((corp) => (
+                                <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                 />
+            </div>
             <div className="grid grid-cols-2 gap-4">
                 <FormField
                     control={form.control}

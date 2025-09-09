@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -90,6 +91,7 @@ const serviceFormSchema = z.object({
 
 const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
+  serviceProviderId: z.string().min(1, 'A service provider is required.'),
   startDate: z.date({ required_error: 'Start date is required.' }),
   endDate: z.date().optional(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
@@ -619,4 +621,3 @@ export async function deleteServiceContractAction(id: string) {
     }
 }
     
-

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -59,6 +60,11 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       ),
     },
     {
+      accessorKey: 'serviceProvider',
+      header: 'Service Provider',
+      cell: ({ row }) => row.original.serviceProvider?.name ?? 'N/A'
+    },
+    {
         accessorKey: 'startDate',
         header: 'Start Date',
         cell: ({ row }) => format(new Date(row.original.startDate), 'PPP', { locale })
@@ -87,10 +93,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             const gauges = row.original.gauges || [];
             return gauges.length;
         }
-    },
-    {
-      accessorKey: 'notes',
-      header: 'Notes',
     },
      {
       id: 'actions',

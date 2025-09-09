@@ -82,12 +82,13 @@ export type LogEntry = {
 export type ServiceContract = {
   id: string;
   contractId: string;
+  serviceProviderId: string;
+  serviceProvider?: Corporation;
   startDate: string; // ISO string
   endDate?: string; // ISO string
   cost: number;
   notes?: string;
   gaugeIds: string[];
-  // For display purposes, we might want to populate this
   gauges?: Gauge[]; 
 };
 
@@ -145,7 +146,7 @@ export type ServiceFormData = {
   serviceNotes?: string;
 }
 
-export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'startDate' | 'endDate'> & {
+export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate'> & {
     startDate: Date;
     endDate?: Date;
 };
