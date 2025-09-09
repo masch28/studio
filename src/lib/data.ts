@@ -32,9 +32,9 @@ const seedData = () => {
     ];
 
     gauges = [
-        { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', hasServiceContract: false, calibrationHistory: [] },
-        { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsibleId: 'person-2', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '±0.005 mm', hasServiceContract: true, serviceContractId: 'SC-MET-001', serviceContractCost: 1200, calibrationHistory: [] },
-        { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsibleId: 'person-3', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI', hasServiceContract: false, calibrationHistory: [] },
+        { id: '1', name: 'Digital Caliper 6"', serialNumber: 'SN-001A', itemNumber: 'MIT-500-196-30', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 15 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/1/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
+        { id: '2', name: 'Micrometer 0-1"', serialNumber: 'SN-002B', itemNumber: 'STA-1-216', supplier: 'Starrett', type: 'Micrometer', location: 'Machine Shop', responsibleId: 'person-2', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 340 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/2/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '±0.005 mm', serviceContractId: 'SC-MET-001', calibrationHistory: [] },
+        { id: '3', name: 'Pressure Gauge 100psi', serialNumber: 'SN-003C', itemNumber: 'ASH-100-PSI', supplier: 'Ashcroft', type: 'Pressure Gauge', location: 'Test Bench A', responsibleId: 'person-3', calibrationFrequency: 'Quarterly', lastCalibrationDate: sub(today, { days: 100 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/3/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '98-102 PSI', calibrationHistory: [] },
         { 
             id: '4', 
             name: 'Torque Wrench 50-250 ft-lb', 
@@ -52,29 +52,25 @@ const seedData = () => {
             calibrationType: 'External', 
             calibratingCorporationId: 'corp-2', 
             approvedMeasurements: '', 
-            hasServiceContract: false,
             calibrationHistory: [],
             serviceProviderId: 'corp-2',
             sentForServiceDate: sub(today, { days: 15 }).toISOString(),
             expectedReturnDate: sub(today, { days: 5 }).toISOString(),
         },
-        { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', hasServiceContract: false, calibrationHistory: [] },
-        { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', hasServiceContract: true, serviceContractId: 'SC-MET-001', serviceContractCost: 1200, calibrationHistory: [] },
-        { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', hasServiceContract: false, calibrationHistory: [] },
-        { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', hasServiceContract: false, calibrationHistory: [] },
+        { id: '5', name: 'Digital Caliper 12"', serialNumber: 'SN-005E', itemNumber: 'MIT-500-173', supplier: 'Mitutoyo', type: 'Caliper', location: 'Lab 2', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 25 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/5/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.03 mm', calibrationHistory: [] },
+        { id: '6', name: 'Micrometer 1-2"', serialNumber: 'SN-006F', itemNumber: 'BR-54-872-002', supplier: 'Brown & Sharpe', type: 'Micrometer', location: 'QC Department', responsibleId: 'person-5', calibrationFrequency: 'Annually', lastCalibrationDate: sub(today, { days: 400 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/6/600/400`, calibrationType: 'External', calibratingCorporationId: 'corp-1', approvedMeasurements: '', serviceContractId: 'SC-MET-001', calibrationHistory: [] },
+        { id: '7', name: 'Pressure Gauge 500psi', serialNumber: 'SN-007G', itemNumber: 'DWY-DPG-005', supplier: 'Dwyer', type: 'Pressure Gauge', location: 'Hydraulics Dept', responsibleId: 'person-2', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 175 }).toISOString(), notificationsSent: 0, isBlocked: true, blockReason: 'Damaged during use. Sent for repair.', imageUrl: `https://picsum.photos/seed/7/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-002', approvedMeasurements: '495-505 PSI', calibrationHistory: [] },
+        { id: '8', name: 'Digital Caliper 8"', serialNumber: 'SN-008H', itemNumber: 'FOW-74-101-108', supplier: 'Fowler', type: 'Caliper', location: 'Lab 1', responsibleId: 'person-1', calibrationFrequency: 'Semi-annually', lastCalibrationDate: sub(today, { days: 90 }).toISOString(), notificationsSent: 0, isBlocked: false, imageUrl: `https://picsum.photos/seed/8/600/400`, calibrationType: 'Internal', calibrationMethod: 'SOP-CAL-001', approvedMeasurements: '±0.02 mm', calibrationHistory: [] },
     ];
     
     serviceContracts = [
-        { id: 'SC-MET-001', contractId: 'SC-2024-MET-01', cost: 1200, notes: 'Annual contract with Precision Metrology for all micrometers and high-precision calipers.', gaugeIds: ['6', '2'] }
+        { id: 'SC-MET-001', contractId: 'SC-2024-MET-01', startDate: sub(today, {days: 180}).toISOString(), cost: 1200, notes: 'Annual contract with Precision Metrology for all micrometers and high-precision calipers.', gaugeIds: ['6', '2'] }
     ];
     
     gauges.forEach(gauge => {
         const contract = serviceContracts.find(sc => sc.gaugeIds.includes(gauge.id));
         if (contract) {
-            gauge.hasServiceContract = true;
             gauge.serviceContractId = contract.contractId;
-            gauge.serviceContractCost = contract.cost;
-            gauge.serviceContractNotes = contract.notes;
         }
     });
 
@@ -190,7 +186,7 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
     return joinGaugeData(gauge);
 }
 
-export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
+export async function addGauge(gaugeData: Omit<GaugeFormData, 'hasServiceContract'>): Promise<Gauge> {
     const newId = `gauge-${Date.now()}`;
     const responsible = people.find(p => p.id === gaugeData.responsibleId);
     if (!responsible) throw new Error("Responsible person not found");
@@ -214,7 +210,6 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
         calibratingCorporationId: gaugeData.calibratingCorporationId,
         calibrationMethod: gaugeData.calibrationMethod,
         approvedMeasurements: gaugeData.approvedMeasurements,
-        hasServiceContract: false,
     };
     gauges.push(newGaugeData);
 
@@ -232,7 +227,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
     return joinGaugeData(newGaugeData);
 }
 
-export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge | undefined> {
+export async function updateGauge(id: string, gaugeData: Omit<GaugeFormData, 'hasServiceContract'>): Promise<Gauge | undefined> {
     const gaugeIndex = gauges.findIndex(g => g.id === id);
     if (gaugeIndex === -1) return undefined;
 
@@ -515,9 +510,11 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
 }
 
 export async function addServiceContract(contractData: ServiceContractFormData): Promise<ServiceContract> {
-    const newContract = {
+    const newContract: Omit<ServiceContract, 'gauges'> = {
         ...contractData,
-        id: `sc-${Date.now()}`
+        id: `sc-${Date.now()}`,
+        startDate: contractData.startDate.toISOString(),
+        endDate: contractData.endDate?.toISOString(),
     };
     serviceContracts.push(newContract);
     
@@ -525,10 +522,7 @@ export async function addServiceContract(contractData: ServiceContractFormData):
     newContract.gaugeIds.forEach(gaugeId => {
         const gauge = gauges.find(g => g.id === gaugeId);
         if (gauge) {
-            gauge.hasServiceContract = true;
             gauge.serviceContractId = newContract.contractId;
-            gauge.serviceContractCost = newContract.cost;
-            gauge.serviceContractNotes = newContract.notes;
         }
     });
 
@@ -540,7 +534,12 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
     if (contractIndex === -1) return undefined;
 
     const oldContract = serviceContracts[contractIndex];
-    const updatedContract = { ...oldContract, ...contractData };
+    const updatedContract: Omit<ServiceContract, 'gauges'> = { 
+      ...oldContract, 
+      ...contractData,
+      startDate: contractData.startDate.toISOString(),
+      endDate: contractData.endDate?.toISOString(),
+    };
     serviceContracts[contractIndex] = updatedContract;
 
     // Find gauges to remove from contract
@@ -548,10 +547,7 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
     gaugesToRemove.forEach(gaugeId => {
         const gauge = gauges.find(g => g.id === gaugeId);
         if (gauge) {
-            gauge.hasServiceContract = false;
             gauge.serviceContractId = undefined;
-            gauge.serviceContractCost = undefined;
-            gauge.serviceContractNotes = undefined;
         }
     });
 
@@ -559,10 +555,7 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
     updatedContract.gaugeIds.forEach(gaugeId => {
         const gauge = gauges.find(g => g.id === gaugeId);
         if (gauge) {
-            gauge.hasServiceContract = true;
             gauge.serviceContractId = updatedContract.contractId;
-            gauge.serviceContractCost = updatedContract.cost;
-            gauge.serviceContractNotes = updatedContract.notes;
         }
     });
 
@@ -580,10 +573,7 @@ export async function deleteServiceContract(id: string): Promise<{ success: bool
     contractToDelete.gaugeIds.forEach(gaugeId => {
          const gauge = gauges.find(g => g.id === gaugeId);
         if (gauge) {
-            gauge.hasServiceContract = false;
             gauge.serviceContractId = undefined;
-            gauge.serviceContractCost = undefined;
-            gauge.serviceContractNotes = undefined;
         }
     });
     
@@ -594,3 +584,6 @@ export async function deleteServiceContract(id: string): Promise<{ success: bool
     
 
 
+
+
+    
