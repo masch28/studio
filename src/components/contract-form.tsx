@@ -110,7 +110,6 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         description: 'The service contract has been saved.',
       });
       onSuccess?.();
-      onOpenChange(false);
     } else {
        toast({
         variant: 'destructive',

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -11,6 +12,11 @@ export function AddContractButton({ onContractAdd }: { onContractAdd?: () => voi
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
+  const handleSuccess = () => {
+    onContractAdd?.();
+    setIsDialogOpen(false);
+  };
+
   return (
     <>
       <Button onClick={() => setIsDialogOpen(true)}>
@@ -20,7 +26,7 @@ export function AddContractButton({ onContractAdd }: { onContractAdd?: () => voi
       <ContractForm
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        onSuccess={onContractAdd}
+        onSuccess={handleSuccess}
       />
     </>
   );
