@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -12,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2 } from 'lucide-react';
 import { getAllLogs } from '@/lib/logging';
 import { ActivityLogTable } from '@/components/activity-log-table';
-import type { LogEntry, RolePermissions, Permission } from '@/lib/types';
+import type { LogEntry, RolePermissions, Permission, UserRole } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +26,8 @@ import { useToast } from '@/hooks/use-toast';
 import { resetAllDataAction, updateRolePermissionsAction } from '@/lib/actions';
 import { getRolePermissions } from '@/lib/data';
 import { useI18n } from '@/hooks/use-i18n';
+import { PERMISSIONS } from '@/lib/types';
+
 
 interface PermissionRowProps {
   label: string;
@@ -131,6 +132,7 @@ function UserAccessSettings() {
         canManagePeople: { label: i18n.canManagePeople, description: i18n.canManagePeopleDescription },
         canManageServiceProviders: { label: i18n.canManageServiceProviders, description: i18n.canManageServiceProvidersDescription },
         canAccessSettings: { label: i18n.canAccessSettings, description: i18n.canAccessSettingsDescription },
+        canManageContracts: { label: i18n.canManageContracts, description: i18n.canManageContracts },
     };
 
     useEffect(() => {
@@ -202,16 +204,20 @@ function UserAccessSettings() {
                     <h3 className='text-lg font-semibold'>{i18n.user}</h3>
                 </div>
                     <div className='pl-7 space-y-4'>
-                        {Object.entries(PERMISSION_METADATA).map(([key, { label, description }]) => (
-                             <PermissionRow 
-                                key={key}
-                                label={label} 
-                                description={description} 
-                                checked={permissions.User?.includes(key as Permission)}
-                                onCheckedChange={(checked) => handlePermissionChange(key as Permission, checked)}
-                                disabled={isPending}
-                             />
-                        ))}
+                        {PERMISSIONS.map((key) => {
+                            const metadata = PERMISSION_METADATA[key];
+                            if (!metadata) return null;
+                            return (
+                                <PermissionRow 
+                                    key={key}
+                                    label={metadata.label} 
+                                    description={metadata.description} 
+                                    checked={permissions.User?.includes(key as Permission)}
+                                    onCheckedChange={(checked) => handlePermissionChange(key as Permission, checked)}
+                                    disabled={isPending}
+                                />
+                            )
+                        })}
                     </div>
             </div>
 

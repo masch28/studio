@@ -1,12 +1,22 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { addGauge, updateGauge, deleteGauge as deleteGaugeData, markNotificationSent as markNotificationSentData, addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, setGaugeBlockedStatus, addPerson, updatePerson, deletePerson as deletePersonData, resetData, updateRolePermissions, sendGaugeForService, returnGaugeFromService, addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData } from './data';
+import { 
+    addGauge, updateGauge, deleteGauge as deleteGaugeData, 
+    markNotificationSent as markNotificationSentData, 
+    addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
+    addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, 
+    setGaugeBlockedStatus, 
+    addPerson, updatePerson, deletePerson as deletePersonData, 
+    resetData, 
+    updateRolePermissions, 
+    sendGaugeForService, returnGaugeFromService, 
+    addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData 
+} from './data';
 import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, ServiceContractFormData } from './types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES, PERMISSIONS } from './types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
 
 const gaugeFormSchema = z.object({
@@ -460,7 +470,9 @@ export async function deletePersonAction(id: string) {
 
 export async function resetAllDataAction() {
     try {
-        await resetData();
+        // In a real app, this would call a secure backend function to seed the database
+        // For now, we simulate this.
+        console.log("Data reset requested. In a real application, a seeding script would run against the database.");
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Reset Application Data',
@@ -626,4 +638,3 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
-

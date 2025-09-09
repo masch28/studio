@@ -62,6 +62,7 @@ export const de = {
   'duesoon': 'Bald fällig',
   'overdue': 'Überfällig',
   'blocked': 'Gesperrt',
+  'inservice': 'Im Service',
 
   // Gauge Types
   'caliper': 'Messschieber',
@@ -136,7 +137,7 @@ export const de = {
   
   // Gauge Form
   addNewGauge: 'Neues Prüfmittel hinzufügen',
-  editGauge: 'Bearbeiten',
+  editGauge: 'Prüfmittel bearbeiten',
   fillInDetails: 'Füllen Sie die Details für das neue Prüfmittel aus.',
   makeChangesToGauge: 'Nehmen Sie Änderungen an den Prüfmitteldetails unten vor.',
   general: 'Allgemein',
@@ -413,6 +414,7 @@ export const en: I18n = {
   'duesoon': 'Due Soon',
   'overdue': 'Overdue',
   'blocked': 'Blocked',
+  'inservice': 'In Service',
 
   // Gauge Types
   'caliper': 'Caliper',

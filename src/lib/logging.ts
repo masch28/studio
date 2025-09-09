@@ -1,27 +1,32 @@
 
-
 'use server';
 
+import { collection, addDoc, getDocs, query, orderBy } from 'firebase/firestore';
+import { db } from './firebase';
 import type { LogEntry } from './types';
 
-// In-memory store for logs for demonstration purposes
-let logs: LogEntry[] = [];
-
 export async function getAllLogs(): Promise<LogEntry[]> {
-    // Return logs sorted by most recent first
-    return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const q = query(collection(db, 'logs'), orderBy('timestamp', 'desc'));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as LogEntry));
 }
 
 export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<LogEntry> {
-    const newLogEntry: LogEntry = {
-        id: `log-${Date.now()}`,
-        timestamp: new Date().toISOString(),
+    const newLogEntryData = {
         ...data,
+        timestamp: new Date().toISOString(),
     };
-    logs.push(newLogEntry);
-    return newLogEntry;
+    const docRef = await addDoc(collection(db, 'logs'), newLogEntryData);
+    return {
+        id: docRef.id,
+        ...newLogEntryData,
+    };
 }
 
 export async function clearLogs(): Promise<void> {
-    logs = [];
+    const querySnapshot = await getDocs(collection(db, 'logs'));
+    // In a real app with large collections, this would need to be batched.
+    querySnapshot.forEach(async (doc) => {
+        await deleteDoc(doc.ref);
+    });
 }
