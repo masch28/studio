@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { add, differenceInDays, sub } from 'date-fns';
@@ -9,8 +8,8 @@ import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 const today = new Date();
 
 let people: Person[] = [];
-let corporations: Corporation[] = [];
-let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string })[] = [];
+let corporations: Omit<Corporation, 'state'>[] = [];
+let gauges: (Omit<Gauge, 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGauge' | 'state'> & { responsibleId: string; calibratingCorporationId?: string; serviceProviderId?: string; replacementGaugeId?: string })[] = [];
 let calibrationHistory: CalibrationRecord[] = [];
 let rolePermissions: RolePermissions = {};
 
@@ -442,3 +441,5 @@ export async function updateRolePermissions(role: UserRole, permissions: Permiss
     rolePermissions[role] = permissions;
     return { success: true };
 }
+
+    
