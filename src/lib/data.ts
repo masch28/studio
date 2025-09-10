@@ -119,6 +119,8 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
           serviceContract = {
             id: serviceContractDoc.id,
             ...contractData,
+            startDate: (contractData.startDate as Timestamp).toDate().toISOString(),
+            endDate: contractData.endDate ? (contractData.endDate as Timestamp).toDate().toISOString() : undefined,
             serviceProvider: {id: providerDoc.id, ...providerDoc.data()}
           } as ServiceContract
       }
