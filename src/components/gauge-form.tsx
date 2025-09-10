@@ -171,7 +171,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         description: i18n.gaugeSaved.replace('{gaugeName}', values.name),
       });
       onSuccess?.();
-      onOpenChange(false);
     } else {
       toast({
         variant: 'destructive',

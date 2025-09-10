@@ -10,19 +10,21 @@ import Link from 'next/link';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
 
 export default function DashboardPage() {
   const { i18n } = useI18n();
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
+  const { refreshKey } = useRefresh();
 
   useEffect(() => {
     getAllGauges().then(data => {
         setGauges(data);
         setLoading(false);
     });
-  }, []);
+  }, [refreshKey]);
 
 
   return (
