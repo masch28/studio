@@ -106,7 +106,7 @@ function joinContractData(contract: ServiceContract): ServiceContract {
     return {
         ...contract,
         serviceProvider,
-        gauges: contractGauges.map(g => joinGaugeData(g)),
+        gauges: contractGauges,
     };
 }
 
@@ -667,6 +667,29 @@ export async function resetData() {
       approvedMeasurements: '±0.5°C',
       imageUrl: `https://picsum.photos/seed/9/600/400`,
     },
+    {
+      id: `gauge-${nextGaugeId++}`,
+      name: 'Digital Height Gauge',
+      serialNumber: 'SN-010J',
+      itemNumber: 'MIT-570-312',
+      supplier: 'Mitutoyo',
+      type: 'Height Gauge',
+      location: 'Shipping Dept',
+      responsible: people[1],
+      calibrationFrequency: 'Annually' as FrequencyOption,
+      lastCalibrationDate: sub(today, { days: 10 }).toISOString(),
+      calibrationHistory: [],
+      notificationsSent: 0,
+      isBlocked: false,
+      calibrationType: 'External',
+      calibratingCorporation: corporations[3],
+      approvedMeasurements: '±0.02mm',
+      imageUrl: `https://picsum.photos/seed/10/600/400`,
+      serviceProvider: corporations[3],
+      sentForServiceDate: sub(today, {days: 10}).toISOString(),
+      expectedReturnDate: add(today, {days: 20}).toISOString(),
+      serviceNotes: 'Standard yearly calibration requested.',
+    },
   ];
   
   // Add foreign keys
@@ -675,11 +698,15 @@ export async function resetData() {
       if (g.calibratingCorporation) {
         (g as any).calibratingCorporationId = g.calibratingCorporation.id;
       }
+      if (g.serviceProvider) {
+          (g as any).serviceProviderId = g.serviceProvider.id;
+      }
   });
 
 
   // Add sample history
   gauges.forEach(gauge => {
+      if (gauge.calibrationHistory.length > 0) return; // Don't add if already has history
       for(let i=1; i<=3; i++) {
           const recordDate = sub(new Date(gauge.lastCalibrationDate), { days: i * FREQUENCY_OPTIONS[gauge.calibrationFrequency] });
           gauge.calibrationHistory.push({
