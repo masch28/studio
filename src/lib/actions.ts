@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -14,7 +15,7 @@ import {
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData 
 } from './data';
-import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
+import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
 
@@ -34,7 +35,7 @@ const gaugeFormSchema = z.object({
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating service provider is required for external calibrations.',
@@ -112,11 +113,10 @@ const contractFormSchema = z.object({
 // TODO: Replace with actual current user
 const getCurrentUser = () => 'Admin';
 
-export async function createGaugeAction(formData: FormData) {
-  const rawFormData = Object.fromEntries(formData.entries());
-    if(rawFormData.calibratingCorporationId === ''){
-        delete rawFormData.calibratingCorporationId;
-    }
+export async function createGaugeAction(rawFormData: z.infer<typeof gaugeFormSchema>) {
+  if (rawFormData.calibratingCorporationId === '') {
+      delete (rawFormData as any).calibratingCorporationId;
+  }
   const validatedFields = gaugeFormSchema.safeParse(rawFormData);
   
 
@@ -150,13 +150,15 @@ export async function createGaugeAction(formData: FormData) {
 
 
 export async function updateGaugeAction(id: string, formData: z.infer<typeof gaugeFormSchema>) {
+  if (formData.calibratingCorporationId === '') {
+      delete (formData as any).calibratingCorporationId;
+  }
   const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
     return {
        success: false,
-       message: 'Invalid data provided.',
-       errors: validatedFields.error.flatten().fieldErrors,
+       message: `Invalid data provided. Errors: ${JSON.stringify(validatedFields.error.flatten().fieldErrors)}`,
     };
   }
 

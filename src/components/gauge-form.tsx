@@ -161,18 +161,9 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   };
 
   const onSubmit = async (values: GaugeFormValues) => {
-    const formData = new FormData();
-    for (const key in values) {
-        const value = values[key as keyof typeof values];
-        if (value instanceof Date) {
-            formData.append(key, value.toISOString());
-        } else if (value !== undefined && value !== null) {
-            formData.append(key, value as string);
-        }
-    }
-    
-    // For now, we only support create
-    const result = await createGaugeAction(formData);
+    const result = isEditMode
+      ? await updateGaugeAction(gauge!.id, values)
+      : await createGaugeAction(values);
 
     if (result.success) {
       toast({
@@ -549,4 +540,5 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
 
