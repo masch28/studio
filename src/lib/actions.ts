@@ -76,7 +76,7 @@ const externalSchema = baseCalibrationSchema.extend({
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
 
 const corporationFormSchema = z.object({
-    name: z.string().min(1, 'Service provider name is required.'),
+    name: z.string().min(1, 'Corporation name is required.'),
     contactPerson: z.string().min(1, 'Contact person is required.'),
     email: z.string().email('Invalid email address.'),
     phone: z.string().min(1, 'Phone number is required.'),
@@ -114,7 +114,10 @@ const contractFormSchema = z.object({
 const getCurrentUser = () => 'Admin';
 
 export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema>) {
-  const validatedFields = gaugeFormSchema.safeParse(formData);
+  const validatedFields = gaugeFormSchema.safeParse({
+    ...formData,
+    lastCalibrationDate: new Date(formData.lastCalibrationDate),
+  });
 
   if (!validatedFields.success) {
     return {
@@ -607,6 +610,7 @@ export async function updateServiceContractAction(id: string, formData: z.infer<
         };
     }
 }
+
 
 export async function deleteServiceContractAction(id: string) {
     try {
