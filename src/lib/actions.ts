@@ -117,6 +117,7 @@ export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema
   const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
+    console.error("Validation failed:", validatedFields.error.flatten().fieldErrors);
     return {
       success: false,
       message: 'Invalid data provided.',
@@ -132,9 +133,11 @@ export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema
         details: `Created new gauge: ${validatedFields.data.name} (ID: ${id})`,
     });
   } catch (error) {
+    console.error("Failed to create gauge:", error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
     return {
       success: false,
-      message: 'Database Error: Failed to Create Gauge.',
+      message: `Database Error: Failed to Create Gauge. Reason: ${errorMessage}`,
     };
   }
 
