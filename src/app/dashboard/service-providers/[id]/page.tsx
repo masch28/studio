@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getCorporationById } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
@@ -59,7 +60,7 @@ export default function ServiceProviderDetailPage() {
         </div>
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
-                <EditServiceProviderButton serviceProvider={corporation} />
+                <EditServiceProviderButton serviceProvider={corporation} onActionSuccess={useRefresh().triggerRefresh} />
                 <DeleteServiceProviderButton serviceProviderId={corporation.id} redirectOnDelete />
             </div>
         )}
@@ -99,7 +100,7 @@ export default function ServiceProviderDetailPage() {
                 <div>
                     <p className="text-sm text-muted-foreground">{i18n.address}</p>
                     <p className="font-medium">{corporation.address}</p>
-                    <p className="font-medium">{corporation.city}, {corporation.state} {corporation.zip}</p>
+                    <p className="font-medium">{corporation.city}, {corporation.zip}</p>
                 </div>
             </div>
           </CardContent>

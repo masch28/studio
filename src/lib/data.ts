@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import {
@@ -402,7 +403,7 @@ export async function addCorporation(corporationData: CorporationFormData): Prom
 }
 
 export async function updateCorporation(id: string, corporationData: CorporationFormData): Promise<{ success: boolean }> {
-  await updateDoc(doc(db, 'corporations', id), corporationData);
+  await updateDoc(doc(db, 'corporations', id), corporationData as any);
   return { success: true };
 }
 
