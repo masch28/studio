@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -31,7 +30,7 @@ const gaugeFormSchema = z.object({
   lastCalibrationDate: z.coerce.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
-  calibratingCorporationId: z.string().optional().refine(val => val !== '', {message: "Service provider selection cannot be empty"}),
+  calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
