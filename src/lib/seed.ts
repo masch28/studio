@@ -22,37 +22,31 @@ async function seedDatabase() {
   try {
     // --- 1. Seed People ---
     console.log('\nSeeding people...');
-    const peopleBatch = writeBatch(db);
-    samplePeople.forEach((person) => {
+    for (const person of samplePeople) {
       const docRef = doc(db, 'people', person.id);
-      peopleBatch.set(docRef, person);
-    });
-    await peopleBatch.commit();
+      await setDoc(docRef, person);
+    }
     console.log(` -> ${samplePeople.length} people seeded successfully.`);
 
     // --- 2. Seed Corporations ---
     console.log('\nSeeding corporations...');
-    const corpBatch = writeBatch(db);
-    sampleCorporations.forEach((corp) => {
+    for (const corp of sampleCorporations) {
       const docRef = doc(db, 'corporations', corp.id);
-      corpBatch.set(docRef, corp);
-    });
-    await corpBatch.commit();
+      await setDoc(docRef, corp);
+    }
     console.log(` -> ${sampleCorporations.length} corporations seeded successfully.`);
 
     // --- 3. Seed Service Contracts ---
     console.log('\nSeeding service contracts...');
-    const contractBatch = writeBatch(db);
-    sampleContracts.forEach((contract) => {
-        const { serviceProvider, gauges, ...contractData } = contract;
+     for (const contract of sampleContracts) {
+        const { serviceProvider, gauges, ...contractData } = contract; // Exclude nested objects
         const docRef = doc(db, 'serviceContracts', contract.id);
-        contractBatch.set(docRef, {
+        await setDoc(docRef, {
             ...contractData,
             startDate: Timestamp.fromDate(new Date(contract.startDate)),
             endDate: contract.endDate ? Timestamp.fromDate(new Date(contract.endDate)) : null,
         });
-    });
-    await contractBatch.commit();
+    }
     console.log(` -> ${sampleContracts.length} service contracts seeded successfully.`);
     
     // --- 4. Link Contracts to Gauges (in-memory) before seeding gauges ---
@@ -90,25 +84,21 @@ async function seedDatabase() {
         delete (firestoreGaugeData as any).nextCalibrationDate;
         delete (firestoreGaugeData as any).status;
 
-        // Create a new batch for each gauge and its history
-        const gaugeBatch = writeBatch(db);
+        // Set the main gauge document first and wait for it to complete
+        await setDoc(gaugeDocRef, firestoreGaugeData);
         
-        // Set the main gauge document
-        gaugeBatch.set(gaugeDocRef, firestoreGaugeData);
-        
-        // Set the documents for the calibration history sub-collection
+        // NOW, create a new batch ONLY for the sub-collection
         if (calibrationHistory && calibrationHistory.length > 0) {
+            const historyBatch = writeBatch(db);
             calibrationHistory.forEach((record) => {
                 const recordRef = doc(collection(db, 'gauges', gauge.id, 'calibrationHistory'), record.id);
-                gaugeBatch.set(recordRef, {
+                historyBatch.set(recordRef, {
                     ...record,
                     date: Timestamp.fromDate(new Date(record.date))
                 });
             });
+             await historyBatch.commit();
         }
-        
-        // Commit the batch for this gauge
-        await gaugeBatch.commit();
         console.log(`  - Seeded gauge: ${gauge.name}`);
     }
     console.log(` -> ${sampleGauges.length} gauges and their histories seeded successfully.`);
@@ -141,8 +131,10 @@ async function seedDatabase() {
 }
 
 seedDatabase().then(() => {
-    // The script will now exit automatically.
-    // The console.log in the functions will keep it alive long enough to finish.
-}).catch(() => {
-    // Error is already logged in the function.
+    // The script will now exit automatically after all awaits are resolved.
+    console.log('Seed script finished execution.');
+    process.exit(0);
+}).catch((e) => {
+    console.error('Seeding script failed:', e);
+    process.exit(1);
 });
