@@ -17,6 +17,7 @@ import {
   runTransaction,
   Timestamp,
   DocumentReference,
+  setDoc,
 } from 'firebase/firestore';
 import { db } from './firebase-config';
 import { add, differenceInDays } from 'date-fns';
@@ -84,7 +85,7 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
         serviceProviderDoc,
         historySnapshot,
         serviceContractDoc,
-        replacementGaugeDoc, // Fetch replacement gauge directly
+        replacementGaugeDoc,
     ] = await Promise.all([
         gaugeData.responsibleId ? getDoc(doc(db, 'people', gaugeData.responsibleId)) : Promise.resolve(null),
         gaugeData.calibratingCorporationId ? getDoc(doc(db, 'corporations', gaugeData.calibratingCorporationId)) : Promise.resolve(null),
@@ -181,9 +182,6 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
 
 
 export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> {
-  const batch = writeBatch(db);
-  const newGaugeRef = doc(collection(db, 'gauges'));
-
   const { lastCalibrationDate, ...restOfData } = gaugeData;
   const newGaugeData = {
     ...restOfData,
@@ -191,11 +189,13 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
     isBlocked: false,
     notificationsSent: 0,
   };
-  batch.set(newGaugeRef, newGaugeData);
-
-  // Add initial history record in a subcollection
-  const historyRef = doc(collection(db, `gauges/${newGaugeRef.id}/calibrationHistory`));
-  batch.set(historyRef, {
+  
+  // Step 1: Create the main gauge document
+  const newGaugeRef = await addDoc(collection(db, 'gauges'), newGaugeData);
+  
+  // Step 2: Add the initial history record in the subcollection of the newly created gauge
+  const historyCollectionRef = collection(db, `gauges/${newGaugeRef.id}/calibrationHistory`);
+  await addDoc(historyCollectionRef, {
     date: Timestamp.fromDate(lastCalibrationDate),
     technician: 'System',
     notes: 'Initial record created with gauge.',
@@ -205,7 +205,6 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
     type: 'Internal'
   });
 
-  await batch.commit();
   return { id: newGaugeRef.id };
 }
 
@@ -643,14 +642,16 @@ export async function resetData() {
         if (snapshot.empty) continue;
         
         const batch = writeBatch(db);
-        snapshot.docs.forEach(doc => {
+        for (const docSnapshot of snapshot.docs) {
             // Also need to handle subcollections, like calibrationHistory for gauges
             if (collectionName === 'gauges') {
-                // This part is tricky and would need to be more robust for production
-                // For a simple reset, we can try to delete the subcollection, but it's often better done with a Cloud Function
+                const historySnapshot = await getDocs(collection(db, 'gauges', docSnapshot.id, 'calibrationHistory'));
+                historySnapshot.forEach(historyDoc => {
+                    batch.delete(historyDoc.ref);
+                });
             }
-            batch.delete(doc.ref);
-        });
+            batch.delete(docSnapshot.ref);
+        }
         await batch.commit();
     }
     
@@ -663,19 +664,42 @@ export async function resetData() {
 
     // Seed People
     for (const [id, data] of Object.entries(peopleData)) {
-      await addPerson(data as PersonFormData);
+      await setDoc(doc(db, 'people', id), data);
     }
     // Seed Corporations
      for (const [id, data] of Object.entries(corpsData)) {
-      await addCorporation(data as CorporationFormData);
+      await setDoc(doc(db, 'corporations', id), data);
     }
     // Seed Gauges
-    for (const [id, data] of Object.entries(gaugesData)) {
-      await addGauge(data as any); // Using any because seed data structure is slightly different
+    for (const [id, data] of Object.entries(gaugesData as Record<string, any>)) {
+      const { lastCalibrationDate, sentForServiceDate, expectedReturnDate, ...rest } = data;
+      await setDoc(doc(db, 'gauges', id), {
+        ...rest,
+        lastCalibrationDate: Timestamp.fromDate(new Date(lastCalibrationDate)),
+        sentForServiceDate: sentForServiceDate ? Timestamp.fromDate(new Date(sentForServiceDate)) : null,
+        expectedReturnDate: expectedReturnDate ? Timestamp.fromDate(new Date(expectedReturnDate)) : null,
+      });
     }
 
-    // This is a simplified re-seed. A more robust solution would be needed for a complex app.
-    // History and contracts would need more careful handling to link correctly.
+    // Seed History
+    for (const [gaugeId, records] of Object.entries(historyData as Record<string, any>)) {
+        for (const [recordId, recordData] of Object.entries(records)) {
+            const { date, ...rest } = recordData;
+            await setDoc(doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId), {
+                ...rest,
+                date: Timestamp.fromDate(new Date(date)),
+            });
+        }
+    }
+    
+    // Seed Contracts
+    for (const [id, data] of Object.entries(contractsData as Record<string, any>)) {
+        const { startDate, ...rest } = data;
+        await setDoc(doc(db, 'serviceContracts', id), {
+            ...rest,
+            startDate: Timestamp.fromDate(new Date(startDate)),
+        });
+    }
 
     return { success: true };
 }
