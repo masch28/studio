@@ -182,6 +182,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     }
   };
 
+  const responsiblePeople = people.filter(p => p.role === 'Admin' || p.role === 'User');
+
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -326,7 +328,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                    {people.map(person => (
+                                    {responsiblePeople.map(person => (
                                         <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
                                     ))}
                                     </SelectContent>
