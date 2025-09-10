@@ -104,7 +104,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
       getAllPeople()
     ]);
     setServiceProviders(corpData);
-    setPeople(peopleData);
+    setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
 
   useEffect(() => {
@@ -537,6 +537,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
 
 
 
