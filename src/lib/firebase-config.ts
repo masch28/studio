@@ -1,9 +1,9 @@
 // TODO: Replace with your actual Firebase configuration
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCR-IcxPvjxdhTwhlUoKN2y1TRG0eqFL2Y",
+  authDomain: "gaugewise-t3hv8.firebaseapp.com",
+  projectId: "gaugewise-t3hv8",
+  storageBucket: "gaugewise-t3hv8.firebasestorage.app",
+  messagingSenderId: "615996831459",
+  appId: "1:615996831459:web:373bc5b14aca8a9adfb7d6"
 };
