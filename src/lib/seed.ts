@@ -12,7 +12,7 @@ async function seedDatabase() {
   console.log('Starting database seed process...');
 
   try {
-    // Seed People
+    // 1. Seed People
     console.log('Seeding people...');
     const peopleBatch = writeBatch(db);
     samplePeople.forEach((person) => {
@@ -22,7 +22,7 @@ async function seedDatabase() {
     await peopleBatch.commit();
     console.log(`${samplePeople.length} people seeded.`);
 
-    // Seed Corporations
+    // 2. Seed Corporations
     console.log('Seeding corporations...');
     const corpBatch = writeBatch(db);
     sampleCorporations.forEach((corp) => {
@@ -32,7 +32,32 @@ async function seedDatabase() {
     await corpBatch.commit();
     console.log(`${sampleCorporations.length} corporations seeded.`);
 
-    // Seed Gauges (without sub-collections first)
+    // 3. Seed Service Contracts
+    console.log('Seeding service contracts...');
+    const contractBatch = writeBatch(db);
+    sampleContracts.forEach((contract) => {
+        const { serviceProvider, gauges, ...contractData } = contract;
+        const docRef = doc(db, 'serviceContracts', contract.id);
+        contractBatch.set(docRef, {
+            ...contractData,
+            startDate: Timestamp.fromDate(new Date(contract.startDate)),
+            endDate: contract.endDate ? Timestamp.fromDate(new Date(contract.endDate)) : null,
+        });
+    });
+    await contractBatch.commit();
+    console.log(`${sampleContracts.length} service contracts seeded.`);
+    
+    // 4. Link contracts to gauges in the sample data (in memory)
+    sampleContracts.forEach(c => {
+        c.gaugeIds.forEach(gid => {
+            const gauge = sampleGauges.find(g => g.id === gid);
+            if (gauge) {
+                (gauge as any).serviceContractId = c.id;
+            }
+        });
+    });
+
+    // 5. Seed Gauges (without sub-collections first)
     console.log('Seeding gauges...');
     const gaugesBatch = writeBatch(db);
     for (const gauge of sampleGauges) {
@@ -50,6 +75,7 @@ async function seedDatabase() {
             serviceContractId: (gauge as any).serviceContractId || null,
         };
         
+        // Clean up object properties that shouldn't be in Firestore document
         delete (firestoreGaugeData as any).responsible;
         delete (firestoreGaugeData as any).calibratingCorporation;
         delete (firestoreGaugeData as any).serviceProvider;
@@ -63,7 +89,7 @@ async function seedDatabase() {
     await gaugesBatch.commit();
     console.log(`${sampleGauges.length} gauges seeded.`);
 
-    // Now, seed the calibration history sub-collections
+    // 6. Now, seed the calibration history sub-collections
     console.log('Seeding calibration histories...');
     for (const gauge of sampleGauges) {
         if (gauge.calibrationHistory && gauge.calibrationHistory.length > 0) {
@@ -79,28 +105,23 @@ async function seedDatabase() {
         }
     }
     console.log('Calibration histories seeded.');
-    
-    // Seed Service Contracts
-    console.log('Seeding service contracts...');
-    const contractBatch = writeBatch(db);
-    sampleContracts.forEach((contract) => {
-        const { serviceProvider, gauges, ...contractData } = contract;
-        const docRef = doc(db, 'serviceContracts', contract.id);
-        contractBatch.set(docRef, {
-            ...contractData,
-            startDate: Timestamp.fromDate(new Date(contract.startDate)),
-            endDate: contract.endDate ? Timestamp.fromDate(new Date(contract.endDate)) : null,
-        });
-    });
-    await contractBatch.commit();
-    console.log(`${sampleContracts.length} service contracts seeded.`);
 
-
-    // Seed Settings (Permissions)
+    // 7. Seed Settings (Permissions)
     console.log('Seeding settings...');
     const settingsDocRef = doc(db, 'settings', 'permissions');
     await setDoc(settingsDocRef, sampleRolePermissions);
     console.log('Permissions settings seeded.');
+
+    // 8. Seed logs (can be empty)
+    const logsCol = collection(db, 'logs');
+    const emptyLogDoc = doc(logsCol, 'initial_log');
+    await setDoc(emptyLogDoc, {
+      timestamp: Timestamp.now(),
+      action: 'SEED',
+      user: 'System',
+      details: 'Database seeded successfully.'
+    });
+    console.log('Initial log entry created.');
 
 
     console.log('\nDatabase seeding completed successfully!');
