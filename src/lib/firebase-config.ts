@@ -6,5 +6,5 @@ export const firebaseConfig = {
   projectId: "gaugewise-t3hv8",
   storageBucket: "gaugewise-t3hv8.firebasestorage.app",
   messagingSenderId: "615996831459",
-  appId: "1:615996831459:web:373bc5b14aca8a9adfb7d6",
+  appId: "1:615996831459:web:373bc5b14aca8a9adfb7d6"
 };

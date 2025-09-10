@@ -59,8 +59,8 @@ async function seedDatabase() {
 
     // 5. Seed Gauges (without sub-collections first)
     console.log('Seeding gauges...');
-    const gaugesBatch = writeBatch(db);
     for (const gauge of sampleGauges) {
+        const historyBatch = writeBatch(db);
         const { calibrationHistory, ...gaugeData } = gauge;
         const gaugeDocRef = doc(db, 'gauges', gauge.id);
         
@@ -84,35 +84,29 @@ async function seedDatabase() {
         delete (firestoreGaugeData as any).nextCalibrationDate;
         delete (firestoreGaugeData as any).status;
 
-        gaugesBatch.set(gaugeDocRef, firestoreGaugeData);
-    }
-    await gaugesBatch.commit();
-    console.log(`${sampleGauges.length} gauges seeded.`);
+        historyBatch.set(gaugeDocRef, firestoreGaugeData);
 
-    // 6. Now, seed the calibration history sub-collections
-    console.log('Seeding calibration histories...');
-    for (const gauge of sampleGauges) {
-        if (gauge.calibrationHistory && gauge.calibrationHistory.length > 0) {
-            const historyBatch = writeBatch(db);
-            gauge.calibrationHistory.forEach((record) => {
+         // Seed the calibration history sub-collections
+        if (calibrationHistory && calibrationHistory.length > 0) {
+            calibrationHistory.forEach((record) => {
                 const recordRef = doc(collection(db, 'gauges', gauge.id, 'calibrationHistory'), record.id);
                 historyBatch.set(recordRef, {
                     ...record,
                     date: Timestamp.fromDate(new Date(record.date))
                 });
             });
-            await historyBatch.commit();
         }
+        await historyBatch.commit();
     }
-    console.log('Calibration histories seeded.');
+    console.log(`${sampleGauges.length} gauges and their calibration histories seeded.`);
 
-    // 7. Seed Settings (Permissions)
+    // 6. Seed Settings (Permissions)
     console.log('Seeding settings...');
     const settingsDocRef = doc(db, 'settings', 'permissions');
     await setDoc(settingsDocRef, sampleRolePermissions);
     console.log('Permissions settings seeded.');
 
-    // 8. Seed logs (can be empty)
+    // 7. Seed logs (can be empty)
     const logsCol = collection(db, 'logs');
     const emptyLogDoc = doc(logsCol, 'initial_log');
     await setDoc(emptyLogDoc, {
@@ -133,14 +127,4 @@ async function seedDatabase() {
   }
 }
 
-// Check for placeholder values before running
-if (firebaseConfig.apiKey.startsWith('AIzaSyCR-') || firebaseConfig.apiKey.includes("YOUR_API_KEY")) {
-    console.error("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-    console.error("!!! ERROR: Firebase configuration is missing or a placeholder. !!!");
-    console.error("!!!                                                         !!!");
-    console.error("!!! Please open 'src/lib/firebase-config.ts' and replace    !!!");
-    console.error("!!! the placeholder values with your actual Firebase config.!!!");
-    console.error("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-} else {
-    seedDatabase();
-}
+seedDatabase();
