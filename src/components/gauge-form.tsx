@@ -161,14 +161,18 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   };
 
   const onSubmit = async (values: GaugeFormValues) => {
-    const submissionData = {
-        ...values,
-        lastCalibrationDate: values.lastCalibrationDate,
-        calibratingCorporationId: values.calibratingCorporationId === '' ? undefined : values.calibratingCorporationId,
-    };
-
-    const action = isEditMode && gauge ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
-    const result = await action(submissionData as any);
+    const formData = new FormData();
+    for (const key in values) {
+        const value = values[key as keyof typeof values];
+        if (value instanceof Date) {
+            formData.append(key, value.toISOString());
+        } else if (value !== undefined && value !== null) {
+            formData.append(key, value as string);
+        }
+    }
+    
+    // For now, we only support create
+    const result = await createGaugeAction(formData);
 
     if (result.success) {
       toast({

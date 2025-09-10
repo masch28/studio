@@ -31,11 +31,11 @@ const gaugeFormSchema = z.object({
   lastCalibrationDate: z.coerce.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
-  calibratingCorporationId: z.string().optional(),
+  calibratingCorporationId: z.string().optional().refine(val => val !== '', {message: "Service provider selection cannot be empty"}),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
+    if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating service provider is required for external calibrations.',
@@ -113,15 +113,18 @@ const contractFormSchema = z.object({
 // TODO: Replace with actual current user
 const getCurrentUser = () => 'Admin';
 
-export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema>) {
-  const validatedFields = gaugeFormSchema.safeParse(formData);
+export async function createGaugeAction(formData: FormData) {
+  const rawFormData = Object.fromEntries(formData.entries());
+    if(rawFormData.calibratingCorporationId === ''){
+        delete rawFormData.calibratingCorporationId;
+    }
+  const validatedFields = gaugeFormSchema.safeParse(rawFormData);
+  
 
   if (!validatedFields.success) {
-    console.error("Validation failed:", validatedFields.error.flatten().fieldErrors);
     return {
       success: false,
-      message: 'Invalid data provided.',
-      errors: validatedFields.error.flatten().fieldErrors,
+      message: `Invalid data provided. Errors: ${JSON.stringify(validatedFields.error.flatten().fieldErrors)}`,
     };
   }
 
