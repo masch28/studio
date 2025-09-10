@@ -159,7 +159,7 @@ export default function DeliveryNotePage() {
 
                 <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
                     <div className="space-y-1">
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary print:hidden"/> Service Provider</h3>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2">Service Provider</h3>
                         <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                             <p className="font-bold">{serviceProvider!.name}</p>
                             <p>{serviceProvider!.address}</p>
