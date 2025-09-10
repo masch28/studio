@@ -198,7 +198,12 @@ export default function GaugeDetailPage() {
                 {gauge.acquisitionCost && (
                      <div className="flex justify-between items-center">
                         <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> Acquisition Cost</span>
-                        <span>${gauge.acquisitionCost.toFixed(2)}</span>
+                        <span>
+                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                                style: 'currency',
+                                currency: 'EUR',
+                            }).format(gauge.acquisitionCost)}
+                        </span>
                     </div>
                 )}
                  {gauge.serviceContract && (
