@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getAllPeople } from '@/lib/data';
 import { PeopleTable } from '@/components/people-table';
@@ -7,16 +8,18 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useEffect, useState } from 'react';
 import type { Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 export default function PeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
+  const { refreshKey } = useRefresh();
   
   useEffect(() => {
     getAllPeople().then(setPeople)
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="flex h-full flex-col">

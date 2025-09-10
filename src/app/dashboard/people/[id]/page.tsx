@@ -15,12 +15,14 @@ import type { Person, UserRole } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useState, useEffect } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
 
 export default function PersonDetailPage() {
     const { i18n } = useI18n();
     const params = useParams<{ id: string }>();
     const [person, setPerson] = useState<Person | null>(null);
     const { hasPermission } = usePermissions();
+    const { refreshKey } = useRefresh();
 
     useEffect(() => {
         async function fetchPerson() {
@@ -31,7 +33,7 @@ export default function PersonDetailPage() {
             setPerson(personData);
         }
         fetchPerson();
-    }, [params.id]);
+    }, [params.id, refreshKey]);
 
 
   if (!person) {

@@ -1,10 +1,10 @@
-
 'use client';
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -44,9 +44,10 @@ interface PersonFormProps {
   person?: Person;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
+export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
   const isEditMode = !!person;
@@ -54,14 +55,25 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
   const form = useForm<PersonFormValues>({
     resolver: zodResolver(personFormSchema),
     defaultValues: {
-      name: person?.name ?? '',
-      email: person?.email ?? '',
-      role: person?.role ?? 'Contact',
+      name: '',
+      email: '',
+      role: 'Contact',
     },
   });
 
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        name: person?.name ?? '',
+        email: person?.email ?? '',
+        role: person?.role ?? 'Contact',
+      });
+    }
+  }, [open, person, form]);
+
+
   const onSubmit = async (values: PersonFormValues) => {
-    const action = isEditMode ? updatePersonAction.bind(null, person.id) : createPersonAction;
+    const action = isEditMode ? updatePersonAction.bind(null, person!.id) : createPersonAction;
     const result = await action(values);
 
     if (result.success) {
@@ -69,8 +81,7 @@ export function PersonForm({ person, open, onOpenChange }: PersonFormProps) {
         title: isEditMode ? i18n.personUpdated : i18n.personCreated,
         description: i18n.personSaved,
       });
-      onOpenChange(false);
-      form.reset();
+      onSuccess?.();
     } else {
        toast({
         variant: 'destructive',
