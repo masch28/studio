@@ -9,7 +9,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Building, Home, Package, Pencil, Loader2 } from 'lucide-react';
+import { ArrowLeft, Printer, Home, Package, Pencil, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge, CompanyInfo } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
