@@ -36,7 +36,7 @@ export default function DeliveryNotePage() {
     if (params.id) {
       getGaugeById(params.id)
         .then(result => {
-          if (!result || result.calibrationType !== 'External' || !result.calibratingCorporation) {
+          if (!result || !result.calibratingCorporation) {
             notFound();
           } else {
             setGauge(result);
