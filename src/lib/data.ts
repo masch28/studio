@@ -436,15 +436,49 @@ export async function updatePerson(id: string, personData: PersonFormData): Prom
 }
 
 export async function deletePerson(id: string): Promise<{ success: boolean }> {
-  // Check if person is responsible for any gauges
-  const q = query(collection(db, 'gauges'), where('responsibleId', '==', id));
-  const snapshot = await getDocs(q);
-  if (!snapshot.empty) {
-    throw new Error('Cannot delete a person who is currently responsible for one or more gauges.');
+  const personToDeleteDoc = await getDoc(doc(db, 'people', id));
+  if (!personToDeleteDoc.exists()) {
+      throw new Error("Person to delete not found.");
   }
-  await deleteDoc(doc(db, 'people', id));
+
+  // Find a default user to reassign gauges to. Let's use the first "Admin" found.
+  const adminQuery = query(collection(db, 'people'), where('role', '==', 'Admin'));
+  const adminSnapshot = await getDocs(adminQuery);
+  let defaultResponsibleId: string | null = null;
+  if (!adminSnapshot.empty) {
+      defaultResponsibleId = adminSnapshot.docs[0].id;
+  } else {
+      // Fallback: use the first person that is NOT the one being deleted
+      const allPeopleQuery = query(collection(db, 'people'));
+      const allPeopleSnapshot = await getDocs(allPeopleQuery);
+      const fallbackPerson = allPeopleSnapshot.docs.find(d => d.id !== id);
+      if (fallbackPerson) {
+          defaultResponsibleId = fallbackPerson.id;
+      } else {
+          // This case happens if there's only one person in the DB and it's being deleted.
+          // This is an edge case, but we should handle it.
+          // We can't reassign, so we will just delete the person. Gauges will have a null responsibleId.
+      }
+  }
+
+  const batch = writeBatch(db);
+
+  // If we have someone to reassign to, reassign all gauges from the deleted person.
+  if (defaultResponsibleId) {
+      const q = query(collection(db, 'gauges'), where('responsibleId', '==', id));
+      const snapshot = await getDocs(q);
+      snapshot.forEach(gaugeDoc => {
+          batch.update(gaugeDoc.ref, { responsibleId: defaultResponsibleId });
+      });
+  }
+
+  // Delete the person document itself
+  batch.delete(doc(db, 'people', id));
+
+  await batch.commit();
   return { success: true };
 }
+
 
 // --- LOGGING ---
 export async function getAllLogs(): Promise<LogEntry[]> {
