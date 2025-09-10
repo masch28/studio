@@ -44,9 +44,9 @@ export default function DeliveryNotePage() {
 
   const [deliveryNoteNumber, setDeliveryNoteNumber] = useState('');
   const [returnAddress, setReturnAddress] = useState<Address>({
-      company: 'Max Mustermann GmbH',
-      street: 'Musterstraße 123',
-      city: '12345 Musterstadt',
+      company: 'Ellerhold Oldenburg GmbH',
+      street: 'Langenweg 10-14',
+      city: '26125 Oldenburg',
       attention: ''
   });
 
@@ -85,14 +85,14 @@ export default function DeliveryNotePage() {
     return <div className="p-8">Loading delivery note...</div>;
   }
   
-  if (!gauge || !gauge.calibratingCorporation) {
+  if (!gauge || !gauge.serviceProvider) {
       return notFound();
   }
   
-  const serviceProvider = gauge.calibratingCorporation;
+  const serviceProvider = gauge.serviceProvider;
 
   return (
-    <div className="p-4 md:p-8 print:p-0">
+    <div className="bg-background min-h-screen p-4 md:p-8 print:bg-white print:p-4">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
@@ -106,27 +106,27 @@ export default function DeliveryNotePage() {
         <ReportPrintButton />
       </header>
 
-       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 print:hidden">
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-            <div className="prose dark:prose-invert max-w-none bg-card p-8 print:p-4 rounded-lg shadow-sm print:shadow-none print:border">
-                <header className="border-b pb-4 mb-6 not-prose">
+            <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none">
+                <header className="border-b pb-4 mb-6 not-prose print:border-b-2 print:border-black">
                     <div className="flex justify-between items-start">
                         <div>
                             <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
-                             <p className="text-sm print:text-xs text-muted-foreground">Number: {deliveryNoteNumber}</p>
+                             <p className="text-sm print:text-xs text-muted-foreground print:text-black">Number: {deliveryNoteNumber}</p>
                         </div>
                          <div className='text-right text-sm print:text-xs'>
                             <p className="font-semibold">{returnAddress.company}</p>
-                            <p className="text-muted-foreground">{returnAddress.street}</p>
-                            <p className="text-muted-foreground">{returnAddress.city}</p>
+                            <p className="text-muted-foreground print:text-black">{returnAddress.street}</p>
+                            <p className="text-muted-foreground print:text-black">{returnAddress.city}</p>
                         </div>
                     </div>
                 </header>
 
                 <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
                     <div className="space-y-1">
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary"/> Service Provider</h3>
-                        <div className='p-3 bg-muted/50 rounded-md'>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary print:hidden"/> Service Provider</h3>
+                        <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                             <p className="font-bold">{serviceProvider!.name}</p>
                             <p>{serviceProvider!.address}</p>
                             <p>{serviceProvider!.city}, {serviceProvider!.zip}</p>
@@ -134,8 +134,8 @@ export default function DeliveryNotePage() {
                         </div>
                     </div>
                      <div className="space-y-1">
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary"/> Return Address</h3>
-                         <div className='p-3 bg-muted/50 rounded-md'>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
+                         <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                             <p className="font-bold">{returnAddress.company}</p>
                             <p>{returnAddress.street}</p>
                             <p>{returnAddress.city}</p>
@@ -145,23 +145,23 @@ export default function DeliveryNotePage() {
                 </section>
                 
                 <section className='not-prose mt-6'>
-                     <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary"/> Item for Service</h3>
-                     <div className="border rounded-lg text-sm print:text-xs">
+                     <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary print:hidden"/> Item for Service</h3>
+                     <div className="border rounded-lg text-sm print:text-xs print:border-black">
                         <div className="grid grid-cols-2 p-3 gap-3">
-                             <div className="border-r pr-3">
-                                <p className="text-xs text-muted-foreground">Gauge Name</p>
+                             <div className="border-r pr-3 print:border-r-black">
+                                <p className="text-xs text-muted-foreground print:text-black">Gauge Name</p>
                                 <p className="font-mono font-semibold">{gauge.name}</p>
                             </div>
                              <div>
-                                <p className="text-xs text-muted-foreground">Item Number</p>
+                                <p className="text-xs text-muted-foreground print:text-black">Item Number</p>
                                 <p className="font-mono font-semibold">{gauge.itemNumber}</p>
                             </div>
-                             <div className="border-r pr-3 pt-3 border-t">
-                                <p className="text-xs text-muted-foreground">Serial Number</p>
+                             <div className="border-r pr-3 pt-3 border-t print:border-r-black print:border-t-black">
+                                <p className="text-xs text-muted-foreground print:text-black">Serial Number</p>
                                 <p className="font-mono font-semibold">{gauge.serialNumber}</p>
                             </div>
-                             <div className="pt-3 border-t">
-                                <p className="text-xs text-muted-foreground">Supplier</p>
+                             <div className="pt-3 border-t print:border-t-black">
+                                <p className="text-xs text-muted-foreground print:text-black">Supplier</p>
                                 <p className="font-mono font-semibold">{gauge.supplier}</p>
                             </div>
                         </div>
@@ -169,38 +169,38 @@ export default function DeliveryNotePage() {
                 </section>
                 
                 <section className='not-prose mt-6'>
-                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary"/> Service Details</h3>
-                     <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs">
+                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
+                     <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                          <div className="flex justify-between">
-                            <span className="font-medium text-muted-foreground">Service Type</span>
+                            <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
                             <span className='font-mono'>Calibration / Repair</span>
                         </div>
                          <div className="flex justify-between">
-                            <span className="font-medium text-muted-foreground">Date Sent</span>
+                            <span className="font-medium text-muted-foreground print:text-black">Date Sent</span>
                             <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
                         </div>
                         {gauge.expectedReturnDate && (
                             <div className="flex justify-between">
-                                <span className="font-medium text-muted-foreground">Expected Return Date</span>
+                                <span className="font-medium text-muted-foreground print:text-black">Expected Return Date</span>
                                 <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
                             </div>
                         )}
                         {gauge.serviceNotes && (
-                             <div className="space-y-1 pt-2 border-t mt-2">
-                                <h3 className='font-medium text-muted-foreground'>Notes / Instructions</h3>
-                                <p className='p-2 bg-muted/50 rounded-md text-xs'>{gauge.serviceNotes}</p>
+                             <div className="space-y-1 pt-2 border-t mt-2 print:border-t-black">
+                                <h3 className='font-medium text-muted-foreground print:text-black'>Notes / Instructions</h3>
+                                <p className='p-2 bg-muted/50 rounded-md text-xs print:p-0 print:bg-transparent'>{gauge.serviceNotes}</p>
                             </div>
                         )}
                      </div>
                 </section>
 
-                <footer className='not-prose mt-8 pt-4 border-t text-center text-xs text-muted-foreground'>
+                <footer className='not-prose mt-8 pt-4 border-t text-center text-xs text-muted-foreground print:border-t-black print:text-black'>
                     <p>Please return the serviced item with a calibration certificate to the address listed above. Thank you.</p>
                 </footer>
             </div>
         </div>
 
-         <div className="lg:col-span-1">
+         <div className="lg:col-span-1 print:hidden">
             <Card>
                 <CardHeader>
                     <CardTitle className='flex items-center gap-2'><Pencil className='h-5 w-5' /> Edit Return Address</CardTitle>
@@ -229,5 +229,3 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
-
-    
