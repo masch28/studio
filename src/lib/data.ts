@@ -130,8 +130,19 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
     
     let replacementGauge: Gauge | undefined = undefined;
     if (replacementGaugeDoc && replacementGaugeDoc.exists()) {
-      // Basic data, no deep join to avoid loops
-      replacementGauge = { id: replacementGaugeDoc.id, ...replacementGaugeDoc.data() } as Gauge;
+      const repGaugeData = replacementGaugeDoc.data();
+      // Basic data, no deep join to avoid loops. Crucially, convert timestamps.
+      replacementGauge = { 
+          id: replacementGaugeDoc.id, 
+          ...repGaugeData,
+          lastCalibrationDate: (repGaugeData.lastCalibrationDate as Timestamp).toDate().toISOString(),
+          // We don't need the full nested object for the replacement, just enough to display.
+          // The status/next date can be simplified or omitted for the replacement representation.
+          nextCalibrationDate: new Date().toISOString(), 
+          status: 'OK',
+          responsible: {} as Person,
+          calibrationHistory: [],
+      } as Gauge;
     }
     
     return {
