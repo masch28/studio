@@ -35,7 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge, Corporation, FrequencyOption, Person } from '@/lib/types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
+import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES } from '@/lib/types';
 import { createGaugeAction, updateGaugeAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
@@ -187,7 +187,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</DialogTitle>
           <DialogDescription>
@@ -204,51 +204,53 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                 </TabsList>
                 <div className="py-6">
                     <TabsContent value="general" className="space-y-6">
-                        <FormField
-                            control={form.control}
-                            name="imageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.gaugeImage}</FormLabel>
-                                <FormControl>
-                                    <ImageDropzone 
-                                        currentImageUrl={field.value}
-                                        onImageChange={field.onChange}
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-
-                        <div className="grid grid-cols-2 gap-4">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.gaugeName}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                            <FormField
-                            control={form.control}
-                            name="serialNumber"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.serialNumber}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
+                                control={form.control}
+                                name="imageUrl"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.gaugeImage}</FormLabel>
+                                    <FormControl>
+                                        <ImageDropzone 
+                                            currentImageUrl={field.value}
+                                            onImageChange={field.onChange}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <div className="space-y-4">
+                                <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.gaugeName}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                                <FormField
+                                control={form.control}
+                                name="serialNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.serialNumber}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            </div>
                         </div>
+
                         <div className="grid grid-cols-2 gap-4">
                             <FormField
                                 control={form.control}
