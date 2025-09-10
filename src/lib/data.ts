@@ -90,7 +90,7 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
         gaugeData.responsibleId ? getDoc(doc(db, 'people', gaugeData.responsibleId)) : Promise.resolve(null),
         gaugeData.calibratingCorporationId ? getDoc(doc(db, 'corporations', gaugeData.calibratingCorporationId)) : Promise.resolve(null),
         gaugeData.serviceProviderId ? getDoc(doc(db, 'corporations', gaugeData.serviceProviderId)) : Promise.resolve(null),
-        getDocs(collection(db, `gauges/${gaugeDoc.id}/calibrationHistory`)),
+        getDocs(collection(db, 'gauges', gaugeDoc.id, 'calibrationHistory')),
         gaugeData.serviceContractId ? getDoc(doc(db, 'serviceContracts', gaugeData.serviceContractId)) : Promise.resolve(null),
         (gaugeData.replacementGaugeId && gaugeData.replacementGaugeId !== 'provider-replacement') ? getDoc(doc(db, 'gauges', gaugeData.replacementGaugeId)) : Promise.resolve(null),
     ]);
@@ -194,7 +194,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
   const newGaugeRef = await addDoc(collection(db, 'gauges'), newGaugeData);
   
   // Step 2: Add the initial history record in the subcollection of the newly created gauge
-  const historyCollectionRef = collection(db, `gauges/${newGaugeRef.id}/calibrationHistory`);
+  const historyCollectionRef = collection(db, 'gauges', newGaugeRef.id, 'calibrationHistory');
   await addDoc(historyCollectionRef, {
     date: Timestamp.fromDate(lastCalibrationDate),
     technician: 'System',
@@ -306,7 +306,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
       date: Timestamp.fromDate(date)
     };
 
-    const historyCollectionRef = collection(db, `gauges/${gaugeId}/calibrationHistory`);
+    const historyCollectionRef = collection(db, 'gauges', gaugeId, 'calibrationHistory');
     const newRecordRef = doc(historyCollectionRef); // Get a new ref
     transaction.set(newRecordRef, recordPayload);
 
@@ -328,7 +328,7 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
       date: Timestamp.fromDate(date)
     };
     
-    const recordRef = doc(db, `gauges/${gaugeId}/calibrationHistory`, recordId);
+    const recordRef = doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId);
     transaction.update(recordRef, recordPayload);
 
     // After updating, check if this update affects the gauge's lastCalibrationDate
@@ -350,7 +350,7 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
 
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
-  const recordRef = doc(db, `gauges/${gaugeId}/calibrationHistory`, recordId);
+  const recordRef = doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId);
   await deleteDoc(recordRef);
   
   // Recalculate last calibration date
@@ -369,7 +369,7 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
   const gauge = await getGaugeById(gaugeId);
-  const recordDoc = await getDoc(doc(db, `gauges/${gaugeId}/calibrationHistory`, recordId));
+  const recordDoc = await getDoc(doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId));
   
   if (!gauge || !recordDoc.exists()) return undefined;
   
