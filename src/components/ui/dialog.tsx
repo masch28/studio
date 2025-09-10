@@ -43,6 +43,7 @@ const DialogContent = React.forwardRef<
         "max-h-[90vh] flex flex-col",
         className
       )}
+      onOpenAutoFocus={(e) => e.preventDefault()}
       {...props}
     >
       <div className="overflow-y-auto pr-4">{children}</div>

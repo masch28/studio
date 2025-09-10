@@ -7,13 +7,23 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Building, Home, Package, Calendar, User, FileText, Pencil } from 'lucide-react';
+import { ArrowLeft, Printer, Building, Home, Package, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
 
 function ReportPrintButton() {
   const handlePrint = () => {
@@ -39,10 +49,11 @@ export default function DeliveryNotePage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
-  const { i18n, language } = useI18n();
+  const { language } = useI18n();
   const locale = language === 'de' ? de : enUS;
 
   const [deliveryNoteNumber, setDeliveryNoteNumber] = useState('');
+  const [isAddressDialogOpen, setIsAddressDialogOpen] = useState(false);
   const [returnAddress, setReturnAddress] = useState<Address>({
       company: 'Ellerhold Oldenburg GmbH',
       street: 'Langenweg 10-14',
@@ -66,7 +77,6 @@ export default function DeliveryNotePage() {
             notFound();
           } else {
             setGauge(result);
-            // Set the default attention person for the return address
             if (result.responsible) {
                 setReturnAddress(prev => ({ ...prev, attention: result.responsible.name }))
             }
@@ -92,7 +102,7 @@ export default function DeliveryNotePage() {
   const serviceProvider = gauge.serviceProvider;
 
   return (
-    <div className="bg-background min-h-screen p-4 md:p-8 print:bg-white print:p-4">
+    <div className="bg-background min-h-screen p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
@@ -106,8 +116,7 @@ export default function DeliveryNotePage() {
         <ReportPrintButton />
       </header>
 
-       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+       <div className="max-w-4xl mx-auto">
             <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none">
                 <header className="border-b pb-4 mb-6 not-prose print:border-b-2 print:border-black">
                     <div className="flex justify-between items-start">
@@ -129,12 +138,53 @@ export default function DeliveryNotePage() {
                         <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                             <p className="font-bold">{serviceProvider!.name}</p>
                             <p>{serviceProvider!.address}</p>
-                            <p>{serviceProvider!.city}, {serviceProvider!.zip}</p>
+                            <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
                             <p className='mt-1'>Attn: {serviceProvider!.contactPerson}</p>
                         </div>
                     </div>
                      <div className="space-y-1">
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
+                        <div className="flex items-center justify-between">
+                            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
+                            <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden">
+                                        <Pencil className="h-4 w-4" />
+                                        <span className="sr-only">Edit Return Address</span>
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Edit Return Address</DialogTitle>
+                                        <DialogDescription>
+                                            Make changes to the return address for this delivery note.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4 py-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="company">Company Name</Label>
+                                            <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="street">Street Address</Label>
+                                            <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="city">City & ZIP Code</Label>
+                                            <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="attention">Attention</Label>
+                                            <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button>Done</Button>
+                                        </DialogClose>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
+                        </div>
                          <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                             <p className="font-bold">{returnAddress.company}</p>
                             <p>{returnAddress.street}</p>
@@ -169,7 +219,7 @@ export default function DeliveryNotePage() {
                 </section>
                 
                 <section className='not-prose mt-6'>
-                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
+                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2">Service Details</h3>
                      <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                          <div className="flex justify-between">
                             <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
@@ -199,33 +249,6 @@ export default function DeliveryNotePage() {
                 </footer>
             </div>
         </div>
-
-         <div className="lg:col-span-1 print:hidden">
-            <Card>
-                <CardHeader>
-                    <CardTitle className='flex items-center gap-2'><Pencil className='h-5 w-5' /> Edit Return Address</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="company">Company Name</Label>
-                        <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="street">Street Address</Label>
-                        <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="city">City & ZIP Code</Label>
-                        <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="attention">Attention</Label>
-                        <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-      </div>
     </div>
   );
 }
