@@ -212,8 +212,6 @@ export const de = {
   streetAddressPlaceholder: 'z.B. Measurement Ave 123',
   city: 'Stadt',
   cityPlaceholder: 'z.B. Metropolis',
-  state: 'Bundesland / Provinz',
-  statePlaceholder: 'z.B. CA',
   zip: 'PLZ',
   zipPlaceholder: 'z.B. 90210',
   
@@ -571,8 +569,6 @@ export const en: I18n = {
   streetAddressPlaceholder: 'e.g., 123 Measurement Ave',
   city: 'City',
   cityPlaceholder: 'e.g., Metropolis',
-  state: 'State / Province',
-  statePlaceholder: 'e.g., CA',
   zip: 'ZIP / Postal Code',
   zipPlaceholder: 'e.g., 90210',
   
@@ -666,7 +662,7 @@ export const en: I18n = {
   areYouSure: 'Are you sure?',
   deleteGaugeDescription: 'This action cannot be undone. This will permanently delete the gauge and all its calibration data.',
   deleteCorporationDescription: 'This action cannot be undone. This will permanently delete the corporation. Any gauges assigned to this corporation for external calibration will be reset to \'Internal\'.',
-  deletePersonDescription: "This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.",
+  deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
   resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
@@ -680,7 +676,7 @@ export const en: I18n = {
   gaugeUnblocked: 'Gauge Unblocked',
   gaugeSaved: 'The gauge "{gaugeName}" has been saved.',
   gaugeDeletedMessage: 'The gauge has been successfully removed.',
-gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
+  gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
   gaugeHasBeenUnblocked: 'The gauge "{gaugeName}" has been successfully unblocked.',
   notificationLogged: 'Notification Logged',
   notificationLoggedDescription: 'The email client has been opened to send a notification.',
@@ -717,3 +713,6 @@ export const translations = {
     en,
     de,
 };
+
+    
+    
