@@ -1,0 +1,8 @@
+
+{
+  "person-1": { "name": "John Doe", "email": "john.doe@example.com", "role": "Admin" },
+  "person-2": { "name": "Jane Smith", "email": "jane.smith@example.com", "role": "User" },
+  "person-3": { "name": "Peter Jones", "email": "peter.jones@example.com", "role": "User" },
+  "person-4": { "name": "Mary Williams", "email": "mary.williams@example.com", "role": "Contact" },
+  "person-5": { "name": "David Brown", "email": "david.brown@example.com", "role": "Contact" }
+}

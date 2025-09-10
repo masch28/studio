@@ -1,0 +1,11 @@
+
+{
+  "contract-1": {
+    "contractId": "SC-2024-001",
+    "serviceProviderId": "corp-1",
+    "startDate": "2025-03-14T10:07:02.133Z",
+    "cost": 2500,
+    "notes": "Standard annual contract for micrometers.",
+    "gaugeIds": ["gauge-2", "gauge-6"]
+  }
+}
