@@ -58,8 +58,8 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
       header: i18n.address,
       cell: ({ row }) => (
         <div>
-          <div>{row.original.address}</div>
-          <div className="text-xs text-muted-foreground">{row.original.city}, {row.original.zip}</div>
+          <div className="font-semibold">{row.original.zip} {row.original.city}</div>
+          <div className="text-xs text-muted-foreground">{row.original.address}</div>
         </div>
       ),
     },
