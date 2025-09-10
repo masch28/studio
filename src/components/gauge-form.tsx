@@ -161,8 +161,13 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   };
 
   const onSubmit = async (values: GaugeFormValues) => {
+    const submissionData = {
+        ...values,
+        lastCalibrationDate: values.lastCalibrationDate.toISOString(),
+    };
+
     const action = isEditMode && gauge ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;
-    const result = await action(values);
+    const result = await action(submissionData as any);
 
     if (result.success) {
       toast({
@@ -353,7 +358,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         </FormControl>
                                         <SelectContent>
                                             {GAUGE_FREQUENCIES.map(freq => (
-                                                <SelectItem key={freq} value={freq}>{freq}</SelectItem>
+                                                <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -539,3 +544,4 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
