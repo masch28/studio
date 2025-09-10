@@ -36,7 +36,7 @@ export default function DeliveryNotePage() {
     if (params.id) {
       getGaugeById(params.id)
         .then(result => {
-          if (!result || result.status !== 'In Service' || !result.serviceProvider) {
+          if (!result || result.calibrationType !== 'External' || !result.calibratingCorporation) {
             notFound();
           } else {
             setGauge(result);
@@ -53,6 +53,8 @@ export default function DeliveryNotePage() {
   if (!gauge) {
       return notFound();
   }
+  
+  const serviceProvider = gauge.calibratingCorporation;
 
   return (
     <div className="p-4 md:p-8 print:p-0">
@@ -87,10 +89,10 @@ export default function DeliveryNotePage() {
             <div className="space-y-2">
                 <h3 className="font-semibold text-lg flex items-center gap-2"><Building className="h-5 w-5 text-primary"/> Service Provider</h3>
                 <div className='p-4 bg-muted/50 rounded-md'>
-                    <p className="font-bold">{gauge.serviceProvider!.name}</p>
-                    <p>{gauge.serviceProvider!.address}</p>
-                    <p>{gauge.serviceProvider!.city}, {gauge.serviceProvider!.state} {gauge.serviceProvider!.zip}</p>
-                    <p className='mt-2'>Attn: {gauge.serviceProvider!.contactPerson}</p>
+                    <p className="font-bold">{serviceProvider!.name}</p>
+                    <p>{serviceProvider!.address}</p>
+                    <p>{serviceProvider!.city}, {serviceProvider!.state} {serviceProvider!.zip}</p>
+                    <p className='mt-2'>Attn: {serviceProvider!.contactPerson}</p>
                 </div>
             </div>
              <div className="space-y-2">
@@ -137,7 +139,7 @@ export default function DeliveryNotePage() {
                 </div>
                  <div className="flex justify-between">
                     <span className="font-medium text-muted-foreground">Date Sent</span>
-                    <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</span>
+                    <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
                 </div>
                 {gauge.expectedReturnDate && (
                     <div className="flex justify-between">
@@ -163,3 +165,5 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
+
+    
