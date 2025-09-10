@@ -1,15 +1,17 @@
 
+
 'use client';
 
-import { getGaugeById } from '@/lib/data';
+import { getGaugeById, getCompanyInfo } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
+import Image from 'next/image';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Building, Home, Package, Pencil } from 'lucide-react';
+import { ArrowLeft, Printer, Building, Home, Package, Pencil, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, CompanyInfo } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -48,6 +50,7 @@ type Address = {
 export default function DeliveryNotePage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const { language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -70,20 +73,31 @@ export default function DeliveryNotePage() {
   }, []);
 
   useEffect(() => {
-    if (params.id) {
-      getGaugeById(params.id)
-        .then(result => {
-          if (!result) {
-            notFound();
-          } else {
-            setGauge(result);
-            if (result.responsible) {
-                setReturnAddress(prev => ({ ...prev, attention: result.responsible.name }))
+    async function fetchData() {
+        if (params.id) {
+            try {
+                const [gaugeResult, companyInfoResult] = await Promise.all([
+                    getGaugeById(params.id),
+                    getCompanyInfo()
+                ]);
+
+                if (!gaugeResult) {
+                    notFound();
+                } else {
+                    setGauge(gaugeResult);
+                    setCompanyInfo(companyInfoResult);
+                    if (gaugeResult.responsible) {
+                        setReturnAddress(prev => ({ ...prev, attention: gaugeResult.responsible.name }))
+                    }
+                }
+            } catch (err) {
+                 notFound();
+            } finally {
+                setLoading(false)
             }
-          }
-        })
-        .finally(() => setLoading(false));
+        }
     }
+    fetchData();
   }, [params.id]);
 
   const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +106,11 @@ export default function DeliveryNotePage() {
   }
 
   if (loading) {
-    return <div className="p-8">Loading delivery note...</div>;
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
   }
   
   if (!gauge || !gauge.serviceProvider) {
@@ -120,9 +138,16 @@ export default function DeliveryNotePage() {
             <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none">
                 <header className="border-b pb-4 mb-6 not-prose print:border-b-2 print:border-black">
                     <div className="flex justify-between items-start">
-                        <div>
-                            <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
-                             <p className="text-sm print:text-xs text-muted-foreground print:text-black">Number: {deliveryNoteNumber}</p>
+                        <div className="flex items-center gap-4">
+                            {companyInfo?.logoUrl && (
+                                <div className="relative h-16 w-32">
+                                    <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+                                </div>
+                            )}
+                            <div>
+                                <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
+                                <p className="text-sm print:text-xs text-muted-foreground print:text-black">Number: {deliveryNoteNumber}</p>
+                            </div>
                         </div>
                          <div className='text-right text-sm print:text-xs'>
                             <p className="font-semibold">{returnAddress.company}</p>

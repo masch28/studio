@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -8,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2 } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building } from 'lucide-react';
 import { getAllLogs } from '@/lib/logging';
 import { ActivityLogTable } from '@/components/activity-log-table';
-import type { LogEntry, RolePermissions, Permission, UserRole } from '@/lib/types';
+import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,10 +24,15 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction } from '@/lib/actions';
-import { getRolePermissions } from '@/lib/data';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction } from '@/lib/actions';
+import { getRolePermissions, getCompanyInfo } from '@/lib/data';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { ImageDropzone } from '@/components/image-dropzone';
 
 
 interface PermissionRowProps {
@@ -35,6 +41,132 @@ interface PermissionRowProps {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
+}
+
+const companyInfoFormSchema = z.object({
+    name: z.string().min(1, 'Company name is required.'),
+    address: z.string().min(1, 'Address is required.'),
+    city: z.string().min(1, 'City and ZIP code are required.'),
+    logoUrl: z.string().optional(),
+});
+type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
+
+function CompanySettings() {
+    const { i18n } = useI18n();
+    const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+
+    const form = useForm<CompanyInfoFormValues>({
+        resolver: zodResolver(companyInfoFormSchema),
+        defaultValues: {
+            name: '',
+            address: '',
+            city: '',
+            logoUrl: '',
+        },
+    });
+
+    useEffect(() => {
+        getCompanyInfo().then((info) => {
+            if (info) {
+                form.reset(info);
+            }
+        });
+    }, [form]);
+
+    const onSubmit = (values: CompanyInfoFormValues) => {
+        startTransition(async () => {
+            const result = await updateCompanyInfoAction(values);
+            if (result.success) {
+                toast({
+                    title: 'Company Info Updated',
+                    description: 'Your company information has been saved.',
+                });
+            } else {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error',
+                    description: result.message || 'Failed to update company info.',
+                });
+            }
+        });
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Company Information</CardTitle>
+                <CardDescription>Manage your company logo and address for delivery notes.</CardDescription>
+            </CardHeader>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <CardContent className="space-y-6">
+                        <FormField
+                            control={form.control}
+                            name="logoUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Company Logo</FormLabel>
+                                <FormControl>
+                                    <ImageDropzone 
+                                        currentImageUrl={field.value}
+                                        onImageChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Company Name</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Your Company Name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="address"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Street Address</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g. 123 Main St" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="city"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>City, State & ZIP Code</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g. Anytown, CA 90210" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                    <CardFooter>
+                        <Button type="submit" disabled={isPending}>
+                            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Company Info
+                        </Button>
+                    </CardFooter>
+                </form>
+            </Form>
+        </Card>
+    );
 }
 
 
@@ -235,8 +367,9 @@ export default function SettingsPage() {
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">
-                    <TabsList className="grid w-full grid-cols-5 max-w-2xl">
+                    <TabsList className="grid w-full grid-cols-6 max-w-3xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
+                        <TabsTrigger value="company">Company</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
                         <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
@@ -262,6 +395,9 @@ export default function SettingsPage() {
                                 <Button>{i18n.saveChanges}</Button>
                             </CardFooter>
                         </Card>
+                    </TabsContent>
+                    <TabsContent value="company" className='max-w-md'>
+                        <CompanySettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>

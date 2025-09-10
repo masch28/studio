@@ -39,6 +39,7 @@ import {
   ServiceFormData,
   ServiceContract,
   ServiceContractFormData,
+  CompanyInfo,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
@@ -537,6 +538,21 @@ export async function getRolePermissions(): Promise<RolePermissions> {
 export async function updateRolePermissions(role: UserRole, perms: Permission[]): Promise<{ success: true }> {
   const docRef = doc(db, 'settings', 'rolePermissions');
   await updateDoc(docRef, { [role]: perms });
+  return { success: true };
+}
+
+export async function getCompanyInfo(): Promise<CompanyInfo | null> {
+  const docRef = doc(db, 'settings', 'companyInfo');
+  const docSnap = await getDoc(docRef);
+  if (docSnap.exists()) {
+    return docSnap.data() as CompanyInfo;
+  }
+  return null;
+}
+
+export async function updateCompanyInfo(data: Partial<CompanyInfo>): Promise<{ success: boolean }> {
+  const docRef = doc(db, 'settings', 'companyInfo');
+  await setDoc(docRef, data, { merge: true });
   return { success: true };
 }
 

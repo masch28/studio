@@ -13,9 +13,10 @@ import {
     addPerson, updatePerson, deletePerson as deletePersonData, 
     updateRolePermissions as updateRolePermissionsData,
     sendGaugeForService, returnGaugeFromService, 
-    addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData 
+    addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
+    updateCompanyInfo
 } from './data';
-import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
+import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
 
@@ -103,6 +104,13 @@ const contractFormSchema = z.object({
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
+});
+
+const companyInfoFormSchema = z.object({
+    name: z.string().min(1, 'Company name is required.'),
+    address: z.string().min(1, 'Address is required.'),
+    city: z.string().min(1, 'City and ZIP code are required.'),
+    logoUrl: z.string().optional(),
 });
 
 
@@ -510,6 +518,34 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
         };
     }
 }
+
+export async function updateCompanyInfoAction(formData: CompanyInfo) {
+    const validatedFields = companyInfoFormSchema.safeParse(formData);
+     if (!validatedFields.success) {
+        return {
+            success: false,
+            message: 'Invalid data provided.',
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    try {
+        await updateCompanyInfo(validatedFields.data);
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Update Company Info',
+            details: `Company information was updated.`,
+        });
+        revalidatePath('/dashboard/settings');
+        return { success: true };
+    } catch (error) {
+        return {
+            success: false,
+            message: 'Database Error: Failed to update company information.',
+        };
+    }
+}
+
 
 export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
     const validatedFields = serviceFormSchema.safeParse(formData);
