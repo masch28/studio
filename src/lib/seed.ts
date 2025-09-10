@@ -1,0 +1,123 @@
+
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, doc, setDoc, writeBatch, Timestamp } from 'firebase/firestore';
+import { firebaseConfig } from './firebase-config';
+import { gauges as sampleGauges, people as samplePeople, corporations as sampleCorporations, serviceContracts as sampleContracts, rolePermissions as sampleRolePermissions } from './data-sample';
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function seedDatabase() {
+  console.log('Starting database seed process...');
+
+  try {
+    // Seed People
+    console.log('Seeding people...');
+    const peopleBatch = writeBatch(db);
+    samplePeople.forEach((person) => {
+      const docRef = doc(db, 'people', person.id);
+      peopleBatch.set(docRef, person);
+    });
+    await peopleBatch.commit();
+    console.log(`${samplePeople.length} people seeded.`);
+
+    // Seed Corporations
+    console.log('Seeding corporations...');
+    const corpBatch = writeBatch(db);
+    sampleCorporations.forEach((corp) => {
+      const docRef = doc(db, 'corporations', corp.id);
+      corpBatch.set(docRef, corp);
+    });
+    await corpBatch.commit();
+    console.log(`${sampleCorporations.length} corporations seeded.`);
+
+    // Seed Gauges and their calibration history
+    console.log('Seeding gauges and calibration history...');
+    for (const gauge of sampleGauges) {
+      const { calibrationHistory, ...gaugeData } = gauge;
+      
+      const gaugeDocRef = doc(db, 'gauges', gauge.id);
+      
+      // Convert date strings to Timestamps
+      const firestoreGaugeData = {
+        ...gaugeData,
+        lastCalibrationDate: Timestamp.fromDate(new Date(gauge.lastCalibrationDate)),
+        responsibleId: gauge.responsible.id,
+        calibratingCorporationId: gauge.calibratingCorporation?.id || null,
+        serviceProviderId: gauge.serviceProvider?.id || null,
+        sentForServiceDate: gauge.sentForServiceDate ? Timestamp.fromDate(new Date(gauge.sentForServiceDate)) : null,
+        expectedReturnDate: gauge.expectedReturnDate ? Timestamp.fromDate(new Date(gauge.expectedReturnDate)) : null,
+        serviceContractId: (gauge as any).serviceContractId || null,
+      };
+      
+      // Remove complex objects before setting doc
+      delete (firestoreGaugeData as any).responsible;
+      delete (firestoreGaugeData as any).calibratingCorporation;
+      delete (firestoreGaugeData as any).serviceProvider;
+      delete (firestoreGaugeData as any).serviceContract;
+      delete (firestoreGaugeData as any).replacementGauge;
+      delete (firestoreGaugeData as any).nextCalibrationDate;
+      delete (firestoreGaugeData as any).status;
+
+
+      await setDoc(gaugeDocRef, firestoreGaugeData);
+
+      if (calibrationHistory && calibrationHistory.length > 0) {
+        const historyBatch = writeBatch(db);
+        calibrationHistory.forEach((record) => {
+          const recordRef = doc(collection(db, 'gauges', gauge.id, 'calibrationHistory'), record.id);
+          historyBatch.set(recordRef, {
+              ...record,
+              date: Timestamp.fromDate(new Date(record.date))
+          });
+        });
+        await historyBatch.commit();
+      }
+    }
+    console.log(`${sampleGauges.length} gauges and their histories seeded.`);
+    
+    // Seed Service Contracts
+    console.log('Seeding service contracts...');
+    const contractBatch = writeBatch(db);
+    sampleContracts.forEach((contract) => {
+        const { serviceProvider, gauges, ...contractData } = contract;
+        const docRef = doc(db, 'serviceContracts', contract.id);
+        contractBatch.set(docRef, {
+            ...contractData,
+            startDate: Timestamp.fromDate(new Date(contract.startDate)),
+            endDate: contract.endDate ? Timestamp.fromDate(new Date(contract.endDate)) : null,
+        });
+    });
+    await contractBatch.commit();
+    console.log(`${sampleContracts.length} service contracts seeded.`);
+
+
+    // Seed Settings (Permissions)
+    console.log('Seeding settings...');
+    const settingsDocRef = doc(db, 'settings', 'permissions');
+    await setDoc(settingsDocRef, sampleRolePermissions);
+    console.log('Permissions settings seeded.');
+
+
+    console.log('\nDatabase seeding completed successfully!');
+    console.log('Please close this script now (Ctrl+C).');
+
+  } catch (e) {
+    console.error('Error seeding database: ', e);
+    console.log('Please close this script now (Ctrl+C).');
+  }
+}
+
+// Check for placeholder values before running
+if (firebaseConfig.apiKey === 'YOUR_API_KEY') {
+    console.error("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+    console.error("!!! ERROR: Firebase configuration is missing.                !!!");
+    console.error("!!!                                                         !!!");
+    console.error("!!! Please open 'src/lib/firebase-config.ts' and replace    !!!");
+    console.error("!!! the placeholder values with your actual Firebase config.!!!");
+    console.error("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+} else {
+    seedDatabase();
+}
+
