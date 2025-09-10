@@ -163,7 +163,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const onSubmit = async (values: GaugeFormValues) => {
     const submissionData = {
         ...values,
-        lastCalibrationDate: values.lastCalibrationDate.toISOString(),
+        lastCalibrationDate: values.lastCalibrationDate,
+        calibratingCorporationId: values.calibratingCorporationId === '' ? undefined : values.calibratingCorporationId,
     };
 
     const action = isEditMode && gauge ? updateGaugeAction.bind(null, gauge.id) : createGaugeAction;

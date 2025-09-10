@@ -35,7 +35,7 @@ const gaugeFormSchema = z.object({
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating service provider is required for external calibrations.',
