@@ -312,7 +312,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                     })}
                   >
                    <div className="flex items-center">
-                    <GripVertical className="h-4 w-4 mr-2 hidden group-hover:inline-block" />
+                    <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />
                      {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
                    </div>
                   </TableHead>
