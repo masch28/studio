@@ -77,8 +77,8 @@ export default function DeliveryNotePage() {
                     <p className="text-muted-foreground">Date: {format(new Date(), 'PPP', { locale })}</p>
                 </div>
                  <div className='text-right'>
-                    <p className="font-semibold">GaugeWise Inc.</p>
-                    <p className="text-sm text-muted-foreground">123 Prototype Parkway, Devtown</p>
+                    <p className="font-semibold">Max Mustermann GmbH</p>
+                    <p className="text-sm text-muted-foreground">Musterstraße 123, 12345 Musterstadt</p>
                 </div>
             </div>
         </header>
@@ -96,9 +96,9 @@ export default function DeliveryNotePage() {
              <div className="space-y-2">
                 <h3 className="font-semibold text-lg flex items-center gap-2"><Home className="h-5 w-5 text-primary"/> Return Address</h3>
                  <div className='p-4 bg-muted/50 rounded-md'>
-                    <p className="font-bold">GaugeWise Inc.</p>
-                    <p>123 Prototype Parkway</p>
-                    <p>Devtown, TS 54321</p>
+                    <p className="font-bold">Max Mustermann GmbH</p>
+                    <p>Musterstraße 123</p>
+                    <p>Musterstadt, BW 12345</p>
                     <p className='mt-2'>Attn: {gauge.responsible.name}</p>
                 </div>
             </div>
