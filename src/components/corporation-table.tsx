@@ -24,7 +24,9 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [sorting, setSorting] = React.useState<SortingState>([
+    { id: 'name', desc: false },
+  ]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
   const { i18n } = useI18n();
@@ -59,7 +61,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
       cell: ({ row }) => (
         <div>
           <div className="font-semibold">{row.original.zip} {row.original.city}</div>
-          <div className="text-xs text-muted-foreground">{row.original.address}</div>
+          <div className="font-medium text-muted-foreground">{row.original.address}</div>
         </div>
       ),
     },
