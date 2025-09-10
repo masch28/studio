@@ -110,9 +110,9 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editCorporationTitle : i18n.addNewCorporationTitle}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editServiceProviderTitle : i18n.addNewServiceProviderTitle}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? i18n.makeChangesToCorporation : i18n.fillInCorporationDetails}
+            {isEditMode ? i18n.makeChangesToServiceProvider : i18n.fillInServiceProviderDetails}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
