@@ -42,12 +42,6 @@ const gaugeFormSchema = z.object({
             path: ['calibratingCorporationId'],
         });
     }
-     if (data.calibrationType === 'Internal') {
-        data.calibratingCorporationId = undefined;
-    }
-    if (data.calibrationType === 'External') {
-        data.calibrationMethod = undefined;
-    }
 });
 
 const baseCalibrationSchema = z.object({
@@ -114,12 +108,8 @@ const contractFormSchema = z.object({
 const getCurrentUser = () => 'Admin';
 
 export async function createGaugeAction(rawFormData: z.infer<typeof gaugeFormSchema>) {
-  if (rawFormData.calibratingCorporationId === '') {
-      delete (rawFormData as any).calibratingCorporationId;
-  }
   const validatedFields = gaugeFormSchema.safeParse(rawFormData);
   
-
   if (!validatedFields.success) {
     return {
       success: false,
@@ -128,7 +118,17 @@ export async function createGaugeAction(rawFormData: z.infer<typeof gaugeFormSch
   }
 
   try {
-    const { id } = await addGauge(validatedFields.data);
+    const data = validatedFields.data;
+    const gaugeDataForDb: Partial<GaugeFormData> & { [key: string]: any } = { ...data };
+    
+    if(data.calibrationType === 'Internal') {
+        delete gaugeDataForDb.calibratingCorporationId;
+    }
+    if(data.calibrationType === 'External') {
+        delete gaugeDataForDb.calibrationMethod;
+    }
+
+    const { id } = await addGauge(gaugeDataForDb as GaugeFormData);
     await createLogEntry({
         user: getCurrentUser(),
         action: 'Create Gauge',
@@ -150,9 +150,6 @@ export async function createGaugeAction(rawFormData: z.infer<typeof gaugeFormSch
 
 
 export async function updateGaugeAction(id: string, formData: z.infer<typeof gaugeFormSchema>) {
-  if (formData.calibratingCorporationId === '') {
-      delete (formData as any).calibratingCorporationId;
-  }
   const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
@@ -163,7 +160,17 @@ export async function updateGaugeAction(id: string, formData: z.infer<typeof gau
   }
 
   try {
-    await updateGauge(id, validatedFields.data);
+    const data = validatedFields.data;
+    const gaugeDataForDb: Partial<GaugeFormData> & { [key: string]: any } = { ...data };
+    
+    if(data.calibrationType === 'Internal') {
+        gaugeDataForDb.calibratingCorporationId = null;
+    }
+    if(data.calibrationType === 'External') {
+        gaugeDataForDb.calibrationMethod = null;
+    }
+    
+    await updateGauge(id, gaugeDataForDb as GaugeFormData);
     await createLogEntry({
         user: getCurrentUser(),
         action: 'Update Gauge',
