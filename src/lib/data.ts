@@ -190,8 +190,10 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
     notificationsSent: 0,
   };
   
+  // Step 1: Create the main gauge document
   const newGaugeRef = await addDoc(collection(db, 'gauges'), newGaugeData);
   
+  // Step 2: Add the initial history record in the subcollection of the newly created gauge
   const historyCollectionRef = collection(db, 'gauges', newGaugeRef.id, 'calibrationHistory');
   await addDoc(historyCollectionRef, {
     date: Timestamp.fromDate(lastCalibrationDate),
@@ -442,16 +444,30 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
     const adminSnapshot = await getDocs(adminQuery);
 
     if (adminSnapshot.empty) {
-        throw new Error("Cannot delete the last admin user.");
-    }
-    const fallbackAdminId = adminSnapshot.docs[0].id;
+        // If no other admin exists, try to find any other user.
+        const anyUserQuery = query(collection(db, 'people'), where(documentId(), '!=', id));
+        const anyUserSnapshot = await getDocs(anyUserQuery);
+        if (anyUserSnapshot.empty) {
+            throw new Error("Cannot delete the last person in the system.");
+        }
+        const fallbackUserId = anyUserSnapshot.docs[0].id;
+        
+        // Find all gauges assigned to the person being deleted and reassign them.
+        const gaugesToReassignQuery = query(collection(db, 'gauges'), where('responsibleId', '==', id));
+        const gaugesSnapshot = await getDocs(gaugesToReassignQuery);
+        gaugesSnapshot.forEach(gaugeDoc => {
+            batch.update(gaugeDoc.ref, { responsibleId: fallbackUserId });
+        });
+    } else {
+        const fallbackAdminId = adminSnapshot.docs[0].id;
 
-    // Find all gauges assigned to the person being deleted and reassign them.
-    const gaugesToReassignQuery = query(collection(db, 'gauges'), where('responsibleId', '==', id));
-    const gaugesSnapshot = await getDocs(gaugesToReassignQuery);
-    gaugesSnapshot.forEach(gaugeDoc => {
-        batch.update(gaugeDoc.ref, { responsibleId: fallbackAdminId });
-    });
+        // Find all gauges assigned to the person being deleted and reassign them.
+        const gaugesToReassignQuery = query(collection(db, 'gauges'), where('responsibleId', '==', id));
+        const gaugesSnapshot = await getDocs(gaugesToReassignQuery);
+        gaugesSnapshot.forEach(gaugeDoc => {
+            batch.update(gaugeDoc.ref, { responsibleId: fallbackAdminId });
+        });
+    }
 
     // Delete the actual person.
     batch.delete(personToDeleteRef);
