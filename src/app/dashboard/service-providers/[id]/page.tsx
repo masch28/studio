@@ -21,7 +21,7 @@ export default function ServiceProviderDetailPage() {
   const [corporation, setCorporation] = useState<Corporation | null>(null);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
-  const { refreshKey } = useRefresh();
+  const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
     async function fetchCorporation() {
@@ -60,7 +60,7 @@ export default function ServiceProviderDetailPage() {
         </div>
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
-                <EditServiceProviderButton serviceProvider={corporation} onActionSuccess={useRefresh().triggerRefresh} />
+                <EditServiceProviderButton serviceProvider={corporation} onActionSuccess={triggerRefresh} />
                 <DeleteServiceProviderButton serviceProviderId={corporation.id} redirectOnDelete />
             </div>
         )}
