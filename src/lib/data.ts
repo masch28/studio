@@ -441,38 +441,35 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
       throw new Error("Person to delete not found.");
   }
 
-  // Find a default user to reassign gauges to. Let's use the first "Admin" found.
-  const adminQuery = query(collection(db, 'people'), where('role', '==', 'Admin'));
+  const adminQuery = query(collection(db, 'people'), where('role', '==', 'Admin'), where(documentId(), '!=', id));
   const adminSnapshot = await getDocs(adminQuery);
+  
   let defaultResponsibleId: string | null = null;
+
   if (!adminSnapshot.empty) {
-      defaultResponsibleId = adminSnapshot.docs[0].id;
+    defaultResponsibleId = adminSnapshot.docs[0].id;
   } else {
-      // Fallback: use the first person that is NOT the one being deleted
-      const allPeopleQuery = query(collection(db, 'people'));
-      const allPeopleSnapshot = await getDocs(allPeopleQuery);
-      const fallbackPerson = allPeopleSnapshot.docs.find(d => d.id !== id);
-      if (fallbackPerson) {
-          defaultResponsibleId = fallbackPerson.id;
-      } else {
-          // This case happens if there's only one person in the DB and it's being deleted.
-          // This is an edge case, but we should handle it.
-          // We can't reassign, so we will just delete the person. Gauges will have a null responsibleId.
-      }
+    const allPeopleQuery = query(collection(db, 'people'), where(documentId(), '!=', id));
+    const allPeopleSnapshot = await getDocs(allPeopleQuery);
+    if (!allPeopleSnapshot.empty) {
+      defaultResponsibleId = allPeopleSnapshot.docs[0].id;
+    } else {
+      // This is an edge case where the user being deleted is the only one left.
+      // We can't reassign, so gauges will have a dangling responsibleId.
+      // This might be acceptable, or you might want to prevent deletion of the last user.
+    }
   }
 
   const batch = writeBatch(db);
 
-  // If we have someone to reassign to, reassign all gauges from the deleted person.
   if (defaultResponsibleId) {
-      const q = query(collection(db, 'gauges'), where('responsibleId', '==', id));
-      const snapshot = await getDocs(q);
-      snapshot.forEach(gaugeDoc => {
-          batch.update(gaugeDoc.ref, { responsibleId: defaultResponsibleId });
-      });
+    const gaugesToReassignQuery = query(collection(db, 'gauges'), where('responsibleId', '==', id));
+    const gaugesSnapshot = await getDocs(gaugesToReassignQuery);
+    gaugesSnapshot.forEach(gaugeDoc => {
+      batch.update(gaugeDoc.ref, { responsibleId: defaultResponsibleId });
+    });
   }
 
-  // Delete the person document itself
   batch.delete(doc(db, 'people', id));
 
   await batch.commit();
