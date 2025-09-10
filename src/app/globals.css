@@ -86,9 +86,13 @@
 
 @layer utilities {
   @media print {
+    @page {
+      margin: 0;
+    }
     body {
       background: white !important;
       color: black !important;
+      margin: 0.5in;
     }
     .print\:hidden {
       display: none;
