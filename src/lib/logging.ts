@@ -1,9 +1,8 @@
 
 'use server';
 
-import { getAllLogs as getAllLogsFromData, createLogEntry as createLogEntryInData } from './data';
+import { createLogEntry as createLogEntryInData, getAllLogs as getAllLogsFromData } from './data';
 import type { LogEntry } from './types';
-
 
 export async function getAllLogs(): Promise<LogEntry[]> {
     return getAllLogsFromData();

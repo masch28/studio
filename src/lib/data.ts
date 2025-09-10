@@ -22,14 +22,13 @@ import {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import { createLogEntry } from './logging';
 
 // In-memory data stores
-let gaugesData = require('../../../seed-data/gauges.json');
-let peopleData = require('../../../seed-data/people.json');
-let corporationsData = require('../../../seed-data/corporations.json');
-let historyData = require('../../../seed-data/gauge-history.json');
-let serviceContractsData = require('../../../seed-data/serviceContracts.json');
+let gaugesData = require('../../seed-data/gauges.json');
+let peopleData = require('../../seed-data/people.json');
+let corporationsData = require('../../seed-data/corporations.json');
+let historyData = require('../../seed-data/gauge-history.json');
+let serviceContractsData = require('../../seed-data/serviceContracts.json');
 let logsData: LogEntry[] = [];
 let rolePermissionsData: RolePermissions = {
   Admin: [...PERMISSIONS],
@@ -367,6 +366,7 @@ export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): 
   return { id: newId };
 }
 
+
 // --- SETTINGS & PERMISSIONS ---
 export async function getRolePermissions(): Promise<RolePermissions> {
   return rolePermissionsData;
@@ -476,11 +476,11 @@ export async function deleteServiceContract(id: string): Promise<{ success: true
 
 // --- DANGER ZONE ---
 export async function resetData() {
-  gaugesData = require('../../../seed-data/gauges.json');
-  peopleData = require('../../../seed-data/people.json');
-  corporationsData = require('../../../seed-data/corporations.json');
-  historyData = require('../../../seed-data/gauge-history.json');
-  serviceContractsData = require('../../../seed-data/serviceContracts.json');
+  gaugesData = require('../../seed-data/gauges.json');
+  peopleData = require('../../seed-data/people.json');
+  corporationsData = require('../../seed-data/corporations.json');
+  historyData = require('../../seed-data/gauge-history.json');
+  serviceContractsData = require('../../seed-data/serviceContracts.json');
   logsData = [];
   rolePermissionsData = {
     Admin: [...PERMISSIONS],
