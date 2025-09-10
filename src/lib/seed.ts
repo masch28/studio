@@ -14,19 +14,6 @@ import {
 
 async function seedDatabase() {
   console.log('--- Starting Database Seed Process ---');
-
-  // Check for placeholder config
-  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes('AIza')) {
-    console.error(`
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!! ERROR: Firebase configuration is missing or a placeholder. !!!
-!!!                                                         !!!
-!!! Please open 'src/lib/firebase-config.ts' and replace    !!!
-!!! the placeholder values with your actual Firebase config.!!!
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    `);
-    process.exit(1); // Exit the script with an error code
-  }
   
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
