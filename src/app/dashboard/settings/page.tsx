@@ -60,19 +60,13 @@ function ApplicationSettings() {
 
     const handleReset = async () => {
         setIsResetting(true);
-        const result = await resetAllDataAction();
-        if (result.success) {
-            toast({
-                title: i18n.applicationReset,
-                description: i18n.applicationResetDescription,
-            });
-        } else {
-             toast({
-                variant: 'destructive',
-                title: i18n.error,
-                description: result.message || i18n.resetError,
-            });
-        }
+        // This action is now disabled on the backend, so we show a different message.
+        // const result = await resetAllDataAction();
+        toast({
+            variant: 'destructive',
+            title: "Action Disabled",
+            description: "Data reset is not available in this environment.",
+        });
         setIsResetting(false);
         setIsResetDialogOpen(false);
     }
