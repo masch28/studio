@@ -7,16 +7,18 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useState, useEffect } from 'react';
 import type { Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 export default function CorporationsPage() {
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
+  const { refreshKey } = useRefresh();
 
   useEffect(() => {
     getAllCorporations().then(setCorporations);
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="flex h-full flex-col">

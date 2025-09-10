@@ -29,6 +29,7 @@ import type { Corporation } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
+import { useEffect } from 'react';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
@@ -47,9 +48,10 @@ interface CorporationFormProps {
   corporation?: Corporation;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
 
-export function CorporationForm({ corporation, open, onOpenChange }: CorporationFormProps) {
+export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: CorporationFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
   const isEditMode = !!corporation;
@@ -57,19 +59,35 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
   const form = useForm<CorporationFormValues>({
     resolver: zodResolver(corporationFormSchema),
     defaultValues: {
-      name: corporation?.name ?? '',
-      contactPerson: corporation?.contactPerson ?? '',
-      email: corporation?.email ?? '',
-      phone: corporation?.phone ?? '',
-      address: corporation?.address ?? '',
-      city: corporation?.city ?? '',
-      state: corporation?.state ?? '',
-      zip: corporation?.zip ?? '',
+      name: '',
+      contactPerson: '',
+      email: '',
+      phone: '',
+      address: '',
+      city: '',
+      state: '',
+      zip: '',
     },
   });
+  
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        name: corporation?.name ?? '',
+        contactPerson: corporation?.contactPerson ?? '',
+        email: corporation?.email ?? '',
+        phone: corporation?.phone ?? '',
+        address: corporation?.address ?? '',
+        city: corporation?.city ?? '',
+        state: corporation?.state ?? '',
+        zip: corporation?.zip ?? '',
+      });
+    }
+  }, [open, corporation, form]);
+
 
   const onSubmit = async (values: CorporationFormValues) => {
-    const action = isEditMode ? updateCorporationAction.bind(null, corporation.id) : createCorporationAction;
+    const action = isEditMode ? updateCorporationAction.bind(null, corporation!.id) : createCorporationAction;
     const result = await action(values);
 
     if (result.success) {
@@ -77,8 +95,8 @@ export function CorporationForm({ corporation, open, onOpenChange }: Corporation
         title: isEditMode ? i18n.corporationUpdated : i18n.corporationCreated,
         description: i18n.corporationSaved,
       });
+      onSuccess?.();
       onOpenChange(false);
-      form.reset();
     } else {
        toast({
         variant: 'destructive',

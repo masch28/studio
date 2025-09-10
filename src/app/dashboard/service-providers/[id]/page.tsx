@@ -12,6 +12,7 @@ import type { Corporation } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 export default function ServiceProviderDetailPage() {
@@ -19,6 +20,7 @@ export default function ServiceProviderDetailPage() {
   const [corporation, setCorporation] = useState<Corporation | null>(null);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
+  const { refreshKey } = useRefresh();
 
   useEffect(() => {
     async function fetchCorporation() {
@@ -29,7 +31,7 @@ export default function ServiceProviderDetailPage() {
         setCorporation(corpData);
     }
     fetchCorporation();
-  }, [params.id]);
+  }, [params.id, refreshKey]);
 
 
   if (!corporation) {
