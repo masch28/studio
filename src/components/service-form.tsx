@@ -141,7 +141,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
             <FormField
                 control={form.control}
                 name="serviceProviderId"
@@ -315,4 +315,3 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
-
