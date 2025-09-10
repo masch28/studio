@@ -28,7 +28,7 @@ const gaugeFormSchema = z.object({
   location: z.string().min(1, 'Location is required.'),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
-  lastCalibrationDate: z.coerce.date(),
+  lastCalibrationDate: z.coerce.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
   calibratingCorporationId: z.string().optional(),
@@ -114,10 +114,7 @@ const contractFormSchema = z.object({
 const getCurrentUser = () => 'Admin';
 
 export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema>) {
-  const validatedFields = gaugeFormSchema.safeParse({
-    ...formData,
-    lastCalibrationDate: new Date(formData.lastCalibrationDate),
-  });
+  const validatedFields = gaugeFormSchema.safeParse(formData);
 
   if (!validatedFields.success) {
     return {

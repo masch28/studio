@@ -190,10 +190,8 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
     notificationsSent: 0,
   };
   
-  // Step 1: Create the main gauge document
   const newGaugeRef = await addDoc(collection(db, 'gauges'), newGaugeData);
   
-  // Step 2: Add the initial history record in the subcollection of the newly created gauge
   const historyCollectionRef = collection(db, 'gauges', newGaugeRef.id, 'calibrationHistory');
   await addDoc(historyCollectionRef, {
     date: Timestamp.fromDate(lastCalibrationDate),
@@ -436,44 +434,30 @@ export async function updatePerson(id: string, personData: PersonFormData): Prom
 }
 
 export async function deletePerson(id: string): Promise<{ success: boolean }> {
-  const personToDeleteDoc = await getDoc(doc(db, 'people', id));
-  if (!personToDeleteDoc.exists()) {
-      throw new Error("Person to delete not found.");
-  }
+    const batch = writeBatch(db);
+    const personToDeleteRef = doc(db, 'people', id);
 
-  const adminQuery = query(collection(db, 'people'), where('role', '==', 'Admin'), where(documentId(), '!=', id));
-  const adminSnapshot = await getDocs(adminQuery);
-  
-  let defaultResponsibleId: string | null = null;
+    // Find a fallback admin user to reassign gauges to.
+    const adminQuery = query(collection(db, 'people'), where('role', '==', 'Admin'), where(documentId(), '!=', id));
+    const adminSnapshot = await getDocs(adminQuery);
 
-  if (!adminSnapshot.empty) {
-    defaultResponsibleId = adminSnapshot.docs[0].id;
-  } else {
-    const allPeopleQuery = query(collection(db, 'people'), where(documentId(), '!=', id));
-    const allPeopleSnapshot = await getDocs(allPeopleQuery);
-    if (!allPeopleSnapshot.empty) {
-      defaultResponsibleId = allPeopleSnapshot.docs[0].id;
-    } else {
-      // This is an edge case where the user being deleted is the only one left.
-      // We can't reassign, so gauges will have a dangling responsibleId.
-      // This might be acceptable, or you might want to prevent deletion of the last user.
+    if (adminSnapshot.empty) {
+        throw new Error("Cannot delete the last admin user.");
     }
-  }
+    const fallbackAdminId = adminSnapshot.docs[0].id;
 
-  const batch = writeBatch(db);
-
-  if (defaultResponsibleId) {
+    // Find all gauges assigned to the person being deleted and reassign them.
     const gaugesToReassignQuery = query(collection(db, 'gauges'), where('responsibleId', '==', id));
     const gaugesSnapshot = await getDocs(gaugesToReassignQuery);
     gaugesSnapshot.forEach(gaugeDoc => {
-      batch.update(gaugeDoc.ref, { responsibleId: defaultResponsibleId });
+        batch.update(gaugeDoc.ref, { responsibleId: fallbackAdminId });
     });
-  }
 
-  batch.delete(doc(db, 'people', id));
+    // Delete the actual person.
+    batch.delete(personToDeleteRef);
 
-  await batch.commit();
-  return { success: true };
+    await batch.commit();
+    return { success: true };
 }
 
 

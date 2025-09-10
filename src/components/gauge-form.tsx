@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -96,8 +97,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const [serviceProviders, setServiceProviders] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, peopleData] = await Promise.all([
@@ -138,7 +137,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
           };
           form.reset(initialValues);
-          setTempDate(initialValues.lastCalibrationDate);
       }
   }, [gauge, open, form]);
 
@@ -369,7 +367,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 render={({ field }) => (
                                     <FormItem className="flex flex-col">
                                     <FormLabel>{i18n.lastCalibrationDate}</FormLabel>
-                                    <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                                    <Popover>
                                         <PopoverTrigger asChild>
                                         <FormControl>
                                             <Button
@@ -387,18 +385,12 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <PopoverContent className="w-auto p-0" align="start">
                                             <Calendar
                                                 mode="single"
-                                                selected={tempDate}
-                                                onSelect={setTempDate}
+                                                selected={field.value}
+                                                onSelect={field.onChange}
                                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                                 initialFocus
                                                 locale={locale}
                                             />
-                                            <div className="p-2 border-t flex justify-end">
-                                                <Button size="sm" onClick={() => {
-                                                    if(tempDate) field.onChange(tempDate);
-                                                    setIsCalendarOpen(false);
-                                                }}>OK</Button>
-                                            </div>
                                         </PopoverContent>
                                     </Popover>
                                     <FormMessage />
