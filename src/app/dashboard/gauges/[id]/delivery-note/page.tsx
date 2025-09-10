@@ -7,10 +7,13 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Building, Home, Package, Calendar, User, FileText } from 'lucide-react';
+import { ArrowLeft, Printer, Building, Home, Package, Calendar, User, FileText, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 function ReportPrintButton() {
   const handlePrint = () => {
@@ -25,12 +28,35 @@ function ReportPrintButton() {
   );
 }
 
+type Address = {
+  company: string;
+  street: string;
+  city: string;
+  attention: string;
+}
+
 export default function DeliveryNotePage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+
+  const [deliveryNoteNumber, setDeliveryNoteNumber] = useState('');
+  const [returnAddress, setReturnAddress] = useState<Address>({
+      company: 'Max Mustermann GmbH',
+      street: 'Musterstraße 123',
+      city: '12345 Musterstadt',
+      attention: ''
+  });
+
+  useEffect(() => {
+    // Generate a unique delivery note number once
+    const now = new Date();
+    const datePart = format(now, 'yyyyMMdd');
+    const timePart = format(now, 'HHmmss');
+    setDeliveryNoteNumber(`DN-${datePart}-${timePart}`);
+  }, []);
 
   useEffect(() => {
     if (params.id) {
@@ -40,11 +66,20 @@ export default function DeliveryNotePage() {
             notFound();
           } else {
             setGauge(result);
+            // Set the default attention person for the return address
+            if (result.responsible) {
+                setReturnAddress(prev => ({ ...prev, attention: result.responsible.name }))
+            }
           }
         })
         .finally(() => setLoading(false));
     }
   }, [params.id]);
+
+  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setReturnAddress(prev => ({...prev, [name]: value}));
+  }
 
   if (loading) {
     return <div className="p-8">Loading delivery note...</div>;
@@ -71,98 +106,128 @@ export default function DeliveryNotePage() {
         <ReportPrintButton />
       </header>
 
-      <div className="prose dark:prose-invert max-w-none bg-card p-8 print:p-4 rounded-lg shadow-sm print:shadow-none print:border">
-        <header className="border-b pb-4 mb-6 not-prose">
-            <div className="flex justify-between items-start">
-                <div>
-                    <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
-                    <p className="text-sm print:text-xs text-muted-foreground">Date: {format(new Date(), 'PPP', { locale })}</p>
-                </div>
-                 <div className='text-right text-sm print:text-xs'>
-                    <p className="font-semibold">Max Mustermann GmbH</p>
-                    <p className="text-muted-foreground">Musterstraße 123</p>
-                    <p className="text-muted-foreground">12345 Musterstadt</p>
-                </div>
-            </div>
-        </header>
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 print:hidden">
+        <div className="lg:col-span-2">
+            <div className="prose dark:prose-invert max-w-none bg-card p-8 print:p-4 rounded-lg shadow-sm print:shadow-none print:border">
+                <header className="border-b pb-4 mb-6 not-prose">
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
+                             <p className="text-sm print:text-xs text-muted-foreground">Number: {deliveryNoteNumber}</p>
+                        </div>
+                         <div className='text-right text-sm print:text-xs'>
+                            <p className="font-semibold">{returnAddress.company}</p>
+                            <p className="text-muted-foreground">{returnAddress.street}</p>
+                            <p className="text-muted-foreground">{returnAddress.city}</p>
+                        </div>
+                    </div>
+                </header>
 
-        <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
-            <div className="space-y-1">
-                <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary"/> Service Provider</h3>
-                <div className='p-3 bg-muted/50 rounded-md'>
-                    <p className="font-bold">{serviceProvider!.name}</p>
-                    <p>{serviceProvider!.address}</p>
-                    <p>{serviceProvider!.city}, {serviceProvider!.state} {serviceProvider!.zip}</p>
-                    <p className='mt-1'>Attn: {serviceProvider!.contactPerson}</p>
-                </div>
-            </div>
-             <div className="space-y-1">
-                <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary"/> Return Address</h3>
-                 <div className='p-3 bg-muted/50 rounded-md'>
-                    <p className="font-bold">Max Mustermann GmbH</p>
-                    <p>Musterstraße 123</p>
-                    <p>12345 Musterstadt</p>
-                    <p className='mt-1'>Attn: {gauge.responsible.name}</p>
-                </div>
-            </div>
-        </section>
-        
-        <section className='not-prose mt-6'>
-             <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary"/> Item for Service</h3>
-             <div className="border rounded-lg text-sm print:text-xs">
-                <div className="grid grid-cols-2 p-3 gap-3">
-                     <div className="border-r pr-3">
-                        <p className="text-xs text-muted-foreground">Gauge Name</p>
-                        <p className="font-mono font-semibold">{gauge.name}</p>
+                <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
+                    <div className="space-y-1">
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary"/> Service Provider</h3>
+                        <div className='p-3 bg-muted/50 rounded-md'>
+                            <p className="font-bold">{serviceProvider!.name}</p>
+                            <p>{serviceProvider!.address}</p>
+                            <p>{serviceProvider!.city}, {serviceProvider!.zip}</p>
+                            <p className='mt-1'>Attn: {serviceProvider!.contactPerson}</p>
+                        </div>
                     </div>
-                     <div>
-                        <p className="text-xs text-muted-foreground">Item Number</p>
-                        <p className="font-mono font-semibold">{gauge.itemNumber}</p>
+                     <div className="space-y-1">
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary"/> Return Address</h3>
+                         <div className='p-3 bg-muted/50 rounded-md'>
+                            <p className="font-bold">{returnAddress.company}</p>
+                            <p>{returnAddress.street}</p>
+                            <p>{returnAddress.city}</p>
+                            <p className='mt-1'>Attn: {returnAddress.attention}</p>
+                        </div>
                     </div>
-                     <div className="border-r pr-3 pt-3 border-t">
-                        <p className="text-xs text-muted-foreground">Serial Number</p>
-                        <p className="font-mono font-semibold">{gauge.serialNumber}</p>
-                    </div>
-                     <div className="pt-3 border-t">
-                        <p className="text-xs text-muted-foreground">Supplier</p>
-                        <p className="font-mono font-semibold">{gauge.supplier}</p>
-                    </div>
-                </div>
-             </div>
-        </section>
-        
-        <section className='not-prose mt-6'>
-            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary"/> Service Details</h3>
-             <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs">
-                 <div className="flex justify-between">
-                    <span className="font-medium text-muted-foreground">Service Type</span>
-                    <span className='font-mono'>Calibration / Repair</span>
-                </div>
-                 <div className="flex justify-between">
-                    <span className="font-medium text-muted-foreground">Date Sent</span>
-                    <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
-                </div>
-                {gauge.expectedReturnDate && (
-                    <div className="flex justify-between">
-                        <span className="font-medium text-muted-foreground">Expected Return Date</span>
-                        <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
-                    </div>
-                )}
-                {gauge.serviceNotes && (
-                     <div className="space-y-1 pt-2 border-t mt-2">
-                        <h3 className='font-medium text-muted-foreground'>Notes / Instructions</h3>
-                        <p className='p-2 bg-muted/50 rounded-md text-xs'>{gauge.serviceNotes}</p>
-                    </div>
-                )}
-             </div>
-        </section>
+                </section>
+                
+                <section className='not-prose mt-6'>
+                     <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary"/> Item for Service</h3>
+                     <div className="border rounded-lg text-sm print:text-xs">
+                        <div className="grid grid-cols-2 p-3 gap-3">
+                             <div className="border-r pr-3">
+                                <p className="text-xs text-muted-foreground">Gauge Name</p>
+                                <p className="font-mono font-semibold">{gauge.name}</p>
+                            </div>
+                             <div>
+                                <p className="text-xs text-muted-foreground">Item Number</p>
+                                <p className="font-mono font-semibold">{gauge.itemNumber}</p>
+                            </div>
+                             <div className="border-r pr-3 pt-3 border-t">
+                                <p className="text-xs text-muted-foreground">Serial Number</p>
+                                <p className="font-mono font-semibold">{gauge.serialNumber}</p>
+                            </div>
+                             <div className="pt-3 border-t">
+                                <p className="text-xs text-muted-foreground">Supplier</p>
+                                <p className="font-mono font-semibold">{gauge.supplier}</p>
+                            </div>
+                        </div>
+                     </div>
+                </section>
+                
+                <section className='not-prose mt-6'>
+                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary"/> Service Details</h3>
+                     <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs">
+                         <div className="flex justify-between">
+                            <span className="font-medium text-muted-foreground">Service Type</span>
+                            <span className='font-mono'>Calibration / Repair</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="font-medium text-muted-foreground">Date Sent</span>
+                            <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
+                        </div>
+                        {gauge.expectedReturnDate && (
+                            <div className="flex justify-between">
+                                <span className="font-medium text-muted-foreground">Expected Return Date</span>
+                                <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
+                            </div>
+                        )}
+                        {gauge.serviceNotes && (
+                             <div className="space-y-1 pt-2 border-t mt-2">
+                                <h3 className='font-medium text-muted-foreground'>Notes / Instructions</h3>
+                                <p className='p-2 bg-muted/50 rounded-md text-xs'>{gauge.serviceNotes}</p>
+                            </div>
+                        )}
+                     </div>
+                </section>
 
-        <footer className='not-prose mt-8 pt-4 border-t text-center text-xs text-muted-foreground'>
-            <p>Please return the serviced item with a calibration certificate to the address listed above. Thank you.</p>
-            <p>Generated on {format(new Date(), 'PPP p', { locale })} by GaugeWise</p>
-        </footer>
+                <footer className='not-prose mt-8 pt-4 border-t text-center text-xs text-muted-foreground'>
+                    <p>Please return the serviced item with a calibration certificate to the address listed above. Thank you.</p>
+                </footer>
+            </div>
+        </div>
 
+         <div className="lg:col-span-1">
+            <Card>
+                <CardHeader>
+                    <CardTitle className='flex items-center gap-2'><Pencil className='h-5 w-5' /> Edit Return Address</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="company">Company Name</Label>
+                        <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="street">Street Address</Label>
+                        <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="city">City & ZIP Code</Label>
+                        <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="attention">Attention</Label>
+                        <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
       </div>
     </div>
   );
 }
+
+    
