@@ -11,7 +11,6 @@ import {
     addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, 
     setGaugeBlockedStatus, 
     addPerson, updatePerson, deletePerson as deletePersonData, 
-    resetData, 
     updateRolePermissions as updateRolePermissionsData,
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData 
@@ -469,21 +468,10 @@ export async function deletePersonAction(id: string) {
 }
 
 export async function resetAllDataAction() {
-    try {
-        await resetData();
-        await createLogEntry({
-            user: getCurrentUser(),
-            action: 'Reset Application Data',
-            details: 'All application data has been reset to its initial state.',
-        });
-        revalidatePath('/');
-        return { success: true };
-    } catch (error) {
-        return {
-            success: false,
-            message: 'Database Error: Failed to reset application data.',
-        };
-    }
+    return {
+        success: false,
+        message: 'Data reset is disabled.',
+    };
 }
 
 export async function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
