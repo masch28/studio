@@ -63,6 +63,8 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  purchaseDate: z.date().optional(),
+  acquisitionCost: z.coerce.number().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
         ctx.addIssue({
@@ -135,6 +137,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
+            purchaseDate: gauge?.purchaseDate ? new Date(gauge.purchaseDate) : undefined,
+            acquisitionCost: gauge?.acquisitionCost ?? undefined,
           };
           form.reset(initialValues);
       }
@@ -305,6 +309,57 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     <FormLabel>{i18n.location}</FormLabel>
                                     <FormControl>
                                         <Input placeholder={i18n.locationPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                         <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="purchaseDate"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-col">
+                                    <FormLabel>Date of Purchase</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                            variant={'outline'}
+                                            className={cn(
+                                                'w-full pl-3 text-left font-normal',
+                                                !field.value && 'text-muted-foreground'
+                                            )}
+                                            >
+                                            {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value}
+                                                onSelect={field.onChange}
+                                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                                initialFocus
+                                                locale={locale}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                             <FormField
+                                control={form.control}
+                                name="acquisitionCost"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Acquisition Costs</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" placeholder="e.g., 299.99" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} value={field.value ?? ''} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
@@ -537,7 +592,3 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
-
-
-
-

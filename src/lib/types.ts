@@ -114,6 +114,8 @@ export type Gauge = {
   calibratingCorporation?: Corporation;
   calibrationMethod?: string;
   approvedMeasurements?: string;
+  purchaseDate?: string; // ISO string
+  acquisitionCost?: number;
   
   // Service fields
   serviceProvider?: Corporation;

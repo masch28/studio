@@ -34,6 +34,8 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  purchaseDate: z.coerce.date().optional(),
+  acquisitionCost: z.coerce.number().optional(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
         ctx.addIssue({

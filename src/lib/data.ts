@@ -151,6 +151,7 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
         id: gaugeDoc.id,
         ...gaugeData,
         lastCalibrationDate: (gaugeData.lastCalibrationDate as Timestamp).toDate().toISOString(),
+        purchaseDate: gaugeData.purchaseDate ? (gaugeData.purchaseDate as Timestamp).toDate().toISOString() : undefined,
         nextCalibrationDate,
         status,
         responsible,
@@ -182,13 +183,17 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
 
 
 export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> {
-  const { lastCalibrationDate, ...restOfData } = gaugeData;
-  const newGaugeData = {
+  const { lastCalibrationDate, purchaseDate, ...restOfData } = gaugeData;
+  const newGaugeData: any = {
     ...restOfData,
     lastCalibrationDate: Timestamp.fromDate(lastCalibrationDate),
     isBlocked: false,
     notificationsSent: 0,
   };
+
+  if (purchaseDate) {
+    newGaugeData.purchaseDate = Timestamp.fromDate(purchaseDate);
+  }
   
   // Step 1: Create the main gauge document
   const newGaugeRef = await addDoc(collection(db, 'gauges'), newGaugeData);
@@ -212,7 +217,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
 export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<{ success: boolean }> {
   const gaugeRef = doc(db, 'gauges', id);
   
-  const { lastCalibrationDate, responsibleId, calibratingCorporationId, ...restOfData } = gaugeData;
+  const { lastCalibrationDate, purchaseDate, responsibleId, calibratingCorporationId, ...restOfData } = gaugeData;
   
   const updatePayload: { [key: string]: any } = { 
     ...restOfData,
@@ -220,10 +225,22 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
     responsibleId: responsibleId
   };
   
-  if (gaugeData.calibratingCorporationId) {
-    updatePayload.calibratingCorporationId = gaugeData.calibratingCorporationId;
+  if (calibratingCorporationId) {
+    updatePayload.calibratingCorporationId = calibratingCorporationId;
   } else {
     updatePayload.calibratingCorporationId = null; 
+  }
+  
+  if (purchaseDate) {
+    updatePayload.purchaseDate = Timestamp.fromDate(purchaseDate);
+  } else {
+    updatePayload.purchaseDate = null;
+  }
+
+  if (gaugeData.acquisitionCost) {
+    updatePayload.acquisitionCost = gaugeData.acquisitionCost;
+  } else {
+    updatePayload.acquisitionCost = null;
   }
 
   await updateDoc(gaugeRef, updatePayload);

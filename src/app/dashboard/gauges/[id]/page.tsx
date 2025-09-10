@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getGaugeById } from '@/lib/data';
 import { notFound, useParams } from 'next/navigation';
@@ -9,7 +10,7 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -188,6 +189,18 @@ export default function GaugeDetailPage() {
                     <span className="text-muted-foreground">{i18n.responsible}</span>
                     <span>{gauge.responsible.name}</span>
                 </div>
+                {gauge.purchaseDate && (
+                    <div className="flex justify-between items-center border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> Date of Purchase</span>
+                        <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
+                    </div>
+                )}
+                {gauge.acquisitionCost && (
+                     <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> Acquisition Cost</span>
+                        <span>${gauge.acquisitionCost.toFixed(2)}</span>
+                    </div>
+                )}
                  {gauge.serviceContract && (
                     <>
                         <Separator className="my-2" />
