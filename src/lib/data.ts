@@ -495,7 +495,18 @@ export async function getAllServiceContracts(): Promise<ServiceContract[]> {
 
         const gaugesQuery = query(collection(db, 'gauges'), where('serviceContractId', '==', docRef.id));
         const gaugesSnapshot = await getDocs(gaugesQuery);
-        const gauges = gaugesSnapshot.docs.map(d => ({id: d.id, ...d.data()}) as Gauge);
+        const gauges = gaugesSnapshot.docs.map(d => {
+            const gaugeData = d.data();
+            return {
+                id: d.id, 
+                ...gaugeData,
+                lastCalibrationDate: (gaugeData.lastCalibrationDate as Timestamp).toDate().toISOString(),
+                // These fields are not deeply joined for this view, but dates must be converted
+                nextCalibrationDate: new Date().toISOString(), 
+                responsible: {} as Person,
+                calibrationHistory: [],
+            }
+        }) as Gauge[];
 
         return {
             id: docRef.id,
@@ -519,7 +530,18 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
 
   const gaugesQuery = query(collection(db, 'gauges'), where('serviceContractId', '==', id));
   const gaugesSnapshot = await getDocs(gaugesQuery);
-  const gauges = gaugesSnapshot.docs.map(d => ({id: d.id, ...d.data()}) as Gauge);
+  const gauges = gaugesSnapshot.docs.map(d => {
+    const gaugeData = d.data();
+    return {
+        id: d.id, 
+        ...gaugeData,
+        lastCalibrationDate: (gaugeData.lastCalibrationDate as Timestamp).toDate().toISOString(),
+        // These fields are not deeply joined for this view, but dates must be converted
+        nextCalibrationDate: new Date().toISOString(), 
+        responsible: {} as Person,
+        calibrationHistory: [],
+    }
+  }) as Gauge[];
 
   return {
       id,
