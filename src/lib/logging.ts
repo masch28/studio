@@ -9,6 +9,6 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     return getAllLogsFromData();
 }
 
-export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<LogEntry> {
+export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<{id: string}> {
     return createLogEntryInData(data);
 }

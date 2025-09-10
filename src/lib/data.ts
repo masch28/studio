@@ -1,7 +1,23 @@
 
 'use server';
 
-import { add, sub, differenceInDays } from 'date-fns';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  where,
+  Timestamp,
+  runTransaction,
+  DocumentReference,
+} from 'firebase/firestore';
+import { db } from './firebase-config';
+import { add, differenceInDays } from 'date-fns';
 import {
   Gauge,
   GaugeStatus,
@@ -22,38 +38,23 @@ import {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import { createLogEntry as createLogEntryFromLogging } from './logging';
 
-// Mock Data
-let gauges: Gauge[] = [];
-let corporations: Corporation[] = [];
-let people: Person[] = [];
-let rolePermissions: RolePermissions = {};
-let logs: LogEntry[] = [];
-let serviceContracts: ServiceContract[] = [];
-
-let nextGaugeId = 1;
-let nextCorpId = 1;
-let nextPersonId = 1;
-let nextLogId = 1;
-let nextContractId = 1;
-
-const today = new Date();
+// --- HELPERS ---
 
 const calculateCalibrationDetails = (
   lastCalibrationDate: Date,
   calibrationFrequency: number,
   isBlocked: boolean,
-  isInService: boolean
-): { nextCalibrationDate: Date; status: GaugeStatus } => {
+  serviceProviderId?: string
+): { nextCalibrationDate: string; status: GaugeStatus } => {
   const nextCalibrationDate = add(lastCalibrationDate, { days: calibrationFrequency });
-
-  if (isInService) {
-    return { nextCalibrationDate, status: 'In Service' };
-  }
   
+  if (serviceProviderId) {
+    return { nextCalibrationDate: nextCalibrationDate.toISOString(), status: 'In Service' };
+  }
+
   if (isBlocked) {
-    return { nextCalibrationDate, status: 'Blocked' };
+    return { nextCalibrationDate: nextCalibrationDate.toISOString(), status: 'Blocked' };
   }
 
   const daysUntilDue = differenceInDays(nextCalibrationDate, new Date());
@@ -67,220 +68,217 @@ const calculateCalibrationDetails = (
     status = 'OK';
   }
 
-  return { nextCalibrationDate, status };
+  return { nextCalibrationDate: nextCalibrationDate.toISOString(), status };
 };
 
 
-function joinGaugeData(gauge: Gauge): Gauge {
-  const responsiblePerson = people.find((p) => p.id === (gauge as any).responsibleId);
-  const calibratingCorp = corporations.find((c) => c.id === (gauge as any).calibratingCorporationId);
-  const serviceProvider = corporations.find((c) => c.id === (gauge as any).serviceProviderId);
-  const contract = serviceContracts.find((c) => c.id === (gauge as any).serviceContractId);
-  const replacementGauge = gauges.find(g => g.id === gauge.replacementGaugeId);
+async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
+  const gaugeData = gaugeDoc.data();
+  const gaugeId = gaugeDoc.id;
+
+  const [
+    responsibleDoc,
+    calibratingCorporationDoc,
+    serviceProviderDoc,
+    contractDoc,
+    historySnapshot,
+  ] = await Promise.all([
+    gaugeData.responsibleId ? getDoc(doc(db, 'people', gaugeData.responsibleId)) : Promise.resolve(null),
+    gaugeData.calibratingCorporationId ? getDoc(doc(db, 'corporations', gaugeData.calibratingCorporationId)) : Promise.resolve(null),
+    gaugeData.serviceProviderId ? getDoc(doc(db, 'corporations', gaugeData.serviceProviderId)) : Promise.resolve(null),
+    gaugeData.serviceContractId ? getDoc(doc(db, 'serviceContracts', gaugeData.serviceContractId)) : Promise.resolve(null),
+    getDocs(collection(db, 'gauge-history', gaugeId, 'calibrations')),
+  ]);
+
+  const calibrationHistory = historySnapshot.docs
+    .map(d => ({
+        id: d.id, 
+        ...d.data(),
+        date: (d.data().date as Timestamp).toDate().toISOString()
+    } as CalibrationRecord))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const lastCalibrationDate = (gaugeData.lastCalibrationDate as Timestamp).toDate();
 
   const { nextCalibrationDate, status } = calculateCalibrationDetails(
-    new Date(gauge.lastCalibrationDate),
-    FREQUENCY_OPTIONS[gauge.calibrationFrequency],
-    gauge.isBlocked,
-    !!gauge.serviceProvider
+    lastCalibrationDate,
+    FREQUENCY_OPTIONS[gaugeData.calibrationFrequency as FrequencyOption],
+    gaugeData.isBlocked,
+    gaugeData.serviceProviderId
   );
   
-  const enrichedContract = contract ? { ...contract, serviceProvider: corporations.find(c => c.id === (contract as any).serviceProviderId)! } : undefined;
+  let replacementGauge: Gauge | undefined = undefined;
+  if(gaugeData.replacementGaugeId && gaugeData.replacementGaugeId !== 'provider-replacement') {
+      const replacementGaugeDoc = await getDoc(doc(db, 'gauges', gaugeData.replacementGaugeId));
+      if (replacementGaugeDoc.exists()) {
+           replacementGauge = (await joinGaugeData(replacementGaugeDoc)) as Gauge;
+      }
+  }
+  
+  let serviceContract: ServiceContract | undefined = undefined;
+  if(contractDoc && contractDoc.exists()){
+      const contractData = contractDoc.data();
+      const contractProviderDoc = await getDoc(doc(db, 'corporations', contractData.serviceProviderId));
+      if (contractProviderDoc.exists()) {
+          serviceContract = {
+              id: contractDoc.id,
+              ...contractData,
+              startDate: (contractData.startDate as Timestamp).toDate().toISOString(),
+              endDate: contractData.endDate ? (contractData.endDate as Timestamp).toDate().toISOString() : undefined,
+              serviceProvider: {id: contractProviderDoc.id, ...contractProviderDoc.data()} as Corporation,
+          } as ServiceContract;
+      }
+  }
 
-  return {
-    ...gauge,
-    responsible: responsiblePerson!,
-    calibratingCorporation: calibratingCorp,
-    serviceProvider: serviceProvider,
-    serviceContract: enrichedContract,
-    replacementGauge: replacementGauge,
-    nextCalibrationDate: nextCalibrationDate.toISOString(),
+
+  const gauge: Gauge = {
+    id: gaugeId,
+    ...gaugeData,
+    lastCalibrationDate: lastCalibrationDate.toISOString(),
+    nextCalibrationDate,
     status,
+    responsible: responsibleDoc?.exists() ? { id: responsibleDoc.id, ...responsibleDoc.data() } as Person : {} as Person,
+    calibratingCorporation: calibratingCorporationDoc?.exists() ? { id: calibratingCorporationDoc.id, ...calibratingCorporationDoc.data() } as Corporation : undefined,
+    serviceProvider: serviceProviderDoc?.exists() ? { id: serviceProviderDoc.id, ...serviceProviderDoc.data() } as Corporation : undefined,
+    calibrationHistory,
+    replacementGauge,
+    serviceContract,
   };
+
+  return gauge;
 }
-
-function joinContractData(contract: ServiceContract): ServiceContract {
-    const serviceProvider = corporations.find(c => c.id === (contract as any).serviceProviderId)!;
-    const contractGauges = gauges.filter(g => (g as any).serviceContractId === contract.id);
-
-    return {
-        ...contract,
-        serviceProvider,
-        gauges: contractGauges,
-    };
-}
-
 
 // --- GAUGE FUNCTIONS ---
 export async function getAllGauges(): Promise<Gauge[]> {
-  return Promise.resolve(gauges.map(joinGaugeData));
+  const gaugesSnapshot = await getDocs(collection(db, 'gauges'));
+  return Promise.all(gaugesSnapshot.docs.map(joinGaugeData));
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
-  const gauge = gauges.find((g) => g.id === id);
-  return Promise.resolve(gauge ? joinGaugeData(gauge) : undefined);
+  const gaugeDoc = await getDoc(doc(db, 'gauges', id));
+  if (!gaugeDoc.exists()) {
+    return undefined;
+  }
+  return joinGaugeData(gaugeDoc);
 }
 
-export async function addGauge(gaugeData: GaugeFormData): Promise<Gauge> {
-  const newGauge: any = {
-    id: `gauge-${nextGaugeId++}`,
-    ...gaugeData,
-    lastCalibrationDate: gaugeData.lastCalibrationDate.toISOString(),
-    calibrationHistory: [],
+
+export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> {
+  const { responsibleId, calibratingCorporationId, ...rest } = gaugeData;
+  const newGaugeData = {
+    ...rest,
+    responsibleId,
+    calibratingCorporationId: calibratingCorporationId ?? null,
     isBlocked: false,
     notificationsSent: 0,
   };
-  
-  newGauge.responsibleId = gaugeData.responsibleId;
-  newGauge.calibratingCorporationId = gaugeData.calibratingCorporationId;
-  
-  gauges.push(newGauge);
+  const docRef = await addDoc(collection(db, 'gauges'), newGaugeData);
 
-  // Add initial calibration record
-  addCalibrationRecord(newGauge.id, {
-    date: new Date(newGauge.lastCalibrationDate),
-    technician: 'System',
-    notes: 'Initial record created with gauge.',
-    asFound: 0,
-    asLeft: 0,
-    isOOT: false,
-    type: 'Internal',
+  await addDoc(collection(db, 'gauge-history', docRef.id, 'calibrations'), {
+      date: newGaugeData.lastCalibrationDate,
+      technician: 'System',
+      notes: 'Initial record created with gauge.',
+      asFound: 0,
+      asLeft: 0,
+      isOOT: false,
+      type: 'Internal',
   });
-
-  return Promise.resolve(joinGaugeData(newGauge));
+  return { id: docRef.id };
 }
 
-export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<Gauge> {
-  const gaugeIndex = gauges.findIndex((g) => g.id === id);
-  if (gaugeIndex === -1) throw new Error('Gauge not found');
-  
-  const updatedGauge: any = {
-    ...gauges[gaugeIndex],
-    ...gaugeData,
-    lastCalibrationDate: gaugeData.lastCalibrationDate.toISOString(),
-    responsibleId: gaugeData.responsibleId,
-    calibratingCorporationId: gaugeData.calibratingCorporationId,
-  };
-
-  gauges[gaugeIndex] = updatedGauge;
-  return Promise.resolve(joinGaugeData(updatedGauge));
+export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<{ success: boolean }> {
+  await updateDoc(doc(db, 'gauges', id), gaugeData as any);
+  return { success: true };
 }
 
 export async function deleteGauge(id: string): Promise<{ success: boolean }> {
-  const gaugeIndex = gauges.findIndex((g) => g.id === id);
-  if (gaugeIndex === -1) throw new Error('Gauge not found');
-  gauges.splice(gaugeIndex, 1);
-  return Promise.resolve({ success: true });
+  await deleteDoc(doc(db, 'gauges', id));
+  // Note: Deleting subcollections is not automatic. This would require a Cloud Function for a production app.
+  return { success: true };
 }
 
 export async function markNotificationSent(id: string): Promise<{ success: boolean }> {
-    const gauge = gauges.find(g => g.id === id);
-    if(gauge) {
-        gauge.notificationsSent++;
-        return Promise.resolve({ success: true });
-    }
-    return Promise.resolve({ success: false });
+    const gaugeRef = doc(db, 'gauges', id);
+    await runTransaction(db, async (transaction) => {
+        const gaugeDoc = await transaction.get(gaugeRef);
+        if(!gaugeDoc.exists()) throw new Error("Gauge not found!");
+        const currentSent = gaugeDoc.data().notificationsSent || 0;
+        transaction.update(gaugeRef, { notificationsSent: currentSent + 1 });
+    });
+    return { success: true };
 }
 
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
-    const gauge = gauges.find(g => g.id === id);
-    if(gauge) {
-        gauge.isBlocked = isBlocked;
-        gauge.blockReason = reason;
-        const { status } = calculateCalibrationDetails(
-            new Date(gauge.lastCalibrationDate),
-            FREQUENCY_OPTIONS[gauge.calibrationFrequency],
-            gauge.isBlocked,
-            !!gauge.serviceProvider
-        );
-        gauge.status = status;
-        return Promise.resolve({ success: true, newStatus: status });
-    }
-     return Promise.resolve({ success: false });
+    await updateDoc(doc(db, 'gauges', id), { isBlocked, blockReason: reason || null });
+    const gauge = await getGaugeById(id);
+    return { success: true, newStatus: gauge?.status };
 }
 
 
 export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData) {
-    const gauge = gauges.find(g => g.id === gaugeId);
-    if (!gauge) throw new Error('Gauge not found');
-
-    gauge.serviceProvider = corporations.find(c => c.id === serviceData.serviceProviderId);
-    (gauge as any).serviceProviderId = serviceData.serviceProviderId;
-    gauge.sentForServiceDate = serviceData.sentForServiceDate.toISOString();
-    gauge.expectedReturnDate = serviceData.expectedReturnDate?.toISOString();
-    gauge.replacementGaugeId = serviceData.replacementGaugeId;
-    gauge.serviceNotes = serviceData.serviceNotes;
+    const gaugeRef = doc(db, 'gauges', gaugeId);
+    await updateDoc(gaugeRef, {
+        serviceProviderId: serviceData.serviceProviderId,
+        sentForServiceDate: serviceData.sentForServiceDate,
+        expectedReturnDate: serviceData.expectedReturnDate,
+        replacementGaugeId: serviceData.replacementGaugeId,
+        serviceNotes: serviceData.serviceNotes,
+    });
 }
 
-
 export async function returnGaugeFromService(gaugeId: string) {
-    const gauge = gauges.find(g => g.id === gaugeId);
-    if (!gauge) throw new Error('Gauge not found');
-
-    gauge.serviceProvider = undefined;
-    (gauge as any).serviceProviderId = undefined;
-    gauge.sentForServiceDate = undefined;
-    gauge.expectedReturnDate = undefined;
-    gauge.replacementGaugeId = undefined;
-    gauge.serviceNotes = undefined;
+    const gaugeRef = doc(db, 'gauges', gaugeId);
+     await updateDoc(gaugeRef, {
+        serviceProviderId: null,
+        sentForServiceDate: null,
+        expectedReturnDate: null,
+        replacementGaugeId: null,
+        serviceNotes: null,
+    });
 }
 
 
 // --- CALIBRATION RECORD FUNCTIONS ---
-export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
-  const gauge = gauges.find((g) => g.id === gaugeId);
-  if (!gauge) throw new Error('Gauge not found');
-
-  const newRecord: CalibrationRecord = {
-    id: `cal-${Date.now()}`,
-    gaugeId: gaugeId,
-    ...recordData,
-    date: recordData.date.toISOString(),
-  };
-
-  gauge.calibrationHistory.push(newRecord);
-  gauge.calibrationHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<{id: string}> {
+  const newRecordRef = await addDoc(collection(db, 'gauge-history', gaugeId, 'calibrations'), recordData as any);
   
-  // Update last calibration date
-  gauge.lastCalibrationDate = new Date(recordData.date).toISOString();
-  gauge.notificationsSent = 0; // Reset notifications
+  // Update gauge's last calibration date
+  await updateDoc(doc(db, 'gauges', gaugeId), {
+    lastCalibrationDate: recordData.date,
+    notificationsSent: 0,
+  });
 
-  return Promise.resolve(newRecord);
+  return { id: newRecordRef.id };
 }
 
-export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData): Promise<CalibrationRecord> {
-    const gauge = gauges.find(g => g.id === gaugeId);
-    if(!gauge) throw new Error('Gauge not found');
+export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData): Promise<{ success: boolean }> {
+    const recordRef = doc(db, 'gauge-history', gaugeId, 'calibrations', recordId);
+    await updateDoc(recordRef, recordData as any);
 
-    const recordIndex = gauge.calibrationHistory.findIndex(r => r.id === recordId);
-    if(recordIndex === -1) throw new Error('Record not found');
-
-    const updatedRecord = {
-        ...gauge.calibrationHistory[recordIndex],
-        ...recordData,
-        date: recordData.date.toISOString(),
-    };
-
-    gauge.calibrationHistory[recordIndex] = updatedRecord;
+    // After updating, check if this is the latest record and update gauge if necessary
+    const historySnapshot = await getDocs(collection(db, 'gauge-history', gaugeId, 'calibrations'));
+    const records = historySnapshot.docs.map(d => ({ ...d.data(), date: (d.data().date as Timestamp).toDate() }));
+    records.sort((a,b) => b.date.getTime() - a.date.getTime());
     
-    // Recalculate last calibration date on gauge
-    gauge.calibrationHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    gauge.lastCalibrationDate = gauge.calibrationHistory[0].date;
+    if (records.length > 0) {
+        await updateDoc(doc(db, 'gauges', gaugeId), { lastCalibrationDate: records[0].date });
+    }
 
-    return Promise.resolve(updatedRecord);
+    return { success: true };
 }
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
-    const gauge = gauges.find(g => g.id === gaugeId);
-    if(!gauge) throw new Error('Gauge not found');
-
-    gauge.calibrationHistory = gauge.calibrationHistory.filter(r => r.id !== recordId);
+    await deleteDoc(doc(db, 'gauge-history', gaugeId, 'calibrations', recordId));
     
-    // Recalculate last calibration date
-     gauge.calibrationHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-     gauge.lastCalibrationDate = gauge.calibrationHistory.length > 0 ? gauge.calibrationHistory[0].date : new Date('1970-01-01').toISOString();
+     // Recalculate last calibration date
+    const historySnapshot = await getDocs(collection(db, 'gauge-history', gaugeId, 'calibrations'));
+    const records = historySnapshot.docs.map(d => ({ ...d.data(), date: (d.data().date as Timestamp).toDate() }));
+    records.sort((a,b) => b.date.getTime() - a.date.getTime());
 
-    return Promise.resolve({ success: true });
+    const newLastDate = records.length > 0 ? records[0].date : new Date('1970-01-01');
+    await updateDoc(doc(db, 'gauges', gaugeId), { lastCalibrationDate: newLastDate });
+    
+    return { success: true };
 }
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
@@ -293,471 +291,210 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
 
 // --- CORPORATION FUNCTIONS ---
 export async function getAllCorporations(): Promise<Corporation[]> {
-  return Promise.resolve([...corporations]);
+  const snapshot = await getDocs(collection(db, 'corporations'));
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Corporation));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
-  return Promise.resolve(corporations.find((c) => c.id === id));
+  const docRef = await getDoc(doc(db, 'corporations', id));
+  return docRef.exists() ? { id: docRef.id, ...docRef.data() } as Corporation : undefined;
 }
 
-export async function addCorporation(corporationData: CorporationFormData): Promise<Corporation> {
-  const newCorporation: Corporation = {
-    id: `corp-${nextCorpId++}`,
-    ...corporationData,
-  };
-  corporations.push(newCorporation);
-  return Promise.resolve(newCorporation);
+export async function addCorporation(corporationData: CorporationFormData): Promise<{id: string}> {
+  const docRef = await addDoc(collection(db, 'corporations'), corporationData);
+  return {id: docRef.id};
 }
 
-export async function updateCorporation(id: string, corporationData: CorporationFormData): Promise<Corporation> {
-  const corpIndex = corporations.findIndex((c) => c.id === id);
-  if (corpIndex === -1) throw new Error('Corporation not found');
-  corporations[corpIndex] = { ...corporations[corpIndex], ...corporationData };
-  return Promise.resolve(corporations[corpIndex]);
+export async function updateCorporation(id: string, corporationData: CorporationFormData): Promise<{ success: boolean }> {
+  await updateDoc(doc(db, 'corporations', id), corporationData);
+  return { success: true };
 }
 
 export async function deleteCorporation(id: string): Promise<{ success: boolean }> {
-  const corpIndex = corporations.findIndex((c) => c.id === id);
-  if (corpIndex === -1) throw new Error('Corporation not found');
-  corporations.splice(corpIndex, 1);
-  return Promise.resolve({ success: true });
+  await deleteDoc(doc(db, 'corporations', id));
+  // In a real app, you might need to handle gauges that reference this corporation.
+  return { success: true };
 }
 
 // --- PEOPLE FUNCTIONS ---
 export async function getAllPeople(): Promise<Person[]> {
-  return Promise.resolve([...people]);
+  const snapshot = await getDocs(collection(db, 'people'));
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Person));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
-  return Promise.resolve(people.find((p) => p.id === id));
+  const docRef = await getDoc(doc(db, 'people', id));
+  return docRef.exists() ? { id: docRef.id, ...docRef.data() } as Person : undefined;
 }
 
-export async function addPerson(personData: PersonFormData): Promise<Person> {
-  const newPerson: Person = {
-    id: `person-${nextPersonId++}`,
-    ...personData,
-  };
-  people.push(newPerson);
-  return Promise.resolve(newPerson);
+export async function addPerson(personData: PersonFormData): Promise<{id: string}> {
+  const docRef = await addDoc(collection(db, 'people'), personData);
+  return {id: docRef.id};
 }
 
-export async function updatePerson(id: string, personData: PersonFormData): Promise<Person> {
-  const personIndex = people.findIndex((p) => p.id === id);
-  if (personIndex === -1) throw new Error('Person not found');
-  people[personIndex] = { ...people[personIndex], ...personData };
-  return Promise.resolve(people[personIndex]);
+export async function updatePerson(id: string, personData: PersonFormData): Promise<{ success: boolean }> {
+  await updateDoc(doc(db, 'people', id), personData);
+  return { success: true };
 }
 
 export async function deletePerson(id: string): Promise<{ success: boolean }> {
-  const isResponsible = gauges.some(g => (g as any).responsibleId === id);
-  if (isResponsible) {
+  const q = query(collection(db, 'gauges'), where('responsibleId', '==', id));
+  const querySnapshot = await getDocs(q);
+  if (!querySnapshot.empty) {
       throw new Error("Cannot delete a person who is currently responsible for a gauge.");
   }
-  const personIndex = people.findIndex((p) => p.id === id);
-  if (personIndex === -1) throw new Error('Person not found');
-  people.splice(personIndex, 1);
-  return Promise.resolve({ success: true });
+  await deleteDoc(doc(db, 'people', id));
+  return { success: true };
 }
 
 // --- LOGGING ---
 export async function getAllLogs(): Promise<LogEntry[]> {
-    return Promise.resolve([...logs].sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+    const snapshot = await getDocs(collection(db, 'logs'));
+    const logs = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        timestamp: (doc.data().timestamp as Timestamp).toDate().toISOString()
+    } as LogEntry));
+    return logs.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
 
-export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<LogEntry> {
-    const newLog: LogEntry = {
-        id: `log-${nextLogId++}`,
-        timestamp: new Date().toISOString(),
-        ...data
-    };
-    logs.push(newLog);
-    return Promise.resolve(newLog);
+export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<{id: string}> {
+    const docRef = await addDoc(collection(db, 'logs'), {
+        ...data,
+        timestamp: new Date()
+    });
+    return { id: docRef.id };
 }
 
 // --- SETTINGS & PERMISSIONS ---
 export async function getRolePermissions(): Promise<RolePermissions> {
-    return Promise.resolve(rolePermissions);
+    const docRef = await getDoc(doc(db, 'settings', 'rolePermissions'));
+    if (docRef.exists()) {
+        return docRef.data() as RolePermissions;
+    }
+    // Default permissions if not set
+    return {
+      Admin: [...PERMISSIONS],
+      User: ['canCreateEditGauges', 'canAddCalibrationRecords', 'canBlockGauges'],
+      Contact: []
+    };
 }
 
-export async function updateRolePermissions(role: UserRole, perms: Permission[]): Promise<RolePermissions> {
-    rolePermissions[role] = perms;
-    return Promise.resolve(rolePermissions);
+export async function updateRolePermissions(role: UserRole, perms: Permission[]): Promise<{ success: true }> {
+    await updateDoc(doc(db, 'settings', 'rolePermissions'), { [role]: perms });
+    return { success: true };
 }
-
 
 // --- SERVICE CONTRACTS ---
 export async function getAllServiceContracts(): Promise<ServiceContract[]> {
-    return Promise.resolve(serviceContracts.map(joinContractData));
+    const contractsSnapshot = await getDocs(collection(db, 'serviceContracts'));
+    
+    return Promise.all(contractsSnapshot.docs.map(async (contractDoc) => {
+        const contractData = contractDoc.data();
+        const providerDoc = await getDoc(doc(db, 'corporations', contractData.serviceProviderId));
+        
+        const q = query(collection(db, 'gauges'), where('serviceContractId', '==', contractDoc.id));
+        const gaugesSnapshot = await getDocs(q);
+        const gauges = await Promise.all(gaugesSnapshot.docs.map(joinGaugeData));
+
+        return {
+            id: contractDoc.id,
+            ...contractData,
+            startDate: (contractData.startDate as Timestamp).toDate().toISOString(),
+            endDate: contractData.endDate ? (contractData.endDate as Timestamp).toDate().toISOString() : undefined,
+            serviceProvider: {id: providerDoc.id, ...providerDoc.data()} as Corporation,
+            gauges,
+        } as ServiceContract;
+    }));
 }
+
 
 export async function getServiceContractById(id: string): Promise<ServiceContract | undefined> {
-    const contract = serviceContracts.find(c => c.id === id);
-    return Promise.resolve(contract ? joinContractData(contract) : undefined);
+    const contractDoc = await getDoc(doc(db, 'serviceContracts', id));
+    if (!contractDoc.exists()) return undefined;
+
+    const contractData = contractDoc.data();
+    const providerDoc = await getDoc(doc(db, 'corporations', contractData.serviceProviderId));
+    
+    const q = query(collection(db, 'gauges'), where('serviceContractId', '==', contractDoc.id));
+    const gaugesSnapshot = await getDocs(q);
+    const gauges = await Promise.all(gaugesSnapshot.docs.map(joinGaugeData));
+
+    return {
+        id: contractDoc.id,
+        ...contractData,
+        startDate: (contractData.startDate as Timestamp).toDate().toISOString(),
+        endDate: contractData.endDate ? (contractData.endDate as Timestamp).toDate().toISOString() : undefined,
+        serviceProvider: { id: providerDoc.id, ...providerDoc.data() } as Corporation,
+        gauges,
+    } as ServiceContract;
 }
 
-export async function addServiceContract(contractData: ServiceContractFormData): Promise<ServiceContract> {
-    const newContract: any = {
-        id: `contract-${nextContractId++}`,
-        ...contractData,
-        startDate: contractData.startDate.toISOString(),
-        endDate: contractData.endDate?.toISOString(),
-    };
-    newContract.serviceProviderId = contractData.serviceProviderId;
-    serviceContracts.push(newContract);
-    
-    // Link gauges
-    contractData.gaugeIds.forEach(gaugeId => {
-        const gauge = gauges.find(g => g.id === gaugeId);
-        if (gauge) {
-            (gauge as any).serviceContractId = newContract.id;
-        }
-    });
+export async function addServiceContract(contractData: ServiceContractFormData): Promise<{id: string}> {
+    const { gaugeIds, ...rest } = contractData;
+    const docRef = await addDoc(collection(db, 'serviceContracts'), rest);
 
-    return Promise.resolve(joinContractData(newContract));
+    const batch = writeBatch(db);
+    gaugeIds.forEach(gaugeId => {
+        const gaugeRef = doc(db, 'gauges', gaugeId);
+        batch.update(gaugeRef, { serviceContractId: docRef.id });
+    });
+    await batch.commit();
+    return { id: docRef.id };
 }
 
 export async function updateServiceContract(id: string, contractData: ServiceContractFormData): Promise<{ success: boolean, affectedGaugeIds: string[] }> {
-    const contractIndex = serviceContracts.findIndex(c => c.id === id);
-    if (contractIndex === -1) throw new Error('Contract not found');
+    const { gaugeIds, ...rest } = contractData;
+    const contractRef = doc(db, 'serviceContracts', id);
+    const oldContractDoc = await getDoc(contractRef);
+    const oldGaugeIds = (oldContractDoc.data()?.gaugeIds || []) as string[];
 
-    const oldGaugeIds = serviceContracts[contractIndex].gaugeIds || [];
+    await updateDoc(contractRef, rest);
 
-    const updatedContract: any = {
-        ...serviceContracts[contractIndex],
-        ...contractData,
-        startDate: contractData.startDate.toISOString(),
-        endDate: contractData.endDate?.toISOString(),
-        serviceProviderId: contractData.serviceProviderId,
-    };
-    serviceContracts[contractIndex] = updatedContract;
+    const batch = writeBatch(db);
+    const allAffectedIds = new Set([...oldGaugeIds, ...gaugeIds]);
 
-    const affectedGaugeIds = Array.from(new Set([...oldGaugeIds, ...contractData.gaugeIds]));
-
-    // Unlink old gauges
+    // Unlink old gauges that are no longer in the contract
     oldGaugeIds.forEach(gaugeId => {
-        if (!contractData.gaugeIds.includes(gaugeId)) {
-            const gauge = gauges.find(g => g.id === gaugeId);
-            if (gauge) (gauge as any).serviceContractId = undefined;
+        if (!gaugeIds.includes(gaugeId)) {
+            const gaugeRef = doc(db, 'gauges', gaugeId);
+            batch.update(gaugeRef, { serviceContractId: null });
         }
     });
+
     // Link new gauges
-    contractData.gaugeIds.forEach(gaugeId => {
-        const gauge = gauges.find(g => g.id === gaugeId);
-        if (gauge) (gauge as any).serviceContractId = id;
+    gaugeIds.forEach(gaugeId => {
+        const gaugeRef = doc(db, 'gauges', gaugeId);
+        batch.update(gaugeRef, { serviceContractId: id });
     });
 
-    return Promise.resolve({ success: true, affectedGaugeIds });
+    await batch.commit();
+
+    return { success: true, affectedGaugeIds: Array.from(allAffectedIds) };
 }
 
 
 export async function deleteServiceContract(id: string): Promise<{ success: true }> {
-    const contractIndex = serviceContracts.findIndex(c => c.id === id);
-    if (contractIndex === -1) throw new Error("Contract not found");
-
-    const contract = serviceContracts[contractIndex];
+    const contractRef = doc(db, 'serviceContracts', id);
     
-    // Unlink gauges
-    if (contract.gaugeIds) {
-        contract.gaugeIds.forEach(gaugeId => {
-            const gauge = gauges.find(g => g.id === gaugeId);
-            if (gauge) (gauge as any).serviceContractId = undefined;
-        });
-    }
-
-    serviceContracts.splice(contractIndex, 1);
-    return Promise.resolve({ success: true });
-}
-
-
-// --- SEEDING ---
-export async function resetData() {
-  console.log('Resetting all data to initial seed.');
-  
-  nextGaugeId = 1;
-  nextCorpId = 1;
-  nextPersonId = 1;
-  nextLogId = 1;
-  nextContractId = 1;
-
-  people = [
-    { id: `person-${nextPersonId++}`, name: 'John Doe', email: 'john.doe@example.com', role: 'Admin' },
-    { id: `person-${nextPersonId++}`, name: 'Jane Smith', email: 'jane.smith@example.com', role: 'User' },
-    { id: `person-${nextPersonId++}`, name: 'Peter Jones', email: 'peter.jones@example.com', role: 'User' },
-    { id: `person-${nextPersonId++}`, name: 'Mary Williams', email: 'mary.williams@example.com', role: 'Contact' },
-    { id: `person-${nextPersonId++}`, name: 'David Brown', email: 'david.brown@example.com', role: 'Contact' },
-  ];
-
-  corporations = [
-    { id: `corp-${nextCorpId++}`, name: 'Precision Metrology', contactPerson: 'Dr. Evelyn Reed', email: 'e.reed@precisionmetrology.com', phone: '555-0101', address: '123 Measurement Ave', city: 'Metropolis', state: 'CA', zip: '90210' },
-    { id: `corp-${nextCorpId++}`, name: 'ACME Torque Labs', contactPerson: 'Wile E. Coyote', email: 'w.coyote@acmetorque.com', phone: '555-0102', address: '456 Anvil Rd', city: 'Desert Gulch', state: 'AZ', zip: '85001' },
-    { id: `corp-${nextCorpId++}`, name: 'Quantum Measurement Inc.', contactPerson: 'Dr. Alistair Finch', email: 'a.finch@quantmeasure.com', phone: '555-0103', address: '789 Quantum Leap', city: 'Photon Creek', state: 'NM', zip: '87544' },
-    { id: `corp-${nextCorpId++}`, name: 'Stellar Calibration', contactPerson: 'Stella Nova', email: 's.nova@stellarcal.com', phone: '555-0104', address: '101 Galaxy Way', city: 'Star City', state: 'TX', zip: '75001' },
-  ];
-
-  gauges = [
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Digital Caliper 6"',
-      serialNumber: 'SN-001A',
-      itemNumber: 'MIT-500-196-30',
-      supplier: 'Mitutoyo',
-      type: 'Caliper',
-      location: 'Lab 1',
-      responsible: people[0],
-      calibrationFrequency: 'Semi-annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 175 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 1,
-      isBlocked: false,
-      calibrationType: 'Internal',
-      calibrationMethod: 'SOP-CAL-001',
-      approvedMeasurements: '±0.02 mm',
-      imageUrl: `https://picsum.photos/seed/1/600/400`,
-    },
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Micrometer 0-1"',
-      serialNumber: 'SN-002B',
-      itemNumber: 'STA-1-216',
-      supplier: 'Starrett',
-      type: 'Micrometer',
-      location: 'Machine Shop',
-      responsible: people[1],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 360 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[0],
-      approvedMeasurements: '±0.005 mm',
-      imageUrl: `https://picsum.photos/seed/2/600/400`,
-    },
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Pressure Gauge 100psi',
-      serialNumber: 'SN-003C',
-      itemNumber: 'ASH-100-PSI',
-      supplier: 'Ashcroft',
-      type: 'Pressure Gauge',
-      location: 'Test Bench A',
-      responsible: people[2],
-      calibrationFrequency: 'Quarterly' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 100 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 2,
-      isBlocked: true,
-      blockReason: 'Damaged during use. Awaiting repair.',
-      calibrationType: 'Internal',
-      calibrationMethod: 'SOP-CAL-002',
-      approvedMeasurements: '98-102 PSI',
-      imageUrl: `https://picsum.photos/seed/3/600/400`,
-    },
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Torque Wrench 50-250 ft-lb',
-      serialNumber: 'SN-004D',
-      itemNumber: 'SN-QD3RN250',
-      supplier: 'Snap-on',
-      type: 'Torque Wrench',
-      location: 'Assembly Line 2',
-      responsible: people[3],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 400 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 3,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[1],
-      approvedMeasurements: '',
-      imageUrl: `https://picsum.photos/seed/4/600/400`,
-    },
-     {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Digital Caliper 12"',
-      serialNumber: 'SN-005E',
-      itemNumber: 'MIT-500-173',
-      supplier: 'Mitutoyo',
-      type: 'Caliper',
-      location: 'Lab 2',
-      responsible: people[0],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 20 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'Internal',
-      calibrationMethod: 'SOP-CAL-001',
-      approvedMeasurements: '±0.03 mm',
-      imageUrl: `https://picsum.photos/seed/5/600/400`,
-    },
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Micrometer 1-2"',
-      serialNumber: 'SN-006F',
-      itemNumber: 'BR-54-872-002',
-      supplier: 'Brown & Sharpe',
-      type: 'Micrometer',
-      location: 'QC Department',
-      responsible: people[4],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 50 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[0],
-      approvedMeasurements: '',
-      imageUrl: `https://picsum.photos/seed/6/600/400`,
-    },
-     {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Height Gauge 0-300mm',
-      serialNumber: 'SN-007G',
-      itemNumber: 'Fowler-54-174-212',
-      supplier: 'Fowler',
-      type: 'Height Gauge',
-      location: 'QC Department',
-      responsible: people[1],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 30 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[2],
-      approvedMeasurements: '±0.02 mm',
-      imageUrl: `https://picsum.photos/seed/7/600/400`,
-    },
-     {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Depth Gauge 0-150mm',
-      serialNumber: 'SN-008H',
-      itemNumber: 'MIT-571-211-10',
-      supplier: 'Mitutoyo',
-      type: 'Depth Gauge',
-      location: 'Lab 1',
-      responsible: people[0],
-      calibrationFrequency: 'Semi-annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 200 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'Internal',
-      calibrationMethod: 'SOP-CAL-003',
-      approvedMeasurements: '±0.025 mm',
-      imageUrl: `https://picsum.photos/seed/8/600/400`,
-    },
-     {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Temperature Gauge',
-      serialNumber: 'SN-009I',
-      itemNumber: 'FLUKE-1524',
-      supplier: 'Fluke',
-      type: 'Temperatur Gauge',
-      location: 'Oven Room',
-      responsible: people[2],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 15 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[3],
-      approvedMeasurements: '±0.5°C',
-      imageUrl: `https://picsum.photos/seed/9/600/400`,
-    },
-    {
-      id: `gauge-${nextGaugeId++}`,
-      name: 'Digital Height Gauge',
-      serialNumber: 'SN-010J',
-      itemNumber: 'MIT-570-312',
-      supplier: 'Mitutoyo',
-      type: 'Height Gauge',
-      location: 'Shipping Dept',
-      responsible: people[1],
-      calibrationFrequency: 'Annually' as FrequencyOption,
-      lastCalibrationDate: sub(today, { days: 10 }).toISOString(),
-      calibrationHistory: [],
-      notificationsSent: 0,
-      isBlocked: false,
-      calibrationType: 'External',
-      calibratingCorporation: corporations[3],
-      approvedMeasurements: '±0.02mm',
-      imageUrl: `https://picsum.photos/seed/10/600/400`,
-      serviceProvider: corporations[3],
-      sentForServiceDate: sub(today, {days: 10}).toISOString(),
-      expectedReturnDate: add(today, {days: 20}).toISOString(),
-      serviceNotes: 'Standard yearly calibration requested.',
-    },
-  ];
-  
-  // Add foreign keys
-  gauges.forEach(g => {
-      (g as any).responsibleId = g.responsible.id;
-      if (g.calibratingCorporation) {
-        (g as any).calibratingCorporationId = g.calibratingCorporation.id;
-      }
-      if (g.serviceProvider) {
-          (g as any).serviceProviderId = g.serviceProvider.id;
-      }
-  });
-
-
-  // Add sample history
-  gauges.forEach(gauge => {
-      if (gauge.calibrationHistory.length > 0) return; // Don't add if already has history
-      for(let i=1; i<=3; i++) {
-          const recordDate = sub(new Date(gauge.lastCalibrationDate), { days: i * FREQUENCY_OPTIONS[gauge.calibrationFrequency] });
-          gauge.calibrationHistory.push({
-              id: `cal-${gauge.id}-${i}`,
-              gaugeId: gauge.id,
-              date: recordDate.toISOString(),
-              technician: 'John Doe',
-              notes: 'Routine calibration',
-              asFound: 0.01 + (Math.random() * 0.01),
-              asLeft: 0.01,
-              isOOT: Math.random() > 0.8,
-              type: gauge.calibrationType,
-              certificateUrl: gauge.calibrationType === 'External' ? 'https://example.com/sample.pdf' : null,
-          });
-      }
-       gauge.calibrationHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  });
-
-  // Seed permissions
-  rolePermissions = {
-    Admin: [...PERMISSIONS],
-    User: ['canCreateEditGauges', 'canAddCalibrationRecords', 'canBlockGauges'],
-    Contact: []
-  };
-
-  // Seed contracts
-  serviceContracts = [
-    {
-        id: `contract-${nextContractId++}`,
-        contractId: 'SC-2024-001',
-        serviceProviderId: corporations[0].id,
-        serviceProvider: corporations[0],
-        startDate: sub(today, {days: 180}).toISOString(),
-        cost: 2500,
-        gaugeIds: [gauges[1].id, gauges[5].id],
-        notes: 'Standard annual contract for micrometers.'
-    }
-  ];
-
-  // Link contracts to gauges
-  serviceContracts.forEach(c => {
-    c.gaugeIds.forEach(gid => {
-        const gauge = gauges.find(g => g.id === gid);
-        if (gauge) {
-            (gauge as any).serviceContractId = c.id;
-        }
+    // Unlink gauges first
+    const q = query(collection(db, 'gauges'), where('serviceContractId', '==', id));
+    const gaugesSnapshot = await getDocs(q);
+    const batch = writeBatch(db);
+    gaugesSnapshot.forEach(gaugeDoc => {
+        batch.update(gaugeDoc.ref, { serviceContractId: null });
     });
-  });
+    await batch.commit();
 
-  console.log('Sample data re-initialized.');
+    await deleteDoc(contractRef);
+    return { success: true };
 }
 
-// Initial seed
-resetData();
+
+// --- DANGER ZONE ---
+export async function resetData() {
+    // This is a dangerous operation, only for seeding/dev.
+    // In a real app, this would be heavily protected.
+    console.log('Resetting database is not implemented for Firestore to prevent accidental data loss.');
+    return;
+}

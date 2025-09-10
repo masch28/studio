@@ -11,11 +11,11 @@ import {
     setGaugeBlockedStatus, 
     addPerson, updatePerson, deletePerson as deletePersonData, 
     resetData, 
-    updateRolePermissions, 
+    updateRolePermissions as updateRolePermissionsData,
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData 
 } from './data';
-import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, ServiceContractFormData } from './types';
+import type { CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
 
@@ -126,11 +126,11 @@ export async function createGaugeAction(formData: z.infer<typeof gaugeFormSchema
   }
 
   try {
-    const newGauge = await addGauge(validatedFields.data);
+    const { id } = await addGauge(validatedFields.data);
     await createLogEntry({
         user: getCurrentUser(),
         action: 'Create Gauge',
-        details: `Created new gauge: ${newGauge.name} (ID: ${newGauge.id})`,
+        details: `Created new gauge: ${validatedFields.data.name} (ID: ${id})`,
     });
   } catch (error) {
     return {
@@ -242,11 +242,11 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: z.in
     }
 
     try {
-        const newRecord = await addCalibrationRecord(gaugeId, validatedFields.data);
+        const { id } = await addCalibrationRecord(gaugeId, validatedFields.data);
          await createLogEntry({
             user: getCurrentUser(),
             action: 'Add Calibration Record',
-            details: `Added record for gauge ID ${gaugeId}. Record ID: ${newRecord.id}`,
+            details: `Added record for gauge ID ${gaugeId}. Record ID: ${id}`,
         });
     } catch (error) {
          return {
@@ -323,11 +323,11 @@ export async function createCorporationAction(formData: CorporationFormData) {
         };
     }
     try {
-        const newCorp = await addCorporation(validatedFields.data);
+        const { id } = await addCorporation(validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Create Service Provider',
-            details: `Created service provider: ${newCorp.name} (ID: ${newCorp.id})`,
+            details: `Created service provider: ${formData.name} (ID: ${id})`,
         });
         revalidatePath('/dashboard/service-providers');
         revalidatePath('/dashboard/settings');
@@ -401,11 +401,11 @@ export async function createPersonAction(formData: PersonFormData) {
         };
     }
     try {
-        const newPerson = await addPerson(validatedFields.data);
+        const { id } = await addPerson(validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Create Person',
-            details: `Created person: ${newPerson.name} (ID: ${newPerson.id})`,
+            details: `Created person: ${formData.name} (ID: ${id})`,
         });
         revalidatePath('/dashboard/people');
         revalidatePath('/dashboard/settings');
@@ -491,7 +491,7 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
          return { success: false, message: 'Only User role permissions can be modified.' };
     }
     try {
-        await updateRolePermissions(role, permissions);
+        await updateRolePermissionsData(role, permissions);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Update Permissions',
@@ -569,11 +569,11 @@ export async function addServiceContractAction(formData: z.infer<typeof contract
         };
     }
     try {
-        const newContract = await addServiceContract(validatedFields.data);
+        const { id } = await addServiceContract(validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Create Service Contract',
-            details: `Created new contract: ${newContract.contractId} (ID: ${newContract.id})`,
+            details: `Created new contract: ${validatedFields.data.contractId} (ID: ${id})`,
         });
         revalidatePath('/dashboard/contracts');
         revalidatePath('/dashboard/settings');
