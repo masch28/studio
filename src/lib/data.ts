@@ -198,12 +198,26 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> 
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise<{ success: boolean }> {
   const gaugeRef = doc(db, 'gauges', id);
+  
+  // Firestore expects plain objects, so we build the update object carefully.
   const { lastCalibrationDate, ...restOfData } = gaugeData;
-  const updatedData = {
-    ...restOfData,
-    lastCalibrationDate: Timestamp.fromDate(lastCalibrationDate)
-  };
-  await updateDoc(gaugeRef, updatedData);
+  
+  // Create a mutable copy to work with
+  const updatePayload: { [key: string]: any } = { ...restOfData };
+  
+  // Convert Date object to Firestore Timestamp
+  updatePayload.lastCalibrationDate = Timestamp.fromDate(lastCalibrationDate);
+  
+  // Ensure we only pass the ID for the calibrating corporation if it exists
+  if (gaugeData.calibratingCorporationId) {
+    updatePayload.calibratingCorporationId = gaugeData.calibratingCorporationId;
+  } else {
+    // Explicitly set to null if it's not provided to clear the field
+    updatePayload.calibratingCorporationId = null; 
+  }
+
+  await updateDoc(gaugeRef, updatePayload);
+  
   return { success: true };
 }
 
