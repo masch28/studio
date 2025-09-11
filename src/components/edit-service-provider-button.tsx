@@ -7,15 +7,13 @@ import { Pencil } from 'lucide-react';
 import { CorporationForm } from './corporation-form';
 import type { Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
-import { useRefresh } from '@/hooks/use-refresh';
 
-export function EditServiceProviderButton({ serviceProvider }: { serviceProvider: Corporation }) {
+export function EditServiceProviderButton({ serviceProvider, onActionSuccess }: { serviceProvider: Corporation, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
-  const { triggerRefresh } = useRefresh();
 
   const handleSuccess = () => {
-    triggerRefresh();
+    onActionSuccess?.();
     setIsDialogOpen(false);
   };
 

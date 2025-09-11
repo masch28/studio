@@ -17,7 +17,7 @@ export default function DashboardPage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
-  const { refreshKey } = useRefresh();
+  const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
     async function fetchData() {
@@ -41,7 +41,7 @@ export default function DashboardPage() {
               {i18n.createReport}
             </Link>
           </Button>
-          {hasPermission('canCreateEditGauges') && <AddGaugeButton />}
+          {hasPermission('canCreateEditGauges') && <AddGaugeButton onGaugeAdd={triggerRefresh} />}
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">

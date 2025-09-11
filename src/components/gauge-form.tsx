@@ -40,7 +40,7 @@ import { createGaugeAction, updateGaugeAction, getAllCorporations, getAllPeople 
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
-import { ServiceProviderForm } from './service-provider-form';
+import { CorporationForm } from './corporation-form';
 import { Textarea } from './ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
@@ -59,24 +59,18 @@ const gaugeFormSchema = z.object({
   lastCalibrationDate: z.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
-  calibratingCorporationId: z.string().optional(),
+  calibratingCorporationId: z.string().optional().nullable(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
-  purchaseDate: z.date().optional(),
-  acquisitionCost: z.coerce.number().optional(),
+  purchaseDate: z.date().optional().nullable(),
+  acquisitionCost: z.coerce.number().optional().nullable(),
 }).superRefine((data, ctx) => {
-    if (data.calibrationType === 'External' && !data.calibratingCorporationId) {
+    if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'A calibrating service provider is required for external calibrations.',
             path: ['calibratingCorporationId'],
         });
-    }
-     if (data.calibrationType === 'Internal') {
-        data.calibratingCorporationId = undefined;
-    }
-    if (data.calibrationType === 'External') {
-        data.calibrationMethod = undefined;
     }
 });
 
@@ -99,9 +93,11 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const [people, setPeople] = useState<Person[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
 
-  const fetchInitialData = useCallback(() => {
-    const corpData = getAllCorporations();
-    const peopleData = getAllPeople();
+  const fetchInitialData = useCallback(async () => {
+    const [corpData, peopleData] = await Promise.all([
+      getAllCorporations(),
+      getAllPeople(),
+    ]);
     setServiceProviders(corpData);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
@@ -155,16 +151,23 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   
   const handleCorporationFormOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
-      // Refetch corporations when the dialog is closed
       fetchInitialData();
     }
     setIsCorpFormOpen(isOpen);
   };
 
   const onSubmit = async (values: GaugeFormValues) => {
+    const formData: any = { ...values };
+    
+    // Make sure optional nullable fields that are empty strings are set to null
+    if (formData.calibratingCorporationId === '') formData.calibratingCorporationId = null;
+    if (formData.purchaseDate === '') formData.purchaseDate = null;
+    if (formData.acquisitionCost === '') formData.acquisitionCost = null;
+
+
     const result = isEditMode
-      ? await updateGaugeAction(gauge!.id, values)
-      : await createGaugeAction(values);
+      ? await updateGaugeAction(gauge!.id, formData)
+      : await createGaugeAction(formData);
 
     if (result.success) {
       toast({
@@ -172,6 +175,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         description: i18n.gaugeSaved.replace('{gaugeName}', values.name),
       });
       onSuccess?.();
+      onOpenChange(false);
     } else {
       toast({
         variant: 'destructive',
@@ -521,7 +525,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     <FormItem>
                                     <FormLabel>{i18n.calibrationServiceProvider}</FormLabel>
                                     <div className="flex items-center gap-2">
-                                        <Select onValueChange={field.onChange} value={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                                             <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder={i18n.selectServiceProvider} />
@@ -584,7 +588,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
       </DialogContent>
     </Dialog>
 
-    <ServiceProviderForm 
+    <CorporationForm 
         open={isCorpFormOpen}
         onOpenChange={handleCorporationFormOpenChange}
     />
