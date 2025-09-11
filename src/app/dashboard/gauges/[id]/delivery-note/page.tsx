@@ -2,7 +2,7 @@
 
 'use client';
 
-import { getGaugeById, getCompanyInfo } from '@/lib/data';
+import { getGaugeById, getCompanyInfo } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { format } from 'date-fns';

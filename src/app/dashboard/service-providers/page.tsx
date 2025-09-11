@@ -1,6 +1,6 @@
 
 'use client';
-import { getAllCorporations } from '@/lib/data';
+import { getAllCorporations } from '@/lib/actions';
 import { CorporationTable } from '@/components/corporation-table';
 import { AddServiceProviderButton } from '@/components/add-service-provider-button';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -36,3 +36,5 @@ export default function CorporationsPage() {
     </div>
   );
 }
+
+    

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { getPersonById } from '@/lib/data';
+import { getPersonById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -102,3 +102,5 @@ export default function PersonDetailPage() {
     </div>
   );
 }
+
+    

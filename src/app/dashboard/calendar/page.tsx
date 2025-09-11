@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { addMonths, subMonths, addWeeks, subWeeks } from 'date-fns';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges } from '@/lib/actions';
 import { WeeklyCalendarView } from '@/components/weekly-calendar-view';
 import { MonthlyCalendarView } from '@/components/monthly-calendar-view';
 import { Button } from '@/components/ui/button';
@@ -105,3 +105,5 @@ export default function CalendarPage() {
     </div>
   );
 }
+
+    

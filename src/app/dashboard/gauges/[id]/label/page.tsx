@@ -1,7 +1,7 @@
 
 'use client';
 
-import { getGaugeById } from '@/lib/data';
+import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import type { Gauge } from '@/lib/types';
@@ -144,3 +144,5 @@ export default function GaugeLabelPage() {
     </div>
   );
 }
+
+    

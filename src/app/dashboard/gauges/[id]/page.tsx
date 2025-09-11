@@ -1,7 +1,7 @@
 
 
 'use client';
-import { getGaugeById } from '@/lib/data';
+import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -361,3 +361,5 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
+
+    

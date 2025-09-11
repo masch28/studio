@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useState, useEffect } from 'react';
-import { getRolePermissions } from '@/lib/data';
+import { getRolePermissions } from '@/lib/actions';
 import type { UserRole, Permission } from '@/lib/types';
 
 type PermissionsContextType = {
@@ -55,3 +55,5 @@ export const usePermissionsContext = () => {
     }
     return context;
 };
+
+    

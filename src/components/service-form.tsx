@@ -34,9 +34,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge, Corporation } from '@/lib/types';
-import { sendGaugeForServiceAction } from '@/lib/actions';
+import { sendGaugeForServiceAction, getAllCorporations, getAllGauges } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { getAllCorporations, getAllGauges } from '@/lib/data';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
 import { Label } from './ui/label';
@@ -315,3 +314,5 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
+    

@@ -1,6 +1,6 @@
 
 'use client';
-import { getAllServiceContracts } from '@/lib/data';
+import { getAllServiceContracts } from '@/lib/actions';
 import { ContractsTable } from '@/components/contracts-table';
 import { AddContractButton } from '@/components/add-contract-button';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -36,3 +36,5 @@ export default function ContractsPage() {
     </div>
   );
 }
+
+    

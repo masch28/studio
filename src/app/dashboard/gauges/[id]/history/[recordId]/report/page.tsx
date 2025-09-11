@@ -1,7 +1,7 @@
 
 'use client';
 
-import { getCalibrationRecordById } from '@/lib/data';
+import { getCalibrationRecordById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -163,3 +163,5 @@ export default function CalibrationRecordReportPage() {
     </div>
   );
 }
+
+    

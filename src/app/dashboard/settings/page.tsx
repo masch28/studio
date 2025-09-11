@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building } from 'lucide-react';
-import { getAllLogs } from '@/lib/logging';
+import { getAllLogs } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo } from '@/lib/types';
 import {
@@ -24,8 +24,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction } from '@/lib/actions';
-import { getRolePermissions, getCompanyInfo } from '@/lib/data';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -450,3 +449,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    

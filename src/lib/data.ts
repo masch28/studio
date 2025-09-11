@@ -1,4 +1,6 @@
 
+'use server';
+
 import { add as dateAdd, differenceInDays } from 'date-fns';
 import {
   collection,
@@ -37,18 +39,11 @@ import type {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
+import { createLogEntry } from './logging';
 
 if (!adminDb) {
-    throw new Error("Firebase Admin SDK is not initialized.");
+    console.error("Firebase Admin SDK is not initialized. Data operations will fail.");
 }
-
-// Firestore collection references
-const gaugesCol = collection(adminDb, 'gauges');
-const peopleCol = collection(adminDb, 'people');
-const corporationsCol = collection(adminDb, 'corporations');
-const settingsDoc = (path: string) => doc(adminDb, `settings/${path}`);
-const logsCol = collection(adminDb, 'logs');
-const contractsCol = collection(adminDb, 'serviceContracts');
 
 // --- Helper Functions ---
 
@@ -433,22 +428,6 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
 }
 
 
-// --- LOGGING ---
-export async function getAllLogs(): Promise<LogEntry[]> {
-    if (!adminDb) return [];
-    const snapshot = await getDocs(query(logsCol, orderBy('timestamp', 'desc'), limit(100)));
-    return snapshot.docs.map(d => convertTimestampsToISO({id: d.id, ...d.data()}));
-}
-
-export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<{ id: string }> {
-  const newLog = {
-    ...data,
-    timestamp: Timestamp.now()
-  };
-  const docRef = await addDoc(logsCol, newLog);
-  return { id: docRef.id };
-}
-
 // --- SETTINGS & PERMISSIONS ---
 export async function getRolePermissions(): Promise<RolePermissions> {
     if (!adminDb) return { Admin: [], User: [], Contact: []};
@@ -706,3 +685,5 @@ export async function resetAllData(): Promise<{ success: boolean }> {
   
   return { success: true };
 }
+
+    

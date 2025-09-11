@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight } from 'lucide-react';
 import type { ServiceContract } from '@/lib/types';
-import { getServiceContractById } from '@/lib/data';
+import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -163,3 +163,5 @@ export default function ContractDetailPage() {
     </div>
   );
 }
+
+    

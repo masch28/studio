@@ -4,6 +4,17 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { 
+    getAllGauges as getAllGaugesFromData,
+    getGaugeById as getGaugeByIdFromData,
+    getAllPeople as getAllPeopleFromData,
+    getPersonById as getPersonByIdFromData,
+    getAllCorporations as getAllCorporationsFromData,
+    getCorporationById as getCorporationByIdFromData,
+    getAllServiceContracts as getAllServiceContractsFromData,
+    getServiceContractById as getServiceContractByIdFromData,
+    getCalibrationRecordById as getCalibrationRecordByIdFromData,
+    getCompanyInfo as getCompanyInfoFromData,
+    getRolePermissions as getRolePermissionsFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
     addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
@@ -13,12 +24,51 @@ import {
     updateRolePermissions as updateRolePermissionsData,
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
-    updateCompanyInfo,
+    updateCompanyInfo as updateCompanyInfoData,
     resetAllData
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
+
+// --- DATA FETCHING ACTIONS ---
+
+export async function getAllGauges() {
+    return getAllGaugesFromData();
+}
+export async function getGaugeById(id: string) {
+    return getGaugeByIdFromData(id);
+}
+export async function getAllPeople() {
+    return getAllPeopleFromData();
+}
+export async function getPersonById(id: string) {
+    return getPersonByIdFromData(id);
+}
+export async function getAllCorporations() {
+    return getAllCorporationsFromData();
+}
+export async function getCorporationById(id: string) {
+    return getCorporationByIdFromData(id);
+}
+export async function getAllServiceContracts() {
+    return getAllServiceContractsFromData();
+}
+export async function getServiceContractById(id: string) {
+    return getServiceContractByIdFromData(id);
+}
+export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
+    return getCalibrationRecordByIdFromData(gaugeId, recordId);
+}
+export async function getCompanyInfo() {
+    return getCompanyInfoFromData();
+}
+export async function getRolePermissions() {
+    return getRolePermissionsFromData();
+}
+
+
+// --- MUTATION ACTIONS ---
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -529,7 +579,7 @@ export async function updateCompanyInfoAction(formData: CompanyInfo) {
     }
 
     try {
-        await updateCompanyInfo(validatedFields.data);
+        await updateCompanyInfoData(validatedFields.data);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Update Company Info',
@@ -676,3 +726,5 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
+
+    

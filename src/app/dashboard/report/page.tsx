@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -205,3 +205,5 @@ export default function ReportPage() {
     </div>
   );
 }
+
+    

@@ -30,11 +30,10 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import type { Gauge, ServiceContract, Corporation } from '@/lib/types';
-import { addServiceContractAction, updateServiceContractAction } from '@/lib/actions';
+import { addServiceContractAction, updateServiceContractAction, getAllGauges, getAllCorporations } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
-import { getAllGauges, getAllCorporations } from '@/lib/data';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 import { Input } from './ui/input';
@@ -315,3 +314,5 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     </Dialog>
   );
 }
+
+    

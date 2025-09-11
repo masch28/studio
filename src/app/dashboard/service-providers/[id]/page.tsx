@@ -1,7 +1,7 @@
 
 
 'use client';
-import { getCorporationById } from '@/lib/data';
+import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -109,3 +109,5 @@ export default function ServiceProviderDetailPage() {
     </div>
   );
 }
+
+    

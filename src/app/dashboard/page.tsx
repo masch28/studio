@@ -1,7 +1,7 @@
 
 'use client';
 import React, { useState, useEffect } from 'react';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges } from '@/lib/actions';
 import { GaugeTable } from '@/components/gauge-table';
 import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
@@ -53,3 +53,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

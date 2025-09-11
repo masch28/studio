@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Wrench, Loader2 } from 'lucide-react';
@@ -130,3 +130,5 @@ export default function ServicePage() {
     </div>
   );
 }
+
+    

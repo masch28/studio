@@ -1,7 +1,7 @@
 
 'use client';
 import { useState, useEffect } from 'react';
-import { getAllGauges } from '@/lib/data';
+import { getAllGauges } from '@/lib/actions';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
 import { GaugeTypeChart } from '@/components/gauge-type-chart';
 import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
@@ -62,3 +62,5 @@ export default function OverviewPage() {
     </div>
   );
 }
+
+    

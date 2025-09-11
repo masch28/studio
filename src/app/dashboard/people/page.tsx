@@ -1,7 +1,7 @@
 
 
 'use client';
-import { getAllPeople } from '@/lib/data';
+import { getAllPeople } from '@/lib/actions';
 import { PeopleTable } from '@/components/people-table';
 import { AddPersonButton } from '@/components/add-person-button';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -37,3 +37,5 @@ export default function PeoplePage() {
     </div>
   );
 }
+
+    
