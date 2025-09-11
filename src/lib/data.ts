@@ -99,7 +99,7 @@ function calculateCalibrationDetails(
 };
 
 
-function joinGaugeData(gaugeId: string, gaugeData: any): Gauge {
+function joinGaugeData(gaugeId: string, gaugeData: any, isRecursiveCall: boolean = false): Gauge {
   const responsible = people[gaugeData.responsibleId]
     ? { id: gaugeData.responsibleId, ...people[gaugeData.responsibleId] }
     : null;
@@ -125,17 +125,19 @@ function joinGaugeData(gaugeId: string, gaugeData: any): Gauge {
   
   const serviceContract = serviceContracts[gaugeData.serviceContractId];
 
-  const replacementGaugeId = gaugeData.replacementGaugeId;
   let replacementGauge = undefined;
-  if(replacementGaugeId && replacementGaugeId !== 'provider-replacement') {
-    const g = gauges[replacementGaugeId];
-    if(g) {
-      replacementGauge = {
-        id: replacementGaugeId,
-        name: g.name,
-        itemNumber: g.itemNumber,
+  const replacementGaugeId = gaugeData.replacementGaugeId;
+  if(replacementGaugeId && replacementGaugeId !== 'provider-replacement' && !isRecursiveCall) {
+    replacementGauge = getGaugeById(replacementGaugeId, true);
+  } else if (replacementGaugeId && replacementGaugeId !== 'provider-replacement' && isRecursiveCall) {
+      const g = gauges[replacementGaugeId];
+      if (g) {
+          replacementGauge = {
+            id: replacementGaugeId,
+            name: g.name,
+            itemNumber: g.itemNumber,
+          } as Gauge
       }
-    }
   }
 
 
@@ -162,12 +164,12 @@ export async function getAllGauges(): Promise<Gauge[]> {
   return Object.entries(gauges).map(([id, gauge]) => joinGaugeData(id, gauge));
 }
 
-export async function getGaugeById(id: string): Promise<Gauge | undefined> {
+export async function getGaugeById(id: string, isRecursiveCall: boolean = false): Promise<Gauge | undefined> {
   const gaugeData = gauges[id];
   if (!gaugeData) {
     return undefined;
   }
-  return joinGaugeData(id, gaugeData);
+  return joinGaugeData(id, gaugeData, isRecursiveCall);
 }
 
 export async function addGauge(gaugeData: GaugeFormData): Promise<{id: string}> {
