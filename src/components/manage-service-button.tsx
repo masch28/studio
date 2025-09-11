@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { AddCalibrationRecordForm } from './add-calibration-record-form';
 
 interface ManageServiceButtonProps {
     gauge: Gauge;
@@ -28,6 +30,7 @@ interface ManageServiceButtonProps {
 export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceButtonProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
+  const [isCalibrationFormOpen, setIsCalibrationFormOpen] = useState(false);
   const { i18n } = useI18n();
   const { toast } = useToast();
 
@@ -39,6 +42,8 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
         description: `${gauge.name} has been returned from service and is now active.`,
       });
       onActionSuccess?.();
+      // Open calibration form automatically
+      setIsCalibrationFormOpen(true); 
     } else {
         toast({
             variant: 'destructive',
@@ -73,7 +78,7 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
           <AlertDialogHeader>
             <AlertDialogTitle>Return Gauge From Service?</AlertDialogTitle>
             <AlertDialogDescription>
-              Marking this gauge as returned will make it active in the inventory again. Its next calibration date will be recalculated based on the new calibration record you will add.
+              Confirming will mark the gauge as active. You will then be prompted to enter the new calibration record from the service provider.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -84,6 +89,13 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+       <AddCalibrationRecordForm
+        gauge={{...gauge, calibrationType: 'External'}} // Force external type for this flow
+        open={isCalibrationFormOpen}
+        onOpenChange={setIsCalibrationFormOpen}
+        onSuccess={onActionSuccess}
+      />
     </>
   );
 }
