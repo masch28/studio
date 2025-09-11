@@ -36,8 +36,8 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
   const { toast } = useToast();
 
   const handleReturnFromService = async () => {
-    const result = await returnGaugeFromServiceAction(gauge.id);
     setIsReturnDialogOpen(false);
+    const result = await returnGaugeFromServiceAction(gauge.id);
     if(result.success) {
       toast({
         title: 'Gauge Returned',
