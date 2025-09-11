@@ -26,6 +26,9 @@ import type {
   Permission,
   RolePermissions,
   LogEntry,
+  ServiceFormData,
+  ServiceContract,
+  CompanyInfo,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 import gaugesData from '../../seed-data/gauges.json';
@@ -46,7 +49,7 @@ let serviceContracts: { [key: string]: any } = JSON.parse(JSON.stringify(contrac
 
 let logs: LogEntry[] = [];
 
-let companyInfo = {
+let companyInfo: CompanyInfo = {
   name: 'ACME Corporation',
   address: '123 Main St',
   city: 'Anytown, USA 12345',
@@ -66,15 +69,19 @@ let rolePermissions: RolePermissions = {
 
 // --- Helper Functions ---
 function calculateCalibrationDetails(
+  gaugeId: string,
   lastCalibrationDate: string,
-  calibrationFrequency: number,
-  isBlocked: boolean,
-  serviceProviderId?: string
+  calibrationFrequency: number
 ): { nextCalibrationDate: string; status: GaugeStatus } {
+  const gauge = gauges[gaugeId];
   const nextCalibrationDate = add(new Date(lastCalibrationDate), { days: calibrationFrequency });
   
-  if (isBlocked) {
+  if (gauge.isBlocked) {
     return { nextCalibrationDate: nextCalibrationDate.toISOString(), status: 'Blocked' };
+  }
+  
+  if (gauge.serviceProviderId) {
+    return { nextCalibrationDate: nextCalibrationDate.toISOString(), status: 'In Service' };
   }
 
   const daysUntilDue = differenceInDays(nextCalibrationDate, new Date());
@@ -111,12 +118,26 @@ function joinGaugeData(gaugeId: string, gaugeData: any): Gauge {
   history.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   
   const { nextCalibrationDate, status } = calculateCalibrationDetails(
+    gaugeId,
     gaugeData.lastCalibrationDate,
-    FREQUENCY_OPTIONS[gaugeData.calibrationFrequency as FrequencyOption],
-    gaugeData.isBlocked
+    FREQUENCY_OPTIONS[gaugeData.calibrationFrequency as FrequencyOption]
   );
   
   const serviceContract = serviceContracts[gaugeData.serviceContractId];
+
+  const replacementGaugeId = gaugeData.replacementGaugeId;
+  let replacementGauge = undefined;
+  if(replacementGaugeId && replacementGaugeId !== 'provider-replacement') {
+    const g = gauges[replacementGaugeId];
+    if(g) {
+      replacementGauge = {
+        id: replacementGaugeId,
+        name: g.name,
+        itemNumber: g.itemNumber,
+      }
+    }
+  }
+
 
   return {
     id: gaugeId,
@@ -126,7 +147,8 @@ function joinGaugeData(gaugeId: string, gaugeData: any): Gauge {
     responsible,
     calibratingCorporation,
     calibrationHistory: history,
-    serviceProvider: serviceContracts[gaugeData.serviceContractId] ? corporations[serviceContracts[gaugeData.serviceContractId].serviceProviderId] : undefined,
+    serviceProvider: corporations[gaugeData.serviceProviderId],
+    replacementGauge,
     serviceContract: serviceContract ? {
         ...serviceContract,
         id: gaugeData.serviceContractId,
@@ -194,18 +216,19 @@ export async function markNotificationSent(id: string): Promise<{ success: boole
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string): Promise<{ success: boolean, newStatus?: GaugeStatus }> {
     if (gauges[id]) {
         gauges[id].isBlocked = isBlocked;
-        gauges[id].blockReason = reason;
+        gauges[id].blockReason = isBlocked ? reason : undefined;
         const gauge = await getGaugeById(id);
         return { success: true, newStatus: gauge?.status };
     }
     return { success: false };
 }
 
-export async function sendGaugeForService(gaugeId: string, serviceData: any): Promise<{ success: true }> {
+export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData): Promise<{ success: true }> {
     if (gauges[gaugeId]) {
-        gauges[gaugeId].serviceProviderId = serviceData.serviceProviderId;
-        gauges[gaugeId].sentForServiceDate = serviceData.sentForServiceDate;
-        gauges[gaugeId].expectedReturnDate = serviceData.expectedReturnDate;
+        gauges[gaugeId] = {
+            ...gauges[gaugeId],
+            ...serviceData,
+        };
     }
     return { success: true };
 }
@@ -216,6 +239,8 @@ export async function returnGaugeFromService(gaugeId: string): Promise<{ success
         gauges[gaugeId].serviceProviderId = null;
         gauges[gaugeId].sentForServiceDate = null;
         gauges[gaugeId].expectedReturnDate = null;
+        gauges[gaugeId].replacementGaugeId = null;
+        gauges[gaugeId].serviceNotes = null;
     }
     return { success: true };
 }
@@ -266,8 +291,19 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
         remainingRecords.sort((a,b) => b.date.getTime() - a.date.getTime());
         gauges[gaugeId].lastCalibrationDate = remainingRecords[0].date.toISOString();
       } else {
-        // No records left, maybe reset to a default or handle this case
-        gauges[gaugeId].lastCalibrationDate = new Date().toISOString(); 
+        // No records left, create a new initial record.
+        const newRecordId = `history-${uuidv4()}`;
+        const newRecord = {
+          date: new Date().toISOString(),
+          technician: 'System',
+          notes: 'Initial record created after all previous records were deleted.',
+          asFound: 0,
+          asLeft: 0,
+          isOOT: false,
+          type: 'Internal'
+        };
+        calibrationHistories[gaugeId][newRecordId] = newRecord;
+        gauges[gaugeId].lastCalibrationDate = newRecord.date;
       }
     }
     return { success: true };
