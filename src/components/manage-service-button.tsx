@@ -36,22 +36,23 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
   const { toast } = useToast();
 
   const handleReturnFromService = async () => {
-    setIsReturnDialogOpen(false);
     const result = await returnGaugeFromServiceAction(gauge.id);
     if(result.success) {
       toast({
         title: 'Gauge Returned',
         description: `${gauge.name} has been returned from service and is now active.`,
       });
-      onActionSuccess?.();
-      // Ask user if they want to add a record
-      setIsQueryCalibrationOpen(true); 
+      // This is the key change: onActionSuccess will now handle the next step.
+      onActionSuccess?.(); 
+      setIsReturnDialogOpen(false); // Close this dialog
+      setIsQueryCalibrationOpen(true); // Open the next one
     } else {
         toast({
             variant: 'destructive',
             title: 'Error',
             description: result.message,
         });
+        setIsReturnDialogOpen(false);
     }
   }
 
