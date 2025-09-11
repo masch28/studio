@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -82,7 +81,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   return (
     <div className="flex items-center justify-center w-full">
       {preview ? (
-        <div className="relative group w-full aspect-video">
+        <div className="relative group w-full aspect-[4/3]">
           <Image
             src={preview}
             alt="Gauge preview"
@@ -108,7 +107,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
           onDrop={handleDrop}
           onClick={onButtonClick}
           className={cn(
-            'flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
+            'flex flex-col items-center justify-center w-full h-full aspect-[4/3] border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
             isDragging && !isUploading ? 'border-primary bg-primary/10' : 'border-input',
             isUploading && 'cursor-not-allowed opacity-60'
           )}
