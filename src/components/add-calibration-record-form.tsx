@@ -181,8 +181,18 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     const action = isEditMode && record
         ? updateCalibrationRecordAction.bind(null, gauge.id, record.id)
         : addCalibrationRecordAction.bind(null, gauge.id);
+    
+    // Ensure nullable fields are handled
+    const submissionValues: any = { ...values };
+    if (values.type === 'Internal') {
+      submissionValues.certificateUrl = values.certificateUrl || null;
+    } else {
+      submissionValues.asFound = values.asFound || null;
+      submissionValues.asLeft = values.asLeft || null;
+      submissionValues.isOOT = values.isOOT || null;
+    }
 
-    const result = await action(values);
+    const result = await action(submissionValues);
 
     if (result.success) {
       toast({
@@ -457,5 +467,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     </Dialog>
   );
 }
+
+    
 
     
