@@ -81,7 +81,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   return (
     <div className="flex items-center justify-center w-full">
       {preview ? (
-        <div className="relative group w-full aspect-video">
+        <div className="relative group w-full min-h-48 aspect-video">
           <Image
             src={preview}
             alt="Gauge preview"
