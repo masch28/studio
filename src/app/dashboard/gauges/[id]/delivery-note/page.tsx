@@ -160,7 +160,7 @@ export default function DeliveryNotePage() {
                 <main className='flex-grow'>
                     <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
                         <div className="space-y-1">
-                            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary print:hidden"/> Service Provider</h3>
+                            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary"/> Service Provider</h3>
                             <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
                                 <p className="font-bold">{serviceProvider!.name}</p>
                                 <p>{serviceProvider!.address}</p>
@@ -170,7 +170,7 @@ export default function DeliveryNotePage() {
                         </div>
                         <div className="space-y-1">
                             <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
+                                <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary"/> Return Address</h3>
                                 <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
                                     <DialogTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden">
@@ -221,7 +221,7 @@ export default function DeliveryNotePage() {
                     </section>
                     
                     <section className='not-prose mt-6'>
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary print:hidden"/> Item for Service</h3>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary"/> Item for Service</h3>
                         <div className="border rounded-lg text-sm print:text-xs print:border-black">
                             <div className="grid grid-cols-2 p-3 gap-3">
                                 <div className="border-r pr-3 print:border-r-black">
@@ -245,7 +245,7 @@ export default function DeliveryNotePage() {
                     </section>
                     
                     <section className='not-prose mt-6'>
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary"/> Service Details</h3>
                         <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                             <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
