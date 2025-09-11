@@ -18,12 +18,10 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-        const gaugesData = await getAllGauges();
+    getAllGauges().then(gaugesData => {
         setGauges(gaugesData);
         setLoading(false);
-    };
-    fetchData();
+    });
   }, []);
 
 
@@ -62,5 +60,3 @@ export default function OverviewPage() {
     </div>
   );
 }
-
-    

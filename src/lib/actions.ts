@@ -15,6 +15,7 @@ import {
     getCalibrationRecordById as getCalibrationRecordByIdFromData,
     getCompanyInfo as getCompanyInfoFromData,
     getRolePermissions as getRolePermissionsFromData,
+    getAllLogs as getAllLogsFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
     addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
@@ -29,7 +30,6 @@ import {
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
-import { createLogEntry } from './logging';
 
 // --- DATA FETCHING ACTIONS ---
 
@@ -65,6 +65,9 @@ export async function getCompanyInfo() {
 }
 export async function getRolePermissions() {
     return getRolePermissionsFromData();
+}
+export async function getAllLogs() {
+    return getAllLogsFromData();
 }
 
 
@@ -534,11 +537,6 @@ export async function deletePersonAction(id: string) {
 export async function resetAllDataAction() {
     try {
         await resetAllData();
-        await createLogEntry({
-            user: getCurrentUser(),
-            action: 'Reset Application Data',
-            details: 'The entire database was reset to its initial seed state.',
-        });
         revalidatePath('/');
         return { success: true };
     } catch(error) {
