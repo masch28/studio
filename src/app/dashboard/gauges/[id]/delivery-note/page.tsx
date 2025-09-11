@@ -269,13 +269,35 @@ export default function DeliveryNotePage() {
                      </div>
                 </section>
 
-                <footer className='not-prose mt-8 pt-4 border-t text-center text-xs text-muted-foreground print:border-t-black print:text-black'>
-                    <p>Please return the serviced item with a calibration certificate to the address listed above. Thank you.</p>
+                <footer className='not-prose mt-12 pt-6 border-t print:border-t-black print:text-black'>
+                    <div className="grid grid-cols-4 gap-4 text-[9px] print:text-[7px]">
+                        <div>
+                            <p className="font-bold">Geschäftsführer:</p>
+                            <p>Stephan Ellerhold</p>
+                            <p>Niels Eickhoff</p>
+                            <p className="mt-2">HRB 215850 Amtsgericht Oldenburg</p>
+                        </div>
+                        <div>
+                            <p className="font-bold">Commerzbank AG Oldenburg</p>
+                            <p>Kontonummer: 080 038 5700</p>
+                            <p>Bankleitzahl: 850 400 00</p>
+                            <p>SWIFT: COBADEFF</p>
+                            <p>IBAN: DE28 8504 0000 0800 3857 00</p>
+                        </div>
+                        <div>
+                             <p className="font-bold">Landesbank Baden-Württemberg</p>
+                            <p>Kontonummer: 405 396 539</p>
+                            <p>Bankleitzahl: 600 501 01</p>
+                            <p>SWIFT: SOLADEST600</p>
+                            <p>IBAN: DE96600501010405396539</p>
+                        </div>
+                         <div className="text-muted-foreground print:text-black">
+                            Soweit in der Rechnung keine MwSt. ausgewiesen ist, liegt eine Steuerbefreiung nach §4 Nr. 1a, b i. V. m. §6, §6a vor. Entgeltminderungen ergeben sich aus unseren aktuellen Rahmen- oder Konditionsvereinbarungen.
+                        </div>
+                    </div>
                 </footer>
             </div>
         </div>
     </div>
   );
 }
-
-    
