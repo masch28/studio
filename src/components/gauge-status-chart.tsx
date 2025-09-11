@@ -1,7 +1,6 @@
-
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, LabelList } from "recharts"
+import { Pie, PieChart, ResponsiveContainer, Cell } from "recharts"
 
 import {
   Card,
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/chart"
 import type { Gauge } from "@/lib/types"
 import { useI18n } from "@/hooks/use-i18n"
+import { cn } from "@/lib/utils"
 
 export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
   const { i18n } = useI18n();
@@ -32,7 +32,7 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
     { status: i18n['overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
     { status: i18n['blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
     { status: i18n['inservice'], count: inServiceGauges, fill: "var(--color-in-service)" },
-  ]
+  ].filter(d => d.count > 0);
 
   const chartConfig = {
     count: {
@@ -60,42 +60,59 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
     }
   }
 
+  const totalGauges = gauges.length;
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-start">
-            <div>
-                 <CardTitle>{i18n.calibrationStatus}</CardTitle>
-                <CardDescription>{i18n.distributionByStatus}</CardDescription>
-            </div>
-            <div className="text-right">
-                <p className="text-sm text-muted-foreground">{i18n.totalGauges}</p>
-                <p className="text-2xl font-bold">{gauges.length}</p>
-            </div>
-        </div>
+        <CardTitle>{i18n.calibrationStatus}</CardTitle>
+        <CardDescription>{i18n.distributionByStatus}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-            <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={chartData} margin={{ top: 20, right: 20, left: -10, bottom: 0 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis
-                    dataKey="status"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                    />
-                    <YAxis allowDecimals={false} />
-                    <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                    />
-                    <Bar dataKey="count" radius={4}>
-                      <LabelList dataKey="count" position="top" />
-                    </Bar>
-                </BarChart>
-            </ResponsiveContainer>
-        </ChartContainer>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
+                <ResponsiveContainer width="100%" height={250}>
+                    <PieChart>
+                        <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="dot" hideLabel />}
+                        />
+                        <Pie
+                            data={chartData}
+                            dataKey="count"
+                            nameKey="status"
+                            innerRadius={80}
+                            outerRadius={100}
+                            strokeWidth={2}
+                        >
+                            {chartData.map((entry) => (
+                                <Cell key={entry.status} fill={entry.fill} />
+                            ))}
+                        </Pie>
+                         <text
+                            x="50%"
+                            y="50%"
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            className="fill-foreground text-3xl font-bold"
+                        >
+                            {totalGauges}
+                        </text>
+                    </PieChart>
+                </ResponsiveContainer>
+            </ChartContainer>
+            <div className="flex flex-col gap-4 text-sm">
+                {chartData.map(item => (
+                    <div key={item.status} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.fill }} />
+                            <span>{item.status}</span>
+                        </div>
+                        <span className="font-semibold">{item.count}</span>
+                    </div>
+                ))}
+            </div>
+        </div>
       </CardContent>
     </Card>
   )
