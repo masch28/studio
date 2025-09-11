@@ -82,7 +82,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   return (
     <div className="flex items-center justify-center w-full">
       {preview ? (
-        <div className="relative group w-32 h-32 flex-shrink-0">
+        <div className="relative group w-full aspect-video">
           <Image
             src={preview}
             alt="Gauge preview"
@@ -140,5 +140,3 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
     </div>
   );
 }
-
-    
