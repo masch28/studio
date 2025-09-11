@@ -25,8 +25,8 @@ export default function PersonDetailPage() {
     const { refreshKey } = useRefresh();
 
     useEffect(() => {
-        async function fetchPerson() {
-            const personData = await getPersonById(params.id);
+        function fetchPerson() {
+            const personData = getPersonById(params.id);
             if (!personData) {
                 notFound();
             }
@@ -102,5 +102,3 @@ export default function PersonDetailPage() {
     </div>
   );
 }
-
-    

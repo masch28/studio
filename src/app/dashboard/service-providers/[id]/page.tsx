@@ -24,8 +24,8 @@ export default function ServiceProviderDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    async function fetchCorporation() {
-        const corpData = await getCorporationById(params.id);
+    function fetchCorporation() {
+        const corpData = getCorporationById(params.id);
         if(!corpData) {
             notFound();
         }
@@ -109,5 +109,3 @@ export default function ServiceProviderDetailPage() {
     </div>
   );
 }
-
-    

@@ -23,11 +23,10 @@ export default function ServicePage() {
   const router = useRouter();
 
   useEffect(() => {
-    getAllGauges().then((data) => {
-      const serviceGauges = data.filter(g => g.status === 'In Service');
-      setGauges(serviceGauges);
-      setLoading(false);
-    });
+    const data = getAllGauges();
+    const serviceGauges = data.filter(g => g.status === 'In Service');
+    setGauges(serviceGauges);
+    setLoading(false);
   }, []);
   
   const handleRowClick = (id: string) => {
@@ -105,7 +104,7 @@ export default function ServicePage() {
                                 {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}
                                 {isReturnDateOverdue && (
                                     <div className="text-xs font-normal">
-                                        ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate))} days overdue)
+                                        ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue)
                                     </div>
                                 )}
                             </TableCell>
@@ -130,5 +129,3 @@ export default function ServicePage() {
     </div>
   );
 }
-
-    

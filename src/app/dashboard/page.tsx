@@ -20,10 +20,10 @@ export default function DashboardPage() {
   const { refreshKey } = useRefresh();
 
   useEffect(() => {
-    getAllGauges().then(data => {
-        setGauges(data);
-        setLoading(false);
-    });
+    // using mock data, this is synchronous
+    const data = getAllGauges();
+    setGauges(data);
+    setLoading(false);
   }, [refreshKey]);
 
 
@@ -53,5 +53,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

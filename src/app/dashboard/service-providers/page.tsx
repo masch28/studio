@@ -17,7 +17,7 @@ export default function CorporationsPage() {
   const { refreshKey } = useRefresh();
 
   useEffect(() => {
-    getAllCorporations().then(setCorporations);
+    setCorporations(getAllCorporations());
   }, [refreshKey]);
 
   return (
@@ -36,5 +36,3 @@ export default function CorporationsPage() {
     </div>
   );
 }
-
-    

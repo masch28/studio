@@ -85,8 +85,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
   useEffect(() => {
     if (open) {
-      getAllGauges().then(setGauges);
-      getAllCorporations().then(setCorporations);
+      setGauges(getAllGauges());
+      setCorporations(getAllCorporations());
       form.reset({
         contractId: contract?.contractId ?? '',
         serviceProviderId: contract?.serviceProviderId ?? '',
@@ -314,5 +314,3 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     </Dialog>
   );
 }
-
-    

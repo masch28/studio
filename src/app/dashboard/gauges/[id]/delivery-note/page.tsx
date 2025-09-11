@@ -75,13 +75,11 @@ export default function DeliveryNotePage() {
   }, [locale]);
 
   useEffect(() => {
-    async function fetchData() {
+    function fetchData() {
         if (params.id) {
             try {
-                const [gaugeResult, companyInfoResult] = await Promise.all([
-                    getGaugeById(params.id),
-                    getCompanyInfo()
-                ]);
+                const gaugeResult = getGaugeById(params.id);
+                const companyInfoResult = getCompanyInfo();
 
                 if (!gaugeResult) {
                     notFound();
@@ -308,5 +306,3 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
-
-    

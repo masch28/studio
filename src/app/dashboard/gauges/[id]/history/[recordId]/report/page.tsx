@@ -34,15 +34,13 @@ export default function CalibrationRecordReportPage() {
 
   useEffect(() => {
     if (params.id && params.recordId) {
-      getCalibrationRecordById(params.id, params.recordId)
-        .then(result => {
-          if (!result) {
-            notFound();
-          } else {
-            setData(result);
-          }
-        })
-        .finally(() => setLoading(false));
+      const result = getCalibrationRecordById(params.id, params.recordId)
+      if (!result) {
+        notFound();
+      } else {
+        setData(result);
+      }
+      setLoading(false);
     }
   }, [params.id, params.recordId]);
 
@@ -163,5 +161,3 @@ export default function CalibrationRecordReportPage() {
     </div>
   );
 }
-
-    

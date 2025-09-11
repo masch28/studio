@@ -17,7 +17,7 @@ export default function ContractsPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    getAllServiceContracts().then(setContracts);
+    setContracts(getAllServiceContracts());
   }, [refreshKey]);
 
   return (
@@ -36,5 +36,3 @@ export default function ContractsPage() {
     </div>
   );
 }
-
-    

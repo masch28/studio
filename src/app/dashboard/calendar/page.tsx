@@ -24,10 +24,9 @@ export default function CalendarPage() {
   const [view, setView] = useState<'month' | 'week'>('month');
 
   useEffect(() => {
-    getAllGauges().then(data => {
-        setGauges(data);
-        setLoading(false);
-    });
+    const data = getAllGauges();
+    setGauges(data);
+    setLoading(false);
   }, []);
 
   const handlePrev = () => {
@@ -105,5 +104,3 @@ export default function CalendarPage() {
     </div>
   );
 }
-
-    

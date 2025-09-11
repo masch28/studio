@@ -99,11 +99,9 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const [people, setPeople] = useState<Person[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
 
-  const fetchInitialData = useCallback(async () => {
-    const [corpData, peopleData] = await Promise.all([
-      getAllCorporations(),
-      getAllPeople()
-    ]);
+  const fetchInitialData = useCallback(() => {
+    const corpData = getAllCorporations();
+    const peopleData = getAllPeople();
     setServiceProviders(corpData);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
@@ -593,5 +591,3 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
-
-    

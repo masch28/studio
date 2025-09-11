@@ -73,11 +73,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const [tempReturnDate, setTempReturnDate] = useState<Date | undefined>();
 
 
-  const fetchInitialData = useCallback(async () => {
-    const [corpData, gaugeData] = await Promise.all([
-      getAllCorporations(),
-      getAllGauges()
-    ]);
+  const fetchInitialData = useCallback(() => {
+    const corpData = getAllCorporations();
+    const gaugeData = getAllGauges();
     setCorporations(corpData);
     setAvailableGauges(gaugeData.filter(g => g.id !== gauge.id && g.status !== 'Blocked' && g.status !== 'In Service'));
   }, [gauge.id]);
@@ -314,5 +312,3 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
-
-    

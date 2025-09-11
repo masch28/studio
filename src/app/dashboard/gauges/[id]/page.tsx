@@ -38,9 +38,9 @@ export default function GaugeDetailPage() {
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
 
-  const fetchGauge = useCallback(async () => {
+  const fetchGauge = useCallback(() => {
     setLoading(true);
-    const gaugeData = await getGaugeById(params.id);
+    const gaugeData = getGaugeById(params.id);
     if (!gaugeData) {
       notFound();
     }
@@ -361,5 +361,3 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
-
-    

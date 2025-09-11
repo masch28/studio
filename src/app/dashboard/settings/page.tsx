@@ -66,11 +66,10 @@ function CompanySettings() {
     });
 
     useEffect(() => {
-        getCompanyInfo().then((info) => {
-            if (info) {
-                form.reset(info);
-            }
-        });
+        const info = getCompanyInfo();
+        if (info) {
+            form.reset(info);
+        }
     }, [form]);
 
     const onSubmit = (values: CompanyInfoFormValues) => {
@@ -261,10 +260,9 @@ function UserAccessSettings() {
     };
 
     useEffect(() => {
-        getRolePermissions().then(data => {
-            setPermissions(data);
-            setIsLoading(false);
-        });
+        const data = getRolePermissions();
+        setPermissions(data);
+        setIsLoading(false);
     }, []);
 
     const handlePermissionChange = (permission: Permission, enabled: boolean) => {
@@ -294,7 +292,8 @@ function UserAccessSettings() {
                     description: result.message || i18n.updatePermissionError,
                 });
                 // Revert optimistic update on failure
-                getRolePermissions().then(setPermissions);
+                const revertedData = getRolePermissions();
+                setPermissions(revertedData);
             }
         });
     };
@@ -356,7 +355,7 @@ export default function SettingsPage() {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
     useEffect(() => {
-        getAllLogs().then(setLogs);
+        setLogs(getAllLogs());
     }, []);
     
     return (
@@ -449,5 +448,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
-    

@@ -18,7 +18,7 @@ export default function PeoplePage() {
   const { refreshKey } = useRefresh();
   
   useEffect(() => {
-    getAllPeople().then(setPeople)
+    setPeople(getAllPeople())
   }, [refreshKey]);
 
   return (
@@ -37,5 +37,3 @@ export default function PeoplePage() {
     </div>
   );
 }
-
-    

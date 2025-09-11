@@ -1,18 +1,15 @@
 
 'use server';
-import { adminDb } from './firebase-admin';
 import type { LogEntry } from './types';
 
-export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<{ id: string }> {
-    if (!adminDb) {
-        console.error("Firestore not initialized, cannot create log entry.");
-        // In a real scenario, you might want to throw an error or handle this differently
-        return { id: '' };
-    }
-    const newLog = {
-        ...data,
+// This is a mock implementation. In a real app, you'd write to a database.
+let logs: LogEntry[] = [];
+
+export function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>) {
+    const newLog: LogEntry = {
+        id: `log-${logs.length + 1}`,
         timestamp: new Date().toISOString(),
+        ...data,
     };
-    const docRef = await adminDb.collection('logs').add(newLog);
-    return { id: docRef.id };
+    logs.push(newLog);
 }
