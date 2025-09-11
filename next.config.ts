@@ -28,16 +28,6 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version,
   },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      // This is the crucial part to prevent server-side modules from being bundled on the client.
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        async_hooks: false,
-      };
-    }
-    return config;
-  },
 };
 
 export default nextConfig;
