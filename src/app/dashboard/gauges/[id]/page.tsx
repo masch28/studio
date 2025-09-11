@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -9,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2 } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -38,14 +37,19 @@ export default function GaugeDetailPage() {
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
 
-  const fetchGauge = useCallback(() => {
+  const fetchGauge = useCallback(async () => {
     setLoading(true);
-    const gaugeData = getGaugeById(params.id);
-    if (!gaugeData) {
-      notFound();
+    try {
+        const gaugeData = await getGaugeById(params.id);
+        if (!gaugeData) {
+          notFound();
+        }
+        setGauge(gaugeData);
+    } catch (e) {
+        notFound();
+    } finally {
+        setLoading(false);
     }
-    setGauge(gaugeData);
-    setLoading(false);
   }, [params.id]);
 
   useEffect(() => {
@@ -54,7 +58,11 @@ export default function GaugeDetailPage() {
 
 
   if (loading || !gauge) {
-    return <div>Loading...</div>; // Or a proper loader
+    return (
+        <div className="flex h-full w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];

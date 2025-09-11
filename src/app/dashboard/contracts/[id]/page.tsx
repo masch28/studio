@@ -28,9 +28,9 @@ export default function ContractDetailPage() {
   const locale = language === 'de' ? de : enUS;
   
   useEffect(() => {
-    function fetchContract() {
+    async function fetchContract() {
       setLoading(true);
-      const contractData = getServiceContractById(params.id);
+      const contractData = await getServiceContractById(params.id);
       if(!contractData) {
         notFound();
       }

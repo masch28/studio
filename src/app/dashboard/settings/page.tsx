@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -66,10 +65,13 @@ function CompanySettings() {
     });
 
     useEffect(() => {
-        const info = getCompanyInfo();
-        if (info) {
-            form.reset(info);
+        async function fetchData() {
+            const info = await getCompanyInfo();
+            if (info) {
+                form.reset(info);
+            }
         }
+        fetchData();
     }, [form]);
 
     const onSubmit = (values: CompanyInfoFormValues) => {
@@ -260,9 +262,12 @@ function UserAccessSettings() {
     };
 
     useEffect(() => {
-        const data = getRolePermissions();
-        setPermissions(data);
-        setIsLoading(false);
+        async function fetchData() {
+            const data = await getRolePermissions();
+            setPermissions(data);
+            setIsLoading(false);
+        }
+        fetchData();
     }, []);
 
     const handlePermissionChange = (permission: Permission, enabled: boolean) => {
@@ -292,7 +297,7 @@ function UserAccessSettings() {
                     description: result.message || i18n.updatePermissionError,
                 });
                 // Revert optimistic update on failure
-                const revertedData = getRolePermissions();
+                const revertedData = await getRolePermissions();
                 setPermissions(revertedData);
             }
         });
@@ -355,7 +360,10 @@ export default function SettingsPage() {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
     useEffect(() => {
-        setLogs(getAllLogs());
+        async function fetchData() {
+            setLogs(await getAllLogs());
+        }
+        fetchData();
     }, []);
     
     return (

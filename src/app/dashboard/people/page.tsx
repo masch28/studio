@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getAllPeople } from '@/lib/actions';
 import { PeopleTable } from '@/components/people-table';
@@ -18,7 +17,10 @@ export default function PeoplePage() {
   const { refreshKey } = useRefresh();
   
   useEffect(() => {
-    setPeople(getAllPeople())
+    async function fetchData() {
+        setPeople(await getAllPeople());
+    }
+    fetchData();
   }, [refreshKey]);
 
   return (

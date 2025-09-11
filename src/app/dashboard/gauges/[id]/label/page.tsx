@@ -68,19 +68,25 @@ export default function GaugeLabelPage() {
 
 
   useEffect(() => {
-    if (params.id) {
-      getGaugeById(params.id)
-        .then(gaugeData => {
-          if (!gaugeData) {
-            notFound();
-          } else {
-            setGauge(gaugeData);
-            // Ensure this runs only on the client-side
-            setQrUrl(window.location.origin + `/dashboard/gauges/${params.id}`);
-          }
-        })
-        .finally(() => setLoading(false));
+    async function fetchData() {
+        if (params.id) {
+            try {
+                const gaugeData = await getGaugeById(params.id);
+                if (!gaugeData) {
+                    notFound();
+                } else {
+                    setGauge(gaugeData);
+                    // Ensure this runs only on the client-side
+                    setQrUrl(window.location.origin + `/dashboard/gauges/${params.id}`);
+                }
+            } catch (err) {
+                notFound();
+            } finally {
+                 setLoading(false);
+            }
+        }
     }
+    fetchData();
   }, [params.id]);
 
   if (loading) {

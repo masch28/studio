@@ -17,7 +17,10 @@ export default function ContractsPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    setContracts(getAllServiceContracts());
+    async function fetchData() {
+        setContracts(await getAllServiceContracts());
+    }
+    fetchData();
   }, [refreshKey]);
 
   return (

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getPersonById } from '@/lib/actions';
@@ -25,8 +24,8 @@ export default function PersonDetailPage() {
     const { refreshKey } = useRefresh();
 
     useEffect(() => {
-        function fetchPerson() {
-            const personData = getPersonById(params.id);
+        async function fetchPerson() {
+            const personData = await getPersonById(params.id);
             if (!personData) {
                 notFound();
             }

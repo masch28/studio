@@ -18,10 +18,12 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Since we are using mock data, the action is synchronous.
-    const gaugesData = getAllGauges();
-    setGauges(gaugesData);
-    setLoading(false);
+    async function fetchData() {
+        const gaugesData = await getAllGauges();
+        setGauges(gaugesData);
+        setLoading(false);
+    }
+    fetchData();
   }, []);
 
 

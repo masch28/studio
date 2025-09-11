@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -24,8 +23,8 @@ export default function ServiceProviderDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    function fetchCorporation() {
-        const corpData = getCorporationById(params.id);
+    async function fetchCorporation() {
+        const corpData = await getCorporationById(params.id);
         if(!corpData) {
             notFound();
         }

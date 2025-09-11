@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
@@ -75,11 +74,11 @@ export default function DeliveryNotePage() {
   }, [locale]);
 
   useEffect(() => {
-    function fetchData() {
+    async function fetchData() {
         if (params.id) {
             try {
-                const gaugeResult = getGaugeById(params.id);
-                const companyInfoResult = getCompanyInfo();
+                const gaugeResult = await getGaugeById(params.id);
+                const companyInfoResult = await getCompanyInfo();
 
                 if (!gaugeResult) {
                     notFound();

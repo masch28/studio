@@ -28,23 +28,26 @@ export default function ReportPage() {
   const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
-    const data = getAllGauges();
-    data.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
-    setGauges(data);
+    async function fetchData() {
+        const data = await getAllGauges();
+        data.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+        setGauges(data);
 
-    const uniqueLocations = [...new Set(data.map(g => g.location))].sort();
-    setLocations(uniqueLocations);
+        const uniqueLocations = [...new Set(data.map(g => g.location))].sort();
+        setLocations(uniqueLocations);
 
-    const uniquePeopleMap = new Map<string, Person>();
-    data.forEach(g => {
-      if (!uniquePeopleMap.has(g.responsible.id)) {
-        uniquePeopleMap.set(g.responsible.id, g.responsible);
-      }
-    });
-    const uniquePeople = Array.from(uniquePeopleMap.values()).sort((a,b) => a.name.localeCompare(b.name));
-    setResponsiblePeople(uniquePeople);
-    
-    setLoading(false);
+        const uniquePeopleMap = new Map<string, Person>();
+        data.forEach(g => {
+        if (!uniquePeopleMap.has(g.responsible.id)) {
+            uniquePeopleMap.set(g.responsible.id, g.responsible);
+        }
+        });
+        const uniquePeople = Array.from(uniquePeopleMap.values()).sort((a,b) => a.name.localeCompare(b.name));
+        setResponsiblePeople(uniquePeople);
+        
+        setLoading(false);
+    }
+    fetchData();
   }, []);
 
   const filteredGauges = useMemo(() => {
