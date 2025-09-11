@@ -269,7 +269,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                     />
             </div>
             
-            {form.getValues('type') === 'Internal' && (
+            {form.watch('type') === 'Internal' && (
               <>
                 <div className="grid grid-cols-2 gap-4">
                     <FormField
@@ -338,7 +338,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
               </>
             )}
 
-            {form.getValues('type') === 'External' && (
+            {form.watch('type') === 'External' && (
                 <>
                 <FormField
                     control={form.control}
@@ -457,3 +457,5 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     </Dialog>
   );
 }
+
+    
