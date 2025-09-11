@@ -1,6 +1,4 @@
 
-'use server';
-
 import { add as dateAdd, differenceInDays } from 'date-fns';
 import {
   collection,
@@ -39,6 +37,10 @@ import type {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
+
+if (!adminDb) {
+    throw new Error("Firebase Admin SDK is not initialized.");
+}
 
 // Firestore collection references
 const gaugesCol = collection(adminDb, 'gauges');
@@ -120,7 +122,7 @@ async function joinGaugeData(docSnap: FirebaseFirestore.DocumentSnapshot): Promi
         gaugeData.responsibleId ? getDoc(doc(peopleCol, gaugeData.responsibleId)) : Promise.resolve(null),
         gaugeData.calibratingCorporationId ? getDoc(doc(corporationsCol, gaugeData.calibratingCorporationId)) : Promise.resolve(null),
         gaugeData.serviceProviderId ? getDoc(doc(corporationsCol, gaugeData.serviceProviderId)) : Promise.resolve(null),
-        getDocs(query(collection(adminDb, `gauges/${gaugeId}/calibrationHistory`), orderBy('date', 'desc'))),
+        getDocs(query(collection(adminDb!, `gauges/${gaugeId}/calibrationHistory`), orderBy('date', 'desc'))),
         gaugeData.serviceContractId ? getDoc(doc(contractsCol, gaugeData.serviceContractId)) : Promise.resolve(null),
     ]);
 
@@ -164,11 +166,13 @@ async function joinGaugeData(docSnap: FirebaseFirestore.DocumentSnapshot): Promi
 
 // --- Gauge Functions ---
 export async function getAllGauges(): Promise<Gauge[]> {
+  if (!adminDb) return [];
   const snapshot = await getDocs(query(gaugesCol, orderBy('name')));
   return Promise.all(snapshot.docs.map(joinGaugeData));
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
+  if (!adminDb) return undefined;
   const docSnap = await getDoc(doc(gaugesCol, id));
   if (!docSnap.exists()) {
     return undefined;
@@ -187,7 +191,7 @@ export async function addGauge(gaugeData: GaugeFormData): Promise<{ id: string }
   const docRef = await addDoc(gaugesCol, dataWithTimestamp);
 
   // Add initial calibration record
-  const historyCol = collection(adminDb, `gauges/${docRef.id}/calibrationHistory`);
+  const historyCol = collection(adminDb!, `gauges/${docRef.id}/calibrationHistory`);
   await addDoc(historyCol, {
       date: dataWithTimestamp.lastCalibrationDate,
       technician: 'System',
@@ -212,9 +216,9 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData): Promise
 }
 
 export async function deleteGauge(id: string): Promise<{ success: boolean }> {
-  const batch = writeBatch(adminDb);
+  const batch = writeBatch(adminDb!);
   // Delete subcollection
-  const historyCol = collection(adminDb, `gauges/${id}/calibrationHistory`);
+  const historyCol = collection(adminDb!, `gauges/${id}/calibrationHistory`);
   const historySnap = await getDocs(historyCol);
   historySnap.docs.forEach(d => batch.delete(d.ref));
   // Delete main document
@@ -269,7 +273,7 @@ export async function returnGaugeFromService(gaugeId: string): Promise<{ success
 
 // --- CALIBRATION RECORD FUNCTIONS ---
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData): Promise<{ id: string }> {
-  const historyCol = collection(adminDb, `gauges/${gaugeId}/calibrationHistory`);
+  const historyCol = collection(adminDb!, `gauges/${gaugeId}/calibrationHistory`);
   const dataWithTimestamp = {
     ...recordData,
     date: Timestamp.fromDate(new Date(recordData.date)),
@@ -290,7 +294,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
 }
 
 export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData): Promise<{ success: boolean }> {
-  const historyCol = collection(adminDb, `gauges/${gaugeId}/calibrationHistory`);
+  const historyCol = collection(adminDb!, `gauges/${gaugeId}/calibrationHistory`);
   const dataWithTimestamp = {
     ...recordData,
     date: Timestamp.fromDate(new Date(recordData.date)),
@@ -308,7 +312,7 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
 }
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
-  const historyCol = collection(adminDb, `gauges/${gaugeId}/calibrationHistory`);
+  const historyCol = collection(adminDb!, `gauges/${gaugeId}/calibrationHistory`);
   await deleteDoc(doc(historyCol, recordId));
 
   const historySnap = await getDocs(query(historyCol, orderBy('date', 'desc'), limit(1)));
@@ -328,7 +332,7 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
   const gauge = await getGaugeById(gaugeId);
   if (!gauge) return undefined;
   
-  const recordDoc = await getDoc(doc(adminDb, `gauges/${gaugeId}/calibrationHistory`, recordId));
+  const recordDoc = await getDoc(doc(adminDb!, `gauges/${gaugeId}/calibrationHistory`, recordId));
   if(!recordDoc.exists()) return undefined;
 
   return { 
@@ -340,11 +344,13 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
 
 // --- CORPORATION FUNCTIONS ---
 export async function getAllCorporations(): Promise<Corporation[]> {
+  if (!adminDb) return [];
   const snapshot = await getDocs(query(corporationsCol, orderBy('name')));
   return snapshot.docs.map(d => convertTimestampsToISO({ id: d.id, ...d.data() }));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
+  if (!adminDb) return undefined;
   const docSnap = await getDoc(doc(corporationsCol, id));
   if (!docSnap.exists()) return undefined;
   return convertTimestampsToISO({ id, ...docSnap.data() });
@@ -362,7 +368,7 @@ export async function updateCorporation(id: string, corporationData: Corporation
 
 export async function deleteCorporation(id: string): Promise<{ success: boolean }> {
   // Unset this corporation from any gauges that might be using it
-  const batch = writeBatch(adminDb);
+  const batch = writeBatch(adminDb!);
   const q = query(gaugesCol, where('calibratingCorporationId', '==', id));
   const querySnapshot = await getDocs(q);
   querySnapshot.forEach(d => {
@@ -376,11 +382,13 @@ export async function deleteCorporation(id: string): Promise<{ success: boolean 
 
 // --- PEOPLE FUNCTIONS ---
 export async function getAllPeople(): Promise<Person[]> {
+  if (!adminDb) return [];
   const snapshot = await getDocs(query(peopleCol, orderBy('name')));
   return snapshot.docs.map(d => convertTimestampsToISO({ id: d.id, ...d.data() }));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
+  if (!adminDb) return undefined;
   const docSnap = await getDoc(doc(peopleCol, id));
   if (!docSnap.exists()) return undefined;
   return convertTimestampsToISO({ id, ...docSnap.data() });
@@ -411,7 +419,7 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
     const fallbackId = fallbackDoc.id;
 
     // Reassign gauges
-    const batch = writeBatch(adminDb);
+    const batch = writeBatch(adminDb!);
     const q = query(gaugesCol, where('responsibleId', '==', id));
     const gaugeSnaps = await getDocs(q);
     gaugeSnaps.forEach(d => {
@@ -427,6 +435,7 @@ export async function deletePerson(id: string): Promise<{ success: boolean }> {
 
 // --- LOGGING ---
 export async function getAllLogs(): Promise<LogEntry[]> {
+    if (!adminDb) return [];
     const snapshot = await getDocs(query(logsCol, orderBy('timestamp', 'desc'), limit(100)));
     return snapshot.docs.map(d => convertTimestampsToISO({id: d.id, ...d.data()}));
 }
@@ -442,6 +451,7 @@ export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): 
 
 // --- SETTINGS & PERMISSIONS ---
 export async function getRolePermissions(): Promise<RolePermissions> {
+    if (!adminDb) return { Admin: [], User: [], Contact: []};
     const docSnap = await getDoc(settingsDoc('permissions'));
     if(docSnap.exists()){
         return docSnap.data() as RolePermissions;
@@ -460,6 +470,7 @@ export async function updateRolePermissions(role: UserRole, perms: Permission[])
 }
 
 export async function getCompanyInfo(): Promise<any> {
+    if (!adminDb) return { name: 'ACME Corporation', address: '123 Main St', city: 'Anytown, USA 12345', logoUrl: 'https://placehold.co/200x50?text=ACME+Corp' };
     const docSnap = await getDoc(settingsDoc('company'));
     if(docSnap.exists()){
         return docSnap.data();
@@ -481,6 +492,7 @@ export async function updateCompanyInfo(data: any): Promise<{ success: boolean }
 // --- SERVICE CONTRACT FUNCTIONS ---
 
 export async function getAllServiceContracts(): Promise<any[]> {
+    if (!adminDb) return [];
     const snapshot = await getDocs(query(contractsCol, orderBy('contractId')));
     return Promise.all(snapshot.docs.map(async d => {
         const contract = d.data();
@@ -504,6 +516,7 @@ export async function getAllServiceContracts(): Promise<any[]> {
 
 
 export async function getServiceContractById(id: string): Promise<any | undefined> {
+    if (!adminDb) return undefined;
     const contractSnap = await getDoc(doc(contractsCol, id));
     if(!contractSnap.exists()) return undefined;
 
@@ -535,7 +548,7 @@ export async function addServiceContract(contractData: ServiceContractFormData):
     };
     const docRef = await addDoc(contractsCol, dataWithTimestamps);
 
-    const batch = writeBatch(adminDb);
+    const batch = writeBatch(adminDb!);
     gaugeIds.forEach((gaugeId: string) => {
         batch.update(doc(gaugesCol, gaugeId), { serviceContractId: docRef.id });
     });
@@ -561,7 +574,7 @@ export async function updateServiceContract(id: string, contractData: ServiceCon
     await updateDoc(contractRef, dataWithTimestamps as any);
 
     const affectedGaugeIds = new Set([...oldGaugeIds, ...newGaugeIds]);
-    const batch = writeBatch(adminDb);
+    const batch = writeBatch(adminDb!);
 
     // Unlink old gauges no longer in contract
     const gaugesToUnlink = oldGaugeIds.filter((gid: string) => !newGaugeIds.includes(gid));
@@ -584,7 +597,7 @@ export async function deleteServiceContract(id: string): Promise<{ success: true
     const contractRef = doc(contractsCol, id);
     const contractSnap = await getDoc(contractRef);
     if(contractSnap.exists()){
-        const batch = writeBatch(adminDb);
+        const batch = writeBatch(adminDb!);
         const gaugeIds = contractSnap.data().gaugeIds || [];
         gaugeIds.forEach((gaugeId: string) => {
             batch.update(doc(gaugesCol, gaugeId), { serviceContractId: null });
@@ -600,14 +613,14 @@ export async function resetAllData(): Promise<{ success: boolean }> {
   // This is a dangerous operation, so we'll be careful.
   // In a real app, you'd want to back up data first or restrict this to admins.
   const collections = [gaugesCol, peopleCol, corporationsCol, logsCol, contractsCol];
-  const batch = writeBatch(adminDb);
+  const batch = writeBatch(adminDb!);
 
   for (const coll of collections) {
       const snapshot = await getDocs(coll);
       snapshot.docs.forEach(d => {
           if(coll.id === 'gauges'){
               // need to delete subcollection
-              const historyCollection = collection(adminDb, `gauges/${d.id}/calibrationHistory`);
+              const historyCollection = collection(adminDb!, `gauges/${d.id}/calibrationHistory`);
               // This is inefficient, but for a seed reset it's ok.
               getDocs(historyCollection).then(historySnaps => {
                   historySnaps.forEach(histDoc => batch.delete(histDoc.ref));
@@ -626,7 +639,7 @@ export async function resetAllData(): Promise<{ success: boolean }> {
   console.log('Database cleared. Now seeding...');
 
   // Now, re-seed the database
-  const seedBatch = writeBatch(adminDb);
+  const seedBatch = writeBatch(adminDb!);
   
   // Seed people
   const peopleSeed = (await import('../../seed-data/people.json')).default;
@@ -657,7 +670,7 @@ export async function resetAllData(): Promise<{ success: boolean }> {
     if (historySeed[id as keyof typeof historySeed]) {
         const gaugeHistory = historySeed[id as keyof typeof historySeed];
         for (const [histId, histData] of Object.entries(gaugeHistory) as [string, any][]) {
-            const historyRef = doc(adminDb, `gauges/${id}/calibrationHistory/${histId}`);
+            const historyRef = doc(adminDb!, `gauges/${id}/calibrationHistory/${histId}`);
             seedBatch.set(historyRef, {
                 ...histData,
                 date: Timestamp.fromDate(new Date(histData.date)),
