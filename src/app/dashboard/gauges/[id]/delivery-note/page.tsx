@@ -138,21 +138,21 @@ export default function DeliveryNotePage() {
             <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none">
                 <header className="border-b pb-4 mb-6 not-prose print:border-b-2 print:border-black">
                     <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-4">
+                         <div>
+                            <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
+                            <p className="text-sm print:text-xs text-muted-foreground print:text-black">Number: {deliveryNoteNumber}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
                             {companyInfo?.logoUrl && (
                                 <div className="relative h-16 w-32">
                                     <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
                                 </div>
                             )}
-                            <div>
-                                <h2 className="text-2xl print:text-xl font-bold text-primary">Service Delivery Note</h2>
-                                <p className="text-sm print:text-xs text-muted-foreground print:text-black">Number: {deliveryNoteNumber}</p>
+                            <div className='text-right text-sm print:text-xs'>
+                                <p className="font-semibold">{returnAddress.company}</p>
+                                <p className="text-muted-foreground print:text-black">{returnAddress.street}</p>
+                                <p className="text-muted-foreground print:text-black">{returnAddress.city}</p>
                             </div>
-                        </div>
-                         <div className='text-right text-sm print:text-xs'>
-                            <p className="font-semibold">{returnAddress.company}</p>
-                            <p className="text-muted-foreground print:text-black">{returnAddress.street}</p>
-                            <p className="text-muted-foreground print:text-black">{returnAddress.city}</p>
                         </div>
                     </div>
                 </header>
@@ -301,3 +301,5 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
+
+    
