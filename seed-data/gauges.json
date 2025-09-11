@@ -29,5 +29,8 @@
     },
     "gauge-10": {
         "name": "Digital Height Gauge", "serialNumber": "SN-010J", "itemNumber": "MIT-570-312", "supplier": "Mitutoyo", "type": "Height Gauge", "location": "Shipping Dept", "responsibleId": "person-2", "calibrationFrequency": "Annually", "lastCalibrationDate": "2025-08-31T10:07:02.133Z", "notificationsSent": 0, "isBlocked": false, "calibrationType": "External", "calibratingCorporationId": "corp-4", "approvedMeasurements": "±0.02mm", "imageUrl": "https://picsum.photos/seed/10/600/400", "serviceProviderId": "corp-4", "sentForServiceDate": "2025-08-31T10:07:02.133Z", "expectedReturnDate": "2025-09-30T10:07:02.133Z", "serviceNotes": "Standard yearly calibration requested."
+    },
+    "gauge-11": {
+        "name": "Torque Wrench 20-100 Nm", "serialNumber": "SN-011K", "itemNumber": "HAZ-5121-3CT", "supplier": "Hazet", "type": "Torque Wrench", "location": "Assembly Line 3", "responsibleId": "person-4", "calibrationFrequency": "Annually", "lastCalibrationDate": "2025-01-15T10:07:02.133Z", "notificationsSent": 0, "isBlocked": false, "calibrationType": "External", "calibratingCorporationId": "corp-2", "approvedMeasurements": "±4% of setting", "imageUrl": "https://picsum.photos/seed/11/600/400"
     }
 }
