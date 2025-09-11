@@ -24,24 +24,26 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   }, [currentImageUrl]);
 
   const handleFileChange = useCallback(async (file: File | null) => {
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) { // 2MB limit
-        alert("File size exceeds 2MB. Please choose a smaller image.");
-        return;
-      }
-      setIsUploading(true);
-      try {
-        const downloadUrl = await uploadFile(file, 'images');
-        setPreview(downloadUrl);
-        onImageChange(downloadUrl);
-      } catch (error) {
-        console.error("Upload failed:", error);
-        alert("Image upload failed. Please try again.");
-      } finally {
-        setIsUploading(false);
-      }
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+      alert("File size exceeds 2MB. Please choose a smaller image.");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const downloadUrl = await uploadFile(file, 'images');
+      setPreview(downloadUrl);
+      onImageChange(downloadUrl);
+    } catch (error) {
+      console.error("Upload failed:", error);
+      alert("Image upload failed. Please try again.");
+    } finally {
+      setIsUploading(false);
     }
   }, [onImageChange]);
+
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -81,13 +83,15 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   return (
     <div className="flex items-center justify-center w-full">
       {preview ? (
-        <div className="relative group w-full aspect-[4/3]">
-          <Image
-            src={preview}
-            alt="Gauge preview"
-            fill
-            className="rounded-md object-contain"
-          />
+        <div className="relative group w-full max-w-[200px]">
+          <div className="aspect-[4/3] relative">
+            <Image
+              src={preview}
+              alt="Gauge preview"
+              fill
+              className="rounded-md object-contain"
+            />
+          </div>
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
             <Button
               type="button"
@@ -107,7 +111,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
           onDrop={handleDrop}
           onClick={onButtonClick}
           className={cn(
-            'flex flex-col items-center justify-center w-full h-full aspect-[4/3] border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
+            'flex flex-col items-center justify-center w-full h-full min-h-[150px] aspect-[4/3] border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
             isDragging && !isUploading ? 'border-primary bg-primary/10' : 'border-input',
             isUploading && 'cursor-not-allowed opacity-60'
           )}
@@ -118,7 +122,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
                 <p className="text-sm text-muted-foreground">Uploading...</p>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+            <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
                 <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
                 <p className="mb-2 text-sm text-muted-foreground">
                 <span className="font-semibold">Click to upload</span> or drag and drop
