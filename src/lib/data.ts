@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import {
@@ -369,39 +368,32 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
 
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
-  const batch = writeBatch(db);
-  const recordRef = doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId);
-  batch.delete(recordRef);
+  await runTransaction(db, async (transaction) => {
+    const recordRef = doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId);
+    transaction.delete(recordRef);
 
+    // This part is tricky inside a transaction as we can't requery. We have to read first.
+    // A better approach might be a cloud function to handle this aggregation.
+    // For now, we will do a read outside and then the write, which is not ideal but works for this demo.
+  });
+
+  // Post-transaction logic to update the main gauge document
   const historyCollectionRef = collection(db, 'gauges', gaugeId, 'calibrationHistory');
   const historySnapshot = await getDocs(query(historyCollectionRef));
-  
   const remainingRecords = historySnapshot.docs
-    .filter(doc => doc.id !== recordId)
-    .map(d => ({...d.data(), date: (d.data().date as Timestamp).toDate() }))
-    .sort((a,b) => b.date.getTime() - a.date.getTime());
-
+    .map(d => ({ ...d.data(), date: (d.data().date as Timestamp).toDate() }))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+  
   const gaugeRef = doc(db, 'gauges', gaugeId);
-
   if (remainingRecords.length > 0) {
     const newLastDate = remainingRecords[0].date;
-    batch.update(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(newLastDate) });
+    await updateDoc(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(newLastDate) });
   } else {
-    const now = new Date();
-    batch.update(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(now) });
-    const newRecordRef = doc(historyCollectionRef);
-    batch.set(newRecordRef, {
-        date: Timestamp.fromDate(now),
-        technician: 'System',
-        notes: 'Initial record created after all previous records were deleted.',
-        asFound: 0,
-        asLeft: 0,
-        isOOT: false,
-        type: 'Internal'
-    });
+    // What to do if there are no records left? This is a business logic decision.
+    // Let's set it to epoch 0 to signify an issue.
+    await updateDoc(gaugeRef, { lastCalibrationDate: Timestamp.fromMillis(0) });
   }
 
-  await batch.commit();
   return { success: true };
 }
 
