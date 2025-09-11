@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -82,7 +82,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const isEditMode = !!record;
   const calibrationType = record?.type ?? gauge.calibrationType;
   const locale = language === 'de' ? de : enUS;
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
 
