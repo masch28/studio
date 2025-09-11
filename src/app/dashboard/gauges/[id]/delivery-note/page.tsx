@@ -63,6 +63,7 @@ export default function DeliveryNotePage() {
       city: '26125 Oldenburg',
       attention: ''
   });
+  const [printTimestamp, setPrintTimestamp] = useState('');
 
   useEffect(() => {
     // Generate a unique delivery note number once
@@ -70,7 +71,8 @@ export default function DeliveryNotePage() {
     const datePart = format(now, 'yyyyMMdd');
     const timePart = format(now, 'HHmmss');
     setDeliveryNoteNumber(`DN-${datePart}-${timePart}`);
-  }, []);
+    setPrintTimestamp(format(now, 'PPP p', { locale }));
+  }, [locale]);
 
   useEffect(() => {
     async function fetchData() {
@@ -298,6 +300,9 @@ export default function DeliveryNotePage() {
                         </div>
                     </div>
                 </footer>
+                <div className="hidden print:block text-center text-xs text-gray-500 mt-4">
+                    Generated on {printTimestamp}
+                </div>
             </div>
         </div>
     </div>
