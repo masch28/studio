@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {
+      // This is the crucial part to prevent server-side modules from being bundled on the client.
       config.resolve.fallback = {
         ...config.resolve.fallback,
         async_hooks: false,
