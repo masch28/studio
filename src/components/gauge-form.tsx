@@ -214,7 +214,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     <FormControl>
                                         <ImageDropzone 
                                             currentImageUrl={field.value}
-                                            onImageChange={field.onChange}
+                                            onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
                                         />
                                     </FormControl>
                                     <FormMessage />
@@ -594,3 +594,5 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
+    
