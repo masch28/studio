@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -14,9 +13,10 @@ import {
     updateRolePermissions as updateRolePermissionsData,
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
-    updateCompanyInfo
+    updateCompanyInfo,
+    resetAllData
 } from './data';
-import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo } from './types';
+import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
 import { createLogEntry } from './logging';
 
@@ -32,11 +32,11 @@ const gaugeFormSchema = z.object({
   lastCalibrationDate: z.coerce.date({ required_error: 'Last calibration date is required.' }),
   imageUrl: z.string().optional(),
   calibrationType: z.enum(CALIBRATION_TYPES, { required_error: 'Please select a calibration type.' }),
-  calibratingCorporationId: z.string().optional(),
+  calibratingCorporationId: z.string().optional().nullable(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
-  purchaseDate: z.coerce.date().optional(),
-  acquisitionCost: z.coerce.number().optional(),
+  purchaseDate: z.coerce.date().optional().nullable(),
+  acquisitionCost: z.coerce.number().optional().nullable(),
 }).superRefine((data, ctx) => {
     if (data.calibrationType === 'External' && (!data.calibratingCorporationId || data.calibratingCorporationId.trim() === '')) {
         ctx.addIssue({
@@ -128,17 +128,12 @@ export async function createGaugeAction(rawFormData: z.infer<typeof gaugeFormSch
   }
 
   try {
-    const data = validatedFields.data;
-    const gaugeDataForDb: Partial<GaugeFormData> & { [key: string]: any } = { ...data };
-    
-    if(data.calibrationType === 'Internal') {
-        delete gaugeDataForDb.calibratingCorporationId;
-    }
-    if(data.calibrationType === 'External') {
-        delete gaugeDataForDb.calibrationMethod;
-    }
+    const data = { ...validatedFields.data };
+    // Ensure mutually exclusive fields are handled
+    if (data.calibrationType === 'Internal') data.calibratingCorporationId = null;
+    if (data.calibrationType === 'External') data.calibrationMethod = '';
 
-    const { id } = await addGauge(gaugeDataForDb as GaugeFormData);
+    const { id } = await addGauge(data as GaugeFormData);
     await createLogEntry({
         user: getCurrentUser(),
         action: 'Create Gauge',
@@ -170,17 +165,11 @@ export async function updateGaugeAction(id: string, formData: z.infer<typeof gau
   }
 
   try {
-    const data = validatedFields.data;
-    const gaugeDataForDb: Partial<GaugeFormData> & { [key: string]: any } = { ...data };
-    
-    if(data.calibrationType === 'Internal') {
-        gaugeDataForDb.calibratingCorporationId = null;
-    }
-    if(data.calibrationType === 'External') {
-        gaugeDataForDb.calibrationMethod = null;
-    }
-    
-    await updateGauge(id, gaugeDataForDb as GaugeFormData);
+    const data = { ...validatedFields.data };
+    if (data.calibrationType === 'Internal') data.calibratingCorporationId = null;
+    if (data.calibrationType === 'External') data.calibrationMethod = '';
+
+    await updateGauge(id, data as GaugeFormData);
     await createLogEntry({
         user: getCurrentUser(),
         action: 'Update Gauge',
@@ -381,7 +370,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         });
         revalidatePath('/dashboard/service-providers');
         revalidatePath(`/dashboard/service-providers/${id}`);
-        revalidatePath('/dashboard/gauges/*'); 
+        revalidatePath('/dashboard/gauges'); 
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
@@ -402,7 +391,7 @@ export async function deleteCorporationAction(id: string) {
         await deleteCorporationData(id);
         revalidatePath('/dashboard/service-providers');
         revalidatePath('/dashboard');
-        revalidatePath('/dashboard/gauges/*');
+        revalidatePath('/dashboard/gauges');
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
@@ -459,7 +448,7 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
         });
         revalidatePath('/dashboard/people');
         revalidatePath(`/dashboard/people/${id}`);
-        revalidatePath('/dashboard/gauges/*'); 
+        revalidatePath('/dashboard/gauges'); 
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
@@ -480,22 +469,32 @@ export async function deletePersonAction(id: string) {
         await deletePersonData(id);
         revalidatePath('/dashboard/people');
         revalidatePath('/dashboard');
-        revalidatePath('/dashboard/gauges/*');
+        revalidatePath('/dashboard/gauges');
         revalidatePath('/dashboard/settings');
         return { success: true };
     } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete person.";
         return {
             success: false,
-            message: 'Database Error: Failed to delete person.',
+            message,
         };
     }
 }
 
 export async function resetAllDataAction() {
-    return {
-        success: false,
-        message: 'Data reset is disabled.',
-    };
+    try {
+        await resetAllData();
+        await createLogEntry({
+            user: getCurrentUser(),
+            action: 'Reset Application Data',
+            details: 'The entire database was reset to its initial seed state.',
+        });
+        revalidatePath('/');
+        return { success: true };
+    } catch(error) {
+        const message = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, message };
+    }
 }
 
 export async function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
@@ -609,7 +608,7 @@ export async function addServiceContractAction(formData: z.infer<typeof contract
         };
     }
     try {
-        const { id } = await addServiceContract(validatedFields.data);
+        const { id } = await addServiceContract(validatedFields.data as ServiceContractFormData);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Create Service Contract',
@@ -639,7 +638,7 @@ export async function updateServiceContractAction(id: string, formData: z.infer<
         };
     }
     try {
-        const { affectedGaugeIds } = await updateServiceContract(id, validatedFields.data);
+        const { affectedGaugeIds } = await updateServiceContract(id, validatedFields.data as ServiceContractFormData);
         await createLogEntry({
             user: getCurrentUser(),
             action: 'Update Service Contract',

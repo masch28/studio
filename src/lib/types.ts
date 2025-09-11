@@ -89,7 +89,7 @@ export type ServiceContract = {
   cost: number;
   notes?: string;
   gaugeIds: string[];
-  gauges?: Gauge[]; 
+  gauges?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>[]; 
 };
 
 export type Gauge = {
@@ -118,14 +118,16 @@ export type Gauge = {
   acquisitionCost?: number;
   
   // Service fields
+  serviceProviderId?: string;
   serviceProvider?: Corporation;
   sentForServiceDate?: string;
   expectedReturnDate?: string;
   replacementGaugeId?: string; // This can be a gauge ID or a special string
-  replacementGauge?: Gauge;
+  replacementGauge?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>;
   serviceNotes?: string;
 
   // Link to a contract
+  serviceContractId?: string,
   serviceContract?: ServiceContract;
 };
 
@@ -136,7 +138,7 @@ export type CompanyInfo = {
   logoUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string; };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
