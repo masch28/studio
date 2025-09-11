@@ -33,40 +33,40 @@ import { createLogEntry } from './logging';
 
 // --- DATA FETCHING ACTIONS ---
 
-export function getAllGauges() {
+export async function getAllGauges() {
     return getAllGaugesFromData();
 }
-export function getGaugeById(id: string) {
+export async function getGaugeById(id: string) {
     return getGaugeByIdFromData(id);
 }
-export function getAllPeople() {
+export async function getAllPeople() {
     return getAllPeopleFromData();
 }
-export function getPersonById(id: string) {
+export async function getPersonById(id: string) {
     return getPersonByIdFromData(id);
 }
-export function getAllCorporations() {
+export async function getAllCorporations() {
     return getAllCorporationsFromData();
 }
-export function getCorporationById(id: string) {
+export async function getCorporationById(id: string) {
     return getCorporationByIdFromData(id);
 }
-export function getAllServiceContracts() {
+export async function getAllServiceContracts() {
     return getAllServiceContractsFromData();
 }
-export function getServiceContractById(id: string) {
+export async function getServiceContractById(id: string) {
     return getServiceContractByIdFromData(id);
 }
-export function getCalibrationRecordById(gaugeId: string, recordId: string) {
+export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
     return getCalibrationRecordByIdFromData(gaugeId, recordId);
 }
-export function getCompanyInfo() {
+export async function getCompanyInfo() {
     return getCompanyInfoFromData();
 }
-export function getRolePermissions() {
+export async function getRolePermissions() {
     return getRolePermissionsFromData();
 }
-export function getAllLogs() {
+export async function getAllLogs() {
     return getAllLogsFromData();
 }
 
@@ -619,3 +619,5 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
+
+    
