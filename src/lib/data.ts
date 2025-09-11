@@ -139,6 +139,7 @@ async function joinGaugeData(gaugeDoc: any): Promise<Gauge> {
           id: replacementGaugeDoc.id, 
           ...repGaugeData,
           lastCalibrationDate: (repGaugeData.lastCalibrationDate as Timestamp).toDate().toISOString(),
+          purchaseDate: repGaugeData.purchaseDate ? (repGaugeData.purchaseDate as Timestamp).toDate().toISOString() : undefined,
           // We don't need the full nested object for the replacement, just enough to display.
           // The status/next date can be simplified or omitted for the replacement representation.
           nextCalibrationDate: new Date().toISOString(), 
