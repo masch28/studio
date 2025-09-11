@@ -1,42 +1,47 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { FileText, UploadCloud, X } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { FileText, UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
+import { uploadFile } from '@/lib/storage';
 
 interface PdfDropzoneProps {
-  onFileChange: (dataUrl: string) => void;
+  onFileChange: (url: string) => void;
   initialFileUrl?: string | null;
 }
 
 export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getFileNameFromUrl = (url: string) => {
+    try {
+      const decodedUrl = decodeURIComponent(url);
+      const urlObject = new URL(decodedUrl);
+      const path = urlObject.pathname;
+      const lastPart = path.substring(path.lastIndexOf('/') + 1);
+      // Remove UUID and timestamp prefix if present
+      const name = lastPart.split('-').slice(1).join('-') || "Uploaded PDF";
+      return name;
+    } catch (e) {
+      return "Certificate PDF";
+    }
+  }
 
   useEffect(() => {
     if (initialFileUrl) {
-      if (initialFileUrl.startsWith('data:application/pdf;base64,')) {
-         setFileName('Uploaded PDF'); // Cannot infer name from data URL
-      } else {
-        // Assuming it's a regular URL, extract the file name
-        try {
-          const url = new URL(initialFileUrl);
-          const path = url.pathname;
-          setFileName(path.substring(path.lastIndexOf('/') + 1));
-        } catch (e) {
-            setFileName("Certificate PDF"); // Fallback
-        }
-      }
+      setFileName(getFileNameFromUrl(initialFileUrl));
     } else {
       setFileName(null);
     }
   }, [initialFileUrl]);
 
 
-  const handleFileChange = (file: File | null) => {
+  const handleFileChange = useCallback(async (file: File | null) => {
     if (file) {
       if (file.type !== 'application/pdf') {
         alert("Invalid file type. Please upload a PDF.");
@@ -46,20 +51,24 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
         alert("File size exceeds 5MB. Please choose a smaller file.");
         return;
       }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
+      setIsUploading(true);
+      try {
+        const downloadUrl = await uploadFile(file, 'pdfs');
         setFileName(file.name);
-        onFileChange(dataUrl);
-      };
-      reader.readAsDataURL(file);
+        onFileChange(downloadUrl);
+      } catch (error) {
+        console.error("Upload failed:", error);
+        alert("PDF upload failed. Please try again.");
+      } finally {
+        setIsUploading(false);
+      }
     }
-  };
+  }, [onFileChange]);
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(true);
+    if (!isUploading) setIsDragging(true);
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
@@ -72,7 +81,7 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    if (!isUploading && e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileChange(e.dataTransfer.files[0]);
     }
   };
@@ -86,15 +95,17 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
   };
 
   const onButtonClick = () => {
-    fileInputRef.current?.click();
+    if (!isUploading) {
+        fileInputRef.current?.click();
+    }
   };
 
   return (
     <div className="flex items-center justify-center w-full">
       {fileName ? (
         <div className="relative group w-full flex items-center justify-between rounded-md border p-3 bg-muted/50">
-            <div className='flex items-center gap-3'>
-                <FileText className="h-6 w-6 text-primary" />
+            <div className='flex items-center gap-3 overflow-hidden'>
+                <FileText className="h-6 w-6 text-primary flex-shrink-0" />
                 <span className='text-sm font-medium truncate'>{fileName}</span>
             </div>
             <Button
@@ -103,7 +114,7 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
               size="icon"
               onClick={handleRemoveFile}
               aria-label="Remove file"
-              className="h-7 w-7"
+              className="h-7 w-7 flex-shrink-0"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -116,22 +127,31 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
           onClick={onButtonClick}
           className={cn(
             'flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
-            isDragging ? 'border-primary bg-primary/10' : 'border-input'
+            isDragging && !isUploading ? 'border-primary bg-primary/10' : 'border-input',
+            isUploading && 'cursor-not-allowed opacity-60'
           )}
         >
-          <div className="flex flex-col items-center justify-center pt-5 pb-6">
-            <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-            <p className="mb-2 text-sm text-muted-foreground">
-              <span className="font-semibold">Click to upload</span> or drag and drop
-            </p>
-            <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
-          </div>
+          {isUploading ? (
+             <div className="flex flex-col items-center justify-center">
+                <Loader2 className="w-8 h-8 mb-4 text-muted-foreground animate-spin" />
+                <p className="text-sm text-muted-foreground">Uploading...</p>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                <p className="mb-2 text-sm text-muted-foreground">
+                <span className="font-semibold">Click to upload</span> or drag and drop
+                </p>
+                <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+            </div>
+          )}
           <input
             ref={fileInputRef}
             type="file"
             className="hidden"
             accept="application/pdf"
             onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+            disabled={isUploading}
           />
         </div>
       )}

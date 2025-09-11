@@ -1,5 +1,6 @@
+
 // Analyze Calibration Certificate Flow
-'use server';
+'use client';
 /**
  * @fileOverview Analyzes a calibration certificate PDF to extract key information.
  *
@@ -15,7 +16,7 @@ const AnalyzeCalibrationCertificateInputSchema = z.object({
   certificatePdf: z
     .string()
     .describe(
-      "A PDF file of a calibration certificate, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
+      "A PDF file of a calibration certificate, as a URL pointing to the file."
     ),
 });
 export type AnalyzeCalibrationCertificateInput = z.infer<typeof AnalyzeCalibrationCertificateInputSchema>;

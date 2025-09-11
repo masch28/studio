@@ -1,6 +1,7 @@
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 
 // --- IMPORTANT ---
 // Please replace this with your actual Firebase project configuration.
@@ -12,7 +13,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyCR-IcxPvjxdhTwhlUoKN2y1TRG0eqFL2Y",
   authDomain: "gaugewise-t3hv8.firebaseapp.com",
   projectId: "gaugewise-t3hv8",
-  storageBucket: "gaugewise-t3hv8.firebasestorage.app",
+  storageBucket: "gaugewise-t3hv8.appspot.com",
   messagingSenderId: "615996831459",
   appId: "1:615996831459:web:373bc5b14aca8a9adfb7d6"
 };
@@ -20,5 +21,6 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
+const storage = getStorage(app);
 
-export { db };
+export { db, storage };

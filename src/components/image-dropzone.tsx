@@ -3,44 +3,50 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import Image from 'next/image';
-import { UploadCloud, X } from 'lucide-react';
+import { UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
+import { uploadFile } from '@/lib/storage';
 
 interface ImageDropzoneProps {
   currentImageUrl?: string | null;
-  onImageChange: (dataUrl: string) => void;
+  onImageChange: (url: string) => void;
 }
 
 export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneProps) {
   const [preview, setPreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setPreview(currentImageUrl || null);
   }, [currentImageUrl]);
 
-  const handleFileChange = (file: File | null) => {
+  const handleFileChange = useCallback(async (file: File | null) => {
     if (file) {
       if (file.size > 2 * 1024 * 1024) { // 2MB limit
         alert("File size exceeds 2MB. Please choose a smaller image.");
         return;
       }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        setPreview(dataUrl);
-        onImageChange(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      setIsUploading(true);
+      try {
+        const downloadUrl = await uploadFile(file, 'images');
+        setPreview(downloadUrl);
+        onImageChange(downloadUrl);
+      } catch (error) {
+        console.error("Upload failed:", error);
+        alert("Image upload failed. Please try again.");
+      } finally {
+        setIsUploading(false);
+      }
     }
-  };
+  }, [onImageChange]);
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragging(true);
+    if (!isUploading) setIsDragging(true);
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
@@ -53,7 +59,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    if (!isUploading && e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileChange(e.dataTransfer.files[0]);
     }
   };
@@ -67,7 +73,9 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   };
 
   const onButtonClick = () => {
-    fileInputRef.current?.click();
+    if (!isUploading) {
+      fileInputRef.current?.click();
+    }
   };
 
   return (
@@ -100,22 +108,31 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
           onClick={onButtonClick}
           className={cn(
             'flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
-            isDragging ? 'border-primary bg-primary/10' : 'border-input'
+            isDragging && !isUploading ? 'border-primary bg-primary/10' : 'border-input',
+            isUploading && 'cursor-not-allowed opacity-60'
           )}
         >
-          <div className="flex flex-col items-center justify-center pt-5 pb-6">
-            <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-            <p className="mb-2 text-sm text-muted-foreground">
-              <span className="font-semibold">Click to upload</span> or drag and drop
-            </p>
-            <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF (MAX. 2MB)</p>
-          </div>
+          {isUploading ? (
+            <div className="flex flex-col items-center justify-center">
+                <Loader2 className="w-8 h-8 mb-4 text-muted-foreground animate-spin" />
+                <p className="text-sm text-muted-foreground">Uploading...</p>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                <p className="mb-2 text-sm text-muted-foreground">
+                <span className="font-semibold">Click to upload</span> or drag and drop
+                </p>
+                <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF (MAX. 2MB)</p>
+            </div>
+          )}
           <input
             ref={fileInputRef}
             type="file"
             className="hidden"
             accept="image/*"
             onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
+            disabled={isUploading}
           />
         </div>
       )}
