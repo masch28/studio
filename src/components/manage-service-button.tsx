@@ -30,20 +30,22 @@ interface ManageServiceButtonProps {
 export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceButtonProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
+  const [isQueryCalibrationOpen, setIsQueryCalibrationOpen] = useState(false);
   const [isCalibrationFormOpen, setIsCalibrationFormOpen] = useState(false);
   const { i18n } = useI18n();
   const { toast } = useToast();
 
   const handleReturnFromService = async () => {
     const result = await returnGaugeFromServiceAction(gauge.id);
+    setIsReturnDialogOpen(false);
     if(result.success) {
       toast({
         title: 'Gauge Returned',
         description: `${gauge.name} has been returned from service and is now active.`,
       });
       onActionSuccess?.();
-      // Open calibration form automatically
-      setIsCalibrationFormOpen(true); 
+      // Ask user if they want to add a record
+      setIsQueryCalibrationOpen(true); 
     } else {
         toast({
             variant: 'destructive',
@@ -51,7 +53,11 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
             description: result.message,
         });
     }
-    setIsReturnDialogOpen(false);
+  }
+
+  const handleQueryConfirm = () => {
+    setIsQueryCalibrationOpen(false);
+    setIsCalibrationFormOpen(true);
   }
 
   const isOutOfService = gauge.status === 'In Service';
@@ -78,13 +84,30 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
           <AlertDialogHeader>
             <AlertDialogTitle>Return Gauge From Service?</AlertDialogTitle>
             <AlertDialogDescription>
-              Confirming will mark the gauge as active. You will then be prompted to enter the new calibration record from the service provider.
+              Confirming will mark the gauge as active and available for use.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleReturnFromService}>
               Confirm Return
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isQueryCalibrationOpen} onOpenChange={setIsQueryCalibrationOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Add Calibration Record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The gauge has been returned. Would you like to add the calibration record from the service provider now?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>No, Later</AlertDialogCancel>
+            <AlertDialogAction onClick={handleQueryConfirm}>
+              Yes, Add Record
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
