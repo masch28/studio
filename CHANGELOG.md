@@ -3,6 +3,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.3] - 2024-09-12
+
+This release focused on quality-of-life improvements and visual polish, particularly for the print and UI components.
+
+### Added
+- **Visual Polish for Print**: Refined the print layout for delivery notes, removing background colors and standardizing borders for a more professional appearance.
+- **Enhanced Chart Legend**: Added colored dots to the legend of the "Calibration Status" donut chart on the Overview page for better readability.
+
+### Changed
+- **UI Enhancements**:
+  - Increased the size of the company logo on delivery notes for better visibility.
+  - Converted the "Calibration Status" bar chart to a more compact and visually appealing donut chart.
+
+### Fixed
+- **Missing Company Logo**: Corrected an issue where the company logo was not appearing in the settings page due to a regression in the `ImageDropzone` component.
+
 ## [0.2.1] - 2024-09-10
 
 This version marks a stable checkpoint for the application, reverting to the reliable in-memory sample data after encountering instability during the initial Firebase migration. It serves as a solid foundation for future development.
