@@ -28,6 +28,18 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version,
   },
+   webpack: (config, { isServer }) => {
+    // This is the standard Next.js way to handle server-side-only modules.
+    // It prevents the "Module not found: Can't resolve 'async_hooks'" error.
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        async_hooks: false,
+      };
+    }
+
+    return config;
+  },
 };
 
 export default nextConfig;

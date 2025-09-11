@@ -28,11 +28,11 @@ import type {
   LogEntry,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import gaugesData from '../../../seed-data/gauges.json';
-import peopleData from '../../../seed-data/people.json';
-import corporationsData from '../../../seed-data/corporations.json';
-import historyData from '../../../seed-data/gauge-history.json';
-import contractsData from '../../../seed-data/serviceContracts.json';
+import gaugesData from '../../seed-data/gauges.json';
+import peopleData from '../../seed-data/people.json';
+import corporationsData from '../../seed-data/corporations.json';
+import historyData from '../../seed-data/gauge-history.json';
+import contractsData from '../../seed-data/serviceContracts.json';
 
 // --- In-memory data store ---
 let gauges: { [key: string]: any } = JSON.parse(JSON.stringify(gaugesData));
