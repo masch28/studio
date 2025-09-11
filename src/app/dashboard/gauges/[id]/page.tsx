@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import { AISummary } from '@/components/ai-summary';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote } from 'lucide-react';
@@ -285,9 +284,6 @@ export default function GaugeDetailPage() {
             )}
             </Card>
 
-            <div className="md:col-span-2 lg:col-span-3">
-            <AISummary gauge={gauge} />
-            </div>
         </div>
 
         <Card>

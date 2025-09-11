@@ -39,7 +39,6 @@ import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { PdfDropzone } from './pdf-dropzone';
-import { analyzeCalibrationCertificate } from '@/ai/flows/analyze-calibration-certificate';
 
 const baseSchema = z.object({
   date: z.date({ required_error: 'Calibration date is required.' }),
@@ -142,40 +141,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       setTempDate(isEditMode && record ? new Date(record.date) : new Date());
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
-
-  const handleAnalyzeCertificate = async () => {
-    const certificateUrl = form.getValues('certificateUrl');
-    if (!certificateUrl) {
-      toast({
-        variant: 'destructive',
-        title: "No Certificate",
-        description: "Please upload a PDF certificate first.",
-      });
-      return;
-    }
-
-    setIsAnalyzing(true);
-    try {
-      const result = await analyzeCalibrationCertificate({ certificatePdf: certificateUrl });
-      if (result.asFound !== undefined) form.setValue('asFound', result.asFound);
-      if (result.asLeft !== undefined) form.setValue('asLeft', result.asLeft);
-      if (result.isOOT !== undefined) form.setValue('isOOT', result.isOOT);
-      if (result.notes) form.setValue('notes', result.notes);
-      toast({
-        title: "Analysis Complete",
-        description: "The form has been populated with data from the certificate.",
-      });
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: "Analysis Failed",
-        description: "Could not analyze the PDF. Please enter the data manually.",
-      });
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode && record
@@ -371,14 +336,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                 />
                  {form.watch('certificateUrl') && (
                     <div className="space-y-4">
-                      <Button type="button" variant="secondary" onClick={handleAnalyzeCertificate} disabled={isAnalyzing} className='w-full'>
-                         {isAnalyzing ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          ) : (
-                            <Sparkles className="mr-2 h-4 w-4 text-accent" />
-                          )}
-                        {i18n.analyzeCertificate}
-                      </Button>
                        <div className="grid grid-cols-2 gap-4">
                         <FormField
                             control={form.control}
@@ -467,7 +424,3 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     </Dialog>
   );
 }
-
-    
-
-    
