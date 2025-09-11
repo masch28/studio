@@ -135,7 +135,7 @@ export default function DeliveryNotePage() {
       </header>
 
        <div className="max-w-4xl mx-auto">
-            <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none">
+            <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:p-0 print:shadow-none print:border-none print:h-full print:flex print:flex-col">
                 <header className="border-b pb-4 mb-6 not-prose print:border-b-2 print:border-black">
                     <div className="flex justify-between items-start">
                          <div>
@@ -157,117 +157,119 @@ export default function DeliveryNotePage() {
                     </div>
                 </header>
 
-                <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
-                    <div className="space-y-1">
-                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary print:hidden"/> Service Provider</h3>
-                        <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
-                            <p className="font-bold">{serviceProvider!.name}</p>
-                            <p>{serviceProvider!.address}</p>
-                            <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
-                            <p className='mt-1'>Attn: {serviceProvider!.contactPerson}</p>
-                        </div>
-                    </div>
-                     <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
-                            <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden">
-                                        <Pencil className="h-4 w-4" />
-                                        <span className="sr-only">Edit Return Address</span>
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Edit Return Address</DialogTitle>
-                                        <DialogDescription>
-                                            Make changes to the return address for this delivery note.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className="space-y-4 py-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="company">Company Name</Label>
-                                            <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="street">Street Address</Label>
-                                            <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="city">City & ZIP Code</Label>
-                                            <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="attention">Attention</Label>
-                                            <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
-                                        </div>
-                                    </div>
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button>Done</Button>
-                                        </DialogClose>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-                        </div>
-                         <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
-                            <p className="font-bold">{returnAddress.company}</p>
-                            <p>{returnAddress.street}</p>
-                            <p>{returnAddress.city}</p>
-                            <p className='mt-1'>Attn: {returnAddress.attention}</p>
-                        </div>
-                    </div>
-                </section>
-                
-                <section className='not-prose mt-6'>
-                     <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary print:hidden"/> Item for Service</h3>
-                     <div className="border rounded-lg text-sm print:text-xs print:border-black">
-                        <div className="grid grid-cols-2 p-3 gap-3">
-                             <div className="border-r pr-3 print:border-r-black">
-                                <p className="text-xs text-muted-foreground print:text-black">Gauge Name</p>
-                                <p className="font-mono font-semibold">{gauge.name}</p>
-                            </div>
-                             <div>
-                                <p className="text-xs text-muted-foreground print:text-black">Item Number</p>
-                                <p className="font-mono font-semibold">{gauge.itemNumber}</p>
-                            </div>
-                             <div className="border-r pr-3 pt-3 border-t print:border-r-black print:border-t-black">
-                                <p className="text-xs text-muted-foreground print:text-black">Serial Number</p>
-                                <p className="font-mono font-semibold">{gauge.serialNumber}</p>
-                            </div>
-                             <div className="pt-3 border-t print:border-t-black">
-                                <p className="text-xs text-muted-foreground print:text-black">Supplier</p>
-                                <p className="font-mono font-semibold">{gauge.supplier}</p>
+                <main className='flex-grow'>
+                    <section className='not-prose grid grid-cols-2 gap-x-8 gap-y-6 text-sm print:text-xs'>
+                        <div className="space-y-1">
+                            <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Building className="h-4 w-4 text-primary print:hidden"/> Service Provider</h3>
+                            <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
+                                <p className="font-bold">{serviceProvider!.name}</p>
+                                <p>{serviceProvider!.address}</p>
+                                <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
+                                <p className='mt-1'>Attn: {serviceProvider!.contactPerson}</p>
                             </div>
                         </div>
-                     </div>
-                </section>
-                
-                <section className='not-prose mt-6'>
-                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
-                     <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
-                         <div className="flex justify-between">
-                            <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
-                            <span className='font-mono'>Calibration / Repair</span>
+                        <div className="space-y-1">
+                            <div className="flex items-center justify-between">
+                                <h3 className="font-semibold text-base print:text-sm flex items-center gap-2"><Home className="h-4 w-4 text-primary print:hidden"/> Return Address</h3>
+                                <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
+                                    <DialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden">
+                                            <Pencil className="h-4 w-4" />
+                                            <span className="sr-only">Edit Return Address</span>
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Edit Return Address</DialogTitle>
+                                            <DialogDescription>
+                                                Make changes to the return address for this delivery note.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="space-y-4 py-4">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="company">Company Name</Label>
+                                                <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="street">Street Address</Label>
+                                                <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="city">City & ZIP Code</Label>
+                                                <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="attention">Attention</Label>
+                                                <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button>Done</Button>
+                                            </DialogClose>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
+                            <div className='p-3 bg-muted/50 rounded-md print:bg-transparent print:p-0'>
+                                <p className="font-bold">{returnAddress.company}</p>
+                                <p>{returnAddress.street}</p>
+                                <p>{returnAddress.city}</p>
+                                <p className='mt-1'>Attn: {returnAddress.attention}</p>
+                            </div>
                         </div>
-                         <div className="flex justify-between">
-                            <span className="font-medium text-muted-foreground print:text-black">Date Sent</span>
-                            <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
+                    </section>
+                    
+                    <section className='not-prose mt-6'>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><Package className="h-4 w-4 text-primary print:hidden"/> Item for Service</h3>
+                        <div className="border rounded-lg text-sm print:text-xs print:border-black">
+                            <div className="grid grid-cols-2 p-3 gap-3">
+                                <div className="border-r pr-3 print:border-r-black">
+                                    <p className="text-xs text-muted-foreground print:text-black">Gauge Name</p>
+                                    <p className="font-mono font-semibold">{gauge.name}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-muted-foreground print:text-black">Item Number</p>
+                                    <p className="font-mono font-semibold">{gauge.itemNumber}</p>
+                                </div>
+                                <div className="border-r pr-3 pt-3 border-t print:border-r-black print:border-t-black">
+                                    <p className="text-xs text-muted-foreground print:text-black">Serial Number</p>
+                                    <p className="font-mono font-semibold">{gauge.serialNumber}</p>
+                                </div>
+                                <div className="pt-3 border-t print:border-t-black">
+                                    <p className="text-xs text-muted-foreground print:text-black">Supplier</p>
+                                    <p className="font-mono font-semibold">{gauge.supplier}</p>
+                                </div>
+                            </div>
                         </div>
-                        {gauge.expectedReturnDate && (
+                    </section>
+                    
+                    <section className='not-prose mt-6'>
+                        <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
+                        <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                             <div className="flex justify-between">
-                                <span className="font-medium text-muted-foreground print:text-black">Expected Return Date</span>
-                                <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
+                                <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
+                                <span className='font-mono'>Calibration / Repair</span>
                             </div>
-                        )}
-                        {gauge.serviceNotes && (
-                             <div className="space-y-1 pt-2 border-t mt-2 print:border-t-black">
-                                <h3 className='font-medium text-muted-foreground print:text-black'>Notes / Instructions</h3>
-                                <p className='p-2 bg-muted/50 rounded-md text-xs print:p-0 print:bg-transparent'>{gauge.serviceNotes}</p>
+                            <div className="flex justify-between">
+                                <span className="font-medium text-muted-foreground print:text-black">Date Sent</span>
+                                <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
                             </div>
-                        )}
-                     </div>
-                </section>
+                            {gauge.expectedReturnDate && (
+                                <div className="flex justify-between">
+                                    <span className="font-medium text-muted-foreground print:text-black">Expected Return Date</span>
+                                    <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
+                                </div>
+                            )}
+                            {gauge.serviceNotes && (
+                                <div className="space-y-1 pt-2 border-t mt-2 print:border-t-black">
+                                    <h3 className='font-medium text-muted-foreground print:text-black'>Notes / Instructions</h3>
+                                    <p className='p-2 bg-muted/50 rounded-md text-xs print:p-0 print:bg-transparent'>{gauge.serviceNotes}</p>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                </main>
 
                 <footer className='not-prose mt-12 pt-6 border-t print:border-t-black print:text-black'>
                     <div className="grid grid-cols-4 gap-4 text-[9px] print:text-[7px]">
@@ -301,5 +303,3 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
-
-    
