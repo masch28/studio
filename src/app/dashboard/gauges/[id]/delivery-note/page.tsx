@@ -146,7 +146,7 @@ export default function DeliveryNotePage() {
                         </div>
                         <div className="flex flex-col items-end gap-2">
                             {companyInfo?.logoUrl && (
-                                <div className="relative h-16 w-32">
+                                <div className="relative h-20 w-40">
                                     <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
                                 </div>
                             )}
@@ -308,3 +308,5 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
+
+    
