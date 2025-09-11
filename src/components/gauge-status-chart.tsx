@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Pie, PieChart, ResponsiveContainer, Cell } from "recharts"
@@ -27,11 +28,11 @@ export function GaugeStatusChart({ gauges }: { gauges: Gauge[] }) {
   const inServiceGauges = gauges.filter((g) => g.status === "In Service").length;
 
   const chartData = [
-    { status: i18n['ok'], count: okGauges, fill: "var(--color-ok)" },
-    { status: i18n['duesoon'], count: dueSoonGauges, fill: "var(--color-due-soon)" },
-    { status: i18n['overdue'], count: overdueGauges, fill: "var(--color-overdue)" },
-    { status: i18n['blocked'], count: blockedGauges, fill: "var(--color-blocked)" },
-    { status: i18n['inservice'], count: inServiceGauges, fill: "var(--color-in-service)" },
+    { status: i18n['ok'], count: okGauges, fill: "hsl(var(--chart-2))" },
+    { status: i18n['duesoon'], count: dueSoonGauges, fill: "hsl(var(--chart-4))" },
+    { status: i18n['overdue'], count: overdueGauges, fill: "hsl(var(--destructive))" },
+    { status: i18n['blocked'], count: blockedGauges, fill: "hsl(var(--muted-foreground))" },
+    { status: i18n['inservice'], count: inServiceGauges, fill: "hsl(210, 80%, 60%)" },
   ].filter(d => d.count > 0);
 
   const chartConfig = {
