@@ -369,19 +369,39 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
 
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string): Promise<{ success: boolean }> {
+  const batch = writeBatch(db);
   const recordRef = doc(db, 'gauges', gaugeId, 'calibrationHistory', recordId);
-  await deleteDoc(recordRef);
-  
-  // Recalculate last calibration date
+  batch.delete(recordRef);
+
   const historyCollectionRef = collection(db, 'gauges', gaugeId, 'calibrationHistory');
   const historySnapshot = await getDocs(query(historyCollectionRef));
-  const records = historySnapshot.docs.map(d => ({...d.data(), date: (d.data().date as Timestamp).toDate()}));
-  records.sort((a,b) => b.date.getTime() - a.date.getTime());
+  
+  const remainingRecords = historySnapshot.docs
+    .filter(doc => doc.id !== recordId)
+    .map(d => ({...d.data(), date: (d.data().date as Timestamp).toDate() }))
+    .sort((a,b) => b.date.getTime() - a.date.getTime());
 
-  const newLastDate = records.length > 0 ? records[0].date : new Date('1970-01-01');
   const gaugeRef = doc(db, 'gauges', gaugeId);
-  await updateDoc(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(newLastDate) });
 
+  if (remainingRecords.length > 0) {
+    const newLastDate = remainingRecords[0].date;
+    batch.update(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(newLastDate) });
+  } else {
+    const now = new Date();
+    batch.update(gaugeRef, { lastCalibrationDate: Timestamp.fromDate(now) });
+    const newRecordRef = doc(historyCollectionRef);
+    batch.set(newRecordRef, {
+        date: Timestamp.fromDate(now),
+        technician: 'System',
+        notes: 'Initial record created after all previous records were deleted.',
+        asFound: 0,
+        asLeft: 0,
+        isOOT: false,
+        type: 'Internal'
+    });
+  }
+
+  await batch.commit();
   return { success: true };
 }
 
@@ -703,3 +723,5 @@ export async function deleteServiceContract(id: string): Promise<{ success: true
     await batch.commit();
     return { success: true };
 }
+
+    
