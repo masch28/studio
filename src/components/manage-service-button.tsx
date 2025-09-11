@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Wrench, CheckCircle } from 'lucide-react';
+import { Wrench, CheckCircle, Loader2 } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { ServiceForm } from './service-form';
@@ -32,20 +32,21 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
   const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
   const [isQueryCalibrationOpen, setIsQueryCalibrationOpen] = useState(false);
   const [isCalibrationFormOpen, setIsCalibrationFormOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { i18n } = useI18n();
   const { toast } = useToast();
 
   const handleReturnFromService = async () => {
+    setIsSubmitting(true);
     const result = await returnGaugeFromServiceAction(gauge.id);
     if(result.success) {
       toast({
         title: 'Gauge Returned',
         description: `${gauge.name} has been returned from service and is now active.`,
       });
-      // This is the key change: onActionSuccess will now handle the next step.
+      setIsReturnDialogOpen(false); 
+      setIsQueryCalibrationOpen(true); 
       onActionSuccess?.(); 
-      setIsReturnDialogOpen(false); // Close this dialog
-      setIsQueryCalibrationOpen(true); // Open the next one
     } else {
         toast({
             variant: 'destructive',
@@ -54,6 +55,7 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
         });
         setIsReturnDialogOpen(false);
     }
+    setIsSubmitting(false);
   }
 
   const handleQueryConfirm = () => {
@@ -89,8 +91,9 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleReturnFromService}>
+            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleReturnFromService} disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Confirm Return
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -106,7 +109,7 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>No, Later</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setIsQueryCalibrationOpen(false)}>No, Later</AlertDialogCancel>
             <AlertDialogAction onClick={handleQueryConfirm}>
               Yes, Add Record
             </AlertDialogAction>
