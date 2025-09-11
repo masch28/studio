@@ -9,7 +9,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Home, Package, Pencil, Loader2, Building } from 'lucide-react';
+import { ArrowLeft, Printer, Home, Package, Pencil, Loader2, Building, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge, CompanyInfo } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -244,7 +244,7 @@ export default function DeliveryNotePage() {
                 </section>
                 
                 <section className='not-prose mt-6'>
-                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2">Service Details</h3>
+                    <h3 className="font-semibold text-base print:text-sm flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-primary print:hidden"/> Service Details</h3>
                      <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                          <div className="flex justify-between">
                             <span className="font-medium text-muted-foreground print:text-black">Service Type</span>
