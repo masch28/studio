@@ -26,10 +26,10 @@ import {
     sendGaugeForService, returnGaugeFromService, 
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
     updateCompanyInfo as updateCompanyInfoData,
-    resetAllData
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData } from './types';
 import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, USER_ROLES } from './types';
+import { createLogEntry } from './logging';
 
 // --- DATA FETCHING ACTIONS ---
 
@@ -531,17 +531,6 @@ export async function deletePersonAction(id: string) {
             success: false,
             message,
         };
-    }
-}
-
-export async function resetAllDataAction() {
-    try {
-        await resetAllData();
-        revalidatePath('/');
-        return { success: true };
-    } catch(error) {
-        const message = error instanceof Error ? error.message : "An unknown error occurred.";
-        return { success: false, message };
     }
 }
 

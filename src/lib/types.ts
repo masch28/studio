@@ -41,7 +41,7 @@ export type RolePermissions = {
 
 export type CalibrationRecord = {
   id: string;
-  gaugeId: string;
+  gaugeId?: string; // Is optional because it's not stored in the subcollection doc
   date: string; // ISO string
   technician: string;
   notes?: string;

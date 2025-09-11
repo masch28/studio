@@ -1,12 +1,18 @@
 
 'use server';
-import { getAllLogs as getAllLogsFromData } from './data';
+import { adminDb } from './firebase-admin';
 import type { LogEntry } from './types';
 
-
-export async function getAllLogs(): Promise<LogEntry[]> {
-    return getAllLogsFromData();
+export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>): Promise<{ id: string }> {
+    if (!adminDb) {
+        console.error("Firestore not initialized, cannot create log entry.");
+        // In a real scenario, you might want to throw an error or handle this differently
+        return { id: '' };
+    }
+    const newLog = {
+        ...data,
+        timestamp: new Date().toISOString(),
+    };
+    const docRef = await adminDb.collection('logs').add(newLog);
+    return { id: docRef.id };
 }
-
-// The createLogEntry function now lives and is exported from data.ts
-// to avoid circular dependencies. This file just re-exports the getter.
