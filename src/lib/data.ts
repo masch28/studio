@@ -183,7 +183,7 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
     return { gauge, record: { id: recordId, ...record } };
 }
 
-export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData) {
+export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
     if (!allGaugeHistory[gaugeId]) {
         allGaugeHistory[gaugeId] = {};
     }
@@ -191,6 +191,11 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     allGaugeHistory[gaugeId][newId] = { ...recordData };
     allGauges[gaugeId].lastCalibrationDate = recordData.date;
     allGauges[gaugeId].notificationsSent = 0;
+    
+    if (isReturnFromService) {
+        returnGaugeFromService(gaugeId);
+    }
+    
     await log({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
 }
 

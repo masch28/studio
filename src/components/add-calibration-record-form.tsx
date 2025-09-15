@@ -74,9 +74,10 @@ interface AddCalibrationRecordFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
+  isReturnFromServiceFlow?: boolean;
 }
 
-export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, onSuccess }: AddCalibrationRecordFormProps) {
+export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, onSuccess, isReturnFromServiceFlow = false }: AddCalibrationRecordFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const isEditMode = !!record;
@@ -123,7 +124,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       } : (calibrationType === 'External' ? {
         type: 'External',
         date: new Date(),
-        technician: gauge.calibratingCorporation?.name || '',
+        technician: gauge.serviceProvider?.name || gauge.calibratingCorporation?.name || '',
         notes: '',
         certificateUrl: '',
       } : {
@@ -156,12 +157,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       submissionValues.isOOT = values.isOOT || null;
     }
 
-    const result = await action(submissionValues);
+    const result = await action(submissionValues, isReturnFromServiceFlow);
 
     if (result.success) {
       toast({
         title: isEditMode ? i18n.recordUpdated : i18n.recordAdded,
-        description: isEditMode ? i18n.calibrationRecordUpdated : i18n.calibrationRecordSaved,
+        description: isReturnFromServiceFlow ? `${gauge.name} has been returned to service.` : i18n.calibrationRecordSaved,
       });
       onSuccess?.();
       onOpenChange(false);
@@ -173,14 +174,24 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       });
     }
   };
+  
+  const getDialogTitle = () => {
+    if(isReturnFromServiceFlow) return `Return ${gauge.name} from Service`;
+    return isEditMode ? i18n.editCalibrationRecord : i18n.addCalibrationRecord;
+  }
+  
+  const getDialogDescription = () => {
+    if(isReturnFromServiceFlow) return `Add the new calibration record to return the gauge to an active status.`;
+    return isEditMode ? i18n.updateCalibrationEvent : i18n.logNewCalibrationEvent.replace('{calibrationType}', calibrationType);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editCalibrationRecord : i18n.addCalibrationRecord}</DialogTitle>
+          <DialogTitle>{getDialogTitle()}</DialogTitle>
           <DialogDescription>
-             {isEditMode ? i18n.updateCalibrationEvent : i18n.logNewCalibrationEvent.replace('{calibrationType}', calibrationType)}
+             {getDialogDescription()}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -414,7 +425,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                 {isEditMode ? i18n.saveChanges : i18n.addRecord}
+                 {isReturnFromServiceFlow ? 'Return to Service' : isEditMode ? i18n.saveChanges : i18n.addRecord}
               </Button>
             </DialogFooter>
           </form>

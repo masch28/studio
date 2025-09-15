@@ -132,9 +132,9 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
     }
 }
 
-export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
+export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData, isReturnFromService: boolean = false) {
     try {
-        await addCalibrationRecord(gaugeId, formData);
+        await addCalibrationRecord(gaugeId, formData, isReturnFromService);
     } catch (error) {
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
