@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1] - 2024-09-12
+
+This release stabilizes the application after migrating from mock data to a live Firebase Firestore database.
+
+### Fixed
+- **Critical Data Loading Errors**: Resolved multiple runtime crashes (`Cannot read properties of undefined`) caused by flawed data enrichment logic in `src/lib/data.ts`. The data fetching and linking process was rewritten to be more robust and prevent circular dependencies.
+- **Build Failures**: Corrected several build errors related to invalid `async` function exports in Server Actions and incorrect import paths for data files.
+
+## [0.3.0] - 2024-09-12
+
+This release marks a significant architectural change, migrating the application's data layer from a temporary, in-memory mock data system to a persistent, live Firebase Firestore database.
+
+### Added
+- **Firebase Firestore Integration**: Replaced the entire mock data layer (`seed-data` JSON files) with a fully asynchronous data service (`src/lib/data.ts`) that interacts directly with the Firestore database using the client-side SDK.
+- **Firestore Security Rules**: Implemented initial security rules in `firestore.rules` to protect the database while allowing authenticated user access.
+
+### Changed
+- **Data Layer**: All data operations (CRUD) are now asynchronous and interact with a live database, providing data persistence.
+- **Dependencies**: Added `uuid` for client-side ID generation.
+
 ## [0.2.4] - 2024-09-12
 
 This release marks a critical stabilization of the application after a series of build and runtime errors. It reverts the application to a reliable state using in-memory mock data, ensuring all features are functional and the development environment is stable.
