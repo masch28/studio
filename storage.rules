@@ -2,10 +2,25 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow read/write access to all paths to logged in users.
-    // This is not a secure rule, and should be updated for production.
-    match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Match all files in the 'pdfs' folder
+    match /pdfs/{allPaths=**} {
+      // Allow reading (get, list) if the user is authenticated
+      allow read: if isAuthenticated();
+      // Allow writing (create, update, delete) of PDFs if authenticated
+      allow write: if isAuthenticated() && request.resource.contentType == 'application/pdf';
+    }
+    
+    // Match all files in the 'images' folder
+    match /images/{allPaths=**} {
+       // Allow reading (get, list) if the user is authenticated
+      allow read: if isAuthenticated();
+       // Allow writing (create, update, delete) of image files if authenticated
+      allow write: if isAuthenticated() && request.resource.contentType.matches('image/.*');
     }
   }
 }
