@@ -36,11 +36,19 @@ const corporationsCol = collection(db, 'corporations');
 const contractsCol = collection(db, 'serviceContracts');
 const settingsDoc = doc(db, 'settings', 'app-settings');
 
-const getDocById = async <T>(collection: any, id: string): Promise<T | undefined> => {
-    const docRef = doc(db, collection, id);
+const getDocById = async <T>(collectionName: string, id: string): Promise<T | undefined> => {
+    if (!id) return undefined;
+    const docRef = doc(db, collectionName, id);
     const docSnap = await getDoc(docRef);
     if(docSnap.exists()) {
-        return { id: docSnap.id, ...docSnap.data() } as T;
+        const data = docSnap.data();
+        // Convert Timestamps
+        Object.keys(data).forEach(key => {
+            if (data[key] instanceof Timestamp) {
+                data[key] = data[key].toDate().toISOString();
+            }
+        });
+        return { id: docSnap.id, ...data } as T;
     }
     return undefined;
 };
@@ -68,7 +76,7 @@ const fromTimestamp = (timestamp: Timestamp): string => {
     return timestamp.toDate().toISOString();
 };
 
-const enrichGauge = async (gauge: Omit<Gauge, 'status' | 'nextCalibrationDate' | 'responsible' | 'calibrationHistory'> & { responsibleId: string }): Promise<Gauge> => {
+const enrichGauge = async (gauge: any): Promise<Gauge> => {
     const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency as FrequencyOption];
     const lastCalibrationDate = new Date(gauge.lastCalibrationDate);
     const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: frequencyInDays });
@@ -101,7 +109,15 @@ const enrichGauge = async (gauge: Omit<Gauge, 'status' | 'nextCalibrationDate' |
 
 export async function getAllGauges(): Promise<Gauge[]> {
   const snapshot = await getDocs(gaugesCol);
-  const gaugePromises = snapshot.docs.map(doc => enrichGauge({ id: doc.id, ...doc.data() } as any));
+  const gaugePromises = snapshot.docs.map(doc => {
+      const data = doc.data();
+      Object.keys(data).forEach(key => {
+        if (data[key] instanceof Timestamp) {
+            data[key] = data[key].toDate().toISOString();
+        }
+      });
+      return enrichGauge({ id: doc.id, ...data } as any);
+  });
   return Promise.all(gaugePromises);
 }
 
@@ -109,7 +125,13 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   const docRef = doc(gaugesCol, id);
   const docSnap = await getDoc(docRef);
   if (docSnap.exists()) {
-    return enrichGauge({ id: docSnap.id, ...docSnap.data() } as any);
+    const data = docSnap.data();
+    Object.keys(data).forEach(key => {
+        if (data[key] instanceof Timestamp) {
+            data[key] = data[key].toDate().toISOString();
+        }
+    });
+    return enrichGauge({ id: docSnap.id, ...data } as any);
   }
   return undefined;
 }
@@ -403,10 +425,10 @@ export async function updateCompanyInfo(data: CompanyInfo) {
 
 // --- SERVICE CONTRACTS ---
 
-async function enrichServiceContract (contract: Omit<ServiceContract, 'gauges' | 'serviceProvider'>): Promise<ServiceContract> {
+async function enrichServiceContract (contract: any): Promise<ServiceContract> {
     const [serviceProvider, gauges] = await Promise.all([
         getCorporationById(contract.serviceProviderId),
-        Promise.all(contract.gaugeIds.map(gid => getGaugeById(gid)))
+        Promise.all(contract.gaugeIds.map((gid: string) => getGaugeById(gid)))
     ]);
     return {
         ...contract,
@@ -418,12 +440,15 @@ async function enrichServiceContract (contract: Omit<ServiceContract, 'gauges' |
 
 export async function getAllServiceContracts(): Promise<ServiceContract[]> {
     const snapshot = await getDocs(contractsCol);
-    const contractPromises = snapshot.docs.map(doc => enrichServiceContract({ 
-        id: doc.id, 
-        ...doc.data(),
-        startDate: fromTimestamp(doc.data().startDate),
-        endDate: doc.data().endDate ? fromTimestamp(doc.data().endDate) : undefined,
-    } as any));
+    const contractPromises = snapshot.docs.map(doc => {
+        const data = doc.data();
+        Object.keys(data).forEach(key => {
+            if (data[key] instanceof Timestamp) {
+                data[key] = data[key].toDate().toISOString();
+            }
+        });
+        return enrichServiceContract({ id: doc.id, ...data } as any);
+    });
     return Promise.all(contractPromises);
 }
 
@@ -432,12 +457,12 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
     const docSnap = await getDoc(docRef);
     if(docSnap.exists()){
         const data = docSnap.data();
-        return enrichServiceContract({
-             id: docSnap.id,
-             ...data,
-             startDate: fromTimestamp(data.startDate),
-             endDate: data.endDate ? fromTimestamp(data.endDate) : undefined,
-        } as any);
+        Object.keys(data).forEach(key => {
+            if (data[key] instanceof Timestamp) {
+                data[key] = data[key].toDate().toISOString();
+            }
+        });
+        return enrichServiceContract({ id: docSnap.id, ...data } as any);
     }
 }
 
@@ -498,5 +523,7 @@ export async function deleteServiceContract(id: string) {
     batch.delete(contractRef);
     await batch.commit();
 }
+
+    
 
     
