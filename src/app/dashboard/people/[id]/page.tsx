@@ -24,14 +24,11 @@ export default function PersonDetailPage() {
     const { refreshKey } = useRefresh();
 
     useEffect(() => {
-        async function fetchPerson() {
-            const personData = await getPersonById(params.id);
-            if (!personData) {
-                notFound();
-            }
-            setPerson(personData);
+        const personData = getPersonById(params.id);
+        if (!personData) {
+            notFound();
         }
-        fetchPerson();
+        setPerson(personData);
     }, [params.id, refreshKey]);
 
 

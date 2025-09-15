@@ -65,18 +65,15 @@ function CompanySettings() {
     });
 
     useEffect(() => {
-        async function fetchData() {
-            const info = await getCompanyInfo();
-            if (info) {
-                form.reset(info);
-            }
+        const info = getCompanyInfo();
+        if (info) {
+            form.reset(info);
         }
-        fetchData();
     }, [form]);
 
     const onSubmit = (values: CompanyInfoFormValues) => {
-        startTransition(async () => {
-            const result = await updateCompanyInfoAction(values);
+        startTransition(() => {
+            const result = updateCompanyInfoAction(values);
             if (result.success) {
                 toast({
                     title: 'Company Info Updated',
@@ -262,12 +259,9 @@ function UserAccessSettings() {
     };
 
     useEffect(() => {
-        async function fetchData() {
-            const data = await getRolePermissions();
-            setPermissions(data);
-            setIsLoading(false);
-        }
-        fetchData();
+        const data = getRolePermissions();
+        setPermissions(data);
+        setIsLoading(false);
     }, []);
 
     const handlePermissionChange = (permission: Permission, enabled: boolean) => {
@@ -283,8 +277,8 @@ function UserAccessSettings() {
         const updatedPermissions = { ...permissions, 'User': newUserPermissions };
         setPermissions(updatedPermissions);
 
-        startTransition(async () => {
-            const result = await updateRolePermissionsAction('User', newUserPermissions);
+        startTransition(() => {
+            const result = updateRolePermissionsAction('User', newUserPermissions);
              if (result.success) {
                 toast({
                     title: i18n.permissionsUpdated,
@@ -297,7 +291,7 @@ function UserAccessSettings() {
                     description: result.message || i18n.updatePermissionError,
                 });
                 // Revert optimistic update on failure
-                const revertedData = await getRolePermissions();
+                const revertedData = getRolePermissions();
                 setPermissions(revertedData);
             }
         });
@@ -360,10 +354,7 @@ export default function SettingsPage() {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
     useEffect(() => {
-        async function fetchData() {
-            setLogs(await getAllLogs());
-        }
-        fetchData();
+        setLogs(getAllLogs());
     }, []);
     
     return (

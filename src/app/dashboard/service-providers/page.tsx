@@ -17,10 +17,7 @@ export default function CorporationsPage() {
   const { refreshKey } = useRefresh();
 
   useEffect(() => {
-    async function fetchData() {
-        setCorporations(await getAllCorporations());
-    }
-    fetchData();
+    setCorporations(getAllCorporations());
   }, [refreshKey]);
 
   return (

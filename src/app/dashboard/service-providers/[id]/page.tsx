@@ -23,14 +23,11 @@ export default function ServiceProviderDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    async function fetchCorporation() {
-        const corpData = await getCorporationById(params.id);
-        if(!corpData) {
-            notFound();
-        }
-        setCorporation(corpData);
+    const corpData = getCorporationById(params.id);
+    if(!corpData) {
+        notFound();
     }
-    fetchCorporation();
+    setCorporation(corpData);
   }, [params.id, refreshKey]);
 
 

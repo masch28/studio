@@ -33,18 +33,15 @@ export default function CalibrationRecordReportPage() {
   const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
-    async function fetchData() {
-        if (params.id && params.recordId) {
-            const result = await getCalibrationRecordById(params.id, params.recordId)
-            if (!result) {
-                notFound();
-            } else {
-                setData(result);
-            }
-            setLoading(false);
+    if (params.id && params.recordId) {
+        const result = getCalibrationRecordById(params.id, params.recordId)
+        if (!result) {
+            notFound();
+        } else {
+            setData(result);
         }
+        setLoading(false);
     }
-    fetchData();
   }, [params.id, params.recordId]);
 
   if (loading) {

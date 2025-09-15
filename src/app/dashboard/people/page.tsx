@@ -17,10 +17,7 @@ export default function PeoplePage() {
   const { refreshKey } = useRefresh();
   
   useEffect(() => {
-    async function fetchData() {
-        setPeople(await getAllPeople());
-    }
-    fetchData();
+    setPeople(getAllPeople());
   }, [refreshKey]);
 
   return (
