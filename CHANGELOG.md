@@ -4,11 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.3.1] - 2024-09-12
 
-This release stabilizes the application after migrating from mock data to a live Firebase Firestore database.
+This release stabilizes the application by reverting the data source from a live Firebase Firestore database back to the local mock data (`seed-data`). This resolves critical "RESOURCE_EXHAUSTED" errors caused by exceeding the Firestore free tier quota and ensures the application remains fully functional for further development.
 
-### Fixed
-- **Critical Data Loading Errors**: Resolved multiple runtime crashes (`Cannot read properties of undefined`) caused by flawed data enrichment logic in `src/lib/data.ts`. The data fetching and linking process was rewritten to be more robust and prevent circular dependencies.
-- **Build Failures**: Corrected several build errors related to invalid `async` function exports in Server Actions and incorrect import paths for data files.
+### Changed
+- **Data Layer**: Reverted `src/lib/data.ts` to read from and write to local JSON files instead of making live calls to Firebase Firestore. This eliminates all database read/write operations that were causing quota-related crashes.
 
 ## [0.3.0] - 2024-09-12
 
@@ -96,7 +95,3 @@ This was the initial version of the GaugeWise application, establishing the core
 - **User Permissions**: Established a basic role-based access control system for "Admin" and "User" roles.
 - **UI Foundation**: Set up the project with Next.js, React, ShadCN UI components, and Tailwind CSS, establishing the initial layout, theme, and styling.
 - **Bilingual Support**: Implemented the initial framework for English and German language support.
-
-    
-
-    
