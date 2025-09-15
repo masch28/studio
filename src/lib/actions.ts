@@ -26,6 +26,8 @@ import {
     updateCompanyInfo as updateCompanyInfoData,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData } from './types';
+import fs from 'fs/promises';
+import path from 'path';
 
 
 // --- DATA FETCHING ACTIONS ---
@@ -69,6 +71,35 @@ export async function getAllLogs() {
 
 
 // --- MUTATION ACTIONS ---
+
+export async function uploadFileAction(formData: FormData): Promise<{ success: boolean, url?: string, message?: string }> {
+    const file = formData.get('file') as File;
+    if (!file) {
+        return { success: false, message: 'No file provided.' };
+    }
+
+    try {
+        const fileBuffer = Buffer.from(await file.arrayBuffer());
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+        
+        // Ensure the upload directory exists
+        await fs.mkdir(uploadDir, { recursive: true });
+
+        const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+        const filePath = path.join(uploadDir, filename);
+
+        await fs.writeFile(filePath, fileBuffer);
+
+        const fileUrl = `/uploads/${filename}`;
+
+        return { success: true, url: fileUrl };
+    } catch (error) {
+        console.error('File upload failed:', error);
+        const message = error instanceof Error ? error.message : 'Unknown error during file upload.';
+        return { success: false, message };
+    }
+}
+
 
 export async function createGaugeAction(rawFormData: GaugeFormData) {
   try {
@@ -353,5 +384,3 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
     }
 }
-
-    

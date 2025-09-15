@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { FileText, UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { uploadFile } from '@/lib/storage';
+import { uploadFileAction } from '@/lib/actions';
 
 interface PdfDropzoneProps {
   onFileChange: (url: string) => void;
@@ -21,10 +21,10 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
   const getFileNameFromUrl = (url: string) => {
     try {
       const decodedUrl = decodeURIComponent(url);
-      const urlObject = new URL(decodedUrl);
+      const urlObject = new URL(decodedUrl, window.location.origin);
       const path = urlObject.pathname;
       const lastPart = path.substring(path.lastIndexOf('/') + 1);
-      // Remove UUID and timestamp prefix if present
+      // Remove timestamp prefix
       const name = lastPart.split('-').slice(1).join('-') || "Uploaded PDF";
       return name;
     } catch (e) {
@@ -53,9 +53,16 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
       }
       setIsUploading(true);
       try {
-        const downloadUrl = await uploadFile(file, 'pdfs');
-        setFileName(file.name);
-        onFileChange(downloadUrl);
+        const formData = new FormData();
+        formData.append('file', file);
+        const result = await uploadFileAction(formData);
+        
+        if (result.success && result.url) {
+            setFileName(file.name);
+            onFileChange(result.url);
+        } else {
+            throw new Error(result.message || 'Upload failed');
+        }
       } catch (error) {
         console.error("Upload failed:", error);
         alert("PDF upload failed. Please try again.");

@@ -1,7 +1,20 @@
-
 {
-  "corp-1": { "name": "Precision Metrology", "contactPerson": "Dr. Evelyn Reed", "email": "e.reed@precisionmetrology.com", "phone": "555-0101", "address": "123 Measurement Ave", "city": "Metropolis", "state": "CA", "zip": "90210" },
-  "corp-2": { "name": "ACME Torque Labs", "contactPerson": "Wile E. Coyote", "email": "w.coyote@acmetorque.com", "phone": "555-0102", "address": "456 Anvil Rd", "city": "Desert Gulch", "state": "AZ", "zip": "85001" },
-  "corp-3": { "name": "Quantum Measurement Inc.", "contactPerson": "Dr. Alistair Finch", "email": "a.finch@quantmeasure.com", "phone": "555-0103", "address": "789 Quantum Leap", "city": "Photon Creek", "state": "NM", "zip": "87544" },
-  "corp-4": { "name": "Stellar Calibration", "contactPerson": "Stella Nova", "email": "s.nova@stellarcal.com", "phone": "555-0104", "address": "101 Galaxy Way", "city": "Star City", "state": "TX", "zip": "75001" }
+  "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {
+    "name": "insensiv GmbH",
+    "contactPerson": "QSE-Team",
+    "email": "support-qse@insensiv.de",
+    "phone": "0521-329947-",
+    "address": "Auf dem Esch 28",
+    "city": "Bielefeld",
+    "zip": "33619"
+  },
+  "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
+    "name": "Waagen Dammaschke GmbH",
+    "contactPerson": "",
+    "email": "",
+    "phone": "04402/98811-0",
+    "address": "Brombeerweg 53",
+    "city": "Rastede",
+    "zip": "26180"
+  }
 }
