@@ -23,10 +23,13 @@ export default function ServicePage() {
   const router = useRouter();
 
   useEffect(() => {
-    const data = getAllGauges();
-    const serviceGauges = data.filter(g => g.status === 'In Service');
-    setGauges(serviceGauges);
-    setLoading(false);
+    async function fetchData() {
+        const data = await getAllGauges();
+        const serviceGauges = data.filter(g => g.status === 'In Service');
+        setGauges(serviceGauges);
+        setLoading(false);
+    }
+    fetchData();
   }, []);
   
   const handleRowClick = (id: string) => {

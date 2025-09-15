@@ -65,15 +65,18 @@ function CompanySettings() {
     });
 
     useEffect(() => {
-        const info = getCompanyInfo();
-        if (info) {
-            form.reset(info);
+        async function fetchData() {
+            const info = await getCompanyInfo();
+            if (info) {
+                form.reset(info);
+            }
         }
+        fetchData();
     }, [form]);
 
     const onSubmit = (values: CompanyInfoFormValues) => {
-        startTransition(() => {
-            const result = updateCompanyInfoAction(values);
+        startTransition(async () => {
+            const result = await updateCompanyInfoAction(values);
             if (result.success) {
                 toast({
                     title: 'Company Info Updated',
@@ -258,10 +261,14 @@ function UserAccessSettings() {
         canManageContracts: { label: 'canManageContracts', description: 'canManageContractsDescription' },
     };
 
-    useEffect(() => {
-        const data = getRolePermissions();
+    const fetchPermissions = async () => {
+        const data = await getRolePermissions();
         setPermissions(data);
         setIsLoading(false);
+    }
+
+    useEffect(() => {
+        fetchPermissions();
     }, []);
 
     const handlePermissionChange = (permission: Permission, enabled: boolean) => {
@@ -277,8 +284,8 @@ function UserAccessSettings() {
         const updatedPermissions = { ...permissions, 'User': newUserPermissions };
         setPermissions(updatedPermissions);
 
-        startTransition(() => {
-            const result = updateRolePermissionsAction('User', newUserPermissions);
+        startTransition(async () => {
+            const result = await updateRolePermissionsAction('User', newUserPermissions);
              if (result.success) {
                 toast({
                     title: i18n.permissionsUpdated,
@@ -291,7 +298,7 @@ function UserAccessSettings() {
                     description: result.message || i18n.updatePermissionError,
                 });
                 // Revert optimistic update on failure
-                const revertedData = getRolePermissions();
+                const revertedData = await getRolePermissions();
                 setPermissions(revertedData);
             }
         });
@@ -354,7 +361,11 @@ export default function SettingsPage() {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     
     useEffect(() => {
-        setLogs(getAllLogs());
+        async function fetchLogs() {
+            const data = await getAllLogs();
+            setLogs(data);
+        }
+        fetchLogs();
     }, []);
     
     return (

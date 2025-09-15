@@ -20,10 +20,13 @@ export default function DashboardPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
-    setLoading(true);
-    const data = getAllGauges();
-    setGauges(data);
-    setLoading(false);
+    async function fetchData() {
+      setLoading(true);
+      const data = await getAllGauges();
+      setGauges(data);
+      setLoading(false);
+    }
+    fetchData();
   }, [refreshKey]);
 
 

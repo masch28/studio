@@ -21,17 +21,23 @@ export default function ServiceProviderDetailPage() {
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
   const { refreshKey, triggerRefresh } = useRefresh();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const corpData = getCorporationById(params.id);
-    if(!corpData) {
-        notFound();
+    async function fetchData() {
+        setLoading(true);
+        const corpData = await getCorporationById(params.id);
+        if(!corpData) {
+            notFound();
+        }
+        setCorporation(corpData);
+        setLoading(false);
     }
-    setCorporation(corpData);
+    fetchData();
   }, [params.id, refreshKey]);
 
 
-  if (!corporation) {
+  if (loading || !corporation) {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />

@@ -28,13 +28,16 @@ export default function ContractDetailPage() {
   const locale = language === 'de' ? de : enUS;
   
   useEffect(() => {
-    setLoading(true);
-    const contractData = getServiceContractById(params.id);
-    if(!contractData) {
-      notFound();
+    async function fetchData() {
+        setLoading(true);
+        const contractData = await getServiceContractById(params.id);
+        if(!contractData) {
+        notFound();
+        }
+        setContract(contractData);
+        setLoading(false);
     }
-    setContract(contractData);
-    setLoading(false);
+    fetchData();
   }, [params.id, refreshKey]);
 
   if (loading || !contract) {

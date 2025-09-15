@@ -74,26 +74,31 @@ export default function DeliveryNotePage() {
   }, [locale]);
 
   useEffect(() => {
-    if (params.id) {
-        try {
-            const gaugeResult = getGaugeById(params.id);
-            const companyInfoResult = getCompanyInfo();
+    async function fetchData() {
+        if (params.id) {
+            try {
+                const [gaugeResult, companyInfoResult] = await Promise.all([
+                    getGaugeById(params.id),
+                    getCompanyInfo()
+                ]);
 
-            if (!gaugeResult) {
-                notFound();
-            } else {
-                setGauge(gaugeResult);
-                setCompanyInfo(companyInfoResult);
-                if (gaugeResult.responsible) {
-                    setReturnAddress(prev => ({ ...prev, attention: gaugeResult.responsible.name }))
+                if (!gaugeResult) {
+                    notFound();
+                } else {
+                    setGauge(gaugeResult);
+                    setCompanyInfo(companyInfoResult);
+                    if (gaugeResult.responsible) {
+                        setReturnAddress(prev => ({ ...prev, attention: gaugeResult.responsible.name }))
+                    }
                 }
+            } catch (err) {
+                notFound();
+            } finally {
+                setLoading(false)
             }
-        } catch (err) {
-             notFound();
-        } finally {
-            setLoading(false)
         }
     }
+    fetchData();
   }, [params.id]);
 
   const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {

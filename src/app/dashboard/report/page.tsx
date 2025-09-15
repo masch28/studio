@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { getAllGauges } from '@/lib/actions';
+import { getAllGauges, getAllPeople } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -14,7 +14,7 @@ import type { Gauge, Person, GaugeStatus } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useI18n } from '@/hooks/use-i18n';
 
-const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked'];
+const GAUGE_STATUSES: GaugeStatus[] = ['OK', 'Due Soon', 'Overdue', 'Blocked', 'In Service'];
 
 export default function ReportPage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -28,23 +28,24 @@ export default function ReportPage() {
   const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
-    const data = getAllGauges();
-    data.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
-    setGauges(data);
+    async function fetchData() {
+        const [gaugeData, peopleData] = await Promise.all([
+            getAllGauges(),
+            getAllPeople(),
+        ]);
+        gaugeData.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+        setGauges(gaugeData);
 
-    const uniqueLocations = [...new Set(data.map(g => g.location))].sort();
-    setLocations(uniqueLocations);
-
-    const uniquePeopleMap = new Map<string, Person>();
-    data.forEach(g => {
-    if (!uniquePeopleMap.has(g.responsible.id)) {
-        uniquePeopleMap.set(g.responsible.id, g.responsible);
+        const uniqueLocations = [...new Set(gaugeData.map(g => g.location))].sort();
+        setLocations(uniqueLocations);
+        
+        const peopleInUse = new Set(gaugeData.map(g => g.responsible.id));
+        const uniquePeople = peopleData.filter(p => peopleInUse.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+        setResponsiblePeople(uniquePeople);
+        
+        setLoading(false);
     }
-    });
-    const uniquePeople = Array.from(uniquePeopleMap.values()).sort((a,b) => a.name.localeCompare(b.name));
-    setResponsiblePeople(uniquePeople);
-    
-    setLoading(false);
+    fetchData();
   }, []);
 
   const filteredGauges = useMemo(() => {
@@ -154,7 +155,7 @@ export default function ReportPage() {
                 <SelectContent>
                     <SelectItem value="all">All Statuses</SelectItem>
                     {GAUGE_STATUSES.map(status => (
-                        <SelectItem key={status} value={status}>{status}</SelectItem>
+                        <SelectItem key={status} value={status}>{i18n[status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n] || status}</SelectItem>
                     ))}
                 </SelectContent>
             </Select>

@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, User, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Mail, User, ShieldCheck, Loader2 } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
@@ -22,18 +22,28 @@ export default function PersonDetailPage() {
     const [person, setPerson] = useState<Person | null>(null);
     const { hasPermission } = usePermissions();
     const { refreshKey } = useRefresh();
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const personData = getPersonById(params.id);
-        if (!personData) {
-            notFound();
+        async function fetchData() {
+            setLoading(true);
+            const personData = await getPersonById(params.id);
+            if (!personData) {
+                notFound();
+            }
+            setPerson(personData);
+            setLoading(false);
         }
-        setPerson(personData);
+        fetchData();
     }, [params.id, refreshKey]);
 
 
-  if (!person) {
-    return <div>Loading...</div>;
+  if (loading || !person) {
+    return (
+        <div className="flex h-full w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
   }
 
   const role = person.role as UserRole;

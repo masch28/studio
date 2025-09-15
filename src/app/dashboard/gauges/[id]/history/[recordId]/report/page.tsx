@@ -7,7 +7,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer, FileText } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Paperclip, Printer, FileText, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -33,23 +33,26 @@ export default function CalibrationRecordReportPage() {
   const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
-    if (params.id && params.recordId) {
-        const result = getCalibrationRecordById(params.id, params.recordId)
-        if (!result) {
-            notFound();
-        } else {
-            setData(result);
+    async function fetchData() {
+        if (params.id && params.recordId) {
+            const result = await getCalibrationRecordById(params.id, params.recordId)
+            if (!result) {
+                notFound();
+            } else {
+                setData(result);
+            }
+            setLoading(false);
         }
-        setLoading(false);
     }
+    fetchData();
   }, [params.id, params.recordId]);
 
-  if (loading) {
-    return <div className="p-8">Loading report...</div>;
-  }
-  
-  if (!data) {
-      return notFound();
+  if (loading || !data) {
+    return (
+         <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin" />
+         </div>
+    );
   }
 
   const { gauge, record } = data;
