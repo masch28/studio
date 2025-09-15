@@ -185,25 +185,25 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <FormField
                     control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.city}</FormLabel>
-                        <FormControl>
-                            <Input placeholder={i18n.cityPlaceholder} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
                     name="zip"
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>{i18n.zip}</FormLabel>
                         <FormControl>
                             <Input placeholder={i18n.zipPlaceholder} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.city}</FormLabel>
+                        <FormControl>
+                            <Input placeholder={i18n.cityPlaceholder} {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
