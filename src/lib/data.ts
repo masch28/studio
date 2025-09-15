@@ -1,6 +1,22 @@
 
 'use server';
 
+import { db } from './firebase-config';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  where,
+  runTransaction,
+  Timestamp,
+} from 'firebase/firestore';
+
 import { add as dateAdd, differenceInDays } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 import type { 
@@ -13,424 +29,472 @@ import type {
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 import { createLogEntry } from './logging';
 
-import gaugesData from '../../seed-data/gauges.json';
-import peopleData from '../../seed-data/people.json';
-import corporationsData from '../../seed-data/corporations.json';
-import historyData from '../../seed-data/gauge-history.json';
-import contractsData from '../../seed-data/serviceContracts.json';
+// Collection References
+const gaugesCol = collection(db, 'gauges');
+const peopleCol = collection(db, 'people');
+const corporationsCol = collection(db, 'corporations');
+const contractsCol = collection(db, 'serviceContracts');
+const settingsDoc = doc(db, 'settings', 'app-settings');
 
-// In-memory data stores
-let gauges: Gauge[] = [];
-let people: Person[] = [];
-let corporations: Corporation[] = [];
-let serviceContracts: ServiceContract[] = [];
-let companyInfo: CompanyInfo = { name: 'GaugeWise Inc.', address: '123 Calibration Court', city: 'Metrology City, 12345', logoUrl: '' };
-let rolePermissions: RolePermissions = {
-  Admin: [...PERMISSIONS],
-  User: [
-    'canCreateEditGauges',
-    'canAddCalibrationRecords',
-  ],
-  Contact: [],
+const getDocById = async <T>(collection: any, id: string): Promise<T | undefined> => {
+    const docRef = doc(db, collection, id);
+    const docSnap = await getDoc(docRef);
+    if(docSnap.exists()) {
+        return { id: docSnap.id, ...docSnap.data() } as T;
+    }
+    return undefined;
 };
 
 const getGaugeStatus = (gauge: Gauge): GaugeStatus => {
   if (gauge.isBlocked) return 'Blocked';
   if (gauge.serviceProviderId) return 'In Service';
+  
   const nextCalibrationDate = new Date(gauge.nextCalibrationDate);
-  const daysUntilDue = differenceInDays(nextCalibrationDate, new Date());
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  
+  const daysUntilDue = differenceInDays(nextCalibrationDate, today);
+
   if (daysUntilDue < 0) return 'Overdue';
   if (daysUntilDue <= 30) return 'Due Soon';
   return 'OK';
 };
 
-const enrichGauge = (gauge: Gauge): Gauge => {
-    const calibrationFrequency = FREQUENCY_OPTIONS[gauge.calibrationFrequency as FrequencyOption];
+const toTimestamp = (date: Date | string) => {
+    return Timestamp.fromDate(new Date(date));
+};
+
+const fromTimestamp = (timestamp: Timestamp): string => {
+    return timestamp.toDate().toISOString();
+};
+
+const enrichGauge = async (gauge: Omit<Gauge, 'status' | 'nextCalibrationDate' | 'responsible' | 'calibrationHistory'> & { responsibleId: string }): Promise<Gauge> => {
+    const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency as FrequencyOption];
     const lastCalibrationDate = new Date(gauge.lastCalibrationDate);
-    const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: calibrationFrequency });
+    const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: frequencyInDays });
+
+    const [responsible, calibratingCorporation, serviceProvider, calibrationHistory, serviceContract, replacementGauge] = await Promise.all([
+        getPersonById(gauge.responsibleId),
+        gauge.calibratingCorporationId ? getCorporationById(gauge.calibratingCorporationId) : Promise.resolve(undefined),
+        gauge.serviceProviderId ? getCorporationById(gauge.serviceProviderId) : Promise.resolve(undefined),
+        getCalibrationHistory(gauge.id),
+        gauge.serviceContractId ? getServiceContractById(gauge.serviceContractId) : Promise.resolve(undefined),
+        (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? getGaugeById(gauge.replacementGaugeId) : Promise.resolve(undefined)
+    ]);
     
     const enriched = {
         ...gauge,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
-        responsible: _getPersonById(gauge.responsibleId as any as string)!,
-        calibratingCorporation: gauge.calibrationType === 'External' ? _getCorporationById(gauge.calibratingCorporationId as any as string) : undefined,
-        serviceProvider: gauge.serviceProviderId ? _getCorporationById(gauge.serviceProviderId) : undefined,
-        calibrationHistory: getCalibrationHistory(gauge.id),
-        serviceContract: gauge.serviceContractId ? _getServiceContractById(gauge.serviceContractId) : undefined,
-        replacementGauge: (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? _getGaugeById(gauge.replacementGaugeId) : undefined,
-    };
+        responsible: responsible!,
+        calibratingCorporation,
+        serviceProvider,
+        calibrationHistory: calibrationHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        serviceContract,
+        replacementGauge,
+    } as Gauge;
     
     enriched.status = getGaugeStatus(enriched);
     return enriched;
 };
 
-
-// --- INITIALIZATION ---
-function initializeData() {
-    people = Object.entries(peopleData).map(([id, person]) => ({ id, ...(person as any) }));
-    corporations = Object.entries(corporationsData).map(([id, corp]) => ({ id, ...(corp as any) }));
-    
-    gauges = Object.entries(gaugesData).map(([id, gauge]) => ({
-      id,
-      ...gauge,
-      responsibleId: (gauge as any).responsibleId,
-      calibratingCorporationId: (gauge as any).calibratingCorporationId,
-    } as unknown as Gauge));
-
-    serviceContracts = Object.entries(contractsData).map(([id, contract]) => ({
-        id, 
-        ...(contract as any),
-    }));
-}
-initializeData();
-
-
 // --- GAUGE FUNCTIONS ---
-function _getGaugeById(id: string): Gauge | undefined {
-  return gauges.find((g) => g.id === id);
-}
 
 export async function getAllGauges(): Promise<Gauge[]> {
-  return gauges.map(enrichGauge);
+  const snapshot = await getDocs(gaugesCol);
+  const gaugePromises = snapshot.docs.map(doc => enrichGauge({ id: doc.id, ...doc.data() } as any));
+  return Promise.all(gaugePromises);
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
-  const gauge = gauges.find((g) => g.id === id);
-  return gauge ? enrichGauge(gauge) : undefined;
+  const docRef = doc(gaugesCol, id);
+  const docSnap = await getDoc(docRef);
+  if (docSnap.exists()) {
+    return enrichGauge({ id: docSnap.id, ...docSnap.data() } as any);
+  }
+  return undefined;
 }
 
 export async function addGauge(gaugeData: GaugeFormData) {
-  const newGauge: Gauge = {
-    id: `gauge-${gauges.length + 1}`,
-    ...gaugeData,
-    isBlocked: false,
-    notificationsSent: 0,
-    calibrationHistory: [],
-    lastCalibrationDate: gaugeData.lastCalibrationDate.toISOString(),
-  } as unknown as Gauge;
-
-  gauges.push(newGauge);
-  createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${newGauge.name}` });
+  const { responsibleId, calibratingCorporationId, serviceContractId, ...rest } = gaugeData;
+  const docData = {
+      ...rest,
+      responsibleId: responsibleId,
+      calibratingCorporationId: calibratingCorporationId || null,
+      serviceContractId: serviceContractId || null,
+      lastCalibrationDate: toTimestamp(gaugeData.lastCalibrationDate),
+      purchaseDate: gaugeData.purchaseDate ? toTimestamp(gaugeData.purchaseDate) : null,
+      isBlocked: false,
+      notificationsSent: 0,
+  };
+  const docRef = await addDoc(gaugesCol, docData);
+  await createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${docRef.id})` });
 }
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData) {
-  const gaugeIndex = gauges.findIndex((g) => g.id === id);
-  if (gaugeIndex !== -1) {
-    gauges[gaugeIndex] = { 
-        ...gauges[gaugeIndex], 
-        ...gaugeData,
-        lastCalibrationDate: gaugeData.lastCalibrationDate.toISOString(),
-     } as Gauge;
-    createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name}` });
-  }
+  const { responsibleId, calibratingCorporationId, serviceContractId, ...rest } = gaugeData;
+  const docRef = doc(gaugesCol, id);
+  const docData = {
+    ...rest,
+    responsibleId: responsibleId,
+    calibratingCorporationId: calibratingCorporationId || null,
+    serviceContractId: serviceContractId || null,
+    lastCalibrationDate: toTimestamp(gaugeData.lastCalibrationDate),
+    purchaseDate: gaugeData.purchaseDate ? toTimestamp(gaugeData.purchaseDate) : null,
+  };
+  await updateDoc(docRef, docData);
+  await createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
 }
 
 export async function deleteGauge(id: string): Promise<{ success: boolean }> {
-  const initialLength = gauges.length;
-  gauges = gauges.filter((g) => g.id !== id);
-  if(gauges.length < initialLength) {
-    createLogEntry({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ID ${id}` });
-    return { success: true };
-  }
-  return { success: false };
+  const docRef = doc(gaugesCol, id);
+  await deleteDoc(docRef);
+  // Also delete history subcollection
+  const historyCol = collection(docRef, 'calibrationHistory');
+  const historySnap = await getDocs(historyCol);
+  const batch = writeBatch(db);
+  historySnap.forEach(doc => batch.delete(doc.ref));
+  await batch.commit();
+  await createLogEntry({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ID ${id}` });
+  return { success: true };
 }
 
 export async function markNotificationSent(id: string) {
-  const gauge = _getGaugeById(id);
-  if (gauge) {
-    gauge.notificationsSent += 1;
+  const docRef = doc(gaugesCol, id);
+  const gaugeSnap = await getDoc(docRef);
+  if (gaugeSnap.exists()) {
+      const currentSent = gaugeSnap.data().notificationsSent || 0;
+      await updateDoc(docRef, { notificationsSent: currentSent + 1 });
   }
 }
 
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string) {
-    const gauge = _getGaugeById(id);
-    if(gauge) {
-        gauge.isBlocked = isBlocked;
-        gauge.blockReason = isBlocked ? reason : undefined;
-        return { success: true, newStatus: getGaugeStatus(enrichGauge(gauge)) };
-    }
-    return { success: false };
+    const docRef = doc(gaugesCol, id);
+    await updateDoc(docRef, { 
+        isBlocked, 
+        blockReason: reason || null 
+    });
+    const updatedGauge = await getGaugeById(id);
+    return { success: true, newStatus: updatedGauge?.status };
 }
 
 
 // --- SERVICE & REPLACEMENT ---
 export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData) {
-    const gauge = _getGaugeById(gaugeId);
-    if(gauge) {
-        Object.assign(gauge, serviceData);
-    }
+    const docRef = doc(gaugesCol, gaugeId);
+    await updateDoc(docRef, {
+        serviceProviderId: serviceData.serviceProviderId,
+        sentForServiceDate: toTimestamp(serviceData.sentForServiceDate),
+        expectedReturnDate: serviceData.expectedReturnDate ? toTimestamp(serviceData.expectedReturnDate) : null,
+        replacementGaugeId: serviceData.replacementGaugeId || null,
+        serviceNotes: serviceData.serviceNotes || null,
+    });
 }
 
 export async function returnGaugeFromService(gaugeId: string) {
-    const gauge = _getGaugeById(gaugeId);
-    if(gauge) {
-        gauge.serviceProviderId = undefined;
-        gauge.serviceProvider = undefined;
-        gauge.sentForServiceDate = undefined;
-        gauge.expectedReturnDate = undefined;
-        gauge.replacementGaugeId = undefined;
-        gauge.replacementGauge = undefined;
-        gauge.serviceNotes = undefined;
-    }
+    const docRef = doc(gaugesCol, gaugeId);
+    await updateDoc(docRef, {
+        serviceProviderId: null,
+        sentForServiceDate: null,
+        expectedReturnDate: null,
+        replacementGaugeId: null,
+        serviceNotes: null,
+    });
 }
 
 
 // --- CALIBRATION RECORD FUNCTIONS ---
-function getCalibrationHistory(gaugeId: string): CalibrationRecord[] {
-  const history = (historyData as any)[gaugeId];
-  if (!history) return [];
-  return Object.entries(history).map(([id, record]) => ({
-    id,
-    ...(record as any),
-  }));
+async function getCalibrationHistory(gaugeId: string): Promise<CalibrationRecord[]> {
+  const historyCol = collection(doc(gaugesCol, gaugeId), 'calibrationHistory');
+  const snapshot = await getDocs(historyCol);
+  return snapshot.docs.map(doc => {
+      const data = doc.data();
+      return { 
+          id: doc.id,
+          ...data,
+          date: fromTimestamp(data.date),
+      } as CalibrationRecord;
+  });
 }
 
 export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData) {
-  const gauge = _getGaugeById(gaugeId);
-  if (gauge) {
-    const enrichedGauge = enrichGauge(gauge);
-    const newRecord: CalibrationRecord = {
-      id: `cal-${enrichedGauge.calibrationHistory.length + 1}`,
-      ...recordData,
-      date: recordData.date.toISOString(),
-    };
-    (historyData as any)[gaugeId] = {
-        ...(historyData as any)[gaugeId],
-        [newRecord.id]: { ...recordData, date: recordData.date.toISOString() }
-    }
-    
-    gauge.lastCalibrationDate = newRecord.date;
-    gauge.notificationsSent = 0;
-    createLogEntry({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ${gauge.name}` });
-  }
+    await runTransaction(db, async (transaction) => {
+        const gaugeRef = doc(gaugesCol, gaugeId);
+        const historyCol = collection(gaugeRef, 'calibrationHistory');
+
+        const newRecord = {
+            ...recordData,
+            date: toTimestamp(recordData.date)
+        };
+        transaction.set(doc(historyCol), newRecord);
+        
+        transaction.update(gaugeRef, { 
+            lastCalibrationDate: toTimestamp(recordData.date),
+            notificationsSent: 0 
+        });
+        
+        await createLogEntry({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
+    });
 }
 
 export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
-  const gauge = _getGaugeById(gaugeId);
-  if (gauge) {
-    if((historyData as any)[gaugeId] && (historyData as any)[gaugeId][recordId]) {
-        (historyData as any)[gaugeId][recordId] = {
-            ... (historyData as any)[gaugeId][recordId],
+     await runTransaction(db, async (transaction) => {
+        const gaugeRef = doc(gaugesCol, gaugeId);
+        const recordRef = doc(collection(gaugeRef, 'calibrationHistory'), recordId);
+        
+        transaction.update(recordRef, {
             ...recordData,
-            date: recordData.date.toISOString(),
-        }
-    }
+            date: toTimestamp(recordData.date)
+        });
 
-    const history = getCalibrationHistory(gaugeId);
-    history.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    gauge.lastCalibrationDate = history[0].date;
-  }
+        // Check if this is the latest record and update gauge if necessary
+        const historyCol = collection(gaugeRef, 'calibrationHistory');
+        const historySnap = await getDocs(historyCol);
+        const allRecords = historySnap.docs.map(d => ({id: d.id, ...d.data()}));
+        
+        let latestDate = new Date(recordData.date);
+        allRecords.forEach(rec => {
+            if(rec.id !== recordId) {
+                const recDate = (rec.date as Timestamp).toDate();
+                if (recDate > latestDate) {
+                    latestDate = recDate;
+                }
+            }
+        });
+        transaction.update(gaugeRef, { lastCalibrationDate: toTimestamp(latestDate) });
+    });
 }
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string) {
-   const gauge = _getGaugeById(gaugeId);
-    if (gauge && (historyData as any)[gaugeId] && (historyData as any)[gaugeId][recordId]) {
-        delete (historyData as any)[gaugeId][recordId];
+    await runTransaction(db, async (transaction) => {
+        const gaugeRef = doc(gaugesCol, gaugeId);
+        const recordRef = doc(collection(gaugeRef, 'calibrationHistory'), recordId);
+        transaction.delete(recordRef);
+
+        const historyCol = collection(gaugeRef, 'calibrationHistory');
+        const historySnap = await getDocs(query(historyCol));
+        const remainingRecords = historySnap.docs.filter(d => d.id !== recordId).map(d => (d.data().date as Timestamp).toDate());
         
-        const history = getCalibrationHistory(gaugeId);
-        history.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        if(history.length > 0) {
-            gauge.lastCalibrationDate = history[0].date;
+        if (remainingRecords.length > 0) {
+            const latestDate = new Date(Math.max.apply(null, remainingRecords.map(d => d.getTime())));
+            transaction.update(gaugeRef, { lastCalibrationDate: toTimestamp(latestDate) });
         }
-    }
+    });
 }
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string): Promise<{ gauge: Gauge, record: CalibrationRecord } | undefined> {
     const gauge = await getGaugeById(gaugeId);
     if (!gauge) return;
-    const record = gauge.calibrationHistory.find(r => r.id === recordId);
-    if (!record) return;
+    const recordRef = doc(collection(doc(gaugesCol, gaugeId), 'calibrationHistory'), recordId);
+    const recordSnap = await getDoc(recordRef);
+    if (!recordSnap.exists()) return;
+
+    const data = recordSnap.data();
+    const record = {
+        id: recordSnap.id,
+        ...data,
+        date: fromTimestamp(data.date),
+    } as CalibrationRecord;
+
     return { gauge, record };
 }
 
 
 // --- CORPORATION FUNCTIONS ---
-function _getCorporationById(id: string): Corporation | undefined {
-  return corporations.find((c) => c.id === id);
-}
-
 export async function getAllCorporations(): Promise<Corporation[]> {
-  return corporations;
+  const snapshot = await getDocs(corporationsCol);
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Corporation));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
-  return corporations.find((c) => c.id === id);
+  return getDocById<Corporation>('corporations', id);
 }
 
 export async function addCorporation(data: CorporationFormData) {
-    const newCorporation: Corporation = {
-        id: `corp-${corporations.length + 1}`,
-        ...data
-    };
-    corporations.push(newCorporation);
+    await addDoc(corporationsCol, data);
 }
 
 export async function updateCorporation(id: string, data: CorporationFormData) {
-    const index = corporations.findIndex(c => c.id === id);
-    if (index !== -1) {
-        corporations[index] = { ...corporations[index], ...data };
-    }
+    const docRef = doc(corporationsCol, id);
+    await updateDoc(docRef, data);
 }
 
 export async function deleteCorporation(id: string) {
-    corporations = corporations.filter(c => c.id !== id);
+    const docRef = doc(corporationsCol, id);
+    await deleteDoc(docRef);
+
     // Un-assign from gauges
-    gauges.forEach(g => {
-        if(g.calibratingCorporationId === id) {
-            g.calibrationType = 'Internal';
-            g.calibratingCorporationId = undefined;
-        }
+    const q = query(gaugesCol, where('calibratingCorporationId', '==', id));
+    const gaugeSnap = await getDocs(q);
+    const batch = writeBatch(db);
+    gaugeSnap.forEach(doc => {
+        batch.update(doc.ref, { calibratingCorporationId: null, calibrationType: 'Internal' });
     });
+    await batch.commit();
 }
 
 
 // --- PEOPLE FUNCTIONS ---
-function _getPersonById(id: string): Person | undefined {
-  return people.find((p) => p.id === id);
-}
-
 export async function getAllPeople(): Promise<Person[]> {
-  return people;
+  const snapshot = await getDocs(peopleCol);
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Person));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
-  return people.find((p) => p.id === id);
+  return getDocById<Person>('people', id);
 }
 
 export async function addPerson(data: PersonFormData) {
-    const newPerson: Person = {
-        id: `person-${people.length + 1}`,
-        ...data
-    };
-    people.push(newPerson);
+    await addDoc(peopleCol, data);
 }
 
 export async function updatePerson(id: string, data: PersonFormData) {
-    const index = people.findIndex(p => p.id === id);
-    if (index !== -1) {
-        people[index] = { ...people[index], ...data };
-    }
+    const docRef = doc(peopleCol, id);
+    await updateDoc(docRef, data);
 }
 
 export async function deletePerson(id: string) {
-    const isResponsible = gauges.some(g => g.responsibleId === id);
-    if (isResponsible) {
+    const q = query(gaugesCol, where('responsibleId', '==', id));
+    const gaugeSnap = await getDocs(q);
+    if(!gaugeSnap.empty) {
         throw new Error("Cannot delete person. They are assigned as responsible for one or more gauges.");
     }
-    people = people.filter(p => p.id !== id);
+    await deleteDoc(doc(peopleCol, id));
 }
+
 
 // --- LOGGING ---
 export async function getAllLogs(): Promise<LogEntry[]> {
-    // In a real app, this would come from a persistent store
-    return [];
+  const logsCol = collection(settingsDoc, 'logs');
+  const snapshot = await getDocs(query(logsCol));
+  return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+      timestamp: fromTimestamp(doc.data().timestamp)
+  } as LogEntry));
 }
 
 
 // --- SETTINGS & PERMISSIONS ---
 export async function getRolePermissions(): Promise<RolePermissions> {
-  return rolePermissions;
+  const docSnap = await getDoc(settingsDoc);
+  if (docSnap.exists() && docSnap.data().rolePermissions) {
+      return docSnap.data().rolePermissions;
+  }
+  return { Admin: [...PERMISSIONS], User: [], Contact: [] };
 }
 
 export async function updateRolePermissions(role: UserRole, perms: Permission[]) {
-    rolePermissions[role] = perms;
+    await updateDoc(settingsDoc, { [`rolePermissions.${role}`]: perms }, { merge: true });
     return { success: true };
 }
 
 export async function getCompanyInfo(): Promise<CompanyInfo> {
-  return companyInfo;
+  const docSnap = await getDoc(settingsDoc);
+  if (docSnap.exists() && docSnap.data().companyInfo) {
+      return docSnap.data().companyInfo;
+  }
+  return { name: '', address: '', city: '', logoUrl: '' };
 }
 
 export async function updateCompanyInfo(data: CompanyInfo) {
-    companyInfo = { ...companyInfo, ...data };
+    await updateDoc(settingsDoc, { companyInfo: data }, { merge: true });
     return { success: true };
 }
 
 // --- SERVICE CONTRACTS ---
 
-function _getServiceContractById(id: string): ServiceContract | undefined {
-    return serviceContracts.find(c => c.id === id);
-}
-
-const enrichServiceContract = (contract: ServiceContract): ServiceContract => {
+async function enrichServiceContract (contract: Omit<ServiceContract, 'gauges' | 'serviceProvider'>): Promise<ServiceContract> {
+    const [serviceProvider, gauges] = await Promise.all([
+        getCorporationById(contract.serviceProviderId),
+        Promise.all(contract.gaugeIds.map(gid => getGaugeById(gid)))
+    ]);
     return {
         ...contract,
-        serviceProvider: _getCorporationById(contract.serviceProviderId)!,
-        gauges: contract.gaugeIds.map(gid => _getGaugeById(gid)).filter(Boolean) as any,
-    }
+        serviceProvider: serviceProvider!,
+        gauges: gauges.filter(Boolean).map(g => ({ id: g!.id, name: g!.name, itemNumber: g!.itemNumber }))
+    };
 }
 
+
 export async function getAllServiceContracts(): Promise<ServiceContract[]> {
-    return serviceContracts.map(enrichServiceContract);
+    const snapshot = await getDocs(contractsCol);
+    const contractPromises = snapshot.docs.map(doc => enrichServiceContract({ 
+        id: doc.id, 
+        ...doc.data(),
+        startDate: fromTimestamp(doc.data().startDate),
+        endDate: doc.data().endDate ? fromTimestamp(doc.data().endDate) : undefined,
+    } as any));
+    return Promise.all(contractPromises);
 }
 
 export async function getServiceContractById(id: string): Promise<ServiceContract | undefined> {
-    const contract = serviceContracts.find(c => c.id === id);
-    return contract ? enrichServiceContract(contract) : undefined;
+    const docRef = doc(contractsCol, id);
+    const docSnap = await getDoc(docRef);
+    if(docSnap.exists()){
+        const data = docSnap.data();
+        return enrichServiceContract({
+             id: docSnap.id,
+             ...data,
+             startDate: fromTimestamp(data.startDate),
+             endDate: data.endDate ? fromTimestamp(data.endDate) : undefined,
+        } as any);
+    }
 }
 
 export async function addServiceContract(data: ServiceContractFormData) {
-    const newContract: ServiceContract = {
-        id: `contract-${serviceContracts.length + 1}`,
+    const docData = {
         ...data,
-        startDate: data.startDate.toISOString(),
-        endDate: data.endDate?.toISOString(),
-        // These will be enriched on retrieval
-        serviceProvider: undefined as any,
-        gauges: [],
-    }
-    serviceContracts.push(newContract);
-    // Link to gauges
+        startDate: toTimestamp(data.startDate),
+        endDate: data.endDate ? toTimestamp(data.endDate) : null
+    };
+    const contractRef = await addDoc(contractsCol, docData);
+
+    const batch = writeBatch(db);
     data.gaugeIds.forEach(gid => {
-        const gauge = _getGaugeById(gid);
-        if(gauge) gauge.serviceContractId = newContract.id;
+        const gaugeRef = doc(gaugesCol, gid);
+        batch.update(gaugeRef, { serviceContractId: contractRef.id });
     });
+    await batch.commit();
 }
 
 export async function updateServiceContract(id: string, data: ServiceContractFormData): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
-    const index = serviceContracts.findIndex(c => c.id === id);
-    if (index !== -1) {
-        const oldGaugeIds = serviceContracts[index].gaugeIds;
-        const newGaugeIds = data.gaugeIds;
-        const affectedGaugeIds = [...new Set([...oldGaugeIds, ...newGaugeIds])];
+    const contractRef = doc(contractsCol, id);
+    const oldContractSnap = await getDoc(contractRef);
+    const oldGaugeIds = oldContractSnap.data()?.gaugeIds || [];
 
-        serviceContracts[index] = {
-            ...serviceContracts[index],
-            ...data,
-            startDate: data.startDate.toISOString(),
-            endDate: data.endDate?.toISOString(),
+    const docData = {
+        ...data,
+        startDate: toTimestamp(data.startDate),
+        endDate: data.endDate ? toTimestamp(data.endDate) : null
+    };
+    await updateDoc(contractRef, docData);
+
+    const batch = writeBatch(db);
+    const affectedGaugeIds = [...new Set([...oldGaugeIds, ...data.gaugeIds])];
+    
+    affectedGaugeIds.forEach(gid => {
+        const gaugeRef = doc(gaugesCol, gid);
+        if (data.gaugeIds.includes(gid)) {
+            batch.update(gaugeRef, { serviceContractId: id });
+        } else if (oldGaugeIds.includes(gid)) {
+            batch.update(gaugeRef, { serviceContractId: null });
         }
-        
-        // Update links on gauges
-        affectedGaugeIds.forEach(gid => {
-            const gauge = _getGaugeById(gid);
-            if (gauge) {
-                if (newGaugeIds.includes(gid)) {
-                    gauge.serviceContractId = id;
-                } else if (gauge.serviceContractId === id) {
-                    gauge.serviceContractId = undefined;
-                }
-            }
-        });
-
-        return { success: true, affectedGaugeIds };
-    }
-    return { success: false, affectedGaugeIds: [] };
+    });
+    await batch.commit();
+    
+    return { success: true, affectedGaugeIds };
 }
-
 
 export async function deleteServiceContract(id: string) {
-    const contract = _getServiceContractById(id);
-    if (contract) {
-        // Unlink from gauges
-        contract.gaugeIds.forEach(gid => {
-            const gauge = _getGaugeById(gid);
-            if(gauge && gauge.serviceContractId === id) {
-                gauge.serviceContractId = undefined;
-            }
-        });
-        serviceContracts = serviceContracts.filter(c => c.id !== id);
-    }
-}
+    const contractRef = doc(contractsCol, id);
+    const contractSnap = await getDoc(contractRef);
+    const gaugeIds = contractSnap.data()?.gaugeIds || [];
 
-    
+    const batch = writeBatch(db);
+    gaugeIds.forEach((gid: string) => {
+        const gaugeRef = doc(gaugesCol, gid);
+        batch.update(gaugeRef, { serviceContractId: null });
+    });
+    batch.delete(contractRef);
+    await batch.commit();
+}
