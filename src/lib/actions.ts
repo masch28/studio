@@ -89,9 +89,10 @@ export async function updateGaugeAction(id: string, formData: GaugeFormData) {
   try {
     await updateGauge(id, formData);
   } catch (error) {
+     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       success: false,
-      message: 'Database Error: Failed to Update Gauge.',
+      message: `Database Error: Failed to Update Gauge. ${errorMessage}`,
     };
   }
   return { success: true };
@@ -103,7 +104,8 @@ export async function deleteGaugeAction(id: string) {
         await deleteGaugeData(id);
         return { success: true };
     } catch (error) {
-        return { success: false, message: 'Database Error: Failed to Delete Gauge.' };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to Delete Gauge. ${errorMessage}` };
     }
 }
 
@@ -112,7 +114,8 @@ export async function markNotificationSentAction(id: string) {
         await markNotificationSentData(id);
         return { success: true };
     } catch (error) {
-        return { success: false, message: 'Database Error: Failed to mark notification as sent.' };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to mark notification as sent. ${errorMessage}` };
     }
 }
 
@@ -124,7 +127,8 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
         }
         return { success: false, message: 'Failed to update blocked status.' };
     } catch (error) {
-        return { success: false, message: 'Database Error: Failed to set gauge blocked status.' };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to set gauge blocked status. ${errorMessage}` };
     }
 }
 
@@ -132,9 +136,10 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: Cali
     try {
         await addCalibrationRecord(gaugeId, formData);
     } catch (error) {
+         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
             success: false,
-            message: error instanceof Error ? error.message : 'Database Error: Failed to Add Calibration Record.',
+            message: `Database Error: Failed to Add Calibration Record. ${errorMessage}`,
         };
     }
     return { success: true };
@@ -144,9 +149,10 @@ export async function updateCalibrationRecordAction(gaugeId: string, recordId: s
     try {
         await updateCalibrationRecord(gaugeId, recordId, formData);
     } catch (error) {
+         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
             success: false,
-            message: error instanceof Error ? error.message : 'Database Error: Failed to Update Calibration Record.',
+            message: `Database Error: Failed to Update Calibration Record. ${errorMessage}`,
         };
     }
     return { success: true };
@@ -157,9 +163,10 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
         await deleteCalibrationRecordData(gaugeId, recordId);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to delete calibration record.',
+            message: `Database Error: Failed to delete calibration record. ${errorMessage}`,
         };
     }
 }
@@ -170,9 +177,10 @@ export async function createCorporationAction(formData: CorporationFormData) {
         await addCorporation(formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to create service provider.',
+            message: `Database Error: Failed to create service provider. ${errorMessage}`,
         };
     }
 }
@@ -182,9 +190,10 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         await updateCorporation(id, formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to update service provider.',
+            message: `Database Error: Failed to update service provider. ${errorMessage}`,
         };
     }
 }
@@ -194,9 +203,10 @@ export async function deleteCorporationAction(id: string) {
         await deleteCorporationData(id);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to delete service provider.',
+            message: `Database Error: Failed to delete service provider. ${errorMessage}`,
         };
     }
 }
@@ -207,9 +217,10 @@ export async function createPersonAction(formData: PersonFormData) {
         await addPerson(formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to create person.',
+            message: `Database Error: Failed to create person. ${errorMessage}`,
         };
     }
 }
@@ -219,9 +230,10 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
         await updatePerson(id, formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to update person.',
+            message: `Database Error: Failed to update person. ${errorMessage}`,
         };
     }
 }
@@ -247,9 +259,10 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
         await updateRolePermissionsData(role, permissions);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to update permissions.',
+            message: `Database Error: Failed to update permissions. ${errorMessage}`,
         };
     }
 }
@@ -269,9 +282,10 @@ export async function updateCompanyInfoAction(formData: CompanyInfo) {
         await updateCompanyInfoData(formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to update company information.',
+            message: `Database Error: Failed to update company information. ${errorMessage}`,
         };
     }
 }
@@ -308,9 +322,10 @@ export async function addServiceContractAction(formData: ServiceContractFormData
         await addServiceContract(formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to create service contract.',
+            message: `Database Error: Failed to create service contract. ${errorMessage}`,
         };
     }
 }
@@ -320,9 +335,10 @@ export async function updateServiceContractAction(id: string, formData: ServiceC
         const { affectedGaugeIds } = await updateServiceContract(id, formData);
         return { success: true };
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: 'Database Error: Failed to update service contract.',
+            message: `Database Error: Failed to update service contract. ${errorMessage}`,
         };
     }
 }
@@ -333,7 +349,8 @@ export async function deleteServiceContractAction(id: string) {
         await deleteServiceContractData(id);
         return { success: true };
     } catch (error) {
-        return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
     }
 }
 
