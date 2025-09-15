@@ -1,21 +1,26 @@
+
 'use server';
 
 import type { LogEntry } from './types';
 import { adminDb } from './firebase-admin';
 
-if (!adminDb) {
-    console.error("Firebase Admin DB is not initialized. Logging operations will fail.");
+function getDb() {
+    if (!adminDb) {
+        // This is a server-side log, so it's okay to use console.error
+        console.error("Firebase Admin DB is not initialized. Logging operations will fail.");
+        return null;
+    }
+    return adminDb;
 }
-const logsCollection = adminDb?.collection('logs');
 
 export async function createLogEntry(data: Omit<LogEntry, 'id' | 'timestamp'>) {
-    if (!logsCollection) {
-        console.error("Logs collection not available. Skipping log entry.");
+    const db = getDb();
+    if (!db) {
         return;
     }
     const newLog: Omit<LogEntry, 'id'> = {
         timestamp: new Date().toISOString(),
         ...data,
     };
-    await logsCollection.add(newLog);
+    await db.collection('logs').add(newLog);
 }
