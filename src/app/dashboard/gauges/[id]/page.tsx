@@ -224,7 +224,9 @@ export default function GaugeDetailPage() {
                                         <FileText className="h-5 w-5 text-muted-foreground" />
                                         <div>
                                             <p className="font-medium">{gauge.serviceContract.contractId}</p>
-                                            <p className="text-xs text-muted-foreground">by {gauge.serviceContract.serviceProvider.name}</p>
+                                            {gauge.serviceContract.serviceProvider && (
+                                                <p className="text-xs text-muted-foreground">by {gauge.serviceContract.serviceProvider.name}</p>
+                                            )}
                                         </div>
                                     </div>
                                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -369,7 +371,3 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
-
-    
-
-    

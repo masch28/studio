@@ -81,7 +81,7 @@ const enrichGauge = async (gauge: any): Promise<Gauge> => {
     const lastCalibrationDate = new Date(gauge.lastCalibrationDate);
     const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: frequencyInDays });
 
-    const [responsible, calibratingCorporation, serviceProvider, calibrationHistory, serviceContract, replacementGauge] = await Promise.all([
+    const [responsible, calibratingCorporation, serviceProvider, calibrationHistory, serviceContractData, replacementGauge] = await Promise.all([
         getPersonById(gauge.responsibleId),
         gauge.calibratingCorporationId ? getCorporationById(gauge.calibratingCorporationId) : Promise.resolve(undefined),
         gauge.serviceProviderId ? getCorporationById(gauge.serviceProviderId) : Promise.resolve(undefined),
@@ -89,6 +89,9 @@ const enrichGauge = async (gauge: any): Promise<Gauge> => {
         gauge.serviceContractId ? getServiceContractById(gauge.serviceContractId) : Promise.resolve(undefined),
         (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? getGaugeById(gauge.replacementGaugeId) : Promise.resolve(undefined)
     ]);
+    
+    // Enrich the service contract if it exists
+    const serviceContract = serviceContractData ? await enrichServiceContract(serviceContractData) : undefined;
     
     const enriched = {
         ...gauge,
@@ -428,7 +431,7 @@ export async function updateCompanyInfo(data: CompanyInfo) {
 async function enrichServiceContract (contract: any): Promise<ServiceContract> {
     const [serviceProvider, gauges] = await Promise.all([
         getCorporationById(contract.serviceProviderId),
-        Promise.all(contract.gaugeIds.map((gid: string) => getGaugeById(gid)))
+        Promise.all((contract.gaugeIds || []).map((gid: string) => getGaugeById(gid)))
     ]);
     return {
         ...contract,
@@ -523,7 +526,3 @@ export async function deleteServiceContract(id: string) {
     batch.delete(contractRef);
     await batch.commit();
 }
-
-    
-
-    
