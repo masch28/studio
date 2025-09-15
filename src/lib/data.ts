@@ -3,12 +3,8 @@
 
 import { add as dateAdd, differenceInDays, isBefore } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
-
-import gauges from '../../seed-data/gauges.json';
-import people from '../../seed-data/people.json';
-import corporations from '../../seed-data/corporations.json';
-import gaugeHistory from '../../seed-data/gauge-history.json';
-import serviceContracts from '../../seed-data/serviceContracts.json';
+import fs from 'fs/promises';
+import path from 'path';
 
 import type {
   Gauge,
@@ -31,28 +27,70 @@ import type {
   ServiceContractFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
-import { createLogEntry as log } from './logging';
-
 
 // --- MOCK DATA STORE ---
-let allGauges: Record<string, any> = JSON.parse(JSON.stringify(gauges));
-let allPeople: Record<string, any> = JSON.parse(JSON.stringify(people));
-let allCorporations: Record<string, any> = JSON.parse(JSON.stringify(corporations));
-let allGaugeHistory: Record<string, any> = JSON.parse(JSON.stringify(gaugeHistory));
-let allServiceContracts: Record<string, any> = JSON.parse(JSON.stringify(serviceContracts));
-let companyInfo: CompanyInfo = {
-    name: 'Ellerhold Oldenburg GmbH',
-    address: 'Langenweg 10-14',
-    city: '26125 Oldenburg',
-    logoUrl: 'https://www.ellerhold.de/wp-content/uploads/2021/03/ellerhold-logo.svg'
-};
-let rolePermissions: RolePermissions = {
-    'Admin': [...PERMISSIONS],
-    'User': ['canCreateEditGauges', 'canAddCalibrationRecords'],
-    'Contact': []
-};
+
+const dataPath = path.join(process.cwd(), 'seed-data');
+
+let allGauges = {};
+let allPeople = {};
+let allCorporations = {};
+let allGaugeHistory = {};
+let allServiceContracts = {};
+let companyInfo: CompanyInfo;
+let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
 
+async function readData<T>(filename: string): Promise<T> {
+  try {
+    const content = await fs.readFile(path.join(dataPath, filename), 'utf-8');
+    return JSON.parse(content);
+  } catch (error) {
+    console.error(`Error reading ${filename}:`, error);
+    return {} as T;
+  }
+}
+
+async function writeData(filename: string, data: any): Promise<void> {
+  try {
+    await fs.writeFile(path.join(dataPath, filename), JSON.stringify(data, null, 2), 'utf-8');
+  } catch (error) {
+    console.error(`Error writing to ${filename}:`, error);
+  }
+}
+
+async function initData() {
+    allGauges = await readData('gauges.json');
+    allPeople = await readData('people.json');
+    allCorporations = await readData('corporations.json');
+    allGaugeHistory = await readData('gauge-history.json');
+    allServiceContracts = await readData('serviceContracts.json');
+    // These are still in-memory as they are not user-modifiable in the same way
+    companyInfo = {
+        name: 'Ellerhold Oldenburg GmbH',
+        address: 'Langenweg 10-14',
+        city: '26125 Oldenburg',
+        logoUrl: 'https://www.ellerhold.de/wp-content/uploads/2021/03/ellerhold-logo.svg'
+    };
+    rolePermissions = {
+        'Admin': [...PERMISSIONS],
+        'User': ['canCreateEditGauges', 'canAddCalibrationRecords'],
+        'Contact': []
+    };
+    activityLogs = []; // logs are ephemeral for this local setup
+}
+
+// Initialize data on server start
+initData();
+
+const createLogEntry = async (data: Omit<LogEntry, 'id' | 'timestamp'>) => {
+    const newLog: LogEntry = {
+        id: `log-${activityLogs.length + 1}`,
+        timestamp: new Date().toISOString(),
+        ...data,
+    };
+    activityLogs.push(newLog);
+}
 
 // --- HELPER FUNCTIONS ---
 const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
@@ -80,7 +118,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         ...record,
     }));
     
-    const enriched = {
+    let enriched: any = {
         ...gaugeData,
         id: gaugeId,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
@@ -88,10 +126,21 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
         calibrationHistory: history.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
-        serviceContract: gaugeData.serviceContractId ? enrichServiceContract(gaugeData.serviceContractId, allServiceContracts[gaugeData.serviceContractId]) : null,
-        replacementGauge: (gaugeData.replacementGaugeId && gaugeData.replacementGaugeId !== 'provider-replacement') ? {id: gaugeData.replacementGaugeId, ...allGauges[gaugeData.replacementGaugeId] } : null,
-
     };
+
+    if (enriched.serviceContractId) {
+        const contract = allServiceContracts[enriched.serviceContractId];
+        if (contract) {
+             enriched.serviceContract = enrichServiceContract(enriched.serviceContractId, contract);
+        }
+    }
+    
+    if (enriched.replacementGaugeId && enriched.replacementGaugeId !== 'provider-replacement') {
+        const replacementGaugeData = allGauges[enriched.replacementGaugeId];
+        if (replacementGaugeData) {
+            enriched.replacementGauge = {id: enriched.replacementGaugeId, ...replacementGaugeData};
+        }
+    }
     
     const status = getGaugeStatus(enriched);
 
@@ -110,16 +159,18 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
 // --- DATA ACCESS FUNCTIONS (PUBLIC API) ---
 
 export async function getAllGauges(): Promise<Gauge[]> {
+  await initData();
   return Object.entries(allGauges).map(([id, gauge]) => enrichGauge(id, gauge));
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
+  await initData();
   const gauge = allGauges[id];
   return gauge ? enrichGauge(id, gauge) : undefined;
 }
 
 export async function addGauge(gaugeData: GaugeFormData) {
-  const newId = `gauge-${Object.keys(allGauges).length + 100}`;
+  const newId = `gauge-${uuidv4()}`;
   allGauges[newId] = {
     ...gaugeData,
     id: newId,
@@ -129,7 +180,8 @@ export async function addGauge(gaugeData: GaugeFormData) {
    if (gaugeData.serviceContractId) {
         allServiceContracts[gaugeData.serviceContractId].gaugeIds.push(newId);
     }
-  await log({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newId})` });
+  await writeData('gauges.json', allGauges);
+  await createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newId})` });
 }
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData) {
@@ -147,20 +199,24 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData) {
         }
         allServiceContracts[gaugeData.serviceContractId].gaugeIds.push(id);
     }
-    await log({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
+    await writeData('gauges.json', allGauges);
+    await createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
 }
 
 export async function deleteGauge(id: string) {
   const gaugeName = allGauges[id]?.name;
   delete allGauges[id];
   delete allGaugeHistory[id];
-  await log({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ${gaugeName} (${id})` });
+  await writeData('gauges.json', allGauges);
+  await writeData('gauge-history.json', allGaugeHistory);
+  await createLogEntry({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ${gaugeName} (${id})` });
 }
 
 export async function markNotificationSent(id: string) {
     if (allGauges[id]) {
         allGauges[id].notificationsSent = (allGauges[id].notificationsSent || 0) + 1;
     }
+    await writeData('gauges.json', allGauges);
 }
 
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string) {
@@ -168,6 +224,7 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
         allGauges[id].isBlocked = isBlocked;
         allGauges[id].blockReason = reason || null;
     }
+    await writeData('gauges.json', allGauges);
     const updatedGauge = enrichGauge(id, allGauges[id]);
     return { success: true, newStatus: updatedGauge?.status };
 }
@@ -176,6 +233,7 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
 // --- CALIBRATION RECORDS ---
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
+    await initData();
     const gauge = await getGaugeById(gaugeId);
     if (!gauge) return;
     const record = allGaugeHistory[gaugeId]?.[recordId];
@@ -187,16 +245,18 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     if (!allGaugeHistory[gaugeId]) {
         allGaugeHistory[gaugeId] = {};
     }
-    const newId = `calibrationHistory-${Object.keys(allGaugeHistory[gaugeId]).length + 1}`;
+    const newId = `calibrationHistory-${uuidv4()}`;
     allGaugeHistory[gaugeId][newId] = { ...recordData };
     allGauges[gaugeId].lastCalibrationDate = recordData.date;
     allGauges[gaugeId].notificationsSent = 0;
     
     if (isReturnFromService) {
-        returnGaugeFromService(gaugeId);
+        await returnGaugeFromService(gaugeId);
     }
     
-    await log({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
+    await writeData('gauge-history.json', allGaugeHistory);
+    await writeData('gauges.json', allGauges);
+    await createLogEntry({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
 }
 
 export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
@@ -206,10 +266,14 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
     const records = Object.values(allGaugeHistory[gaugeId]) as any[];
     const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
     allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
+    
+    await writeData('gauge-history.json', allGaugeHistory);
+    await writeData('gauges.json', allGauges);
 }
 
 export async function deleteCalibrationRecord(gaugeId: string, recordId: string) {
     delete allGaugeHistory[gaugeId][recordId];
+    await writeData('gauge-history.json', allGaugeHistory);
     // Recalculate latest calibration date
     const records = Object.values(allGaugeHistory[gaugeId]) as any[];
     if (records.length > 0) {
@@ -218,60 +282,68 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
     } else {
         // Handle case with no records left if necessary, maybe reset to a default?
     }
+    await writeData('gauges.json', allGauges);
 }
 
 
 // --- PEOPLE ---
 
 export async function getAllPeople(): Promise<Person[]> {
+    await initData();
     return Object.entries(allPeople).map(([id, person]) => ({ id, ...person as any }));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
+    await initData();
     const person = allPeople[id];
     return person ? { id, ...person as any } : undefined;
 }
 
 export async function addPerson(data: PersonFormData) {
-    const newId = `person-${Object.keys(allPeople).length + 1}`;
+    const newId = `person-${uuidv4()}`;
     allPeople[newId] = { ...data };
+    await writeData('people.json', allPeople);
 }
 
 export async function updatePerson(id: string, data: PersonFormData) {
     allPeople[id] = { ...allPeople[id], ...data };
+    await writeData('people.json', allPeople);
 }
 
 export async function deletePerson(id: string) {
-    // Check if person is responsible for any gauges
     const isResponsible = Object.values(allGauges).some(gauge => gauge.responsibleId === id);
     if (isResponsible) {
         throw new Error("Cannot delete person. They are assigned as responsible for one or more gauges.");
     }
     delete allPeople[id];
+    await writeData('people.json', allPeople);
 }
 
 // --- CORPORATIONS ---
 
 export async function getAllCorporations(): Promise<Corporation[]> {
+  await initData();
   return Object.entries(allCorporations).map(([id, corp]) => ({ id, ...corp as any }));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
+    await initData();
     const corp = allCorporations[id];
     return corp ? { id, ...corp as any } : undefined;
 }
 
 export async function addCorporation(data: CorporationFormData) {
-    const newId = `corp-${Object.keys(allCorporations).length + 1}`;
+    const newId = `corp-${uuidv4()}`;
     allCorporations[newId] = { ...data };
+    await writeData('corporations.json', allCorporations);
 }
 
 export async function updateCorporation(id: string, data: CorporationFormData) {
     allCorporations[id] = { ...allCorporations[id], ...data };
+    await writeData('corporations.json', allCorporations);
 }
 
 export async function deleteCorporation(id: string) {
-    // Un-assign from gauges
     Object.keys(allGauges).forEach(gaugeId => {
         if (allGauges[gaugeId].calibratingCorporationId === id) {
             allGauges[gaugeId].calibratingCorporationId = null;
@@ -279,25 +351,31 @@ export async function deleteCorporation(id: string) {
         }
     });
     delete allCorporations[id];
+    await writeData('corporations.json', allCorporations);
+    await writeData('gauges.json', allGauges);
 }
 
 // --- SERVICE CONTRACTS ---
 
 export async function getAllServiceContracts(): Promise<ServiceContract[]> {
+    await initData();
     return Object.entries(allServiceContracts).map(([id, contract]) => enrichServiceContract(id, contract));
 }
 
 export async function getServiceContractById(id: string): Promise<ServiceContract | undefined> {
+    await initData();
     const contract = allServiceContracts[id];
     return contract ? enrichServiceContract(id, contract) : undefined;
 }
 
 export async function addServiceContract(data: ServiceContractFormData) {
-    const newId = `contract-${Object.keys(allServiceContracts).length + 1}`;
+    const newId = `contract-${uuidv4()}`;
     allServiceContracts[newId] = { ...data, id: newId };
     data.gaugeIds.forEach(gid => {
         allGauges[gid].serviceContractId = newId;
-    })
+    });
+    await writeData('serviceContracts.json', allServiceContracts);
+    await writeData('gauges.json', allGauges);
 }
 
 export async function updateServiceContract(id: string, data: ServiceContractFormData): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
@@ -307,14 +385,12 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
 
     const allAffectedIds = [...new Set([...oldGaugeIds, ...newGaugeIds])];
 
-    // Remove contract from gauges that are no longer in the list
     oldGaugeIds.forEach(gid => {
         if (!newGaugeIds.includes(gid)) {
             allGauges[gid].serviceContractId = null;
         }
     });
     
-    // Add contract to gauges that are new in the list
     newGaugeIds.forEach(gid => {
         if (!oldGaugeIds.includes(gid)) {
             allGauges[gid].serviceContractId = id;
@@ -322,6 +398,8 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
     });
 
     allServiceContracts[id] = { ...oldContract, ...data };
+    await writeData('serviceContracts.json', allServiceContracts);
+    await writeData('gauges.json', allGauges);
     return { success: true, affectedGaugeIds: allAffectedIds };
 }
 
@@ -335,6 +413,8 @@ export async function deleteServiceContract(id: string) {
         });
     }
     delete allServiceContracts[id];
+    await writeData('serviceContracts.json', allServiceContracts);
+    await writeData('gauges.json', allGauges);
 }
 
 // --- SERVICE & REPLACEMENT ---
@@ -351,6 +431,7 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
             serviceNotes: serviceData.serviceNotes || null,
         };
     }
+    await writeData('gauges.json', allGauges);
 }
 
 export async function returnGaugeFromService(gaugeId: string) {
@@ -362,21 +443,25 @@ export async function returnGaugeFromService(gaugeId: string) {
         gauge.replacementGaugeId = null;
         gauge.serviceNotes = null;
     }
+    await writeData('gauges.json', allGauges);
 }
 
 
 // --- SETTINGS & LOGS ---
 
 export async function getCompanyInfo(): Promise<CompanyInfo> {
+    await initData();
     return companyInfo;
 }
 
 export async function updateCompanyInfo(data: CompanyInfo) {
     companyInfo = { ...companyInfo, ...data };
+    // This is not persisted to a file in this mock setup, remains in-memory
     return { success: true };
 }
 
 export async function getRolePermissions(): Promise<RolePermissions> {
+    await initData();
     return rolePermissions;
 }
 
@@ -384,9 +469,11 @@ export async function updateRolePermissions(role: UserRole, perms: Permission[])
     if (rolePermissions[role]) {
         rolePermissions[role] = perms;
     }
+    // This is not persisted to a file in this mock setup, remains in-memory
     return { success: true };
 }
 
 export async function getAllLogs(): Promise<LogEntry[]> {
-    return activityLogs;
+    await initData();
+    return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
