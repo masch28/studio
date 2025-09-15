@@ -47,7 +47,7 @@ const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
   serviceProviderId: z.string().min(1, 'Service provider is required.'),
   startDate: z.date({ required_error: 'Start date is required.' }),
-  endDate: z.date().optional(),
+  endDate: z.date().optional().nullable(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
@@ -69,6 +69,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const isEditMode = !!contract;
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  
+  const [isStartCalOpen, setIsStartCalOpen] = useState(false);
+  const [tempStartDate, setTempStartDate] = useState<Date | undefined>();
+
+  const [isEndCalOpen, setIsEndCalOpen] = useState(false);
+  const [tempEndDate, setTempEndDate] = useState<Date | undefined>();
+
 
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
@@ -95,15 +102,18 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       }
       fetchData();
 
-      form.reset({
+      const initialValues = {
         contractId: contract?.contractId ?? '',
         serviceProviderId: contract?.serviceProviderId ?? '',
         startDate: contract ? new Date(contract.startDate) : new Date(),
-        endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
+        endDate: contract?.endDate ? new Date(contract.endDate) : null,
         cost: contract?.cost ?? 0,
         notes: contract?.notes ?? '',
         gaugeIds: contract?.gaugeIds ?? [],
-      });
+      };
+      form.reset(initialValues);
+      setTempStartDate(initialValues.startDate);
+      setTempEndDate(initialValues.endDate ?? undefined);
     }
   }, [open, contract, form]);
 
@@ -181,7 +191,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
                         <FormLabel>Start Date</FormLabel>
-                        <Popover>
+                        <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
                                 <Button
@@ -194,7 +204,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             </FormControl>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus locale={locale}/>
+                                <Calendar mode="single" selected={tempStartDate} onSelect={setTempStartDate} initialFocus locale={locale}/>
+                                <div className="p-2 border-t flex justify-end">
+                                    <Button size="sm" onClick={() => {
+                                        if(tempStartDate) field.onChange(tempStartDate);
+                                        setIsStartCalOpen(false);
+                                    }}>OK</Button>
+                                </div>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />
@@ -207,7 +223,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
                         <FormLabel>End Date (Optional)</FormLabel>
-                         <Popover>
+                         <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
                                 <Button
@@ -220,7 +236,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             </FormControl>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus locale={locale}/>
+                                <Calendar mode="single" selected={tempEndDate} onSelect={setTempEndDate} initialFocus locale={locale}/>
+                                 <div className="p-2 border-t flex justify-end">
+                                    <Button size="sm" onClick={() => {
+                                        field.onChange(tempEndDate);
+                                        setIsEndCalOpen(false);
+                                    }}>OK</Button>
+                                </div>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />
@@ -305,7 +327,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               )}
             />
 
-            <DialogFooter>
+            <DialogFooter className="pt-4">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
                   {i18n.cancel}
