@@ -72,6 +72,7 @@ export const de = {
   'heightgauge': 'Höhenmessgerät',
   'depthgauge': 'Tiefenmessgerät',
   'temperaturgauge': 'Temperaturmessgerät',
+  'dpg': 'DPG',
 
   // Frequency
   'monthly': 'Monatlich',
@@ -203,8 +204,8 @@ export const de = {
   editServiceProviderTitle: 'Firma bearbeiten',
   fillInServiceProviderDetails: 'Füllen Sie die Details für die neue Firma aus.',
   makeChangesToServiceProvider: 'Nehmen Sie Änderungen an den Firmendetails unten vor.',
-  serviceProviderName: 'Firmenname',
-  serviceProviderNamePlaceholder: 'z.B. Precision Metrology',
+  corporationName: 'Firmenname',
+  corporationNamePlaceholder: 'z.B. Precision Metrology',
   contactPersonPlaceholder: 'z.B. Dr. Evelyn Reed',
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
@@ -429,6 +430,7 @@ export const en: I18n = {
   'heightgauge': 'Height Gauge',
   'depthgauge': 'Depth Gauge',
   'temperaturgauge': 'Temperature Gauge',
+  'dpg': 'DPG',
 
   // Frequency
   'monthly': 'Monthly',
@@ -560,8 +562,8 @@ export const en: I18n = {
   editServiceProviderTitle: 'Edit Corporation',
   fillInServiceProviderDetails: 'Fill in the details for the new corporation.',
   makeChangesToServiceProvider: 'Make changes to the corporation details below.',
-  serviceProviderName: 'Corporation Name',
-  serviceProviderNamePlaceholder: 'e.g., Precision Metrology',
+  corporationName: 'Corporation Name',
+  corporationNamePlaceholder: 'e.g., Precision Metrology',
   contactPersonPlaceholder: 'e.g., Dr. Evelyn Reed',
   phonePlaceholder: 'e.g., 555-0101',
   emailPlaceholder: 'e.g., contact@example.com',
@@ -713,6 +715,3 @@ export const translations = {
     en,
     de,
 };
-
-    
-    
