@@ -194,7 +194,7 @@ export default function GaugeDetailPage() {
                 </div>
                 <div className="flex justify-between">
                     <span className="text-muted-foreground">{i18n.responsible}</span>
-                    <span>{gauge.responsible.name}</span>
+                    <span>{gauge.responsible?.name || 'N/A'}</span>
                 </div>
                 {gauge.purchaseDate && (
                     <div className="flex justify-between items-center border-t pt-4">
@@ -369,3 +369,5 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
+
+    

@@ -498,3 +498,5 @@ export async function deleteServiceContract(id: string) {
     batch.delete(contractRef);
     await batch.commit();
 }
+
+    
