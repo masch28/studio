@@ -30,47 +30,47 @@ import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Perm
 
 // --- DATA FETCHING ACTIONS ---
 
-export function getAllGauges() {
+export async function getAllGauges() {
     return getAllGaugesFromData();
 }
-export function getGaugeById(id: string) {
+export async function getGaugeById(id: string) {
     return getGaugeByIdFromData(id);
 }
-export function getAllPeople() {
+export async function getAllPeople() {
     return getAllPeopleFromData();
 }
-export function getPersonById(id: string) {
+export async function getPersonById(id: string) {
     return getPersonByIdFromData(id);
 }
-export function getAllCorporations() {
+export async function getAllCorporations() {
     return getAllCorporationsFromData();
 }
-export function getCorporationById(id: string) {
+export async function getCorporationById(id: string) {
     return getCorporationByIdFromData(id);
 }
-export function getAllServiceContracts() {
+export async function getAllServiceContracts() {
     return getAllServiceContractsFromData();
 }
-export function getServiceContractById(id: string) {
+export async function getServiceContractById(id: string) {
     return getServiceContractByIdFromData(id);
 }
-export function getCalibrationRecordById(gaugeId: string, recordId: string) {
+export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
     return getCalibrationRecordByIdFromData(gaugeId, recordId);
 }
-export function getCompanyInfo() {
+export async function getCompanyInfo() {
     return getCompanyInfoFromData();
 }
-export function getRolePermissions() {
+export async function getRolePermissions() {
     return getRolePermissionsFromData();
 }
-export function getAllLogs() {
+export async function getAllLogs() {
     return getAllLogsFromData();
 }
 
 
 // --- MUTATION ACTIONS ---
 
-export function createGaugeAction(rawFormData: GaugeFormData) {
+export async function createGaugeAction(rawFormData: GaugeFormData) {
   try {
     addGauge(rawFormData);
   } catch (error) {
@@ -85,7 +85,7 @@ export function createGaugeAction(rawFormData: GaugeFormData) {
 }
 
 
-export function updateGaugeAction(id: string, formData: GaugeFormData) {
+export async function updateGaugeAction(id: string, formData: GaugeFormData) {
   try {
     updateGauge(id, formData);
   } catch (error) {
@@ -98,7 +98,7 @@ export function updateGaugeAction(id: string, formData: GaugeFormData) {
 }
 
 
-export function deleteGaugeAction(id: string) {
+export async function deleteGaugeAction(id: string) {
     try {
         deleteGaugeData(id);
         return { success: true };
@@ -107,7 +107,7 @@ export function deleteGaugeAction(id: string) {
     }
 }
 
-export function markNotificationSentAction(id: string) {
+export async function markNotificationSentAction(id: string) {
     try {
         markNotificationSentData(id);
         return { success: true };
@@ -116,7 +116,7 @@ export function markNotificationSentAction(id: string) {
     }
 }
 
-export function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string) {
     try {
         const result = setGaugeBlockedStatus(id, isBlocked, reason);
         if (result.success) {
@@ -128,7 +128,7 @@ export function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: s
     }
 }
 
-export function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
+export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
     try {
         addCalibrationRecord(gaugeId, formData);
     } catch (error) {
@@ -140,7 +140,7 @@ export function addCalibrationRecordAction(gaugeId: string, formData: Calibratio
     return { success: true };
 }
 
-export function updateCalibrationRecordAction(gaugeId: string, recordId: string, formData: CalibrationRecordFormData) {
+export async function updateCalibrationRecordAction(gaugeId: string, recordId: string, formData: CalibrationRecordFormData) {
     try {
         updateCalibrationRecord(gaugeId, recordId, formData);
     } catch (error) {
@@ -152,7 +152,7 @@ export function updateCalibrationRecordAction(gaugeId: string, recordId: string,
     return { success: true };
 }
 
-export function deleteCalibrationRecordAction(gaugeId: string, recordId: string) {
+export async function deleteCalibrationRecordAction(gaugeId: string, recordId: string) {
     try {
         deleteCalibrationRecordData(gaugeId, recordId);
         return { success: true };
@@ -165,7 +165,7 @@ export function deleteCalibrationRecordAction(gaugeId: string, recordId: string)
 }
 
 
-export function createCorporationAction(formData: CorporationFormData) {
+export async function createCorporationAction(formData: CorporationFormData) {
     try {
         addCorporation(formData);
         return { success: true };
@@ -177,7 +177,7 @@ export function createCorporationAction(formData: CorporationFormData) {
     }
 }
 
-export function updateCorporationAction(id: string, formData: CorporationFormData) {
+export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     try {
         updateCorporation(id, formData);
         return { success: true };
@@ -189,7 +189,7 @@ export function updateCorporationAction(id: string, formData: CorporationFormDat
     }
 }
 
-export function deleteCorporationAction(id: string) {
+export async function deleteCorporationAction(id: string) {
     try {
         deleteCorporationData(id);
         return { success: true };
@@ -202,7 +202,7 @@ export function deleteCorporationAction(id: string) {
 }
 
 
-export function createPersonAction(formData: PersonFormData) {
+export async function createPersonAction(formData: PersonFormData) {
     try {
         addPerson(formData);
         return { success: true };
@@ -214,7 +214,7 @@ export function createPersonAction(formData: PersonFormData) {
     }
 }
 
-export function updatePersonAction(id: string, formData: PersonFormData) {
+export async function updatePersonAction(id: string, formData: PersonFormData) {
     try {
         updatePerson(id, formData);
         return { success: true };
@@ -226,7 +226,7 @@ export function updatePersonAction(id: string, formData: PersonFormData) {
     }
 }
 
-export function deletePersonAction(id: string) {
+export async function deletePersonAction(id: string) {
     try {
         deletePersonData(id);
         return { success: true };
@@ -239,7 +239,7 @@ export function deletePersonAction(id: string) {
     }
 }
 
-export function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
+export async function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
     if (role !== 'User') {
          return { success: false, message: 'Only User role permissions can be modified.' };
     }
@@ -264,7 +264,7 @@ export async function resetAllDataAction() {
     });
 }
 
-export function updateCompanyInfoAction(formData: CompanyInfo) {
+export async function updateCompanyInfoAction(formData: CompanyInfo) {
     try {
         updateCompanyInfoData(formData);
         return { success: true };
@@ -277,7 +277,7 @@ export function updateCompanyInfoAction(formData: CompanyInfo) {
 }
 
 
-export function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
+export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
      try {
         sendGaugeForService(gaugeId, formData);
         return { success: true };
@@ -290,7 +290,7 @@ export function sendGaugeForServiceAction(gaugeId: string, formData: ServiceForm
     }
 }
 
-export function returnGaugeFromServiceAction(gaugeId: string) {
+export async function returnGaugeFromServiceAction(gaugeId: string) {
      try {
         returnGaugeFromService(gaugeId);
         return { success: true };
@@ -303,7 +303,7 @@ export function returnGaugeFromServiceAction(gaugeId: string) {
     }
 }
 
-export function addServiceContractAction(formData: ServiceContractFormData) {
+export async function addServiceContractAction(formData: ServiceContractFormData) {
     try {
         addServiceContract(formData);
         return { success: true };
@@ -315,7 +315,7 @@ export function addServiceContractAction(formData: ServiceContractFormData) {
     }
 }
 
-export function updateServiceContractAction(id: string, formData: ServiceContractFormData) {
+export async function updateServiceContractAction(id: string, formData: ServiceContractFormData) {
     try {
         const { affectedGaugeIds } = updateServiceContract(id, formData);
         return { success: true };
@@ -328,7 +328,7 @@ export function updateServiceContractAction(id: string, formData: ServiceContrac
 }
 
 
-export function deleteServiceContractAction(id: string) {
+export async function deleteServiceContractAction(id: string) {
     try {
         deleteServiceContractData(id);
         return { success: true };
@@ -336,3 +336,5 @@ export function deleteServiceContractAction(id: string) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
     }
 }
+
+    

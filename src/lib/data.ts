@@ -11,11 +11,11 @@ import type {
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 import { createLogEntry } from './logging';
 
-import gaugesData from '../../../seed-data/gauges.json';
-import peopleData from '../../../seed-data/people.json';
-import corporationsData from '../../../seed-data/corporations.json';
-import historyData from '../../../seed-data/gauge-history.json';
-import contractsData from '../../../seed-data/serviceContracts.json';
+import gaugesData from '../../seed-data/gauges.json';
+import peopleData from '../../seed-data/people.json';
+import corporationsData from '../../seed-data/corporations.json';
+import historyData from '../../seed-data/gauge-history.json';
+import contractsData from '../../seed-data/serviceContracts.json';
 
 // In-memory data stores
 let gauges: Gauge[] = [];
