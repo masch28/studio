@@ -516,61 +516,91 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
 }
 
 export async function addServiceContract(data: ServiceContractFormData) {
-    const docData = {
-        ...data,
-        startDate: toTimestamp(data.startDate),
-        endDate: data.endDate ? toTimestamp(data.endDate) : null
-    };
-    const contractRef = await addDoc(contractsCol, docData);
+    try {
+        await runTransaction(db, async (transaction) => {
+            const contractCol = collection(db, 'serviceContracts');
+            const newContractRef = doc(contractCol); // Create a new ref with a unique ID
 
-    const batch = writeBatch(db);
-    data.gaugeIds.forEach(gid => {
-        const gaugeRef = doc(gaugesCol, gid);
-        batch.update(gaugeRef, { serviceContractId: contractRef.id });
-    });
-    await batch.commit();
+            const docData = {
+                ...data,
+                startDate: toTimestamp(data.startDate),
+                endDate: data.endDate ? toTimestamp(data.endDate) : null
+            };
+            transaction.set(newContractRef, docData);
+
+            data.gaugeIds.forEach(gid => {
+                const gaugeRef = doc(gaugesCol, gid);
+                transaction.update(gaugeRef, { serviceContractId: newContractRef.id });
+            });
+        });
+    } catch (e) {
+        console.error("Add Service Contract Transaction failed: ", e);
+        throw e;
+    }
 }
 
 export async function updateServiceContract(id: string, data: ServiceContractFormData): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
-    const contractRef = doc(contractsCol, id);
-    const oldContractSnap = await getDoc(contractRef);
-    const oldGaugeIds = oldContractSnap.data()?.gaugeIds || [];
+    const affectedGaugeIds: string[] = [];
+    try {
+        await runTransaction(db, async (transaction) => {
+            const contractRef = doc(db, 'serviceContracts', id);
+            const contractSnap = await transaction.get(contractRef);
+            if (!contractSnap.exists()) {
+                throw "Service Contract not found!";
+            }
+            const oldGaugeIds = contractSnap.data().gaugeIds || [];
 
-    const docData = {
-        ...data,
-        startDate: toTimestamp(data.startDate),
-        endDate: data.endDate ? toTimestamp(data.endDate) : null
-    };
-    await updateDoc(contractRef, docData);
+            const docData = {
+                ...data,
+                startDate: toTimestamp(data.startDate),
+                endDate: data.endDate ? toTimestamp(data.endDate) : null,
+            };
+            transaction.update(contractRef, docData);
+            
+            const allAffectedIds = [...new Set([...oldGaugeIds, ...data.gaugeIds])];
+            affectedGaugeIds.push(...allAffectedIds);
 
-    const batch = writeBatch(db);
-    const affectedGaugeIds = [...new Set([...oldGaugeIds, ...data.gaugeIds])];
-    
-    affectedGaugeIds.forEach(gid => {
-        const gaugeRef = doc(gaugesCol, gid);
-        if (data.gaugeIds.includes(gid)) {
-            batch.update(gaugeRef, { serviceContractId: id });
-        } else if (oldGaugeIds.includes(gid)) {
-            batch.update(gaugeRef, { serviceContractId: null });
-        }
-    });
-    await batch.commit();
-    
-    return { success: true, affectedGaugeIds };
+            for (const gid of allAffectedIds) {
+                const gaugeRef = doc(gaugesCol, gid);
+                if (data.gaugeIds.includes(gid) && !oldGaugeIds.includes(gid)) {
+                    // Added to contract
+                    transaction.update(gaugeRef, { serviceContractId: id });
+                } else if (!data.gaugeIds.includes(gid) && oldGaugeIds.includes(gid)) {
+                    // Removed from contract
+                    transaction.update(gaugeRef, { serviceContractId: null });
+                }
+            }
+        });
+        return { success: true, affectedGaugeIds };
+    } catch (e) {
+        console.error("Update Service Contract Transaction failed: ", e);
+        throw e;
+    }
 }
+
 
 export async function deleteServiceContract(id: string) {
-    const contractRef = doc(contractsCol, id);
-    const contractSnap = await getDoc(contractRef);
-    const gaugeIds = contractSnap.data()?.gaugeIds || [];
+    try {
+        await runTransaction(db, async (transaction) => {
+            const contractRef = doc(db, 'serviceContracts', id);
+            const contractSnap = await transaction.get(contractRef);
 
-    const batch = writeBatch(db);
-    gaugeIds.forEach((gid: string) => {
-        const gaugeRef = doc(gaugesCol, gid);
-        batch.update(gaugeRef, { serviceContractId: null });
-    });
-    batch.delete(contractRef);
-    await batch.commit();
+            if (!contractSnap.exists()) {
+                console.warn(`Contract with id ${id} not found for deletion.`);
+                return;
+            }
+
+            const gaugeIds = contractSnap.data().gaugeIds || [];
+
+            for (const gid of gaugeIds) {
+                const gaugeRef = doc(gaugesCol, gid);
+                transaction.update(gaugeRef, { serviceContractId: null });
+            }
+
+            transaction.delete(contractRef);
+        });
+    } catch (e) {
+        console.error("Delete Service Contract Transaction failed: ", e);
+        throw e;
+    }
 }
-
-    
