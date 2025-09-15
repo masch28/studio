@@ -14,7 +14,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Search } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
@@ -62,7 +62,18 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     {
         accessorKey: 'endDate',
         header: 'End Date',
-        cell: ({ row }) => row.original.endDate ? format(new Date(row.original.endDate), 'PPP', { locale }) : 'N/A'
+        cell: ({ row }) => {
+            if (row.original.endDate) {
+                return format(new Date(row.original.endDate), 'PPP', { locale });
+            }
+            const nextRenewalDate = addYears(new Date(row.original.startDate), 1);
+            return (
+                <div>
+                    {format(nextRenewalDate, 'PPP', { locale })}
+                    <div className="text-xs text-muted-foreground">(auto-renews)</div>
+                </div>
+            )
+        }
     },
     {
       accessorKey: 'cost',

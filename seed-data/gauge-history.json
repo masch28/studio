@@ -1,10 +1,46 @@
-
 {
   "gauge-1": {
-    "calibrationHistory-1": { "date": "2024-09-19T10:07:02.133Z", "technician": "John Doe", "notes": "Routine calibration", "asFound": 0.018, "asLeft": 0.01, "isOOT": true, "type": "Internal" },
-    "calibrationHistory-2": { "date": "2024-03-23T10:07:02.133Z", "technician": "John Doe", "notes": "Routine calibration", "asFound": 0.011, "asLeft": 0.01, "isOOT": false, "type": "Internal" }
+    "calibrationHistory-1": {
+      "date": "2024-09-19T10:07:02.133Z",
+      "technician": "John Doe",
+      "notes": "Routine calibration",
+      "asFound": 0.018,
+      "asLeft": 0.01,
+      "isOOT": true,
+      "type": "Internal"
+    },
+    "calibrationHistory-2": {
+      "date": "2024-03-23T10:07:02.133Z",
+      "technician": "John Doe",
+      "notes": "Routine calibration",
+      "asFound": 0.011,
+      "asLeft": 0.01,
+      "isOOT": false,
+      "type": "Internal"
+    }
   },
   "gauge-2": {
-    "calibrationHistory-1": { "date": "2023-09-15T10:07:02.133Z", "technician": "Precision Metrology", "notes": "Routine calibration", "asFound": 0.003, "asLeft": 0.001, "isOOT": false, "type": "External", "certificateUrl": "https://example.com/sample.pdf" }
+    "calibrationHistory-1": {
+      "date": "2023-09-15T10:07:02.133Z",
+      "technician": "Precision Metrology",
+      "notes": "Routine calibration",
+      "asFound": 0.003,
+      "asLeft": 0.001,
+      "isOOT": false,
+      "type": "External",
+      "certificateUrl": "https://example.com/sample.pdf"
+    }
+  },
+  "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5": {
+    "calibrationHistory-47cdb590-6104-4cd8-a6e4-3869f3e67f45": {
+      "date": "2025-09-15T14:56:27.644Z",
+      "technician": "insensiv GmbH",
+      "notes": "",
+      "type": "External",
+      "certificateUrl": "/uploads/1757948204093-QSE-DPG-5-0-1003_Kalibrierschein-DPG-Insensiv_EOL.pdf",
+      "asFound": null,
+      "asLeft": null,
+      "isOOT": null
+    }
   }
 }

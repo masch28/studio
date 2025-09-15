@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -49,6 +49,14 @@ export default function ContractDetailPage() {
     );
   }
   
+  const getEndDateDisplay = () => {
+    if (contract.endDate) {
+      return format(new Date(contract.endDate), 'PPP', { locale });
+    }
+    const nextRenewalDate = addYears(new Date(contract.startDate), 1);
+    return `${format(nextRenewalDate, 'PPP', { locale })} (auto-renews)`;
+  };
+
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -110,7 +118,7 @@ export default function ContractDetailPage() {
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">End Date</p>
-                                <p className="font-medium">{contract.endDate ? format(new Date(contract.endDate), 'PPP', { locale }) : 'N/A'}</p>
+                                <p className="font-medium">{getEndDateDisplay()}</p>
                             </div>
                         </div>
                     </div>
