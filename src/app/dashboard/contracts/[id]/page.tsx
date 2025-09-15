@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -117,7 +118,12 @@ export default function ContractDetailPage() {
                         <Banknote className="h-5 w-5 text-muted-foreground" />
                         <div>
                             <p className="text-sm text-muted-foreground">Total Cost</p>
-                            <p className="font-medium">${contract.cost.toFixed(2)}</p>
+                            <p className="font-medium">
+                                {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                                    style: 'currency',
+                                    currency: 'EUR',
+                                }).format(contract.cost)}
+                            </p>
                         </div>
                     </div>
                     {contract.notes && (

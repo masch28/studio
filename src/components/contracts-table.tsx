@@ -69,9 +69,9 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       header: 'Cost',
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
-        const formatted = new Intl.NumberFormat('en-US', {
+        const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
             style: 'currency',
-            currency: 'USD',
+            currency: 'EUR',
         }).format(amount)
         return <div className="font-medium">{formatted}</div>
        }
@@ -104,7 +104,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
   }
 
   return cols;
-}, [i18n, locale, hasPermission, onActionSuccess]);
+}, [i18n, locale, hasPermission, onActionSuccess, language]);
 
   const table = useReactTable({
     data: contracts,

@@ -233,7 +233,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               name="cost"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Total Cost ($)</FormLabel>
+                  <FormLabel>Total Cost (€)</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="e.g., 1500.00" {...field} />
                   </FormControl>
