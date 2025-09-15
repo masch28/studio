@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building } from 'lucide-react';
 import { getAllLogs } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
-import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo } from '@/lib/types';
+import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +23,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo } from '@/lib/actions';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -41,6 +41,12 @@ interface PermissionRowProps {
   disabled?: boolean;
 }
 
+const profileFormSchema = z.object({
+    name: z.string().min(1, 'Name is required.'),
+    email: z.string().email('Invalid email address.'),
+});
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
+
 const companyInfoFormSchema = z.object({
     name: z.string().min(1, 'Company name is required.'),
     address: z.string().min(1, 'Address is required.'),
@@ -48,6 +54,88 @@ const companyInfoFormSchema = z.object({
     logoUrl: z.string().optional(),
 });
 type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
+
+function ProfileSettings() {
+    const { i18n } = useI18n();
+    const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
+
+    const form = useForm<ProfileFormValues>({
+        resolver: zodResolver(profileFormSchema),
+        defaultValues: { name: '', email: '' },
+    });
+
+    useEffect(() => {
+        // This is a mock. In a real app, you'd fetch the current user's data.
+        async function fetchUserData() {
+            // Using person-1 as the mock current user 'John Doe'
+            const user = await getPersonById('person-1');
+            if(user) {
+                form.reset({ name: user.name, email: user.email });
+            }
+        }
+        fetchUserData();
+    }, [form]);
+
+    const onSubmit = (values: ProfileFormValues) => {
+        startTransition(async () => {
+            // In a real app, you'd call an action like `updateUserProfileAction(values)`
+            // For now, we just simulate a successful save.
+            await new Promise(resolve => setTimeout(resolve, 500));
+            toast({
+                title: 'Profile Updated',
+                description: 'Your profile information has been saved.',
+            });
+        });
+    };
+
+    return (
+        <Card>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <CardHeader>
+                        <CardTitle>{i18n.profileSettings}</CardTitle>
+                        <CardDescription>{i18n.updateYourInfo}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.name}</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Your Name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.email}</FormLabel>
+                                <FormControl>
+                                    <Input type="email" placeholder="your.email@example.com" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                    <CardFooter>
+                         <Button type="submit" disabled={isPending}>
+                            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {i18n.saveChanges}
+                        </Button>
+                    </CardFooter>
+                </form>
+            </Form>
+        </Card>
+    );
+}
 
 function CompanySettings() {
     const { i18n } = useI18n();
@@ -384,25 +472,7 @@ export default function SettingsPage() {
                         <TabsTrigger value="application">{i18n.application}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{i18n.profileSettings}</CardTitle>
-                                <CardDescription>{i18n.updateYourInfo}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="name">{i18n.name}</Label>
-                                    <Input id="name" defaultValue="John Doe" />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="email">{i18n.email}</Label>
-                                    <Input id="email" type="email" defaultValue="john.doe@example.com" />
-                                </div>
-                            </CardContent>
-                            <CardFooter>
-                                <Button>{i18n.saveChanges}</Button>
-                            </CardFooter>
-                        </Card>
+                        <ProfileSettings />
                     </TabsContent>
                     <TabsContent value="company" className='max-w-md'>
                         <CompanySettings />
@@ -458,3 +528,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    
