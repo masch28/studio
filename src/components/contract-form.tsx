@@ -85,8 +85,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
   useEffect(() => {
     if (open) {
-      setGauges(getAllGauges());
-      setCorporations(getAllCorporations());
+      async function fetchData() {
+        const [gaugeData, corpData] = await Promise.all([
+          getAllGauges(),
+          getAllCorporations()
+        ]);
+        setGauges(gaugeData);
+        setCorporations(corpData);
+      }
+      fetchData();
+
       form.reset({
         contractId: contract?.contractId ?? '',
         serviceProviderId: contract?.serviceProviderId ?? '',

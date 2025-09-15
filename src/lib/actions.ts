@@ -64,7 +64,7 @@ export async function getRolePermissions() {
     return getRolePermissionsFromData();
 }
 export async function getAllLogs() {
-    return getAllLogsFromData();
+    return await getAllLogsFromData();
 }
 
 
@@ -72,7 +72,7 @@ export async function getAllLogs() {
 
 export async function createGaugeAction(rawFormData: GaugeFormData) {
   try {
-    addGauge(rawFormData);
+    await addGauge(rawFormData);
   } catch (error) {
     console.error("Failed to create gauge:", error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
@@ -87,7 +87,7 @@ export async function createGaugeAction(rawFormData: GaugeFormData) {
 
 export async function updateGaugeAction(id: string, formData: GaugeFormData) {
   try {
-    updateGauge(id, formData);
+    await updateGauge(id, formData);
   } catch (error) {
     return {
       success: false,
@@ -100,7 +100,7 @@ export async function updateGaugeAction(id: string, formData: GaugeFormData) {
 
 export async function deleteGaugeAction(id: string) {
     try {
-        deleteGaugeData(id);
+        await deleteGaugeData(id);
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to Delete Gauge.' };
@@ -109,7 +109,7 @@ export async function deleteGaugeAction(id: string) {
 
 export async function markNotificationSentAction(id: string) {
     try {
-        markNotificationSentData(id);
+        await markNotificationSentData(id);
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to mark notification as sent.' };
@@ -118,7 +118,7 @@ export async function markNotificationSentAction(id: string) {
 
 export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string) {
     try {
-        const result = setGaugeBlockedStatus(id, isBlocked, reason);
+        const result = await setGaugeBlockedStatus(id, isBlocked, reason);
         if (result.success) {
             return { success: true, newStatus: result.newStatus };
         }
@@ -130,7 +130,7 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 
 export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData) {
     try {
-        addCalibrationRecord(gaugeId, formData);
+        await addCalibrationRecord(gaugeId, formData);
     } catch (error) {
          return {
             success: false,
@@ -142,7 +142,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: Cali
 
 export async function updateCalibrationRecordAction(gaugeId: string, recordId: string, formData: CalibrationRecordFormData) {
     try {
-        updateCalibrationRecord(gaugeId, recordId, formData);
+        await updateCalibrationRecord(gaugeId, recordId, formData);
     } catch (error) {
          return {
             success: false,
@@ -154,7 +154,7 @@ export async function updateCalibrationRecordAction(gaugeId: string, recordId: s
 
 export async function deleteCalibrationRecordAction(gaugeId: string, recordId: string) {
     try {
-        deleteCalibrationRecordData(gaugeId, recordId);
+        await deleteCalibrationRecordData(gaugeId, recordId);
         return { success: true };
     } catch (error) {
         return {
@@ -167,7 +167,7 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
 
 export async function createCorporationAction(formData: CorporationFormData) {
     try {
-        addCorporation(formData);
+        await addCorporation(formData);
         return { success: true };
     } catch (error) {
         return {
@@ -179,7 +179,7 @@ export async function createCorporationAction(formData: CorporationFormData) {
 
 export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     try {
-        updateCorporation(id, formData);
+        await updateCorporation(id, formData);
         return { success: true };
     } catch (error) {
         return {
@@ -191,7 +191,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
 
 export async function deleteCorporationAction(id: string) {
     try {
-        deleteCorporationData(id);
+        await deleteCorporationData(id);
         return { success: true };
     } catch (error) {
         return {
@@ -204,7 +204,7 @@ export async function deleteCorporationAction(id: string) {
 
 export async function createPersonAction(formData: PersonFormData) {
     try {
-        addPerson(formData);
+        await addPerson(formData);
         return { success: true };
     } catch (error) {
         return {
@@ -216,7 +216,7 @@ export async function createPersonAction(formData: PersonFormData) {
 
 export async function updatePersonAction(id: string, formData: PersonFormData) {
     try {
-        updatePerson(id, formData);
+        await updatePerson(id, formData);
         return { success: true };
     } catch (error) {
         return {
@@ -228,7 +228,7 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
 
 export async function deletePersonAction(id: string) {
     try {
-        deletePersonData(id);
+        await deletePersonData(id);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete person.";
@@ -244,7 +244,7 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
          return { success: false, message: 'Only User role permissions can be modified.' };
     }
     try {
-        updateRolePermissionsData(role, permissions);
+        await updateRolePermissionsData(role, permissions);
         return { success: true };
     } catch (error) {
         return {
@@ -266,7 +266,7 @@ export async function resetAllDataAction() {
 
 export async function updateCompanyInfoAction(formData: CompanyInfo) {
     try {
-        updateCompanyInfoData(formData);
+        await updateCompanyInfoData(formData);
         return { success: true };
     } catch (error) {
         return {
@@ -279,7 +279,7 @@ export async function updateCompanyInfoAction(formData: CompanyInfo) {
 
 export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
      try {
-        sendGaugeForService(gaugeId, formData);
+        await sendGaugeForService(gaugeId, formData);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to send gauge for service.';
@@ -292,7 +292,7 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
 
 export async function returnGaugeFromServiceAction(gaugeId: string) {
      try {
-        returnGaugeFromService(gaugeId);
+        await returnGaugeFromService(gaugeId);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to return gauge from service.';
@@ -305,7 +305,7 @@ export async function returnGaugeFromServiceAction(gaugeId: string) {
 
 export async function addServiceContractAction(formData: ServiceContractFormData) {
     try {
-        addServiceContract(formData);
+        await addServiceContract(formData);
         return { success: true };
     } catch (error) {
         return {
@@ -317,7 +317,7 @@ export async function addServiceContractAction(formData: ServiceContractFormData
 
 export async function updateServiceContractAction(id: string, formData: ServiceContractFormData) {
     try {
-        const { affectedGaugeIds } = updateServiceContract(id, formData);
+        const { affectedGaugeIds } = await updateServiceContract(id, formData);
         return { success: true };
     } catch (error) {
         return {
@@ -330,7 +330,7 @@ export async function updateServiceContractAction(id: string, formData: ServiceC
 
 export async function deleteServiceContractAction(id: string) {
     try {
-        deleteServiceContractData(id);
+        await deleteServiceContractData(id);
         return { success: true };
     } catch (error) {
         return { success: false, message: 'Database Error: Failed to Delete Service Contract.' };
