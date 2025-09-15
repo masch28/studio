@@ -45,7 +45,8 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
         description: `${gauge.name} has been returned from service and is now active.`,
       });
       setIsReturnDialogOpen(false); 
-      setIsQueryCalibrationOpen(true); 
+      // We must wait for the state to update and dialog to close before opening the next one.
+      setTimeout(() => setIsQueryCalibrationOpen(true), 100);
       onActionSuccess?.(); 
     } else {
         toast({
