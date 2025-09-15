@@ -65,7 +65,14 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
         cell: ({ row }) => {
             const contract = row.original;
             if (contract.autoRenews) {
-                const nextRenewalDate = addYears(new Date(contract.startDate), 1);
+                const now = new Date();
+                const startDate = new Date(contract.startDate);
+                let nextRenewalDate = new Date(startDate);
+
+                while (nextRenewalDate < now) {
+                  nextRenewalDate = addYears(nextRenewalDate, 1);
+                }
+                
                 return (
                     <div>
                         {format(nextRenewalDate, 'PPP', { locale })}

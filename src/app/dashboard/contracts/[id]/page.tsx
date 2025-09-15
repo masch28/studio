@@ -51,7 +51,14 @@ export default function ContractDetailPage() {
   
   const getEndDateDisplay = () => {
     if (contract.autoRenews) {
-        const nextRenewalDate = addYears(new Date(contract.startDate), 1);
+        const now = new Date();
+        const startDate = new Date(contract.startDate);
+        let nextRenewalDate = new Date(startDate);
+
+        while (nextRenewalDate < now) {
+          nextRenewalDate = addYears(nextRenewalDate, 1);
+        }
+
         return `${format(nextRenewalDate, 'PPP', { locale })} (auto-renews)`;
     }
     if (contract.endDate) {
