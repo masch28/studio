@@ -1,7 +1,18 @@
-
 # Changelog
 
 All notable changes to this project will be documented in this file.
+
+## [0.2.4] - 2024-09-12
+
+This release marks a critical stabilization of the application after a series of build and runtime errors. It reverts the application to a reliable state using in-memory mock data, ensuring all features are functional and the development environment is stable.
+
+### Fixed
+- **Reverted Failed Database Migration**: Rolled back an unstable Firebase Firestore integration to the original mock data implementation (`src/lib/data.ts`) to restore full application stability.
+- **Corrected Build & Runtime Errors**: Fixed numerous critical errors that arose after the rollback, including:
+    - Resolved `'use server'` directive violations by making all exported server-side functions asynchronous.
+    - Corrected invalid import paths for mock data JSON files.
+    - Eliminated an infinite recursion loop in the data enrichment logic that caused crashes on detail pages.
+    - Updated UI components to correctly handle asynchronous data fetching with `useEffect` and `await`.
 
 ## [0.2.3] - 2024-09-12
 
