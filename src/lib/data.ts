@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { db } from './firebase-config';
@@ -79,6 +80,7 @@ const fromTimestamp = (timestamp: Timestamp): string => {
 };
 
 const enrichGauge = async (gauge: any): Promise<Gauge> => {
+    if (!gauge) return gauge;
     const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency as FrequencyOption];
     const lastCalibrationDate = new Date(gauge.lastCalibrationDate);
     const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: frequencyInDays });
@@ -143,33 +145,33 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
 
 export async function addGauge(gaugeData: GaugeFormData) {
     try {
-        await runTransaction(db, async (transaction) => {
-            const { responsibleId, calibratingCorporationId, serviceContractId, ...rest } = gaugeData;
+        const { responsibleId, calibratingCorporationId, serviceContractId, ...rest } = gaugeData;
             
-            const docData = {
-                ...rest,
-                responsibleId: responsibleId,
-                calibratingCorporationId: calibratingCorporationId || null,
-                serviceContractId: serviceContractId || null,
-                lastCalibrationDate: toTimestamp(gaugeData.lastCalibrationDate),
-                purchaseDate: gaugeData.purchaseDate ? toTimestamp(gaugeData.purchaseDate) : null,
-                isBlocked: false,
-                notificationsSent: 0,
-            };
+        const docData: any = {
+            ...rest,
+            responsibleId: responsibleId,
+            calibratingCorporationId: calibratingCorporationId || null,
+            lastCalibrationDate: toTimestamp(gaugeData.lastCalibrationDate),
+            purchaseDate: gaugeData.purchaseDate ? toTimestamp(gaugeData.purchaseDate) : null,
+            isBlocked: false,
+            notificationsSent: 0,
+        };
 
-            // Create the new gauge document to get its ID
-            const newGaugeRef = doc(collection(db, 'gauges'));
-            transaction.set(newGaugeRef, docData);
+        if (serviceContractId) {
+            docData.serviceContractId = serviceContractId;
+        }
 
-            // If a service contract is linked, update it
-            if (serviceContractId) {
-                const contractRef = doc(db, 'serviceContracts', serviceContractId);
-                transaction.update(contractRef, {
-                    gaugeIds: arrayUnion(newGaugeRef.id)
-                });
-            }
-            await createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newGaugeRef.id})` });
-        });
+        const newGaugeRef = await addDoc(gaugesCol, docData);
+
+        if (serviceContractId) {
+            const contractRef = doc(db, 'serviceContracts', serviceContractId);
+            await updateDoc(contractRef, {
+                gaugeIds: arrayUnion(newGaugeRef.id)
+            });
+        }
+
+        await createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newGaugeRef.id})` });
+
     } catch (e) {
         console.error("Transaction failed: ", e);
         throw e;
@@ -189,32 +191,29 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData) {
             const oldContractId = oldData.serviceContractId;
             const newContractId = gaugeData.serviceContractId;
 
-            const { responsibleId, calibratingCorporationId, ...rest } = gaugeData;
-            const docData = {
+            const { responsibleId, calibratingCorporationId, serviceContractId, ...rest } = gaugeData;
+            const docData: any = {
                 ...rest,
                 responsibleId: responsibleId,
                 calibratingCorporationId: calibratingCorporationId || null,
+                serviceContractId: serviceContractId || null,
                 lastCalibrationDate: toTimestamp(gaugeData.lastCalibrationDate),
                 purchaseDate: gaugeData.purchaseDate ? toTimestamp(gaugeData.purchaseDate) : null,
             };
             transaction.update(gaugeRef, docData);
 
-            // If the contract has changed, update the relevant contracts
             if (oldContractId !== newContractId) {
-                // Remove gauge from old contract if it existed
                 if (oldContractId) {
                     const oldContractRef = doc(db, 'serviceContracts', oldContractId);
                     transaction.update(oldContractRef, { gaugeIds: arrayRemove(id) });
                 }
-                // Add gauge to new contract if it exists
                 if (newContractId) {
                     const newContractRef = doc(db, 'serviceContracts', newContractId);
                     transaction.update(newContractRef, { gaugeIds: arrayUnion(id) });
                 }
             }
-             await createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
         });
-
+        await createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
     } catch (e) {
         console.error("Transaction failed: ", e);
         throw e;
@@ -577,3 +576,5 @@ export async function deleteServiceContract(id: string) {
     batch.delete(contractRef);
     await batch.commit();
 }
+
+    
