@@ -85,7 +85,8 @@ export type ServiceContract = {
   serviceProviderId: string;
   serviceProvider: Corporation;
   startDate: string; // ISO string
-  endDate?: string; // ISO string
+  endDate?: string | null; // ISO string
+  autoRenews: boolean;
   cost: number;
   notes?: string;
   gaugeIds: string[];
@@ -156,5 +157,5 @@ export type ServiceFormData = {
 
 export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate'> & {
     startDate: Date;
-    endDate?: Date;
+    endDate?: Date | null;
 };

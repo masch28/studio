@@ -47,10 +47,19 @@ const contractFormSchema = z.object({
   contractId: z.string().min(1, 'Contract ID is required.'),
   serviceProviderId: z.string().min(1, 'Service provider is required.'),
   startDate: z.date({ required_error: 'Start date is required.' }),
+  autoRenews: z.boolean().default(false),
   endDate: z.date().optional().nullable(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
+}).superRefine((data, ctx) => {
+    if (!data.autoRenews && !data.endDate) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['endDate'],
+            message: 'An end date is required if the contract does not auto-renew.',
+        });
+    }
 });
 
 type ContractFormValues = z.infer<typeof contractFormSchema>;
@@ -80,13 +89,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
     defaultValues: {
-      contractId: contract?.contractId ?? '',
-      serviceProviderId: contract?.serviceProviderId ?? '',
-      startDate: contract ? new Date(contract.startDate) : new Date(),
-      endDate: contract?.endDate ? new Date(contract.endDate) : undefined,
-      cost: contract?.cost ?? 0,
-      notes: contract?.notes ?? '',
-      gaugeIds: contract?.gaugeIds ?? [],
+      contractId: '',
+      serviceProviderId: '',
+      startDate: new Date(),
+      endDate: undefined,
+      autoRenews: true,
+      cost: 0,
+      notes: '',
+      gaugeIds: [],
     },
   });
 
@@ -106,6 +116,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         contractId: contract?.contractId ?? '',
         serviceProviderId: contract?.serviceProviderId ?? '',
         startDate: contract ? new Date(contract.startDate) : new Date(),
+        autoRenews: contract?.autoRenews ?? true,
         endDate: contract?.endDate ? new Date(contract.endDate) : null,
         cost: contract?.cost ?? 0,
         notes: contract?.notes ?? '',
@@ -116,6 +127,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       setTempEndDate(initialValues.endDate ?? undefined);
     }
   }, [open, contract, form]);
+  
+  const autoRenews = form.watch('autoRenews');
+  
+  useEffect(() => {
+    if (autoRenews) {
+        form.setValue('endDate', null);
+        form.clearErrors('endDate');
+    }
+  }, [autoRenews, form]);
+
 
   const onSubmit = async (values: ContractFormValues) => {
     const action = isEditMode ? updateServiceContractAction.bind(null, contract!.id) : addServiceContractAction;
@@ -184,7 +205,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     )}
                  />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 items-end">
                 <FormField
                     control={form.control}
                     name="startDate"
@@ -219,10 +240,31 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 />
                  <FormField
                     control={form.control}
+                    name="autoRenews"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-start space-x-3 space-y-0 rounded-md border p-3 h-10">
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <FormLabel>
+                                   Auto-renews annually
+                                </FormLabel>
+                            </div>
+                        </FormItem>
+                    )}
+                />
+            </div>
+             {!autoRenews && (
+                <FormField
+                    control={form.control}
                     name="endDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
-                        <FormLabel>End Date (Optional)</FormLabel>
+                        <FormLabel>End Date</FormLabel>
                          <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -249,7 +291,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         </FormItem>
                     )}
                 />
-            </div>
+             )}
             <FormField
               control={form.control}
               name="cost"

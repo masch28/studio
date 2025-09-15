@@ -63,16 +63,20 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
         accessorKey: 'endDate',
         header: 'End Date',
         cell: ({ row }) => {
-            if (row.original.endDate) {
-                return format(new Date(row.original.endDate), 'PPP', { locale });
+            const contract = row.original;
+            if (contract.autoRenews) {
+                const nextRenewalDate = addYears(new Date(contract.startDate), 1);
+                return (
+                    <div>
+                        {format(nextRenewalDate, 'PPP', { locale })}
+                        <div className="text-xs text-muted-foreground">(auto-renews)</div>
+                    </div>
+                );
             }
-            const nextRenewalDate = addYears(new Date(row.original.startDate), 1);
-            return (
-                <div>
-                    {format(nextRenewalDate, 'PPP', { locale })}
-                    <div className="text-xs text-muted-foreground">(auto-renews)</div>
-                </div>
-            )
+            if (contract.endDate) {
+                return format(new Date(contract.endDate), 'PPP', { locale });
+            }
+            return 'N/A';
         }
     },
     {
