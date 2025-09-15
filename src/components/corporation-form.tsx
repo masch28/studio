@@ -34,9 +34,9 @@ import { useEffect } from 'react';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
-  contactPerson: z.string().min(1, 'Contact person is required.'),
-  email: z.string().email('Invalid email address.'),
-  phone: z.string().min(1, 'Phone number is required.'),
+  contactPerson: z.string().optional(),
+  email: z.string().email('Invalid email address.').optional().or(z.literal('')),
+  phone: z.string().optional(),
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),

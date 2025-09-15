@@ -56,9 +56,9 @@ export type CalibrationRecord = {
 export type Corporation = {
   id: string;
   name: string;
-  contactPerson: string;
-  email: string;
-  phone: string;
+  contactPerson?: string;
+  email?: string;
+  phone?: string;
   address: string;
   city: string;
   zip: string;

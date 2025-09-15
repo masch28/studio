@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -74,29 +75,35 @@ export default function ServiceProviderDetailPage() {
             <CardDescription>{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                <User className="h-5 w-5 text-muted-foreground" />
-                <div>
-                    <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
-                    <p className="font-medium">{corporation.contactPerson}</p>
+            {corporation.contactPerson && (
+                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <User className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
+                        <p className="font-medium">{corporation.contactPerson}</p>
+                    </div>
                 </div>
-            </div>
-             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                <Mail className="h-5 w-5 text-muted-foreground" />
-                <div>
-                    <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
-                    <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
-                        {corporation.email}
-                    </a>
+            )}
+             {corporation.email && (
+                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Mail className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
+                        <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
+                            {corporation.email}
+                        </a>
+                    </div>
                 </div>
-            </div>
-             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                <Phone className="h-5 w-5 text-muted-foreground" />
-                <div>
-                    <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
-                    <p className="font-medium">{corporation.phone}</p>
+            )}
+             {corporation.phone && (
+                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Phone className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
+                        <p className="font-medium">{corporation.phone}</p>
+                    </div>
                 </div>
-            </div>
+            )}
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <Home className="h-5 w-5 text-muted-foreground" />
                 <div>
