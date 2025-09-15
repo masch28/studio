@@ -98,3 +98,5 @@ This was the initial version of the GaugeWise application, establishing the core
 - **Bilingual Support**: Implemented the initial framework for English and German language support.
 
     
+
+    

@@ -94,8 +94,8 @@ const enrichGauge = async (gauge: any): Promise<Gauge> => {
         (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? getGaugeById(gauge.replacementGaugeId) : Promise.resolve(undefined)
     ]);
     
-    // Enrich the service contract if it exists
-    const serviceContract = serviceContractData ? await enrichServiceContract(serviceContractData) : undefined;
+    // We already have a partially enriched contract from getServiceContractById, which is enough for the gauge page.
+    const serviceContract = serviceContractData;
     
     const enriched = {
         ...gauge,
@@ -475,14 +475,20 @@ export async function updateCompanyInfo(data: CompanyInfo) {
 // --- SERVICE CONTRACTS ---
 
 async function enrichServiceContract (contract: any): Promise<ServiceContract> {
-    const [serviceProvider, gauges] = await Promise.all([
-        getCorporationById(contract.serviceProviderId),
-        Promise.all((contract.gaugeIds || []).map((gid: string) => getGaugeById(gid)))
-    ]);
+    const serviceProvider = await getCorporationById(contract.serviceProviderId);
+    
+    // For performance, we only fetch minimal gauge data for contract lists/details.
+    // The full gauge object is not needed here.
+    const gaugePromises = (contract.gaugeIds || []).map(async (gid: string) => {
+        const gauge = await getDocById<Gauge>('gauges', gid);
+        return gauge ? { id: gauge.id, name: gauge.name, itemNumber: gauge.itemNumber } : null;
+    });
+    const gauges = (await Promise.all(gaugePromises)).filter(Boolean);
+
     return {
         ...contract,
         serviceProvider: serviceProvider!,
-        gauges: gauges.filter(Boolean).map(g => ({ id: g!.id, name: g!.name, itemNumber: g!.itemNumber }))
+        gauges: gauges as Pick<Gauge, 'id' | 'name' | 'itemNumber'>[]
     };
 }
 
