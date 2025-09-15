@@ -96,3 +96,5 @@ This was the initial version of the GaugeWise application, establishing the core
 - **User Permissions**: Established a basic role-based access control system for "Admin" and "User" roles.
 - **UI Foundation**: Set up the project with Next.js, React, ShadCN UI components, and Tailwind CSS, establishing the initial layout, theme, and styling.
 - **Bilingual Support**: Implemented the initial framework for English and German language support.
+
+    
