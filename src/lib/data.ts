@@ -55,7 +55,7 @@ const enrichGauge = (gauge: Gauge): Gauge => {
         serviceProvider: gauge.serviceProviderId ? getCorporationById(gauge.serviceProviderId) : undefined,
         calibrationHistory: getCalibrationHistory(gauge.id),
         serviceContract: gauge.serviceContractId ? getServiceContractById(gauge.serviceContractId) : undefined,
-        replacementGauge: (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? getGaugeById(gauge.replacementGaugeId) : undefined,
+        replacementGauge: (gauge.replacementGaugeId && gauge.replacementGaugeId !== 'provider-replacement') ? _getGaugeById(gauge.replacementGaugeId) : undefined,
     };
     
     enriched.status = getGaugeStatus(enriched);
@@ -68,31 +68,33 @@ function initializeData() {
     people = Object.entries(peopleData).map(([id, person]) => ({ id, ...(person as any) }));
     corporations = Object.entries(corporationsData).map(([id, corp]) => ({ id, ...(corp as any) }));
     
-    gauges = Object.entries(gaugesData).map(([id, gauge]) => {
-        const gaugeWithId = { id, ...(gauge as any) };
-        return enrichGauge(gaugeWithId as Gauge);
-    });
+    // Initial load without enrichment to avoid loops
+    gauges = Object.entries(gaugesData).map(([id, gauge]) => ({
+      id,
+      ...gauge,
+      responsibleId: (gauge as any).responsibleId,
+    } as unknown as Gauge));
 
     serviceContracts = Object.entries(contractsData).map(([id, contract]) => {
         const contractWithId = { id, ...(contract as any) };
         return {
             ...contractWithId,
             serviceProvider: getCorporationById(contractWithId.serviceProviderId)!,
-            gauges: contractWithId.gaugeIds.map((gid: string) => getGaugeById(gid)).filter(Boolean) as any,
+            gauges: contractWithId.gaugeIds.map((gid: string) => _getGaugeById(gid)).filter(Boolean) as any,
         }
     });
-
-    // Link contracts back to gauges
-    gauges.forEach(gauge => {
-        if(gauge.serviceContractId) {
-            gauge.serviceContract = getServiceContractById(gauge.serviceContractId);
-        }
-    });
+    
+    // Now that everything is loaded, we can enrich the gauges
+    gauges = gauges.map(g => enrichGauge(g));
 }
 initializeData();
 
 
 // --- GAUGE FUNCTIONS ---
+function _getGaugeById(id: string): Gauge | undefined {
+  return gauges.find((g) => g.id === id);
+}
+
 export function getAllGauges(): Gauge[] {
   return gauges.map(enrichGauge);
 }
