@@ -203,7 +203,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                     <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
                     <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
                 </TabsList>
-                <div className="py-6">
+                <div className="py-6 px-1">
                     <TabsContent value="general" className="space-y-6">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField
