@@ -101,7 +101,7 @@ export default function GaugeLabelPage() {
     return notFound();
   }
   
-  const dateFormat = "'CW' II, yyyy";
+  const dateFormat = language === 'de' ? "'KW' II, yyyy" : "'CW' II, yyyy";
   const locale = language === 'de' ? de : enUS;
 
   return (
@@ -114,12 +114,16 @@ export default function GaugeLabelPage() {
               </p>
             </div>
             <div 
-                className="bg-white p-2 rounded-md shadow-md w-[160px] h-[100px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
+                className="bg-white p-2 rounded-md shadow-md w-[180px] h-[120px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
-                <div className='flex items-start justify-between'>
-                    <h2 className="text-base font-bold leading-tight">{gauge.itemNumber}</h2>
-                     <GaugeWiseIcon />
+                <div>
+                    <div className='flex items-start justify-between'>
+                        <h2 className="text-lg font-bold leading-tight">{gauge.itemNumber}</h2>
+                        <GaugeWiseIcon />
+                    </div>
+                    <p className="text-xs text-gray-500 leading-tight truncate">{gauge.name}</p>
                 </div>
+
                  <div className="flex justify-between items-end gap-2">
                     <div className='text-left'>
                          <p className="text-[10px] text-gray-600">{i18n.nextCalibration}</p>
