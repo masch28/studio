@@ -51,8 +51,8 @@ export function DeleteCalibrationRecordButton({ gaugeId, recordId, onRecordDelet
 
   return (
     <>
-      <Button variant="destructive" size="icon" onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="h-4 w-4" />
+      <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => setIsDialogOpen(true)}>
+        <Trash2 className="h-3.5 w-3.5" />
         <span className="sr-only">Delete Record</span>
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

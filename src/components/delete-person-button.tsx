@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -18,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { deletePersonAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function DeletePersonButton({ personId, redirectOnDelete = false }: { personId: string, redirectOnDelete?: boolean }) {
+export function DeletePersonButton({ personId, redirectOnDelete = false, onActionSuccess }: { personId: string, redirectOnDelete?: boolean, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -33,6 +34,7 @@ export function DeletePersonButton({ personId, redirectOnDelete = false }: { per
         title: i18n.personDeleted,
         description: i18n.personDeletedMessage,
       });
+      onActionSuccess?.();
        if (redirectOnDelete) {
         router.push('/dashboard/people');
       }
@@ -49,8 +51,8 @@ export function DeletePersonButton({ personId, redirectOnDelete = false }: { per
 
   return (
     <>
-      <Button variant="destructive" size="icon" onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="h-4 w-4" />
+      <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => setIsDialogOpen(true)}>
+        <Trash2 className="h-3.5 w-3.5" />
         <span className="sr-only">{i18n.deletePersonTooltip}</span>
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

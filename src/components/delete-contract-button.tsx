@@ -50,12 +50,28 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
     setIsSubmitting(false);
     setIsDialogOpen(false);
   };
+  
+  const buttonContent = isIcon ? (
+    <>
+      <Trash2 className="h-3.5 w-3.5" />
+      <span className="sr-only">Delete Contract</span>
+    </>
+  ) : (
+    <>
+      <Trash2 className="mr-2 h-4 w-4" />
+      {i18n.delete}
+    </>
+  );
 
   return (
     <>
-      <Button variant="destructive" size={isIcon ? "icon" : "default"} onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className={isIcon ? "h-4 w-4" : "mr-2 h-4 w-4" } />
-        {isIcon ? <span className="sr-only">Delete Contract</span> : i18n.delete}
+       <Button 
+        variant="destructive" 
+        size={isIcon ? "icon" : "default"} 
+        className={isIcon ? "h-8 w-8" : ""}
+        onClick={() => setIsDialogOpen(true)}
+      >
+        {buttonContent}
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
