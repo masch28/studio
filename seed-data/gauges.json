@@ -132,12 +132,12 @@
     "calibrationFrequency": "Semi-annually",
     "lastCalibrationDate": "2025-02-21T10:07:02.133Z",
     "notificationsSent": 0,
-    "isBlocked": true,
+    "isBlocked": false,
     "calibrationType": "Internal",
     "calibrationMethod": "SOP-CAL-003",
     "approvedMeasurements": "±0.025 mm",
     "imageUrl": "https://picsum.photos/seed/8/600/400",
-    "blockReason": "Defekt"
+    "blockReason": null
   },
   "gauge-9": {
     "name": "Temperature Gauge",
