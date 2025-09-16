@@ -93,6 +93,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     serialNumber: false,
     supplier: false,
     lastCalibrationDate: false,
+    'responsible.name': false,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
   
