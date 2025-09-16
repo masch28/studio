@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
 import { GaugeTypeChart } from '@/components/gauge-type-chart';
-import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
+import { UpcomingCalibrationsTimeline } from '@/components/upcoming-calibrations-timeline';
 import { OverdueCalibrations } from '@/components/overdue-calibrations';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
@@ -44,10 +44,10 @@ export default function OverviewPage() {
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
   const totalGauges = gauges.length;
-  const readyForUse = okGauges.length + dueSoonGauges.length;
+  const readyForUse = totalGauges - blockedGauges.length - inServiceGauges.length;
   const availabilityRate = totalGauges > 0 ? (readyForUse / totalGauges) * 100 : 0;
   
-  const compliantGauges = okGauges.length + dueSoonGauges.length;
+  const compliantGauges = okGauges.length;
   const activeGauges = totalGauges - blockedGauges.length - inServiceGauges.length;
   const calibrationRate = activeGauges > 0 ? (compliantGauges / activeGauges) * 100 : 0;
   
@@ -73,7 +73,7 @@ export default function OverviewPage() {
             />
         </div>
          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <UpcomingCalibrations gauges={dueSoonGauges} />
+            <UpcomingCalibrationsTimeline gauges={dueSoonGauges} />
             <OverdueCalibrations gauges={overdueGauges} />
             <ServiceStatusCard gauges={inServiceGauges} />
             <BlockedGaugesCard gauges={blockedGauges} />
