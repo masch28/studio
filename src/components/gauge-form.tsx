@@ -357,8 +357,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                                 initialFocus
                                                 locale={locale}
-                                                captionLayout="dropdown-buttons" 
-                                                fromYear={1990} toYear={new Date().getFullYear()}
                                             />
                                             <div className="p-2 border-t flex justify-end">
                                                 <Button size="sm" onClick={() => {
@@ -463,8 +461,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                                 initialFocus
                                                 locale={locale}
-                                                captionLayout="dropdown-buttons" 
-                                                fromYear={1990} toYear={new Date().getFullYear()}
                                             />
                                              <div className="p-2 border-t flex justify-end">
                                                 <Button size="sm" onClick={() => {
