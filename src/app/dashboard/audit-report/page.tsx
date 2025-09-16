@@ -117,7 +117,7 @@ export default function AuditReportPage() {
             </div>
             <Button onClick={handlePrint}>
                 <Printer className="mr-2 h-4 w-4" />
-                Print Report
+                Print / Save as PDF
             </Button>
         </header>
 
