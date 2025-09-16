@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { deleteCalibrationRecordAction } from '@/lib/actions';
+import { cn } from '@/lib/utils';
 
 interface DeleteCalibrationRecordButtonProps {
     gaugeId: string;
@@ -51,7 +52,12 @@ export function DeleteCalibrationRecordButton({ gaugeId, recordId, onRecordDelet
 
   return (
     <>
-      <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => setIsDialogOpen(true)}>
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
+        onClick={() => setIsDialogOpen(true)}
+        >
         <Trash2 className="h-3.5 w-3.5" />
         <span className="sr-only">Delete Record</span>
       </Button>
