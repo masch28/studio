@@ -144,7 +144,7 @@ export default function AuditReportPage() {
                             <CardTitle>Kalibrierungs-Compliance</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-4xl font-bold">{kpis.calibrationRate.toFixed(1)} %</p>
+                            <p className="text-4xl font-bold print:text-3xl">{kpis.calibrationRate.toFixed(1)} %</p>
                             <p className="text-muted-foreground">{kpis.okGauges} von {kpis.activeGauges} aktiven Prüfmitteln konform</p>
                         </CardContent>
                     </Card>
@@ -153,7 +153,7 @@ export default function AuditReportPage() {
                             <CardTitle>Verfügbarkeitsquote</CardTitle>
                         </CardHeader>
                         <CardContent>
-                             <p className="text-4xl font-bold">{kpis.availabilityRate.toFixed(1)} %</p>
+                             <p className="text-4xl font-bold print:text-3xl">{kpis.availabilityRate.toFixed(1)} %</p>
                             <p className="text-muted-foreground">{kpis.availableGauges} von {kpis.totalGauges} Prüfmitteln einsatzbereit</p>
                         </CardContent>
                     </Card>
@@ -162,7 +162,7 @@ export default function AuditReportPage() {
                             <CardTitle className="flex items-center gap-2"><Sigma className="h-5 w-5" /> Gesamtzahl</CardTitle>
                         </CardHeader>
                         <CardContent>
-                             <p className="text-4xl font-bold">{kpis.totalGauges}</p>
+                             <p className="text-4xl font-bold print:text-3xl">{kpis.totalGauges}</p>
                             <p className="text-muted-foreground">Prüfmittel im System</p>
                         </CardContent>
                     </Card>
