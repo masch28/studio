@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search } from 'lucide-react';
+import { ArrowUpDown, Pencil, Search } from 'lucide-react';
 import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { DeleteContractButton } from './delete-contract-button';
 import { usePermissions } from '@/hooks/use-permissions';
+import { EditContractButton } from './edit-contract-button';
 
 export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -115,6 +116,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             return (
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
+                         <EditContractButton contract={contract} onContractUpdate={onActionSuccess} isIcon />
                          <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} isIcon />
                     </div>
                 </div>

@@ -26,8 +26,8 @@ export function EditContractButton({ contract, onContractUpdate, isIcon = false 
 
   return (
     <>
-      <Button variant="outline" size={isIcon ? "icon" : "default"} onClick={() => setIsDialogOpen(true)}>
-        <Pencil className={isIcon ? "h-4 w-4" : "mr-2 h-4 w-4"} />
+      <Button variant="outline" size={isIcon ? "icon" : "default"} className={isIcon ? "h-8 w-8" : ""} onClick={() => setIsDialogOpen(true)}>
+        <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"} />
         {isIcon ? <span className="sr-only">Edit Contract</span> : i18n.edit}
       </Button>
       <ContractForm contract={contract} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />

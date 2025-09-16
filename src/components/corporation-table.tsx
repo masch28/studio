@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search } from 'lucide-react';
+import { ArrowUpDown, Pencil, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,8 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { DeleteServiceProviderButton } from './delete-service-provider-button';
+import { EditServiceProviderButton } from './edit-service-provider-button';
+import { useRefresh } from '@/hooks/use-refresh';
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -33,6 +35,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
   const router = useRouter();
   const { i18n } = useI18n();
   const { hasPermission } = usePermissions();
+  const { triggerRefresh } = useRefresh();
   
   const columns: ColumnDef<Corporation>[] = React.useMemo(() => {
     const cols: ColumnDef<Corporation>[] = [
@@ -80,7 +83,8 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                 return (
                     <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                         <div className="flex items-center justify-end gap-2">
-                           <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} />
+                            <EditServiceProviderButton serviceProvider={serviceProvider} onActionSuccess={triggerRefresh} isIcon />
+                            <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} />
                         </div>
                     </div>
                 )
@@ -89,7 +93,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
     }
 
     return cols;
-  }, [i18n, hasPermission]);
+  }, [i18n, hasPermission, triggerRefresh]);
 
   const table = useReactTable({
     data: corporations,

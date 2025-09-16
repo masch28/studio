@@ -8,7 +8,7 @@ import { CorporationForm } from './corporation-form';
 import type { Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 
-export function EditServiceProviderButton({ serviceProvider, onActionSuccess }: { serviceProvider: Corporation, onActionSuccess?: () => void }) {
+export function EditServiceProviderButton({ serviceProvider, onActionSuccess, isIcon = false }: { serviceProvider: Corporation, onActionSuccess?: () => void, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
@@ -17,12 +17,11 @@ export function EditServiceProviderButton({ serviceProvider, onActionSuccess }: 
     setIsDialogOpen(false);
   };
 
-
   return (
     <>
-      <Button variant="outline" size="icon" onClick={() => setIsDialogOpen(true)}>
-        <Pencil className="h-4 w-4" />
-        <span className="sr-only">{i18n.edit}</span>
+      <Button variant="outline" size={isIcon ? "icon" : "default"} className={isIcon ? "h-8 w-8" : ""} onClick={() => setIsDialogOpen(true)}>
+        <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"}/>
+        {isIcon ? <span className="sr-only">{i18n.edit}</span> : i18n.edit}
       </Button>
       <CorporationForm corporation={serviceProvider} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>

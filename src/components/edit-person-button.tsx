@@ -8,7 +8,7 @@ import type { Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 
-export function EditPersonButton({ person }: { person: Person }) {
+export function EditPersonButton({ person, isIcon = false }: { person: Person, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
   const { triggerRefresh } = useRefresh();
@@ -17,12 +17,20 @@ export function EditPersonButton({ person }: { person: Person }) {
     triggerRefresh();
     setIsDialogOpen(false);
   };
+  
+  const buttonContent = isIcon ? (
+      <>
+        <Pencil className="h-3.5 w-3.5" />
+        <span className="sr-only">{i18n.editPersonTooltip}</span>
+      </>
+  ) : (
+      <>{i18n.editPersonTooltip}</>
+  )
 
   return (
     <>
-      <Button variant="outline" size="icon" onClick={() => setIsDialogOpen(true)}>
-        <Pencil className="h-4 w-4" />
-        <span className="sr-only">{i18n.editPersonTooltip}</span>
+      <Button variant="outline" size={isIcon ? "icon" : "default"} className={isIcon ? "h-8 w-8" : ""} onClick={() => setIsDialogOpen(true)}>
+        {buttonContent}
       </Button>
       <PersonForm person={person} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>

@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search } from 'lucide-react';
+import { ArrowUpDown, Pencil, Search, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { DeletePersonButton } from './delete-person-button';
 import { useRefresh } from '@/hooks/use-refresh';
+import { EditPersonButton } from './edit-person-button';
 
 
 export function PeopleTable({ people }: { people: Person[] }) {
@@ -77,6 +78,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
                 return (
                      <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                         <div className="flex items-center justify-end gap-2">
+                             <EditPersonButton person={person} isIcon />
                              <DeletePersonButton personId={person.id} onActionSuccess={triggerRefresh} />
                         </div>
                     </div>
