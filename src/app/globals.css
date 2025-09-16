@@ -118,6 +118,9 @@
     .print\:hidden {
       display: none;
     }
+    .print\:block {
+        display: block;
+    }
     .print\:p-0 {
         padding: 0;
     }
