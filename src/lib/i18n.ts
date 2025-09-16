@@ -1,4 +1,5 @@
 
+
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -53,6 +54,7 @@ export const de = {
   externalLab: 'Externes Labor',
   auditNotesPlaceholder: 'Geben Sie relevante Notizen für die Prüfung ein...',
   fillInAuditDetails: 'Füllen Sie die Details aus, um eine neue Sonderprüfung zu planen.',
+  testplans: 'Prüfpläne',
 
   productionaccompanying: 'Produktionsbegleitend',
   internallab: 'Internes Labor',
@@ -477,6 +479,7 @@ export const en: I18n = {
   externalLab: 'External Lab',
   auditNotesPlaceholder: 'Enter any relevant notes for the audit...',
   fillInAuditDetails: 'Fill in the details to schedule a new special audit.',
+  testplans: 'Test Plans',
   
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',

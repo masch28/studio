@@ -44,6 +44,17 @@ export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;
 export type AuditStatus = (typeof AUDIT_STATUSES)[number];
 
+export type TestPlan = {
+    id: string;
+    name: string;
+    description?: string;
+    interval?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'on-demand';
+    methods: string;
+    requiredGaugeTypes: GaugeType[];
+    responsibleId: string;
+    responsible?: Person;
+};
+
 export type Audit = {
   id: string;
   gaugeId: string;

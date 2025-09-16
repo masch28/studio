@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -29,6 +30,7 @@ import type {
   Audit,
   AuditFormData,
   AuditStatus,
+  TestPlan,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
@@ -42,6 +44,7 @@ let allCorporations = {};
 let allGaugeHistory = {};
 let allServiceContracts = {};
 let allAudits = {};
+let allTestPlans = {};
 let companyInfo: CompanyInfo;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
@@ -75,6 +78,7 @@ async function initData() {
     allGaugeHistory = await readData('gauge-history.json');
     allServiceContracts = await readData('serviceContracts.json');
     allAudits = await readData('audits.json');
+    allTestPlans = await readData('test-plans.json');
     companyInfo = await readData('company-info.json');
     // These are still in-memory as they are not user-modifiable in the same way
     rolePermissions = {
@@ -506,6 +510,13 @@ export async function addAudit(auditData: AuditFormData) {
     };
     await writeData('audits.json', allAudits);
     await createLogEntry({ user: 'Admin', action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
+}
+
+// --- TEST PLANS ---
+
+export async function getAllTestPlans(): Promise<TestPlan[]> {
+    await initData();
+    return Object.entries(allTestPlans).map(([id, plan]) => ({ id, ...plan as any }));
 }
 
 

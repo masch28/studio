@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { 
@@ -15,6 +16,7 @@ import {
     getCompanyInfo as getCompanyInfoFromData,
     getRolePermissions as getRolePermissionsFromData,
     getAllLogs as getAllLogsFromData,
+    getAllTestPlans as getAllTestPlansFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
     addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
@@ -73,6 +75,9 @@ export async function getRolePermissions() {
 }
 export async function getAllLogs() {
     return await getAllLogsFromData();
+}
+export async function getAllTestPlans() {
+    return await getAllTestPlansFromData();
 }
 
 
