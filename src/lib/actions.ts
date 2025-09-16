@@ -21,9 +21,10 @@ import {
     setGaugeBlockedStatus, 
     addPerson, updatePerson, deletePerson as deletePersonData, 
     updateRolePermissions as updateRolePermissionsData,
-    sendGaugeForService, returnGaugeFromService, 
+    sendGaugeForService, returnGaugeFromService,
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
     updateCompanyInfo as updateCompanyInfoData,
+    cancelService as cancelServiceData,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData } from './types';
 import fs from 'fs/promises';
@@ -328,6 +329,19 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to send gauge for service.';
+        return {
+            success: false,
+            message: errorMessage
+        };
+    }
+}
+
+export async function cancelServiceAction(gaugeId: string) {
+     try {
+        await cancelServiceData(gaugeId);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to cancel service.';
         return {
             success: false,
             message: errorMessage

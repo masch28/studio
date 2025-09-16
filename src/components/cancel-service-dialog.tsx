@@ -1,0 +1,71 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { cancelServiceAction } from '@/lib/actions';
+import type { Gauge } from '@/lib/types';
+
+interface CancelServiceDialogProps {
+  gauge: Gauge;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export function CancelServiceDialog({ gauge, open, onOpenChange, onSuccess }: CancelServiceDialogProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const handleCancelService = async () => {
+    setIsSubmitting(true);
+    const result = await cancelServiceAction(gauge.id);
+    if (result.success) {
+      toast({
+        title: 'Service Canceled',
+        description: `${gauge.name} has been returned to active status.`,
+      });
+      onSuccess?.();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.message || 'Failed to cancel service.',
+      });
+    }
+    setIsSubmitting(false);
+    onOpenChange(false);
+  };
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel "In Service" Status?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This will return "{gauge.name}" to its previous active status. This action is for correcting a mistake and does not log a new calibration. Are you sure?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isSubmitting}>Back</AlertDialogCancel>
+          <AlertDialogAction onClick={handleCancelService} disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Yes, Cancel Service
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

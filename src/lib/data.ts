@@ -442,6 +442,18 @@ export async function returnGaugeFromService(gaugeId: string) {
     await writeData('gauges.json', allGauges);
 }
 
+export async function cancelService(gaugeId: string) {
+    const gauge = allGauges[gaugeId];
+    if (gauge) {
+        gauge.serviceProviderId = null;
+        gauge.sentForServiceDate = null;
+        gauge.expectedReturnDate = null;
+        gauge.replacementGaugeId = null;
+        gauge.serviceNotes = null;
+    }
+    await writeData('gauges.json', allGauges);
+}
+
 
 // --- SETTINGS & LOGS ---
 

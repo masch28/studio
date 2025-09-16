@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { Wrench, CheckCircle } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { ServiceForm } from './service-form';
-import { AddCalibrationRecordForm } from './add-calibration-record-form';
+import { ReturnFromServiceDialog } from './return-from-service-dialog';
 
 interface ManageServiceButtonProps {
     gauge: Gauge;
@@ -15,22 +16,17 @@ interface ManageServiceButtonProps {
 }
 
 export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceButtonProps) {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isCalibrationFormOpen, setIsCalibrationFormOpen] = useState(false);
+  const [isServiceFormOpen, setIsServiceFormOpen] = useState(false);
+  const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
   const isOutOfService = gauge.status === 'In Service';
   
-  const handleSuccess = () => {
-    onActionSuccess?.();
-    setIsCalibrationFormOpen(false);
-  }
-
   return (
     <>
       <Button
         variant="outline"
-        onClick={() => isOutOfService ? setIsCalibrationFormOpen(true) : setIsFormOpen(true)}
+        onClick={() => isOutOfService ? setIsReturnDialogOpen(true) : setIsServiceFormOpen(true)}
       >
         {isOutOfService ? <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> : <Wrench className="mr-2 h-4 w-4" />}
         {isOutOfService ? 'Return from Service' : 'Send for Service'}
@@ -38,17 +34,16 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
 
       <ServiceForm
         gauge={gauge}
-        open={isFormOpen}
-        onOpenChange={setIsFormOpen}
+        open={isServiceFormOpen}
+        onOpenChange={setIsServiceFormOpen}
         onSuccess={onActionSuccess}
       />
       
-      <AddCalibrationRecordForm
-        gauge={{...gauge, calibrationType: 'External'}} // Force external type for this flow
-        open={isCalibrationFormOpen}
-        onOpenChange={setIsCalibrationFormOpen}
-        onSuccess={handleSuccess}
-        isReturnFromServiceFlow={true}
+       <ReturnFromServiceDialog
+        gauge={gauge}
+        open={isReturnDialogOpen}
+        onOpenChange={setIsReturnDialogOpen}
+        onSuccess={onActionSuccess}
       />
     </>
   );
