@@ -7,6 +7,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
+import Link from 'next/link';
 
 const Step = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
     <div className="flex items-start gap-4">
@@ -144,9 +145,17 @@ export default function WorkflowPrintPage() {
                             />
                         </div>
                     </div>
+                     {/* Section 5: The Result */}
+                        <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4 page-break-before'>
+                             <h2 className="text-xl font-bold mb-6 text-left print-h2">Das Ergebnis: Audit-sichere Dokumentation</h2>
+                             <div className="text-center max-w-2xl mx-auto">
+                                <p className="text-muted-foreground mb-6 print:text-black">
+                                    Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis, der jederzeit in einem formatierten Audit-Bericht exportiert werden kann.
+                                </p>
+                             </div>
+                        </div>
                 </div>
             </div>
         </div>
     );
 }
-

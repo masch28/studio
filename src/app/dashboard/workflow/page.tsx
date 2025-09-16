@@ -143,6 +143,21 @@ export default function WorkflowPage() {
                             </div>
                         </div>
 
+                        {/* Section 5: The Result */}
+                        <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
+                             <h2 className="text-xl font-bold mb-6 text-center">Das Ergebnis: Audit-sichere Dokumentation</h2>
+                             <div className="text-center max-w-2xl mx-auto">
+                                <p className="text-muted-foreground mb-6">
+                                    Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis, der jederzeit in einem formatierten Audit-Bericht exportiert werden kann.
+                                </p>
+                                <Button asChild size="lg">
+                                    <Link href="/dashboard/audit-report" target="_blank">
+                                        <FileText className="mr-2" />
+                                        Jetzt Audit-Bericht erstellen
+                                    </Link>
+                                </Button>
+                             </div>
+                        </div>
 
                     </CardContent>
                 </Card>
