@@ -12,6 +12,7 @@ import { ServiceStatusCard } from '@/components/service-status-card';
 import { BlockedGaugesCard } from '@/components/blocked-gauges-card';
 import { KpiCard } from '@/components/kpi-card';
 import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
+import { CalibrationHeatmap } from '@/components/calibration-heatmap';
 
 
 export default function OverviewPage() {
@@ -43,17 +44,12 @@ export default function OverviewPage() {
   const inServiceGauges = gauges.filter((g) => g.status === 'In Service');
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
-  const totalGauges = gauges.length;
-  // Verfügbare Geräte sind OK oder Bald Fällig.
-  const readyForUse = okGauges.length + dueSoonGauges.length;
-  const availabilityRate = totalGauges > 0 ? (readyForUse / totalGauges) * 100 : 0;
+  const activeGauges = gauges.filter(g => g.status !== 'Blocked' && g.status !== 'In Service');
+  const availableGauges = activeGauges.filter(g => g.status === 'OK' || g.status === 'Due Soon');
   
-  // Aktive Geräte sind alle, die nicht gesperrt oder im Service sind.
-  const activeGauges = totalGauges - blockedGauges.length - inServiceGauges.length;
-  // Konforme Geräte sind alle aktiven Geräte, die nicht überfällig sind.
-  const compliantGauges = activeGauges > 0 ? okGauges.length + dueSoonGauges.length : 0;
-  const calibrationRate = activeGauges > 0 ? (compliantGauges / activeGauges) * 100 : 0;
-
+  const availabilityRate = gauges.length > 0 ? (availableGauges.length / gauges.length) * 100 : 0;
+  const calibrationRate = activeGauges.length > 0 ? (availableGauges.length / activeGauges.length) * 100 : 0;
+  
   const unavailabilityBreakdown = [
       { name: i18n.overdue, value: overdueGauges.length, fill: 'hsl(var(--destructive))' },
       { name: i18n.inservice, value: inServiceGauges.length, fill: 'hsl(210, 80%, 60%)' },
@@ -72,15 +68,18 @@ export default function OverviewPage() {
                 title={i18n.availabilityRate}
                 value={availabilityRate}
                 description={i18n.availabilityRateDescription}
-                helpText={`${readyForUse} / ${totalGauges} ${i18n.gaugesAreReady}`}
+                helpText={`${availableGauges.length} / ${gauges.length} ${i18n.gaugesAreReady}`}
                 breakdown={unavailabilityBreakdown}
             />
             <KpiCard
                 title={i18n.calibrationCompliance}
                 value={calibrationRate}
                 description={i18n.calibrationComplianceDescription}
-                helpText={`${compliantGauges} / ${activeGauges} ${i18n.gaugesAreCompliant}`}
+                helpText={`${availableGauges.length} / ${activeGauges.length} ${i18n.gaugesAreCompliant}`}
             />
+        </div>
+        <div className="grid gap-6">
+          <CalibrationHeatmap gauges={gauges} />
         </div>
          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <UpcomingCalibrations gauges={dueSoonGauges} />
@@ -100,3 +99,4 @@ export default function OverviewPage() {
     </div>
   );
 }
+

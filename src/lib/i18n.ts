@@ -64,6 +64,8 @@ export const de = {
   calibrationCompliance: 'Kalibriertreue',
   calibrationComplianceDescription: 'Prozentsatz der aktiven Prüfmittel, die kalibrierkonform sind.',
   gaugesAreCompliant: 'aktive Prüfmittel sind konform.',
+  calibrationHeatmap: 'Kalibrier-Heatmap',
+  monthlyCalibrationLoad: 'Monatliche Kalibrierlast nach Typ',
 
   
   // Gauge Status
@@ -431,6 +433,8 @@ export const en: I18n = {
   calibrationCompliance: 'Calibration Compliance',
   calibrationComplianceDescription: 'Percentage of active gauges that are compliant with calibration schedules.',
   gaugesAreCompliant: 'active gauges are compliant.',
+  calibrationHeatmap: 'Calibration Heatmap',
+  monthlyCalibrationLoad: 'Monthly calibration load by type',
   
   // Gauge Status
   'ok': 'OK',
@@ -733,3 +737,4 @@ export const translations = {
     en,
     de,
 };
+
