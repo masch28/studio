@@ -24,7 +24,6 @@ import type { ServiceContract } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
-import { EditContractButton } from './edit-contract-button';
 import { DeleteContractButton } from './delete-contract-button';
 import { usePermissions } from '@/hooks/use-permissions';
 
@@ -116,7 +115,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             return (
                 <div className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-2">
-                         <EditContractButton contract={contract} onContractUpdate={onActionSuccess} isIcon />
                          <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} isIcon />
                     </div>
                 </div>

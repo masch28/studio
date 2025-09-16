@@ -33,6 +33,8 @@ export default function GaugeDetailPage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isRecordFormOpen, setIsRecordFormOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<any>(null);
   const { hasPermission } = usePermissions();
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
@@ -56,6 +58,17 @@ export default function GaugeDetailPage() {
     fetchGauge();
   }, [params.id, refreshKey, fetchGauge]);
 
+  const handleRowClick = (record: any) => {
+    if (hasPermission('canAddCalibrationRecords')) {
+      setEditingRecord(record);
+      setIsRecordFormOpen(true);
+    }
+  }
+
+  const closeForm = () => {
+    setIsRecordFormOpen(false);
+    setEditingRecord(null);
+  }
 
   if (loading || !gauge) {
     return (
@@ -302,7 +315,13 @@ export default function GaugeDetailPage() {
                     <CardTitle>{i18n.calibrationHistory}</CardTitle>
                     <CardDescription>{i18n.calibrationHistoryDescription}</CardDescription>
                 </div>
-                {hasPermission('canAddCalibrationRecords') && <AddCalibrationRecordButton gauge={gauge} onRecordAdd={triggerRefresh} />}
+                {hasPermission('canAddCalibrationRecords') && 
+                    <AddCalibrationRecordButton 
+                        gauge={gauge} 
+                        onRecordAdd={triggerRefresh} 
+                        onOpenChange={setIsRecordFormOpen}
+                    />
+                }
             </CardHeader>
             <CardContent>
             <Table>
@@ -321,7 +340,11 @@ export default function GaugeDetailPage() {
                 </TableHeader>
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
-                    <TableRow key={record.id}>
+                    <TableRow 
+                        key={record.id} 
+                        onClick={() => handleRowClick(record)}
+                        className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
+                        >
                     <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
@@ -346,7 +369,7 @@ export default function GaugeDetailPage() {
                         ) : i18n.none}
                     </TableCell>
                     <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                             <Button variant="outline" size="icon" asChild>
                                 <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
                                     <Printer className="h-4 w-4" />
@@ -355,7 +378,6 @@ export default function GaugeDetailPage() {
                             </Button>
                             {hasPermission('canAddCalibrationRecords') && (
                                 <>
-                                    <EditCalibrationRecordButton gauge={gauge} record={record} onRecordUpdate={triggerRefresh} />
                                     <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
                                 </>
                             )}
@@ -368,6 +390,15 @@ export default function GaugeDetailPage() {
             </CardContent>
         </Card>
       </main>
+
+        <AddCalibrationRecordButton 
+            gauge={gauge} 
+            record={editingRecord}
+            onRecordAdd={triggerRefresh}
+            onRecordUpdate={triggerRefresh}
+            open={isRecordFormOpen}
+            onOpenChange={closeForm}
+        />
     </div>
   );
 }

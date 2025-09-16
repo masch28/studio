@@ -14,7 +14,7 @@ export default function PeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
-  const { refreshKey } = useRefresh();
+  const { refreshKey, triggerRefresh } = useRefresh();
   
   useEffect(() => {
     async function fetchData() {
@@ -30,7 +30,7 @@ export default function PeoplePage() {
         <h1 className="text-xl font-semibold">{i18n.people}</h1>
         {hasPermission('canManagePeople') && (
           <div className="flex items-center gap-2">
-            <AddPersonButton />
+            <AddPersonButton onPersonAdd={triggerRefresh} />
           </div>
         )}
       </header>

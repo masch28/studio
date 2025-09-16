@@ -5,15 +5,13 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { PersonForm } from './person-form';
 import { useI18n } from '@/hooks/use-i18n';
-import { useRefresh } from '@/hooks/use-refresh';
 
-export function AddPersonButton() {
+export function AddPersonButton({ onPersonAdd }: { onPersonAdd?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
-  const { triggerRefresh } = useRefresh();
 
   const handleSuccess = () => {
-    triggerRefresh();
+    onPersonAdd?.();
     setIsDialogOpen(false);
   };
 

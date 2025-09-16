@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -22,6 +23,10 @@ import type { Person, UserRole } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { EditPersonButton } from './edit-person-button';
+import { DeletePersonButton } from './delete-person-button';
+import { useRefresh } from './refresh-provider';
 
 
 export function PeopleTable({ people }: { people: Person[] }) {
@@ -29,37 +34,60 @@ export function PeopleTable({ people }: { people: Person[] }) {
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
   const { i18n } = useI18n();
+  const { hasPermission } = usePermissions();
+  const { triggerRefresh } = useRefresh();
   
-  const columns: ColumnDef<Person>[] = React.useMemo(() => [
-    {
-      accessorKey: 'name',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          {i18n.name}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: 'email',
-      header: i18n.email,
-    },
-    {
-      accessorKey: 'role',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          {i18n.role}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-      cell: ({ row }) => {
-        const role = row.getValue('role') as UserRole;
-        const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
-        const translatedRole = i18n[role.toLowerCase() as keyof typeof i18n] || role;
-        return <Badge variant={variant as any}>{translatedRole}</Badge>;
-      }
-    },
-  ], [i18n]);
+  const columns: ColumnDef<Person>[] = React.useMemo(() => {
+      const cols: ColumnDef<Person>[] = [
+        {
+          accessorKey: 'name',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              {i18n.name}
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+        },
+        {
+          accessorKey: 'email',
+          header: i18n.email,
+        },
+        {
+          accessorKey: 'role',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              {i18n.role}
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+          cell: ({ row }) => {
+            const role = row.getValue('role') as UserRole;
+            const variant = role === 'Admin' ? 'default' : role === 'User' ? 'secondary' : 'outline';
+            const translatedRole = i18n[role.toLowerCase() as keyof typeof i18n] || role;
+            return <Badge variant={variant as any}>{translatedRole}</Badge>;
+          }
+        },
+    ];
+
+    if(hasPermission('canManagePeople')) {
+        cols.push({
+            id: 'actions',
+            header: () => <div className="text-right">{i18n.actions}</div>,
+            cell: ({ row }) => {
+                const person = row.original;
+                return (
+                     <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
+                             <DeletePersonButton personId={person.id} onActionSuccess={triggerRefresh} />
+                        </div>
+                    </div>
+                )
+            }
+        });
+    }
+
+    return cols;
+  }, [i18n, hasPermission, triggerRefresh]);
 
   const table = useReactTable({
     data: people,

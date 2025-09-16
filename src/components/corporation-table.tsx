@@ -22,6 +22,8 @@ import type { Corporation } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { DeleteServiceProviderButton } from './delete-service-provider-button';
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -30,42 +32,64 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
   const [globalFilter, setGlobalFilter] = React.useState('');
   const router = useRouter();
   const { i18n } = useI18n();
+  const { hasPermission } = usePermissions();
   
-  const columns: ColumnDef<Corporation>[] = React.useMemo(() => [
-    {
-      accessorKey: 'name',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          {i18n.name}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: 'contactPerson',
-      header: i18n.contactPerson,
-    },
-    {
-      accessorKey: 'email',
-      header: i18n.contactInfo,
-       cell: ({ row }) => (
-        <div>
-          <div>{row.original.email}</div>
-          <div className="text-xs text-muted-foreground">{row.original.phone}</div>
-        </div>
-      ),
-    },
-    {
-      accessorKey: 'address',
-      header: i18n.address,
-      cell: ({ row }) => (
-        <div>
-          <div className="font-semibold">{row.original.zip} {row.original.city}</div>
-          <div className="font-medium text-muted-foreground">{row.original.address}</div>
-        </div>
-      ),
-    },
-  ], [i18n]);
+  const columns: ColumnDef<Corporation>[] = React.useMemo(() => {
+    const cols: ColumnDef<Corporation>[] = [
+        {
+          accessorKey: 'name',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              {i18n.name}
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+        },
+        {
+          accessorKey: 'contactPerson',
+          header: i18n.contactPerson,
+        },
+        {
+          accessorKey: 'email',
+          header: i18n.contactInfo,
+          cell: ({ row }) => (
+            <div>
+              <div>{row.original.email}</div>
+              <div className="text-xs text-muted-foreground">{row.original.phone}</div>
+            </div>
+          ),
+        },
+        {
+          accessorKey: 'address',
+          header: i18n.address,
+          cell: ({ row }) => (
+            <div>
+              <div className="font-semibold">{row.original.zip} {row.original.city}</div>
+              <div className="font-medium text-muted-foreground">{row.original.address}</div>
+            </div>
+          ),
+        },
+    ];
+
+    if (hasPermission('canManageServiceProviders')) {
+        cols.push({
+            id: 'actions',
+            header: () => <div className="text-right">{i18n.actions}</div>,
+            cell: ({ row }) => {
+                const serviceProvider = row.original;
+                return (
+                    <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
+                           <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} />
+                        </div>
+                    </div>
+                )
+            }
+        });
+    }
+
+    return cols;
+  }, [i18n, hasPermission]);
 
   const table = useReactTable({
     data: corporations,
