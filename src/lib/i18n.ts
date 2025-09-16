@@ -114,10 +114,13 @@ export const de = {
   'dpg': 'DPG',
 
   // Frequency
+  'daily': 'Täglich',
+  'weekly': 'Wöchentlich',
   'monthly': 'Monatlich',
   'quarterly': 'Vierteljährlich',
   'semiannually': 'Halbjährlich',
   'annually': 'Jährlich',
+  'ondemand': 'Produktionsbegleitend',
 
   // Inventory Page
   createReport: 'Bericht erstellen',
@@ -539,10 +542,13 @@ export const en: I18n = {
   'dpg': 'DPG',
 
   // Frequency
+  'daily': 'Daily',
+  'weekly': 'Weekly',
   'monthly': 'Monthly',
   'quarterly': 'Quarterly',
   'semiannually': 'Semi-annually',
   'annually': 'Annually',
+  'ondemand': 'On-Demand',
 
   // Inventory Page
   createReport: 'Create Report',

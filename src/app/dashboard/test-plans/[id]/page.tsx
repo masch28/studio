@@ -87,7 +87,7 @@ export default function TestPlanDetailPage() {
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">Interval</p>
-                                <p className="font-medium capitalize">{testPlan.interval}</p>
+                                <p className="font-medium capitalize">{i18n[testPlan.interval.replace(/-/g, '') as keyof typeof i18n] || testPlan.interval}</p>
                             </div>
                         </div>
                          <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
@@ -113,7 +113,7 @@ export default function TestPlanDetailPage() {
                 </CardHeader>
                  <CardContent className="space-y-4">
                     <div className="space-y-1">
-                        <p className="text-sm font-medium text-muted-foreground flex items-center gap-2"><ListChecks className='h-4 w-4'/> Methods</p>
+                        <p className="text-sm font-medium text-muted-foreground flex items-center gap-2"><ListChecks className='h-4 w-4'/> Prüfmethoden / Produktionsschritte</p>
                         <p className="text-sm p-3 bg-background rounded-lg border whitespace-pre-wrap">{testPlan.methods}</p>
                     </div>
                      <div className="space-y-1">

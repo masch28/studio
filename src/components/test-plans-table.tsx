@@ -49,7 +49,7 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
     {
         accessorKey: 'interval',
         header: 'Intervall',
-        cell: ({ row }) => <Badge variant="secondary">{row.original.interval}</Badge>
+        cell: ({ row }) => <Badge variant="secondary">{i18n[row.original.interval.replace(/-/g, '') as keyof typeof i18n] || row.original.interval}</Badge>
     },
     {
         accessorKey: 'requiredGaugeTypes',

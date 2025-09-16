@@ -182,7 +182,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                       </FormControl>
                       <SelectContent>
                         {TEST_PLAN_INTERVALS.map(interval => (
-                          <SelectItem key={interval} value={interval}>{interval}</SelectItem>
+                          <SelectItem key={interval} value={interval}>{i18n[(interval.replace(/-/g, '')) as keyof typeof i18n] || interval}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -218,9 +218,9 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
               name="methods"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prüfmethoden</FormLabel>
+                  <FormLabel>Prüfmethoden / Produktionsschritte</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung..." {...field} />
+                    <Textarea placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung, z.B. pro Produktionsschritt (Druck, Weiterverarbeitung, Labor)" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
