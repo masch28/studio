@@ -8,12 +8,15 @@ import type { Gauge } from '@/lib/types';
 import { GAUGE_TYPES } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+  const currentYear = getYear(new Date());
+  const [selectedYear, setSelectedYear] = React.useState<number>(currentYear);
 
   const data = React.useMemo(() => {
     const heatmap: { [key: string]: { [key: number]: number } } = {};
@@ -25,9 +28,12 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
     });
 
     gauges.forEach(gauge => {
-      const month = new Date(gauge.nextCalibrationDate).getMonth();
-      if (heatmap[gauge.type]) {
-        heatmap[gauge.type][month]++;
+      const nextCalDate = new Date(gauge.nextCalibrationDate);
+      if (getYear(nextCalDate) === selectedYear) {
+        const month = nextCalDate.getMonth();
+        if (heatmap[gauge.type]) {
+          heatmap[gauge.type][month]++;
+        }
       }
     });
 
@@ -40,7 +46,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
         total,
       };
     }).filter(row => row.total > 0);
-  }, [gauges]);
+  }, [gauges, selectedYear]);
 
   const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.counts)), [data]);
 
@@ -55,8 +61,18 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{i18n.calibrationHeatmap}</CardTitle>
-        <CardDescription>{i18n.monthlyCalibrationLoad}</CardDescription>
+        <div className="flex items-start justify-between gap-4">
+            <div>
+                <CardTitle>{i18n.calibrationHeatmap}</CardTitle>
+                <CardDescription>{i18n.monthlyCalibrationLoad}</CardDescription>
+            </div>
+            <Tabs defaultValue={String(currentYear)} onValueChange={(value) => setSelectedYear(Number(value))} className="w-auto">
+              <TabsList>
+                <TabsTrigger value={String(currentYear)}>This Year</TabsTrigger>
+                <TabsTrigger value={String(currentYear + 1)}>Next Year</TabsTrigger>
+              </TabsList>
+            </Tabs>
+        </div>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <TooltipProvider>
@@ -106,7 +122,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
           </div>
         </TooltipProvider>
         {data.length === 0 && (
-            <p className="text-center text-muted-foreground py-8">No calibration data to display for the next year.</p>
+            <p className="text-center text-muted-foreground py-8">No calibration data to display for {selectedYear}.</p>
         )}
       </CardContent>
     </Card>
