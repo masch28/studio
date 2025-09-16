@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 
 const Step = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
@@ -109,6 +109,31 @@ export default function WorkflowPage() {
                                 </div>
                             </div>
                         </div>
+
+                         {/* Section 4: Contracts */}
+                        <div className='p-6 border rounded-lg'>
+                             <h2 className="text-xl font-bold mb-4">{i18n.step4_title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-center gap-6">
+                                <Step 
+                                    icon={<Building className="h-6 w-6" />}
+                                    title={i18n.step4_1_title}
+                                    description={i18n.step4_1_desc}
+                                />
+                                <Arrow />
+                                <Step 
+                                    icon={<FileText className="h-6 w-6" />}
+                                    title={i18n.step4_2_title}
+                                    description={i18n.step4_2_desc}
+                                />
+                                <Arrow />
+                                <Step 
+                                    icon={<HardHat className="h-6 w-6" />}
+                                    title={i18n.step4_3_title}
+                                    description={i18n.step4_3_desc}
+                                />
+                            </div>
+                        </div>
+
 
                     </CardContent>
                 </Card>
