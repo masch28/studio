@@ -333,7 +333,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                   control={form.control}
                                   name="purchaseDate"
                                   render={({ field }) => (
-                                      <FormItem className="flex flex-col">
+                                      <FormItem className="flex flex-col justify-end">
                                       <FormLabel>Date of Purchase</FormLabel>
                                       <Popover open={isPurchaseDateOpen} onOpenChange={setIsPurchaseDateOpen}>
                                           <PopoverTrigger asChild>
@@ -437,7 +437,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                   control={form.control}
                                   name="lastCalibrationDate"
                                   render={({ field }) => (
-                                      <FormItem className="flex flex-col">
+                                      <FormItem className="flex flex-col justify-end">
                                       <FormLabel>{i18n.lastCalibrationDate}</FormLabel>
                                       <Popover open={isLastCalOpen} onOpenChange={setIsLastCalOpen}>
                                           <PopoverTrigger asChild>

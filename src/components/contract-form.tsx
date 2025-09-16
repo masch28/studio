@@ -210,7 +210,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     control={form.control}
                     name="startDate"
                     render={({ field }) => (
-                        <FormItem className="flex flex-col">
+                        <FormItem className="flex flex-col justify-end">
                         <FormLabel>Start Date</FormLabel>
                         <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
                             <PopoverTrigger asChild>

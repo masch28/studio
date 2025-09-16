@@ -168,7 +168,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     control={form.control}
                     name="sentForServiceDate"
                     render={({ field }) => (
-                        <FormItem className="flex flex-col">
+                        <FormItem className="flex flex-col justify-end">
                         <FormLabel>Date Sent</FormLabel>
                         <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
                             <PopoverTrigger asChild>
@@ -210,7 +210,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     control={form.control}
                     name="expectedReturnDate"
                     render={({ field }) => (
-                        <FormItem className="flex flex-col">
+                        <FormItem className="flex flex-col justify-end">
                         <FormLabel>Expected Return Date</FormLabel>
                         <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
                             <PopoverTrigger asChild>
