@@ -105,17 +105,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuItem>
                      <SidebarMenuItem>
                         <SidebarMenuButton asChild>
-                            <Link href="/dashboard/audits">
+                            <Link href="/dashboard/test-plans">
                                 <ClipboardCheck />
-                                <span>{i18n.specialaudits}</span>
+                                <span>{i18n.testplans}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
                         <SidebarMenuButton asChild>
-                            <Link href="/dashboard/test-plans">
+                            <Link href="/dashboard/audits">
                                 <ClipboardCheck />
-                                <span>{i18n.testplans}</span>
+                                <span>{i18n.specialaudits}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
