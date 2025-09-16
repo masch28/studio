@@ -10,6 +10,7 @@ import { Loader2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuditForm } from '@/components/audit-form';
 import { AuditsTable } from '@/components/audits-table';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 
 export default function AuditsPage() {
@@ -51,7 +52,17 @@ export default function AuditsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <AuditsTable audits={audits} />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Special Audits</CardTitle>
+                    <CardDescription>
+                        A list of all planned and completed special audits.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <AuditsTable audits={audits} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>

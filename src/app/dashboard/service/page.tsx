@@ -24,6 +24,7 @@ export default function ServicePage() {
 
   useEffect(() => {
     async function fetchData() {
+        setLoading(true);
         const data = await getAllGauges();
         const serviceGauges = data.filter(g => g.status === 'In Service');
         setGauges(serviceGauges);
@@ -125,7 +126,7 @@ export default function ServicePage() {
                     })
                     ) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="text-center h-24">
+                        <TableCell colSpan={5} className="h-24 text-center">
                         No gauges are currently out for service.
                         </TableCell>
                     </TableRow>

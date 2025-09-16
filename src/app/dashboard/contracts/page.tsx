@@ -10,19 +10,23 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Printer } from 'lucide-react';
+import { Printer, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 
 export default function ContractsPage() {
   const [contracts, setContracts] = useState<ServiceContract[]>([]);
+  const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const { i18n } = useI18n();
   const { refreshKey, triggerRefresh } = useRefresh();
 
   useEffect(() => {
     async function fetchData() {
+        setLoading(true);
         const data = await getAllServiceContracts();
         setContracts(data);
+        setLoading(false);
     }
     fetchData();
   }, [refreshKey]);
@@ -44,7 +48,21 @@ export default function ContractsPage() {
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
-        <ContractsTable contracts={contracts} onActionSuccess={triggerRefresh} />
+        {loading ? (
+            <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        ) : (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Service Contracts</CardTitle>
+                    <CardDescription>A complete list of all service contracts in the system.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ContractsTable contracts={contracts} onActionSuccess={triggerRefresh} />
+                </CardContent>
+            </Card>
+        )}
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, 'useState', useEffect } from 'react';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -10,6 +10,7 @@ import { TestPlanForm } from '@/components/test-plan-form';
 import { TestPlansTable } from '@/components/test-plans-table';
 import type { TestPlan } from '@/lib/types';
 import { getAllTestPlans } from '@/lib/actions';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function TestPlansPage() {
   const { i18n } = useI18n();
@@ -50,7 +51,17 @@ export default function TestPlansPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <TestPlansTable testPlans={testPlans} onActionSuccess={triggerRefresh} />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Test Plans</CardTitle>
+                    <CardDescription>
+                        A list of all standardized test plans for recurring quality checks.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <TestPlansTable testPlans={testPlans} onActionSuccess={triggerRefresh} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>
