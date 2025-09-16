@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -18,6 +19,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deletePersonAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
 export function DeletePersonButton({ personId, redirectOnDelete = false, onActionSuccess }: { personId: string, redirectOnDelete?: boolean, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -51,7 +53,11 @@ export function DeletePersonButton({ personId, redirectOnDelete = false, onActio
 
   return (
     <>
-      <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => setIsDialogOpen(true)}>
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
+        onClick={() => setIsDialogOpen(true)}>
         <Trash2 className="h-3.5 w-3.5" />
         <span className="sr-only">{i18n.deletePersonTooltip}</span>
       </Button>

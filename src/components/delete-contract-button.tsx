@@ -19,6 +19,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteServiceContractAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
 export function DeleteContractButton({ contractId, onActionSuccess, isIcon = false }: { contractId: string, onActionSuccess?: () => void, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -66,9 +67,12 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
   return (
     <>
        <Button 
-        variant="destructive" 
+        variant="ghost" 
         size={isIcon ? "icon" : "default"} 
-        className={isIcon ? "h-8 w-8" : ""}
+        className={cn(
+            isIcon ? "h-8 w-8" : "",
+            "text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
+        )}
         onClick={() => setIsDialogOpen(true)}
       >
         {buttonContent}
