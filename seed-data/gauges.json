@@ -195,7 +195,7 @@
   },
   "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5": {
     "name": "QSE-DPG-5",
-    "serialNumber": "QSE-DPG-5.0-1004",
+    "serialNumber": "QSE-DPG-5.0-1003",
     "itemNumber": "PM999",
     "supplier": "insensiv GmbH",
     "type": "DPG",
@@ -207,16 +207,17 @@
     "calibrationType": "External",
     "calibrationMethod": "",
     "approvedMeasurements": "",
-    "acquisitionCost": 20000,
+    "acquisitionCost": 22699,
     "id": "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5",
     "isBlocked": false,
     "notificationsSent": 0,
     "calibratingCorporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
     "serviceProviderId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
-    "sentForServiceDate": "2025-09-16T05:49:15.964Z",
-    "expectedReturnDate": "2025-09-22T22:00:00.000Z",
-    "replacementGaugeId": "provider-replacement",
+    "sentForServiceDate": "2025-09-16T06:01:11.299Z",
+    "expectedReturnDate": "2025-09-29T22:00:00.000Z",
+    "replacementGaugeId": null,
     "serviceNotes": null,
-    "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04"
+    "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
+    "purchaseDate": "2024-08-27T22:00:00.000Z"
   }
 }
