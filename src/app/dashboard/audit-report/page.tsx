@@ -19,6 +19,7 @@ import {
   Ban,
   AlertTriangle,
   PenSquare,
+  Sigma,
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -137,7 +138,7 @@ export default function AuditReportPage() {
             {/* --- 1. Executive Summary --- */}
             <section className="not-prose page-break-before">
                 <h2 className="text-2xl font-semibold border-b pb-2 mb-6">1. Übersicht</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Kalibrierungs-Compliance</CardTitle>
@@ -154,6 +155,15 @@ export default function AuditReportPage() {
                         <CardContent>
                              <p className="text-4xl font-bold">{kpis.availabilityRate.toFixed(1)} %</p>
                             <p className="text-muted-foreground">{kpis.availableGauges} von {kpis.totalGauges} Prüfmitteln einsatzbereit</p>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Sigma className="h-5 w-5" /> Gesamtzahl</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <p className="text-4xl font-bold">{kpis.totalGauges}</p>
+                            <p className="text-muted-foreground">Prüfmittel im System</p>
                         </CardContent>
                     </Card>
                 </div>
