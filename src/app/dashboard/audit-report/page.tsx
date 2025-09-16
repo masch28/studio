@@ -101,7 +101,7 @@ export default function AuditReportPage() {
   const blockedGauges = gauges.filter(g => g.status === 'Blocked');
 
   return (
-    <div className="bg-background">
+    <div className="bg-background audit-report-page">
       <div className="p-4 md:p-8 print:p-0 max-w-5xl mx-auto">
         <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
             <div className='flex items-center gap-4'>

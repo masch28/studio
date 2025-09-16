@@ -90,6 +90,14 @@
       size: A4 landscape;
       margin: 1cm;
     }
+    
+    .audit-report-page {
+        @page {
+            size: A4 portrait;
+            margin: 1.5cm;
+        }
+    }
+
     body {
       background: white !important;
       color: black !important;
@@ -106,6 +114,9 @@
     .print\:bg-white {
         background-color: white;
     }
+    .print\:bg-transparent {
+        background-color: transparent;
+    }
     .print\:shadow-none {
         box-shadow: none;
     }
@@ -114,6 +125,9 @@
     }
      .print\:border-black {
         border-color: black;
+    }
+     .print\:border-none {
+        border-width: 0px;
     }
      .print\:rounded-none {
         border-radius: 0px;
@@ -135,6 +149,13 @@
         --tw-prose-pre-bg: #f3f4f6;
         --tw-prose-th-borders: #d1d5db;
         --tw-prose-td-borders: #e5e7eb;
+    }
+    .prose {
+        --tw-prose-td-borders: #e5e7eb;
+    }
+
+    .page-break-before {
+        break-before: page;
     }
   }
 }
