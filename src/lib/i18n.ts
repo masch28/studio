@@ -32,6 +32,8 @@ export const de = {
   service: 'Service',
   contracts: 'Verträge',
   serviceProviders: 'Dienstleister',
+  workflow: 'Workflow',
+
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -313,6 +315,31 @@ export const de = {
   'canManageContracts': 'Verträge verwalten',
   'canManageContractsDescription': 'Kann Serviceverträge hinzufügen, bearbeiten und entfernen.',
 
+  // Workflow Page
+  'gaugeLifecycle': 'Lebenszyklus eines Prüfmittels',
+  'workflowDescription': 'Dieser Leitfaden erklärt den Standardprozess für die Verwaltung eines Prüfmittels in GaugeWise.',
+  'step1Title': 'Schritt 1: Erfassung & Überwachung',
+  'step1_1_title': 'Prüfmittel anlegen',
+  'step1_1_desc': 'Ein neues Prüfmittel wird mit allen Stammdaten (Seriennummer, Typ, Verantwortlicher, Kalibrierintervall) im Inventar erfasst.',
+  'step1_2_title': 'Aktive Überwachung',
+  'step1_2_desc': 'Das Prüfmittel hat den Status "OK". Sein Fälligkeitsdatum wird kontinuierlich überwacht.',
+  'step2Title': 'Schritt 2: Der Kalibrierzyklus',
+  'step2_1_title': 'Bald fällig',
+  'step2_1_desc': '30 Tage vor der Fälligkeit wechselt der Status zu "Bald fällig", um eine proaktive Planung zu ermöglichen.',
+  'step2_2_title': 'Überfällig',
+  'step2_2_desc': 'Nach Ablauf des Fälligkeitsdatums wird das Prüfmittel als "Überfällig" markiert und erfordert sofortige Maßnahmen.',
+  'step2_3_title': 'Kalibrierung durchführen',
+  'step2_3_desc': 'Nach der Kalibrierung (intern oder extern) wird ein neuer Datensatz hinzugefügt. Das nächste Fälligkeitsdatum wird automatisch berechnet und der Zyklus beginnt von neuem.',
+  'step3Title': 'Sonderfälle & Ausnahmen',
+  'step3_1_title': 'Externer Service',
+  'step3_1_1_title': 'Zum Service senden',
+  'step3_1_1_desc': 'Ein Prüfmittel kann für eine externe Kalibrierung oder Reparatur "Zum Service gesendet" werden. Der Status wechselt zu "Im Service".',
+  'step3_1_2_title': 'Lieferschein drucken & zurückerhalten',
+  'step3_1_2_desc': 'Drucken Sie einen Lieferschein für den Versand. Nach Rückkehr wird der Service-Status durch Hinzufügen des neuen Kalibrierdatensatzes beendet.',
+  'step3_2_title': 'Sperrung',
+  'step3_2_1_title': 'Prüfmittel sperren',
+  'step3_2_1_desc': 'Wenn ein Prüfmittel defekt oder ungeeignet ist, kann es mit einem Grund "Gesperrt" werden, um seine Verwendung zu verhindern.',
+
 
   // Dialogs
   areYouSure: 'Sind Sie sicher?',
@@ -400,6 +427,7 @@ export const en: I18n = {
   service: 'Service',
   contracts: 'Contracts',
   serviceProviders: 'Service Providers',
+  workflow: 'Workflow',
 
 
   // Sidebar
@@ -611,7 +639,7 @@ export const en: I18n = {
   editPersonTooltip: 'Edit Person',
   deletePersonTooltip: 'Delete Person',
   fillInPersonDetails: 'Fill in the details for the new person or contact.',
-  makeChangesToPerson: "Make changes to the person's details below.",
+  makeChangesToPerson: 'Make changes to the person\'s details below.',
   personNamePlaceholder: 'e.g., John Doe',
   personEmailPlaceholder: 'e.g., john.doe@example.com',
   selectRole: 'Select a role',
@@ -681,6 +709,31 @@ export const en: I18n = {
   'canManageContracts': 'Manage Contracts',
   'canManageContractsDescription': 'Can add, edit, and remove service contracts.',
 
+  // Workflow Page
+  'gaugeLifecycle': 'Gauge Lifecycle',
+  'workflowDescription': 'This guide explains the standard process for managing a gauge within GaugeWise.',
+  'step1Title': 'Step 1: Creation & Monitoring',
+  'step1_1_title': 'Create Gauge',
+  'step1_1_desc': 'A new gauge is created in the inventory with all master data (serial number, type, responsible person, calibration frequency).',
+  'step1_2_title': 'Active Monitoring',
+  'step1_2_desc': 'The gauge has an "OK" status. Its due date is continuously monitored by the system.',
+  'step2Title': 'Step 2: The Calibration Cycle',
+  'step2_1_title': 'Due Soon',
+  'step2_1_desc': '30 days before the due date, the status changes to "Due Soon" to allow for proactive planning.',
+  'step2_2_title': 'Overdue',
+  'step2_2_desc': 'After the due date passes, the gauge is marked as "Overdue" and requires immediate action.',
+  'step2_3_title': 'Perform Calibration',
+  'step2_3_desc': 'After calibration (internal or external), a new record is added. The next due date is automatically calculated, and the cycle begins again.',
+  'step3Title': 'Exceptions & Special Cases',
+  'step3_1_title': 'External Service',
+  'step3_1_1_title': 'Send for Service',
+  'step3_1_1_desc': 'A gauge can be "Sent for Service" for external calibration or repair. The status changes to "In Service".',
+  'step3_1_2_title': 'Print Note & Return',
+  'step3_1_2_desc': 'Print a delivery note for shipping. Upon return, adding the new calibration record clears the service status.',
+  'step3_2_title': 'Blocking',
+  'step3_2_1_title': 'Block Gauge',
+  'step3_2_1_desc': 'If a gauge is defective or unsuitable, it can be "Blocked" with a reason to prevent its use.',
+
 
   // Dialogs
   areYouSure: 'Are you sure?',
@@ -737,4 +790,3 @@ export const translations = {
     en,
     de,
 };
-

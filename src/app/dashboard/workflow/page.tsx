@@ -1,0 +1,118 @@
+
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download } from 'lucide-react';
+import { useI18n } from '@/hooks/use-i18n';
+
+const Step = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
+    <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
+            {icon}
+        </div>
+        <div>
+            <h3 className="text-lg font-semibold">{title}</h3>
+            <p className="text-muted-foreground">{description}</p>
+        </div>
+    </div>
+);
+
+const Arrow = () => (
+    <div className="flex justify-center my-4">
+        <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90 md:rotate-0" />
+    </div>
+);
+
+
+export default function WorkflowPage() {
+    const { i18n } = useI18n();
+
+    return (
+        <div className="flex h-full flex-col">
+            <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+                <h1 className="text-xl font-semibold">{i18n.workflow}</h1>
+            </header>
+            <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{i18n.gaugeLifecycle}</CardTitle>
+                        <CardDescription>{i18n.workflowDescription}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                       
+                        {/* Section 1: Creation & Monitoring */}
+                        <div className='p-6 border rounded-lg'>
+                            <h2 className="text-xl font-bold mb-4">{i18n.step1Title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 md:items-center gap-6">
+                                <Step 
+                                    icon={<PlusCircle className="h-6 w-6" />}
+                                    title={i18n.step1_1_title}
+                                    description={i18n.step1_1_desc}
+                                />
+                                <Arrow />
+                                <Step 
+                                    icon={<CheckCircle className="h-6 w-6" />}
+                                    title={i18n.step1_2_title}
+                                    description={i18n.step1_2_desc}
+                                />
+                            </div>
+                        </div>
+
+                         {/* Section 2: Calibration Cycle */}
+                        <div className='p-6 border rounded-lg'>
+                             <h2 className="text-xl font-bold mb-4">{i18n.step2Title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-center gap-6">
+                                <Step 
+                                    icon={<Clock className="h-6 w-6" />}
+                                    title={i18n.step2_1_title}
+                                    description={i18n.step2_1_desc}
+                                />
+                                <Arrow />
+                                <Step 
+                                    icon={<AlertTriangle className="h-6 w-6" />}
+                                    title={i18n.step2_2_title}
+                                    description={i18n.step2_2_desc}
+                                />
+                                <Arrow />
+                                <Step 
+                                    icon={<FileText className="h-6 w-6" />}
+                                    title={i18n.step2_3_title}
+                                    description={i18n.step2_3_desc}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Section 3: Exceptions */}
+                        <div className='p-6 border rounded-lg'>
+                             <h2 className="text-xl font-bold mb-4">{i18n.step3Title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-4">
+                                     <h3 className="font-semibold text-lg text-center">{i18n.step3_1_title}</h3>
+                                     <Step 
+                                        icon={<Wrench className="h-6 w-6" />}
+                                        title={i18n.step3_1_1_title}
+                                        description={i18n.step3_1_1_desc}
+                                    />
+                                     <Step 
+                                        icon={<Download className="h-6 w-6" />}
+                                        title={i18n.step3_1_2_title}
+                                        description={i18n.step3_1_2_desc}
+                                    />
+                                </div>
+                                <div className="space-y-4">
+                                    <h3 className="font-semibold text-lg text-center">{i18n.step3_2_title}</h3>
+                                    <Step 
+                                        icon={<Ban className="h-6 w-6" />}
+                                        title={i18n.step3_2_1_title}
+                                        description={i18n.step3_2_1_desc}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                    </CardContent>
+                </Card>
+            </main>
+        </div>
+    );
+}

@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -129,6 +129,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     )}
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/workflow">
+                                <Workflow />
+                                <span>{i18n.workflow}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                     {(hasPermission('canManageServiceProviders') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
                         <>
                             {hasPermission('canManageServiceProviders') && (
