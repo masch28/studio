@@ -19,7 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, Pencil, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -192,8 +192,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             return (
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
-                        {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />}
-                        {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />}
+                         <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />
+                         <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />
                     </div>
                 </div>
             )
@@ -237,12 +237,12 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   };
 
   const handleDragStart = (header: Header<Gauge, unknown>) => {
-    if (!header.column.getCanReorder()) return;
+    if (!(header.column.columnDef.enableReordering ?? true)) return;
     setDraggedColumn(header.id);
   };
 
   const handleDrop = (header: Header<Gauge, unknown>) => {
-    if (draggedColumn && header.column.getCanReorder()) {
+    if (draggedColumn && (header.column.columnDef.enableReordering ?? true)) {
       setColumnOrder(reorderColumn(draggedColumn, header.id, columnOrder));
     }
     setDraggedColumn(null);
@@ -352,17 +352,17 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                   return (
                     <TableHead 
                       key={header.id}
-                      draggable={header.column.getCanReorder()}
+                      draggable={header.column.columnDef.enableReordering ?? true}
                       onDragStart={() => handleDragStart(header)}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(header)}
                       className={cn(
-                        header.column.getCanReorder() && 'cursor-grab',
+                        (header.column.columnDef.enableReordering ?? true) && 'cursor-grab',
                         draggedColumn === header.id && 'opacity-50'
                       )}
                     >
                     <div className="flex items-center">
-                      {header.column.getCanReorder() && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
+                      {(header.column.columnDef.enableReordering ?? true) && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
                       {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
                     </div>
                     </TableHead>
