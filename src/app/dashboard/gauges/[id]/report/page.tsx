@@ -1,7 +1,7 @@
 
 'use client';
 
-import { getGaugeById } from '@/lib/actions';
+import { getGaugeById, getCompanyInfo } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, ClipboardCheck } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import type { Gauge, FrequencyOption } from '@/lib/types';
+import type { Gauge, FrequencyOption, CompanyInfo } from '@/lib/types';
 import { FREQUENCY_OPTIONS } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
@@ -36,25 +36,30 @@ export default function GaugeReportPage() {
   const { i18n, language } = useI18n();
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const locale = language === 'de' ? de : enUS;
 
    useEffect(() => {
-    async function fetchGauge() {
+    async function fetchData() {
         setLoading(true);
         try {
-            const gaugeData = await getGaugeById(params.id);
+            const [gaugeData, companyInfoData] = await Promise.all([
+                getGaugeById(params.id),
+                getCompanyInfo()
+            ]);
             if (!gaugeData) {
-            notFound();
+                notFound();
             }
             setGauge(gaugeData);
+            setCompanyInfo(companyInfoData);
         } catch (e) {
             notFound();
         } finally {
             setLoading(false);
         }
     }
-    fetchGauge();
+    fetchData();
   }, [params.id]);
 
 
@@ -91,6 +96,7 @@ export default function GaugeReportPage() {
              <header className="border-b pb-4 mb-8 not-prose print:pb-2 print:mb-4">
                 <div className="flex justify-between items-start">
                     <div>
+                        {companyInfo && <p className="text-muted-foreground print:text-xs font-semibold">{companyInfo.name}</p>}
                         <h2 className="text-3xl font-bold text-primary print:text-xl">{gauge.name}</h2>
                         <p className="text-muted-foreground print:text-xs">Serial Number: {gauge.serialNumber}</p>
                         <p className="text-muted-foreground print:text-xs">Item Number: {gauge.itemNumber}</p>
@@ -198,3 +204,5 @@ export default function GaugeReportPage() {
     </div>
   );
 }
+
+    
