@@ -114,12 +114,11 @@ export default function GaugeLabelPage() {
               </p>
             </div>
             <div 
-                className="bg-white p-2 rounded-md shadow-md w-[180px] h-[120px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
+                className="bg-white p-2 rounded-md shadow-md w-[240px] h-[100px] mx-auto text-black text-left flex flex-col justify-between print:shadow-none print:border print:border-black print:rounded-none"
             >
                 <div>
                     <div className='flex items-start justify-between'>
                         <h2 className="text-lg font-bold leading-tight">{gauge.itemNumber}</h2>
-                        <GaugeWiseIcon />
                     </div>
                     <p className="text-xs text-gray-500 leading-tight truncate">{gauge.name}</p>
                 </div>
