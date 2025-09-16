@@ -1,6 +1,6 @@
 
 'use client';
-import React, 'useState', useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
