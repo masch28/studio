@@ -58,10 +58,6 @@ export default function ReportPage() {
   }, [gauges, selectedLocation, selectedResponsible, selectedStatus]);
 
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   const handleExportCsv = () => {
     const headers = [
         "Name", "Item Number", "Serial Number", "Location", "Responsible", 
@@ -92,6 +88,9 @@ export default function ReportPage() {
     link.click();
     document.body.removeChild(link);
   };
+  
+  const printUrl = `/dashboard/report/print?location=${selectedLocation}&responsible=${selectedResponsible}&status=${selectedStatus}`;
+
 
   if (loading) {
     return (
@@ -103,8 +102,8 @@ export default function ReportPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 print:p-0">
-      <header className="flex items-center justify-between gap-4 mb-6 print:hidden">
+    <div className="p-4 md:p-6">
+      <header className="flex items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
             <Link href="/dashboard">
@@ -119,13 +118,15 @@ export default function ReportPage() {
               <FileDown className="mr-2 h-4 w-4" />
               Export CSV
             </Button>
-            <Button onClick={handlePrint}>
-              <Printer className="mr-2 h-4 w-4" />
-              Print
+             <Button asChild>
+                <Link href={printUrl} target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    Print
+                </Link>
             </Button>
         </div>
       </header>
-       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 print:hidden">
+       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <Select value={selectedLocation} onValueChange={setSelectedLocation}>
                 <SelectTrigger>
                     <SelectValue placeholder="Filter by Location..." />
@@ -161,11 +162,13 @@ export default function ReportPage() {
             </Select>
       </div>
       
-      <div className="prose dark:prose-invert max-w-none">
-        <h2 className="text-xl font-semibold border-b pb-2 mb-4">Complete Gauge Inventory List</h2>
-        <p className="text-muted-foreground">
-          Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP', { locale })}.
-        </p>
+      <div className="border rounded-lg">
+        <div className="p-4 border-b">
+            <h2 className="text-xl font-semibold">Complete Gauge Inventory List</h2>
+            <p className="text-muted-foreground">
+            Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP', { locale })}.
+            </p>
+        </div>
 
         <Table>
           <TableHeader>
