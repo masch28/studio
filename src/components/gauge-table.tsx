@@ -81,13 +81,25 @@ const defaultColumnOrder = [
     'lastCalibrationDate',
 ]
 
+const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
+
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const { hasPermission } = usePermissions();
   const { triggerRefresh } = useRefresh();
-  const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
+  
+  const [sorting, setSorting] = React.useState<SortingState>(() => {
+    if (typeof window !== 'undefined') {
+      const savedSorting = localStorage.getItem(GAUGE_TABLE_SORTING_KEY);
+      if (savedSorting) {
+        return JSON.parse(savedSorting);
+      }
+    }
+    return [{ id: 'name', desc: false }];
+  });
+
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
     serialNumber: false,
@@ -97,9 +109,24 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
   
-  const [columnOrder, setColumnOrder] = React.useState<string[]>(defaultColumnOrder);
+  const [columnOrder, setColumnOrder] = React.useState<string[]>(() => {
+      if (typeof window === 'undefined') {
+        return defaultColumnOrder
+      }
+      const savedOrder = window.localStorage.getItem('gauge-table-column-order')
+      return savedOrder ? JSON.parse(savedOrder) : defaultColumnOrder
+    }
+  );
 
   const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
+  
+  React.useEffect(() => {
+    localStorage.setItem(GAUGE_TABLE_SORTING_KEY, JSON.stringify(sorting));
+  }, [sorting]);
+
+  React.useEffect(() => {
+    window.localStorage.setItem('gauge-table-column-order', JSON.stringify(columnOrder));
+  }, [columnOrder]);
 
   const columns: ColumnDef<Gauge>[] = React.useMemo(() => {
     const baseColumns: ColumnDef<Gauge>[] = [
