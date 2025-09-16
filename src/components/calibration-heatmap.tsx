@@ -55,7 +55,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
         cells: cellData,
         total,
       };
-    }).filter(row => row.total > 0);
+    });
   }, [gauges, selectedYear]);
 
   const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.cells.map(c => c.count))), [data]);
@@ -77,8 +77,8 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
             </div>
             <Tabs defaultValue={String(currentYear)} onValueChange={(value) => setSelectedYear(Number(value))} className="w-auto">
               <TabsList>
-                <TabsTrigger value={String(currentYear)}>This Year</TabsTrigger>
-                <TabsTrigger value={String(currentYear + 1)}>Next Year</TabsTrigger>
+                <TabsTrigger value={String(currentYear)}>{currentYear}</TabsTrigger>
+                <TabsTrigger value={String(currentYear + 1)}>{currentYear + 1}</TabsTrigger>
               </TabsList>
             </Tabs>
         </div>
@@ -148,4 +148,3 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
     </Card>
   );
 }
-
