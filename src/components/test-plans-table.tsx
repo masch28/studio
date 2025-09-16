@@ -20,13 +20,18 @@ import type { TestPlan } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
+import { usePermissions } from '@/hooks/use-permissions';
+import { EditTestPlanButton } from './edit-test-plan-button';
+import { DeleteTestPlanButton } from './delete-test-plan-button';
 
-export function TestPlansTable({ testPlans }: { testPlans: TestPlan[] }) {
+export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: TestPlan[], onActionSuccess?: () => void }) {
   const { i18n } = useI18n();
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const { hasPermission } = usePermissions();
   
-  const columns: ColumnDef<TestPlan>[] = React.useMemo(() => [
+  const columns: ColumnDef<TestPlan>[] = React.useMemo(() => {
+    const baseColumns: ColumnDef<TestPlan>[] = [
     {
       accessorKey: 'planId',
       header: 'Plan ID',
@@ -55,7 +60,28 @@ export function TestPlansTable({ testPlans }: { testPlans: TestPlan[] }) {
         accessorKey: 'responsible.name',
         header: 'Verantwortlicher',
     },
-  ], [i18n]);
+  ];
+
+  if(hasPermission('canCreateEditGauges')) {
+    baseColumns.push({
+        id: 'actions',
+        header: () => <div className="text-right">Aktionen</div>,
+        cell: ({ row }) => {
+            const testPlan = row.original;
+            return (
+                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                    <div className="flex items-center justify-end gap-2">
+                        <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={onActionSuccess} isIcon/>
+                        <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={onActionSuccess} isIcon/>
+                    </div>
+                </div>
+            )
+        }
+    });
+  }
+
+  return baseColumns;
+}, [i18n, hasPermission, onActionSuccess]);
 
   const table = useReactTable({
     data: testPlans,
@@ -65,6 +91,10 @@ export function TestPlansTable({ testPlans }: { testPlans: TestPlan[] }) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
+  
+  const handleRowClick = (id: string) => {
+    router.push(`/dashboard/test-plans/${id}`);
+  };
   
   if (testPlans.length === 0) {
       return (
@@ -101,7 +131,7 @@ export function TestPlansTable({ testPlans }: { testPlans: TestPlan[] }) {
                 key={row.id}
                 data-state={row.getIsSelected() && 'selected'}
                 className="cursor-pointer"
-                // onClick={() => router.push(`/dashboard/test-plans/${row.original.id}`)}
+                onClick={() => handleRowClick(row.original.id)}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>

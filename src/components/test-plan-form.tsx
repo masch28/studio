@@ -30,9 +30,9 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { TestPlan, Person, GaugeType } from '@/lib/types';
+import type { TestPlan, Person } from '@/lib/types';
 import { TEST_PLAN_INTERVALS, GAUGE_TYPES } from '@/lib/types';
-import { createTestPlanAction, getAllPeople } from '@/lib/actions';
+import { createTestPlanAction, updateTestPlanAction, getAllPeople } from '@/lib/actions';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
@@ -74,20 +74,29 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
       responsibleId: '',
     },
   });
-
-  const fetchPeople = useCallback(async () => {
-    const peopleData = await getAllPeople();
-    setPeople(peopleData);
-  }, []);
-
+  
   useEffect(() => {
+    async function fetchPeople() {
+        const peopleData = await getAllPeople();
+        setPeople(peopleData);
+    }
     if (open) {
       fetchPeople();
+      form.reset({
+        planId: testPlan?.planId ?? '',
+        name: testPlan?.name ?? '',
+        description: testPlan?.description ?? '',
+        interval: testPlan?.interval ?? 'on-demand',
+        methods: testPlan?.methods ?? '',
+        requiredGaugeTypes: testPlan?.requiredGaugeTypes ?? [],
+        responsibleId: testPlan?.responsibleId ?? '',
+      });
     }
-  }, [open, fetchPeople]);
+  }, [open, testPlan, form]);
+
 
   const onSubmit = async (values: TestPlanFormValues) => {
-    const action = isEditMode ? () => Promise.resolve({success: false, message: 'Update not implemented'}) : createTestPlanAction;
+    const action = isEditMode ? updateTestPlanAction.bind(null, testPlan!.id) : createTestPlanAction;
     const result = await action(values);
 
     if (result.success) {

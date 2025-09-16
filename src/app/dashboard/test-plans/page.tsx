@@ -50,7 +50,7 @@ export default function TestPlansPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <TestPlansTable testPlans={testPlans} />
+            <TestPlansTable testPlans={testPlans} onActionSuccess={triggerRefresh} />
         )}
       </main>
     </div>

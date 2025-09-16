@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { 
@@ -17,6 +16,7 @@ import {
     getRolePermissions as getRolePermissionsFromData,
     getAllLogs as getAllLogsFromData,
     getAllTestPlans as getAllTestPlansFromData,
+    getTestPlanById as getTestPlanByIdFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
     addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
@@ -30,6 +30,8 @@ import {
     cancelService as cancelServiceData,
     addAudit,
     addTestPlan,
+    updateTestPlan as updateTestPlanData,
+    deleteTestPlan as deleteTestPlanData,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -79,6 +81,9 @@ export async function getAllLogs() {
 }
 export async function getAllTestPlans() {
     return await getAllTestPlansFromData();
+}
+export async function getTestPlanById(id: string) {
+    return getTestPlanByIdFromData(id);
 }
 
 
@@ -236,6 +241,32 @@ export async function createTestPlanAction(formData: TestPlanFormData) {
         return {
             success: false,
             message: `Database Error: Failed to create test plan. ${errorMessage}`,
+        };
+    }
+}
+
+export async function updateTestPlanAction(id: string, formData: TestPlanFormData) {
+    try {
+        await updateTestPlanData(id, formData);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to update test plan. ${errorMessage}`,
+        };
+    }
+}
+
+export async function deleteTestPlanAction(id: string) {
+    try {
+        await deleteTestPlanData(id);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to delete test plan. ${errorMessage}`,
         };
     }
 }

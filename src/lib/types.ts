@@ -1,5 +1,4 @@
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge', 'DPG'] as const;
@@ -185,7 +184,7 @@ export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' 
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 
-export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
+export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'> & { responsibleId: string; };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 

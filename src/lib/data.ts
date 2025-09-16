@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -179,6 +178,14 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const status = getGaugeStatus(enriched);
 
     return { ...enriched, status };
+}
+
+const enrichTestPlan = (testPlanId: string, testPlanData: any): TestPlan => {
+    return {
+        ...testPlanData,
+        id: testPlanId,
+        responsible: allPeople[testPlanData.responsibleId] ? { id: testPlanData.responsibleId, ...allPeople[testPlanData.responsibleId] } : null,
+    };
 }
 
 const enrichServiceContract = (contractId: string, contractData: any): ServiceContract => {
@@ -518,7 +525,13 @@ export async function addAudit(auditData: AuditFormData) {
 
 export async function getAllTestPlans(): Promise<TestPlan[]> {
     await initData();
-    return Object.entries(allTestPlans).map(([id, plan]) => ({ id, ...plan as any }));
+    return Object.entries(allTestPlans).map(([id, plan]) => enrichTestPlan(id, plan));
+}
+
+export async function getTestPlanById(id: string): Promise<TestPlan | undefined> {
+    await initData();
+    const plan = allTestPlans[id];
+    return plan ? enrichTestPlan(id, plan) : undefined;
 }
 
 export async function addTestPlan(testPlanData: TestPlanFormData) {
@@ -529,6 +542,19 @@ export async function addTestPlan(testPlanData: TestPlanFormData) {
     };
     await writeData('test-plans.json', allTestPlans);
     await createLogEntry({ user: 'Admin', action: 'Create Test Plan', details: `Created test plan ${testPlanData.name}` });
+}
+
+export async function updateTestPlan(id: string, testPlanData: TestPlanFormData) {
+    allTestPlans[id] = { ...allTestPlans[id], ...testPlanData };
+    await writeData('test-plans.json', allTestPlans);
+    await createLogEntry({ user: 'Admin', action: 'Update Test Plan', details: `Updated test plan ${testPlanData.name}` });
+}
+
+export async function deleteTestPlan(id: string) {
+    const planName = allTestPlans[id]?.name;
+    delete allTestPlans[id];
+    await writeData('test-plans.json', allTestPlans);
+    await createLogEntry({ user: 'Admin', action: 'Delete Test Plan', details: `Deleted test plan ${planName}` });
 }
 
 
