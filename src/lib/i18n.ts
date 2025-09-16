@@ -59,10 +59,10 @@ export const de = {
   gaugeTypes: 'Prüfmitteltypen',
   distributionByGaugeType: 'Verteilung der verschiedenen Prüfmitteltypen im Inventar.',
   availabilityRate: 'Verfügbarkeitsquote',
-  availabilityRateDescription: 'Prozentsatz der Prüfmittel, die einsatzbereit sind.',
+  availabilityRateDescription: 'Prozentsatz der Prüfmittel, die einsatzbereit sind (OK oder Bald fällig).',
   gaugesAreReady: 'Prüfmittel sind einsatzbereit.',
   calibrationCompliance: 'Kalibriertreue',
-  calibrationComplianceDescription: 'Prozentsatz der aktiven (nicht gesperrten) Prüfmittel, die konform sind.',
+  calibrationComplianceDescription: 'Prozentsatz der aktiven Prüfmittel, die kalibrierkonform sind.',
   gaugesAreCompliant: 'aktive Prüfmittel sind konform.',
 
   
@@ -426,10 +426,10 @@ export const en: I18n = {
   gaugeTypes: 'Gauge Types',
   distributionByGaugeType: 'Distribution of different gauge types in inventory.',
   availabilityRate: 'Availability Rate',
-  availabilityRateDescription: 'Percentage of gauges that are ready for use.',
+  availabilityRateDescription: 'Percentage of gauges that are ready for use (OK or Due Soon).',
   gaugesAreReady: 'gauges are ready for use.',
   calibrationCompliance: 'Calibration Compliance',
-  calibrationComplianceDescription: 'Percentage of active (not blocked) gauges that are compliant.',
+  calibrationComplianceDescription: 'Percentage of active gauges that are compliant with calibration schedules.',
   gaugesAreCompliant: 'active gauges are compliant.',
   
   // Gauge Status

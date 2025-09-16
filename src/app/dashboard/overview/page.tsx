@@ -44,15 +44,21 @@ export default function OverviewPage() {
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
   const totalGauges = gauges.length;
-  // Verfügbare Geräte sind OK oder Bald Fällig. Überfällige sind NICHT verfügbar.
+  // Verfügbare Geräte sind OK oder Bald Fällig.
   const readyForUse = okGauges.length + dueSoonGauges.length;
   const availabilityRate = totalGauges > 0 ? (readyForUse / totalGauges) * 100 : 0;
   
   // Aktive Geräte sind alle, die nicht gesperrt oder im Service sind.
   const activeGauges = totalGauges - blockedGauges.length - inServiceGauges.length;
   // Konforme Geräte sind alle aktiven Geräte, die nicht überfällig sind.
-  const compliantGauges = activeGauges - overdueGauges.length;
+  const compliantGauges = activeGauges > 0 ? okGauges.length + dueSoonGauges.length : 0;
   const calibrationRate = activeGauges > 0 ? (compliantGauges / activeGauges) * 100 : 0;
+
+  const unavailabilityBreakdown = [
+      { name: i18n.overdue, value: overdueGauges.length, fill: 'hsl(var(--destructive))' },
+      { name: i18n.inservice, value: inServiceGauges.length, fill: 'hsl(210, 80%, 60%)' },
+      { name: i18n.blocked, value: blockedGauges.length, fill: 'hsl(var(--muted-foreground))' },
+  ];
   
 
   return (
@@ -67,6 +73,7 @@ export default function OverviewPage() {
                 value={availabilityRate}
                 description={i18n.availabilityRateDescription}
                 helpText={`${readyForUse} / ${totalGauges} ${i18n.gaugesAreReady}`}
+                breakdown={unavailabilityBreakdown}
             />
             <KpiCard
                 title={i18n.calibrationCompliance}
