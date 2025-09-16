@@ -150,12 +150,6 @@ export default function WorkflowPage() {
                                 <p className="text-muted-foreground mb-6">
                                     Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis, der jederzeit in einem formatierten Audit-Bericht exportiert werden kann.
                                 </p>
-                                <Button asChild size="lg">
-                                    <Link href="/dashboard/audit-report" target="_blank">
-                                        <FileText className="mr-2" />
-                                        Jetzt Audit-Bericht erstellen
-                                    </Link>
-                                </Button>
                              </div>
                         </div>
 
