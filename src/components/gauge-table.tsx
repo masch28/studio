@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -75,7 +76,7 @@ const defaultColumnOrder = [
     'status',
     'location',
     'responsible.name',
-    'actions',
+    // 'actions' is handled separately
     'serialNumber',
     'supplier',
     'lastCalibrationDate',
@@ -186,13 +187,18 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                     </div>
                 </div>
             )
-        }
+        },
+        enableHiding: false,
       });
   }
   
   return baseColumns;
 
 }, [i18n, locale, hasPermission, triggerRefresh]);
+
+  const finalColumnOrder = hasPermission('canCreateEditGauges') || hasPermission('canDeleteGauges')
+    ? [...columnOrder.filter(id => id !== 'actions'), 'actions']
+    : columnOrder;
 
   const table = useReactTable({
     data: gauges,
@@ -211,7 +217,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       columnFilters,
       columnVisibility,
       globalFilter,
-      columnOrder,
+      columnOrder: finalColumnOrder,
     },
   });
 
@@ -220,11 +226,12 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   };
 
   const handleDragStart = (header: Header<Gauge, unknown>) => {
+    if (header.id === 'actions') return;
     setDraggedColumn(header.id);
   };
 
   const handleDrop = (header: Header<Gauge, unknown>) => {
-    if (draggedColumn) {
+    if (draggedColumn && header.id !== 'actions') {
       setColumnOrder(reorderColumn(draggedColumn, header.id, columnOrder));
     }
     setDraggedColumn(null);
@@ -330,23 +337,27 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead 
-                    key={header.id}
-                    draggable={true}
-                    onDragStart={() => handleDragStart(header)}
-                    onDragOver={handleDragOver}
-                    onDrop={() => handleDrop(header)}
-                    className={cn('cursor-grab', {
-                        'opacity-50': draggedColumn === header.id
-                    })}
-                  >
-                   <div className="flex items-center">
-                    <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />
-                     {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
-                   </div>
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const isActionColumn = header.id === 'actions';
+                  return (
+                    <TableHead 
+                      key={header.id}
+                      draggable={!isActionColumn}
+                      onDragStart={() => handleDragStart(header)}
+                      onDragOver={handleDragOver}
+                      onDrop={() => handleDrop(header)}
+                      className={cn(
+                        !isActionColumn && 'cursor-grab',
+                        draggedColumn === header.id && 'opacity-50'
+                      )}
+                    >
+                    <div className="flex items-center">
+                      {!isActionColumn && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
+                      {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
+                    </div>
+                    </TableHead>
+                  )
+                })}
               </TableRow>
             ))}
           </TableHeader>
