@@ -24,41 +24,63 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const currentYear = getYear(new Date());
   const [selectedYear, setSelectedYear] = React.useState<number>(currentYear);
 
-  const data = React.useMemo(() => {
-    const heatmap: { [key: string]: { [key: number]: HeatmapCellData } } = {};
-    GAUGE_TYPES.forEach(type => {
-      heatmap[type] = {};
-      for (let i = 0; i < 12; i++) {
-        heatmap[type][i] = { gauges: [], count: 0, hasOverdue: false };
-      }
-    });
+  const fullHeatmapData = React.useMemo(() => {
+    const heatmap: { [year: number]: { [type: string]: { [month: number]: HeatmapCellData } } } = {};
 
-    gauges.forEach(gauge => {
-      const nextCalDate = new Date(gauge.nextCalibrationDate);
-      if (getYear(nextCalDate) === selectedYear) {
-        const month = nextCalDate.getMonth();
-        if (heatmap[gauge.type]) {
-          heatmap[gauge.type][month].gauges.push(gauge);
-          heatmap[gauge.type][month].count++;
-          if (gauge.status === 'Overdue') {
-            heatmap[gauge.type][month].hasOverdue = true;
-          }
+    const processGauge = (gauge: Gauge, year: number) => {
+        const nextCalDate = new Date(gauge.nextCalibrationDate);
+        if (getYear(nextCalDate) !== year) return;
+
+        if (!heatmap[year]) heatmap[year] = {};
+        if (!heatmap[year][gauge.type]) {
+            heatmap[year][gauge.type] = {};
+            for (let i = 0; i < 12; i++) {
+                heatmap[year][gauge.type][i] = { gauges: [], count: 0, hasOverdue: false };
+            }
         }
-      }
+        
+        const month = nextCalDate.getMonth();
+        heatmap[year][gauge.type][month].gauges.push(gauge);
+        heatmap[year][gauge.type][month].count++;
+        if (gauge.status === 'Overdue') {
+            heatmap[year][gauge.type][month].hasOverdue = true;
+        }
+    };
+    
+    const yearsToProcess = [currentYear, currentYear + 1];
+    yearsToProcess.forEach(year => {
+        gauges.forEach(gauge => processGauge(gauge, year));
     });
 
-    return GAUGE_TYPES.map(type => {
-      const cellData = Object.values(heatmap[type]);
-      const total = cellData.reduce((sum, cell) => sum + cell.count, 0);
+    return heatmap;
+  }, [gauges, currentYear]);
+
+  const maxCount = React.useMemo(() => {
+    let max = 0;
+    Object.values(fullHeatmapData).forEach(yearData => {
+        Object.values(yearData).forEach(typeData => {
+            Object.values(typeData).forEach(cell => {
+                if (cell.count > max) max = cell.count;
+            });
+        });
+    });
+    return Math.max(1, max);
+  }, [fullHeatmapData]);
+
+
+  const data = React.useMemo(() => {
+     const yearData = fullHeatmapData[selectedYear] || {};
+     return GAUGE_TYPES.map(type => {
+      const typeData = yearData[type];
+      const cells = Array.from({length: 12}, (_, i) => typeData?.[i] || { gauges: [], count: 0, hasOverdue: false });
+      const total = cells.reduce((sum, cell) => sum + cell.count, 0);
       return {
         type,
-        cells: cellData,
+        cells,
         total,
       };
     });
-  }, [gauges, selectedYear]);
-
-  const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.cells.map(c => c.count))), [data]);
+  }, [selectedYear, fullHeatmapData]);
 
   const getCellColor = (count: number) => {
     if (count === 0) return 'bg-muted/50';
@@ -114,7 +136,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
                             getCellColor(cell.count),
                             cell.hasOverdue && 'ring-2 ring-destructive ring-offset-1 ring-offset-background'
                             )}
-                          style={{ opacity: cell.count > 0 ? Math.min(1, 0.2 + (cell.count / maxCount) * 0.8) : 1 }}
+                          style={{ opacity: cell.count > 0 ? Math.min(1, 0.15 + (cell.count / maxCount) * 0.85) : 1 }}
                         >
                            {cell.count > 0 && <span className="text-xs font-bold mix-blend-screen text-white">{cell.count}</span>}
                         </div>
@@ -141,7 +163,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
             ))}
           </div>
         </TooltipProvider>
-        {data.length === 0 && (
+        {gauges.length === 0 && (
             <p className="text-center text-muted-foreground py-8">No calibration data to display for {selectedYear}.</p>
         )}
       </CardContent>
