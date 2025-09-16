@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const Step = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
     <div className="flex items-start gap-4">
@@ -28,17 +29,15 @@ const Arrow = () => (
 export default function WorkflowPage() {
     const { i18n } = useI18n();
 
-    const handlePrint = () => {
-        window.print();
-    }
-
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print:hidden">
                 <h1 className="text-xl font-semibold">{i18n.workflow}</h1>
-                <Button variant="outline" onClick={handlePrint}>
-                    <Printer className="mr-2 h-4 w-4" />
-                    {i18n.print}
+                <Button variant="outline" asChild>
+                    <Link href="/dashboard/workflow/print" target="_blank">
+                        <Printer className="mr-2 h-4 w-4" />
+                        {i18n.print}
+                    </Link>
                 </Button>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
