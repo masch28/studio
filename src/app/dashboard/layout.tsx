@@ -71,6 +71,11 @@ function GaugeWiseIcon() {
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
     const { hasPermission } = usePermissions();
+    const [isClient, setIsClient] = React.useState(false);
+    
+    React.useEffect(() => {
+        setIsClient(true);
+    }, []);
     
     return (
         <SidebarProvider>
@@ -103,7 +108,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
-                     <SidebarMenuItem>
+                    <SidebarMenuItem>
                         <SidebarMenuButton asChild>
                             <Link href="/dashboard/test-plans">
                                 <ClipboardCheck />
@@ -143,7 +148,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {hasPermission('canManageContracts') && (
+                    {isClient && hasPermission('canManageContracts') && (
                         <SidebarMenuItem>
                             <SidebarMenuButton asChild>
                                 <Link href="/dashboard/contracts">
@@ -161,7 +166,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {(hasPermission('canManageServiceProviders') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
+                    {isClient && (hasPermission('canManageServiceProviders') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
                         <>
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
