@@ -14,6 +14,12 @@ import { enUS } from 'date-fns/locale/en-US';
 import type { Gauge } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 
 export default function CalendarPage() {
