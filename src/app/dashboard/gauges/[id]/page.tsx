@@ -313,8 +313,8 @@ export default function GaugeDetailPage() {
         <Card>
             <CardHeader className='flex-row items-center justify-between'>
                 <div>
-                    <CardTitle>Ereignishistorie</CardTitle>
-                    <CardDescription>Ein vollständiges Protokoll aller Ereignisse für dieses Prüfmittel.</CardDescription>
+                    <CardTitle>{i18n.calibrationHistory}</CardTitle>
+                    <CardDescription>{i18n.calibrationHistoryDescription}</CardDescription>
                 </div>
                 {hasPermission('canAddCalibrationRecords') && 
                     <AddCalibrationRecordButton 
@@ -329,7 +329,6 @@ export default function GaugeDetailPage() {
                 <TableHeader>
                 <TableRow>
                     <TableHead>{i18n.date}</TableHead>
-                    <TableHead>Ereignistyp</TableHead>
                     <TableHead>{i18n.technician}</TableHead>
                     <TableHead>{i18n.type}</TableHead>
                     <TableHead className="text-right">{i18n.asFound}</TableHead>
@@ -348,7 +347,6 @@ export default function GaugeDetailPage() {
                         className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
                     >
                     <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
-                    <TableCell>{record.recordType}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
                     <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
@@ -415,3 +413,4 @@ export default function GaugeDetailPage() {
     
 
     
+

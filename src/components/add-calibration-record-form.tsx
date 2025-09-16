@@ -39,11 +39,8 @@ import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { PdfDropzone } from './pdf-dropzone';
-import { RadioGroup, RadioGroupItem } from './ui/radio-group';
-import { RECORD_TYPES } from '@/lib/types';
 
 const baseSchema = z.object({
-  recordType: z.enum(RECORD_TYPES, { required_error: 'Please select a record type.' }),
   date: z.date({ required_error: 'Calibration date is required.' }),
   technician: z.string().min(1, 'Technician name is required.'),
   notes: z.string().optional(),
@@ -51,8 +48,8 @@ const baseSchema = z.object({
 
 const internalSchema = baseSchema.extend({
     type: z.literal('Internal'),
-    asFound: z.coerce.number().optional().nullable(),
-    asLeft: z.coerce.number().optional().nullable(),
+    asFound: z.coerce.number({ required_error: 'As Found value is required.' }),
+    asLeft: z.coerce.number({ required_error: 'As Left value is required.' }),
     isOOT: z.boolean().default(false),
     calibrationMethod: z.string().optional(),
     certificateUrl: z.string().optional().nullable(),
@@ -60,26 +57,13 @@ const internalSchema = baseSchema.extend({
 
 const externalSchema = baseSchema.extend({
     type: z.literal('External'),
-    certificateUrl: z.string().optional().nullable(),
+    certificateUrl: z.string().min(1, 'Certificate is required for external calibrations.'),
     asFound: z.coerce.number().optional().nullable(),
     asLeft: z.coerce.number().optional().nullable(),
     isOOT: z.boolean().optional().nullable(),
 });
 
-const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema])
-  .superRefine((data, ctx) => {
-    if (data.recordType === 'Calibration' && data.type === 'Internal') {
-      if (data.asFound === undefined || data.asFound === null) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['asFound'], message: 'As Found is required for calibrations.' });
-      }
-      if (data.asLeft === undefined || data.asLeft === null) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['asLeft'], message: 'As Left is required for calibrations.' });
-      }
-    }
-    if (data.recordType === 'Calibration' && data.type === 'External' && !data.certificateUrl) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['certificateUrl'], message: 'Certificate is required for external calibrations.' });
-    }
-  });
+const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
 
 
 type CalibrationRecordFormValues = z.infer<typeof calibrationRecordSchema>;
@@ -113,14 +97,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       isOOT: record.isOOT ?? false,
     } : (calibrationType === 'External' ? {
       type: 'External',
-      recordType: 'Calibration',
       date: new Date(),
       technician: gauge.calibratingCorporation?.name || '',
       notes: '',
       certificateUrl: '',
     } : {
       type: 'Internal',
-      recordType: 'Calibration',
       date: new Date(),
       technician: '',
       notes: '',
@@ -141,14 +123,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         isOOT: record.isOOT ?? false,
       } : (calibrationType === 'External' ? {
         type: 'External',
-        recordType: 'Calibration',
         date: new Date(),
         technician: gauge.serviceProvider?.name || gauge.calibratingCorporation?.name || '',
         notes: '',
         certificateUrl: '',
       } : {
         type: 'Internal',
-        recordType: 'Calibration',
         date: new Date(),
         technician: '',
         notes: '',
@@ -162,8 +142,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
 
-  const recordType = form.watch('recordType');
-  
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode && record
         ? updateCalibrationRecordAction.bind(null, gauge.id, record.id)
@@ -199,12 +177,13 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   
   const getDialogTitle = () => {
     if(isReturnFromServiceFlow) return `Return ${gauge.name} from Service`;
-    return isEditMode ? 'Ereignis bearbeiten' : 'Neues Ereignis hinzufügen';
+    return isEditMode ? i18n.editCalibrationRecord : i18n.addCalibrationRecord;
   }
   
   const getDialogDescription = () => {
     if(isReturnFromServiceFlow) return `Add the new calibration record to return the gauge to an active status.`;
-    return isEditMode ? i18n.updateCalibrationEvent : `Protokollieren Sie eine neue Kalibrierung oder Sonderprüfung für dieses Prüfmittel.`;
+    if (isEditMode) return i18n.updateCalibrationEvent;
+    return i18n.logNewCalibrationEvent.replace('{calibrationType}', i18n[calibrationType.toLowerCase() as keyof typeof i18n]);
   }
 
   return (
@@ -218,45 +197,13 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
-            {!isEditMode && (
-                <FormField
-                control={form.control}
-                name="recordType"
-                render={({ field }) => (
-                    <FormItem className="space-y-3">
-                    <FormLabel>Ereignistyp</FormLabel>
-                    <FormControl>
-                        <RadioGroup
-                        onValueChange={field.onChange}
-                        value={field.value}
-                        className="flex items-center space-x-4"
-                        >
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="Calibration" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Kalibrierung</FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                            <RadioGroupItem value="Special Test" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Sonderprüfung</FormLabel>
-                        </FormItem>
-                        </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-            )}
             <div className="grid grid-cols-2 gap-4">
                 <FormField
                     control={form.control}
                     name="date"
                     render={({ field }) => (
                         <FormItem className="flex flex-col justify-end">
-                        <FormLabel>Datum</FormLabel>
+                        <FormLabel>{i18n.calibrationDate}</FormLabel>
                         <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -310,36 +257,34 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
             
             {form.watch('type') === 'Internal' && (
               <>
-                {recordType === 'Calibration' && (
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                            control={form.control}
-                            name="asFound"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.asFound}</FormLabel>
-                                <FormControl>
-                                    <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                        <FormField
-                            control={form.control}
-                            name="asLeft"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.asLeft}</FormLabel>
-                                <FormControl>
-                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                    </div>
-                )}
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                      control={form.control}
+                      name="asFound"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>{i18n.asFound}</FormLabel>
+                          <FormControl>
+                              <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                  <FormField
+                      control={form.control}
+                      name="asLeft"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>{i18n.asLeft}</FormLabel>
+                          <FormControl>
+                          <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                </div>
                  <FormField
                     control={form.control}
                     name="calibrationMethod"
@@ -356,28 +301,26 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         </FormItem>
                     )}
                 />
-                 {recordType === 'Calibration' && (
-                    <FormField
-                        control={form.control}
-                        name="isOOT"
-                        render={({ field }) => (
-                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                            <FormControl>
-                                <Checkbox
-                                checked={field.value as boolean}
-                                onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                                <FormLabel>{i18n.outOfTolerance}</FormLabel>
-                                <FormDescription>
-                            {i18n.ootDescription}
-                                </FormDescription>
-                            </div>
-                            </FormItem>
-                        )}
-                    />
-                 )}
+                 <FormField
+                    control={form.control}
+                    name="isOOT"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                        <FormControl>
+                            <Checkbox
+                            checked={field.value as boolean}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                            <FormLabel>{i18n.outOfTolerance}</FormLabel>
+                            <FormDescription>
+                           {i18n.ootDescription}
+                            </FormDescription>
+                        </div>
+                        </FormItem>
+                    )}
+                />
               </>
             )}
 
@@ -402,7 +345,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         </FormItem>
                     )}
                 />
-                 {form.watch('certificateUrl') && recordType === 'Calibration' && (
+                 {form.watch('certificateUrl') && (
                     <div className="space-y-4">
                        <div className="grid grid-cols-2 gap-4">
                         <FormField
