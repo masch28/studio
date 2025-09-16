@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -360,17 +359,19 @@ export default function GaugeDetailPage() {
                     </TableCell>
                     <TableCell>{record.notes ?? 'N/A'}</TableCell>
                     <TableCell>
-                        {record.certificateUrl ? (
-                        <Button variant="outline" size="sm" asChild>
-                            <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
-                            <Paperclip className="mr-2 h-3 w-3" />
-                            {i18n.viewPDF}
-                            </a>
-                        </Button>
-                        ) : i18n.none}
+                         <div onClick={(e) => e.stopPropagation()}>
+                            {record.certificateUrl ? (
+                            <Button variant="outline" size="sm" asChild>
+                                <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
+                                <Paperclip className="mr-2 h-3 w-3" />
+                                {i18n.viewPDF}
+                                </a>
+                            </Button>
+                            ) : i18n.none}
+                        </div>
                     </TableCell>
                     <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                             <Button variant="outline" size="icon" asChild>
                                 <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
                                     <Printer className="h-4 w-4" />
