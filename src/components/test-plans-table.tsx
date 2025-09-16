@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -125,7 +126,7 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && 'selected'}
-                className="cursor-pointer"
+                className="cursor-pointer hover:bg-accent/50"
                 onClick={() => handleRowClick(row.original.id)}
               >
                 {row.getVisibleCells().map((cell) => (
