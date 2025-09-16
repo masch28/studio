@@ -46,6 +46,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useI18n } from '@/hooks/use-i18n';
 import { Switch } from './ui/switch';
+import { ScrollArea } from './ui/scroll-area';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -127,7 +128,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             supplier: gauge?.supplier ?? '',
             type: gauge?.type ?? undefined,
             location: gauge?.location ?? '',
-            responsibleId: gauge?.responsible.id ?? '',
+            responsibleId: gauge?.responsible?.id ?? '',
             calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
             lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : new Date(),
             imageUrl: gauge?.imageUrl ?? '',
@@ -211,7 +212,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                     <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
                 </TabsList>
                 <div className="py-6 px-1">
-                    <TabsContent value="general" className="space-y-6">
+                  <ScrollArea className="h-[60vh] pr-4">
+                    <TabsContent value="general" className="space-y-6 mt-0">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField
                                 control={form.control}
@@ -355,6 +357,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                                 initialFocus
                                                 locale={locale}
+                                                captionLayout="dropdown-buttons" 
+                                                fromYear={1990} toYear={new Date().getFullYear()}
                                             />
                                             <div className="p-2 border-t flex justify-end">
                                                 <Button size="sm" onClick={() => {
@@ -406,7 +410,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                         />
                     </TabsContent>
                     
-                    <TabsContent value="calibration" className="space-y-6">
+                    <TabsContent value="calibration" className="space-y-6 mt-0">
                         <div className="grid grid-cols-2 gap-4">
                             <FormField
                                 control={form.control}
@@ -459,6 +463,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                 disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                                 initialFocus
                                                 locale={locale}
+                                                captionLayout="dropdown-buttons" 
+                                                fromYear={1990} toYear={new Date().getFullYear()}
                                             />
                                              <div className="p-2 border-t flex justify-end">
                                                 <Button size="sm" onClick={() => {
@@ -567,7 +573,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                             />
                             )}
                     </TabsContent>
-                     <TabsContent value="criteria" className="space-y-6">
+                     <TabsContent value="criteria" className="space-y-6 mt-0">
                         <FormField
                             control={form.control}
                             name="approvedMeasurements"
@@ -587,6 +593,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                             )}
                         />
                     </TabsContent>
+                  </ScrollArea>
                 </div>
             </Tabs>
             
@@ -610,6 +617,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     <CorporationForm 
         open={isCorpFormOpen}
         onOpenChange={handleCorporationFormOpenChange}
+        onSuccess={() => fetchInitialData()}
     />
     </>
   );

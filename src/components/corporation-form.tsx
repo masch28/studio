@@ -212,7 +212,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
             </div>
 
 
-            <DialogFooter>
+            <DialogFooter className="pt-4">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
                   {i18n.cancel}
