@@ -44,12 +44,15 @@ export default function OverviewPage() {
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
   const totalGauges = gauges.length;
-  const availableGauges = okGauges.length + dueSoonGauges.length;
-  const availabilityRate = totalGauges > 0 ? (availableGauges / totalGauges) * 100 : 0;
   
-  const relevantForCalibration = totalGauges - blockedGauges.length - inServiceGauges.length;
-  const onTimeGauges = okGauges.length + dueSoonGauges.length;
-  const calibrationRate = relevantForCalibration > 0 ? (onTimeGauges / relevantForCalibration) * 100 : 0;
+  // Availability: Gauges that are not explicitly blocked or out for service.
+  const availableForUse = totalGauges - blockedGauges.length - inServiceGauges.length;
+  const availabilityRate = totalGauges > 0 ? (availableForUse / totalGauges) * 100 : 0;
+
+  // Compliance: Of the gauges available for use, how many are actually compliant (OK or Due Soon)
+  const compliantGauges = okGauges.length + dueSoonGauges.length;
+  const calibrationRate = availableForUse > 0 ? (compliantGauges / availableForUse) * 100 : 0;
+  
 
   return (
     <div className="flex h-full flex-col">
@@ -62,13 +65,13 @@ export default function OverviewPage() {
                 title={i18n.availabilityRate}
                 value={availabilityRate}
                 description={i18n.availabilityRateDescription}
-                helpText={`${availableGauges} / ${totalGauges} ${i18n.gaugesAreReady}`}
+                helpText={`${availableForUse} / ${totalGauges} ${i18n.gaugesAreReady}`}
             />
             <KpiCard
                 title={i18n.calibrationCompliance}
                 value={calibrationRate}
                 description={i18n.calibrationComplianceDescription}
-                helpText={`${onTimeGauges} / ${relevantForCalibration} ${i18n.gaugesAreCompliant}`}
+                helpText={`${compliantGauges} / ${availableForUse} ${i18n.gaugesAreCompliant}`}
             />
         </div>
          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
