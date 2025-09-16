@@ -6,9 +6,14 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TestPlanForm } from '@/components/test-plan-form';
+import { TestPlansTable } from '@/components/test-plans-table';
+import type { TestPlan } from '@/lib/types';
+import { getAllTestPlans } from '@/lib/actions';
 
 export default function TestPlansPage() {
   const { i18n } = useI18n();
+  const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const { refreshKey, triggerRefresh } = useRefresh();
@@ -16,7 +21,10 @@ export default function TestPlansPage() {
 
   useEffect(() => {
     async function fetchData() {
-      setLoading(false);
+        setLoading(true);
+        const data = await getAllTestPlans();
+        setTestPlans(data);
+        setLoading(false);
     }
     fetchData();
   }, [refreshKey]);
@@ -42,13 +50,15 @@ export default function TestPlansPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center border-2 border-dashed rounded-lg">
-                <h2 className="text-xl font-semibold text-muted-foreground">Noch keine Prüfpläne</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Legen Sie Ihren ersten Prüfplan an, um wiederkehrende Prüfungen zu standardisieren.</p>
-            </div>
+            <TestPlansTable testPlans={testPlans} />
         )}
       </main>
     </div>
+    <TestPlanForm
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        onSuccess={triggerRefresh}
+    />
     </>
   );
 }

@@ -31,6 +31,7 @@ import type {
   AuditFormData,
   AuditStatus,
   TestPlan,
+  TestPlanFormData,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
@@ -130,6 +131,7 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
         gauge: allGauges[auditData.gaugeId] ? { id: auditData.gaugeId, ...allGauges[auditData.gaugeId] } : null,
         responsible: allPeople[auditData.responsibleId] ? { id: auditData.responsibleId, ...allPeople[auditData.responsibleId] } : null,
         serviceProvider: allCorporations[auditData.serviceProviderId] ? { id: auditData.serviceProviderId, ...allCorporations[auditData.serviceProviderId] } : null,
+        testPlan: allTestPlans[auditData.testPlanId] ? { id: auditData.testPlanId, ...allTestPlans[auditData.testPlanId] } : null,
     };
     enriched.status = getAuditStatus(enriched);
     return enriched;
@@ -517,6 +519,16 @@ export async function addAudit(auditData: AuditFormData) {
 export async function getAllTestPlans(): Promise<TestPlan[]> {
     await initData();
     return Object.entries(allTestPlans).map(([id, plan]) => ({ id, ...plan as any }));
+}
+
+export async function addTestPlan(testPlanData: TestPlanFormData) {
+    const newId = `testplan-${uuidv4()}`;
+    allTestPlans[newId] = {
+        ...testPlanData,
+        id: newId,
+    };
+    await writeData('test-plans.json', allTestPlans);
+    await createLogEntry({ user: 'Admin', action: 'Create Test Plan', details: `Created test plan ${testPlanData.name}` });
 }
 
 

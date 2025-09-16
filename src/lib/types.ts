@@ -44,11 +44,15 @@ export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;
 export type AuditStatus = (typeof AUDIT_STATUSES)[number];
 
+export const TEST_PLAN_INTERVALS = ['daily', 'weekly', 'monthly', 'quarterly', 'annually', 'on-demand'] as const;
+export type TestPlanInterval = (typeof TEST_PLAN_INTERVALS)[number];
+
+
 export type TestPlan = {
     id: string;
     name: string;
     description?: string;
-    interval?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'on-demand';
+    interval: TestPlanInterval;
     methods: string;
     requiredGaugeTypes: GaugeType[];
     responsibleId: string;
@@ -71,6 +75,8 @@ export type Audit = {
   serviceProviderId?: string;
   serviceProvider?: Corporation;
   createdAt: string; // ISO String
+  testPlanId?: string;
+  testPlan?: TestPlan;
 };
 
 export type CalibrationRecord = {
@@ -176,7 +182,9 @@ export type CompanyInfo = {
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null };
 
-export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate'> & { dueDate: Date };
+export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
+
+export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 

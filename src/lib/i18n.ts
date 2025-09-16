@@ -480,7 +480,7 @@ export const en: I18n = {
   auditNotesPlaceholder: 'Enter any relevant notes for the audit...',
   fillInAuditDetails: 'Fill in the details to schedule a new special audit.',
   testplans: 'Test Plans',
-  
+
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
   externallab: 'External Lab',
@@ -844,6 +844,7 @@ export const en: I18n = {
   deleteCorporationError: 'Failed to delete corporation.',
   deleteServiceProviderError: 'Failed to delete service provider.',
   deleteServiceProviderDescription: 'This action cannot be undone. This will permanently delete this service provider.',
+
 };
 
 

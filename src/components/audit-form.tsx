@@ -32,10 +32,10 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { createAuditAction, getAllGauges, getAllPeople, getAllCorporations } from '@/lib/actions';
+import { createAuditAction, getAllGauges, getAllPeople, getAllCorporations, getAllTestPlans } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { Gauge, Person, Corporation, Audit } from '@/lib/types';
+import type { Gauge, Person, Corporation, Audit, TestPlan } from '@/lib/types';
 import { AUDIT_CATEGORIES } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
@@ -48,6 +48,7 @@ const auditFormSchema = z.object({
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
   notes: z.string().optional(),
+  testPlanId: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.category === 'External Lab' && !data.serviceProviderId) {
         ctx.addIssue({
@@ -76,6 +77,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   
   const [isDueDateOpen, setIsDueDateOpen] = useState(false);
   const [tempDueDate, setTempDueDate] = useState<Date | undefined>();
@@ -90,18 +92,21 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         responsibleId: '',
         serviceProviderId: undefined,
         notes: '',
+        testPlanId: undefined,
     },
   });
 
   const fetchInitialData = useCallback(async () => {
-    const [gaugeData, peopleData, corpData] = await Promise.all([
+    const [gaugeData, peopleData, corpData, testPlanData] = await Promise.all([
       getAllGauges(),
       getAllPeople(),
       getAllCorporations(),
+      getAllTestPlans(),
     ]);
     setGauges(gaugeData);
     setPeople(peopleData);
     setCorporations(corpData);
+    setTestPlans(testPlanData);
   }, []);
 
   useEffect(() => {
@@ -162,6 +167,31 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="testPlanId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Prüfplan (Optional)</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Wählen Sie einen Prüfplan aus" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                       <SelectItem value="">Kein Prüfplan</SelectItem>
+                       {testPlans.map(plan => (
+                        <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                   <FormDescription className="text-xs">Verknüpfen Sie diese Prüfung mit einem bestehenden Prüfplan.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

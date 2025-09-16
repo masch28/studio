@@ -29,8 +29,9 @@ import {
     updateCompanyInfo as updateCompanyInfoData,
     cancelService as cancelServiceData,
     addAudit,
+    addTestPlan,
 } from './data';
-import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData } from './types';
+import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -222,6 +223,19 @@ export async function createAuditAction(formData: AuditFormData) {
         return {
             success: false,
             message: `Database Error: Failed to create special audit. ${errorMessage}`,
+        };
+    }
+}
+
+export async function createTestPlanAction(formData: TestPlanFormData) {
+    try {
+        await addTestPlan(formData);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to create test plan. ${errorMessage}`,
         };
     }
 }
