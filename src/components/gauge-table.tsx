@@ -105,6 +105,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       {
         accessorKey: 'itemNumber',
         header: ({ column }) => <SortableHeader column={column}>{i18n.itemNumber}</SortableHeader>,
+        enableReordering: true,
       },
       {
         accessorKey: 'name',
@@ -115,22 +116,27 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             <span>{row.getValue('name')}</span>
           </div>
         ),
+        enableReordering: true,
       },
       {
         accessorKey: 'serialNumber',
         header: ({ column }) => <SortableHeader column={column}>{i18n.serialNumber}</SortableHeader>,
+        enableReordering: true,
       },
       {
         accessorKey: 'supplier',
         header: ({ column }) => <SortableHeader column={column}>{i18n.supplier}</SortableHeader>,
+        enableReordering: true,
       },
       {
         accessorKey: 'responsible.name',
         header: ({ column }) => <SortableHeader column={column}>{i18n.responsible}</SortableHeader>,
+        enableReordering: true,
       },
       {
         accessorKey: 'location',
         header: ({ column }) => <SortableHeader column={column}>{i18n.location}</SortableHeader>,
+        enableReordering: true,
       },
       {
         accessorKey: 'type',
@@ -143,6 +149,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
         filterFn: (row, id, value) => {
           return value.includes(row.getValue(id));
         },
+        enableReordering: true,
       },
       {
         accessorKey: 'calibrationType',
@@ -151,6 +158,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             const calType = row.getValue('calibrationType') as CalibrationType;
             return i18n[calType.toLowerCase() as keyof typeof i18n] || calType;
         },
+        enableReordering: true,
       },
       {
         accessorKey: 'status',
@@ -159,16 +167,19 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
         filterFn: (row, id, value) => {
           return value.includes(row.getValue(id));
         },
+        enableReordering: true,
       },
       {
         accessorKey: 'lastCalibrationDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.lastCalibration}</SortableHeader>,
         cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'P', { locale }),
+        enableReordering: true,
       },
       {
         accessorKey: 'nextCalibrationDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.nextCalibration}</SortableHeader>,
         cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'P', { locale }),
+        enableReordering: true,
       },
   ];
 
@@ -226,12 +237,12 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   };
 
   const handleDragStart = (header: Header<Gauge, unknown>) => {
-    if (!header.column.getCanResize()) return;
+    if (!header.column.getCanReorder()) return;
     setDraggedColumn(header.id);
   };
 
   const handleDrop = (header: Header<Gauge, unknown>) => {
-    if (draggedColumn && header.column.getCanResize()) {
+    if (draggedColumn && header.column.getCanReorder()) {
       setColumnOrder(reorderColumn(draggedColumn, header.id, columnOrder));
     }
     setDraggedColumn(null);
@@ -338,21 +349,20 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  const isActionColumn = header.id === 'actions';
                   return (
                     <TableHead 
                       key={header.id}
-                      draggable={!isActionColumn}
+                      draggable={header.column.getCanReorder()}
                       onDragStart={() => handleDragStart(header)}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(header)}
                       className={cn(
-                        !isActionColumn && 'cursor-grab',
+                        header.column.getCanReorder() && 'cursor-grab',
                         draggedColumn === header.id && 'opacity-50'
                       )}
                     >
                     <div className="flex items-center">
-                      {!isActionColumn && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
+                      {header.column.getCanReorder() && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
                       {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
                     </div>
                     </TableHead>
@@ -403,5 +413,3 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
-
-    
