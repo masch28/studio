@@ -104,7 +104,7 @@
       margin: 1cm;
     }
     
-    .audit-report-page {
+    .audit-report-page, .gauge-report-page {
         @page {
             size: A4 portrait;
             margin: 1.5cm;
@@ -124,8 +124,75 @@
     .print\:p-0 {
         padding: 0;
     }
+    .print\:p-1 {
+      padding: 0.25rem;
+    }
     .print\:m-0 {
         margin: 0;
+    }
+     .print\:mb-1 {
+      margin-bottom: 0.25rem;
+    }
+    .print\:mb-4 {
+      margin-bottom: 1rem;
+    }
+    .print\:pb-0\.5 {
+      padding-bottom: 0.125rem;
+    }
+     .print\:pb-2 {
+      padding-bottom: 0.5rem;
+    }
+    .print\:pt-2 {
+      padding-top: 0.5rem;
+    }
+    .print\:mt-4 {
+      margin-top: 1rem;
+    }
+    .print\:space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.125rem * var(--tw-space-y-reverse));
+    }
+     .print\:space-y-2 > :not([hidden]) ~ :not([hidden]) {
+      --tw-space-y-reverse: 0;
+      margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+      margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+    }
+    .print\:gap-4 {
+      gap: 1rem;
+    }
+     .print\:text-xs {
+      font-size: 0.75rem;
+      line-height: 1rem;
+    }
+    .print\:text-base {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+    .print\:text-xl {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+    .print\:h-3 {
+      height: 0.75rem;
+    }
+    .print\:w-3 {
+      width: 0.75rem;
+    }
+    .print\:h-4 {
+      height: 1rem;
+    }
+    .print\:w-4 {
+      width: 1rem;
+    }
+    .print\:w-32 {
+      width: 8rem;
+    }
+    .print\:h-24 {
+      height: 6rem;
+    }
+    .print\:h-12 {
+      height: 3rem;
     }
     .print\:bg-white {
         background-color: white;

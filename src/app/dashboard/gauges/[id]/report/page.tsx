@@ -17,6 +17,7 @@ import { FREQUENCY_OPTIONS } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 function ReportPrintButton() {
   const handlePrint = () => {
@@ -72,7 +73,7 @@ export default function GaugeReportPage() {
   const translatedFrequency = i18n[frequencyKey] || gauge.calibrationFrequency;
 
   return (
-    <div className="bg-background p-4 md:p-8 print:p-0">
+    <div className={cn("bg-background p-4 md:p-8 print:p-0", "gauge-report-page")}>
        <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
@@ -87,12 +88,12 @@ export default function GaugeReportPage() {
       </header>
 
        <div className="prose dark:prose-invert max-w-none bg-card p-8 rounded-lg shadow-sm print:shadow-none print:p-0">
-             <header className="border-b pb-4 mb-8 not-prose">
+             <header className="border-b pb-4 mb-8 not-prose print:pb-2 print:mb-4">
                 <div className="flex justify-between items-start">
                     <div>
-                        <h2 className="text-3xl font-bold text-primary">{gauge.name}</h2>
-                        <p className="text-muted-foreground">Serial Number: {gauge.serialNumber}</p>
-                        <p className="text-muted-foreground">Item Number: {gauge.itemNumber}</p>
+                        <h2 className="text-3xl font-bold text-primary print:text-xl">{gauge.name}</h2>
+                        <p className="text-muted-foreground print:text-xs">Serial Number: {gauge.serialNumber}</p>
+                        <p className="text-muted-foreground print:text-xs">Item Number: {gauge.itemNumber}</p>
                     </div>
                     <div className="text-right">
                         <GaugeStatusBadge status={gauge.status} />
@@ -100,9 +101,9 @@ export default function GaugeReportPage() {
                 </div>
             </header>
 
-             <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 not-prose">
-                <div className="lg:col-span-1 space-y-4">
-                    <div className="aspect-video relative print:w-48 print:h-32">
+             <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 not-prose print:gap-4">
+                <div className="lg:col-span-1 space-y-4 print:space-y-2">
+                    <div className="aspect-video relative print:w-32 print:h-24">
                         <Image 
                             src={gauge.imageUrl || "https://picsum.photos/600/400"}
                             alt={gauge.name} 
@@ -111,61 +112,61 @@ export default function GaugeReportPage() {
                             data-ai-hint="gauge instrument"
                         />
                     </div>
-                    <div className='space-y-2'>
-                        <h3 className="font-semibold text-lg border-b pb-1">General Details</h3>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.supplier}</span><span>{gauge.supplier}</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.type}</span><span>{translatedType}</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.location}</span><span>{gauge.location}</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.responsible}</span><span>{gauge.responsible?.name || 'N/A'}</span></div>
-                        {gauge.purchaseDate && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Purchase Date</span><span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span></div>}
-                        {gauge.acquisitionCost && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Acquisition Cost</span><span>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(gauge.acquisitionCost)}</span></div>}
+                    <div className='space-y-1 print:space-y-0.5'>
+                        <h3 className="font-semibold text-lg border-b pb-1 print:text-base print:pb-0.5">General Details</h3>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.supplier}</span><span>{gauge.supplier}</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.type}</span><span>{translatedType}</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.location}</span><span>{gauge.location}</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.responsible}</span><span>{gauge.responsible?.name || 'N/A'}</span></div>
+                        {gauge.purchaseDate && <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">Purchase Date</span><span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span></div>}
+                        {gauge.acquisitionCost && <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">Acquisition Cost</span><span>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(gauge.acquisitionCost)}</span></div>}
                     </div>
-                     <div className='space-y-2'>
-                        <h3 className="font-semibold text-lg border-b pb-1">Calibration Details</h3>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.lastCalibration}</span><span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.nextCalibration}</span><span>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.calibrationFrequency}</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
-                        <div className="flex justify-between text-sm"><span className="text-muted-foreground">{i18n.calibrationType}</span><span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span></div>
+                     <div className='space-y-1 print:space-y-0.5'>
+                        <h3 className="font-semibold text-lg border-b pb-1 print:text-base print:pb-0.5">Calibration Details</h3>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.lastCalibration}</span><span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.nextCalibration}</span><span>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.calibrationFrequency}</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
+                        <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.calibrationType}</span><span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span></div>
                         {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
-                            <div className="flex justify-between items-start text-sm"><span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.serviceProvider}</span><span className="text-right">{gauge.calibratingCorporation.name}</span></div>
+                            <div className="flex justify-between items-start text-sm print:text-xs"><span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4 print:h-3 print:w-3" /> {i18n.serviceProvider}</span><span className="text-right">{gauge.calibratingCorporation.name}</span></div>
                         )}
                         {gauge.calibrationMethod && (
-                            <div className="flex justify-between items-start text-sm"><span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span><span className="text-right">{gauge.calibrationMethod}</span></div>
+                            <div className="flex justify-between items-start text-sm print:text-xs"><span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4 print:h-3 print:w-3" /> Method</span><span className="text-right">{gauge.calibrationMethod}</span></div>
                         )}
                         {gauge.approvedMeasurements && (
-                             <div className="space-y-1 text-sm"><h4 className='font-medium text-muted-foreground'>Acceptance Criteria</h4><p className='p-2 bg-muted/50 rounded-md text-xs font-mono'>{gauge.approvedMeasurements}</p></div>
+                             <div className="space-y-1 text-sm print:text-xs"><h4 className='font-medium text-muted-foreground'>Acceptance Criteria</h4><p className='p-2 bg-muted/50 rounded-md text-xs font-mono print:p-1'>{gauge.approvedMeasurements}</p></div>
                         )}
                     </div>
                 </div>
 
                 <div className="lg:col-span-2">
-                    <h3 className="font-semibold text-lg border-b pb-1 mb-2">Calibration History</h3>
-                    <Table>
+                    <h3 className="font-semibold text-lg border-b pb-1 mb-2 print:text-base print:pb-0.5 print:mb-1">Calibration History</h3>
+                    <Table className="print:text-xs">
                         <TableHeader>
                         <TableRow>
-                            <TableHead>{i18n.date}</TableHead>
-                            <TableHead>{i18n.technician}</TableHead>
-                            <TableHead className="text-right">{i18n.asFound}</TableHead>
-                            <TableHead className="text-right">{i18n.asLeft}</TableHead>
-                            <TableHead className="text-center">{i18n.oot}</TableHead>
-                            <TableHead>{i18n.certificate}</TableHead>
+                            <TableHead className="print:p-1">{i18n.date}</TableHead>
+                            <TableHead className="print:p-1">{i18n.technician}</TableHead>
+                            <TableHead className="text-right print:p-1">{i18n.asFound}</TableHead>
+                            <TableHead className="text-right print:p-1">{i18n.asLeft}</TableHead>
+                            <TableHead className="text-center print:p-1">{i18n.oot}</TableHead>
+                            <TableHead className="print:p-1">{i18n.certificate}</TableHead>
                         </TableRow>
                         </TableHeader>
                         <TableBody>
                         {gauge.calibrationHistory.map((record) => (
                             <TableRow key={record.id}>
-                                <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
-                                <TableCell>{record.technician}</TableCell>
-                                <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
-                                <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
-                                <TableCell className="text-center">
+                                <TableCell className="print:p-1">{format(new Date(record.date), 'P', { locale })}</TableCell>
+                                <TableCell className="print:p-1">{record.technician}</TableCell>
+                                <TableCell className="text-right print:p-1">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
+                                <TableCell className="text-right print:p-1">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
+                                <TableCell className="text-center print:p-1">
                                     {record.isOOT === null ? 'N/A' : record.isOOT ? (
-                                        <XCircle className="h-5 w-5 text-destructive inline-block" />
+                                        <XCircle className="h-5 w-5 text-destructive inline-block print:h-4 print:w-4" />
                                     ) : (
-                                        <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
+                                        <CheckCircle className="h-5 w-5 text-chart-2 inline-block print:h-4 print:w-4" />
                                     )}
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="print:p-1">
                                     {record.certificateUrl ? (
                                         <Button variant="link" size="sm" asChild className="p-0 h-auto">
                                             <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
@@ -181,7 +182,7 @@ export default function GaugeReportPage() {
                         ))}
                         {gauge.calibrationHistory.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
+                                <TableCell colSpan={6} className="text-center h-24 text-muted-foreground print:h-12">
                                     No calibration history recorded.
                                 </TableCell>
                             </TableRow>
@@ -190,7 +191,7 @@ export default function GaugeReportPage() {
                     </Table>
                 </div>
              </main>
-             <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
+             <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground print:mt-4 print:pt-2'>
                 <p>Report generated on {format(new Date(), 'PPP p', { locale })} by GaugeWise</p>
              </footer>
        </div>
