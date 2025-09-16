@@ -341,7 +341,11 @@ export default function GaugeDetailPage() {
                 </TableHeader>
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
-                    <TableRow key={record.id}>
+                    <TableRow 
+                        key={record.id} 
+                        onClick={() => handleEditClick(record)} 
+                        className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
+                    >
                     <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
