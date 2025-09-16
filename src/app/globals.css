@@ -87,12 +87,12 @@
 @layer utilities {
   @media print {
     @page {
-      margin: 0;
+      size: A4 landscape;
+      margin: 1cm;
     }
     body {
       background: white !important;
       color: black !important;
-      margin: 0.5in;
     }
     .print\:hidden {
       display: none;
