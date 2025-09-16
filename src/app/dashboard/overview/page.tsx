@@ -44,11 +44,14 @@ export default function OverviewPage() {
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
   const totalGauges = gauges.length;
-  const readyForUse = totalGauges - blockedGauges.length - inServiceGauges.length;
+  // Verfügbare Geräte sind OK oder Bald Fällig. Überfällige sind NICHT verfügbar.
+  const readyForUse = okGauges.length + dueSoonGauges.length;
   const availabilityRate = totalGauges > 0 ? (readyForUse / totalGauges) * 100 : 0;
   
-  const compliantGauges = okGauges.length;
+  // Aktive Geräte sind alle, die nicht gesperrt oder im Service sind.
   const activeGauges = totalGauges - blockedGauges.length - inServiceGauges.length;
+  // Konforme Geräte sind alle aktiven Geräte, die nicht überfällig sind.
+  const compliantGauges = activeGauges - overdueGauges.length;
   const calibrationRate = activeGauges > 0 ? (compliantGauges / activeGauges) * 100 : 0;
   
 
