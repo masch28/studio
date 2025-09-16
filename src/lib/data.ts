@@ -146,10 +146,6 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         ...record,
     }));
     
-    const audits = Object.entries(allAudits)
-        .filter(([, audit]: [string, any]) => audit.gaugeId === gaugeId)
-        .map(([id, audit]: [string, any]) => enrichAudit(id, audit));
-    
     let enriched: any = {
         ...gaugeData,
         id: gaugeId,
@@ -157,7 +153,6 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
         calibrationHistory: history.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
-        audits: audits.sort((a,b) => isBefore(new Date(a.dueDate), new Date(b.dueDate)) ? 1 : -1),
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
     };
 
@@ -463,18 +458,24 @@ export async function deleteServiceContract(id: string) {
 // --- SERVICE & REPLACEMENT ---
 
 export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData) {
-    const gauge = allGauges[gaugeId];
-    if (gauge) {
-        allGauges[gaugeId] = {
-            ...gauge,
-            serviceProviderId: serviceData.serviceProviderId,
-            sentForServiceDate: serviceData.sentForServiceDate.toISOString(),
-            expectedReturnDate: serviceData.expectedReturnDate?.toISOString() || null,
-            replacementGaugeId: serviceData.replacementGaugeId || null,
-            serviceNotes: serviceData.serviceNotes || null,
-        };
+     try {
+        const gauge = allGauges[gaugeId];
+        if (gauge) {
+            allGauges[gaugeId] = {
+                ...gauge,
+                serviceProviderId: serviceData.serviceProviderId,
+                sentForServiceDate: serviceData.sentForServiceDate.toISOString(),
+                expectedReturnDate: serviceData.expectedReturnDate?.toISOString() || null,
+                replacementGaugeId: serviceData.replacementGaugeId || null,
+                serviceNotes: serviceData.serviceNotes || null,
+            };
+        }
+        await writeData('gauges.json', allGauges);
+        return { success: true };
+    } catch (error) {
+        console.error("Error sending gauge for service:", error);
+        return { success: false, message: "Failed to send gauge for service."}
     }
-    await writeData('gauges.json', allGauges);
 }
 
 export async function returnGaugeFromService(gaugeId: string) {

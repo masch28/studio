@@ -149,7 +149,6 @@ export type Gauge = {
   isBlocked: boolean;
   blockReason?: string;
   calibrationHistory: CalibrationRecord[];
-  audits?: Audit[];
   notificationsSent: number;
   imageUrl?: string;
   calibrationType: CalibrationType;
