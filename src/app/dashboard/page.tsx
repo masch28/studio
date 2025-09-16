@@ -5,7 +5,7 @@ import { getAllGauges } from '@/lib/actions';
 import { GaugeTable } from '@/components/gauge-table';
 import { AddGaugeButton } from '@/components/add-gauge-button';
 import { Button } from '@/components/ui/button';
-import { FileText, Loader2 } from 'lucide-react';
+import { FileText, Loader2, Printer } from 'lucide-react';
 import Link from 'next/link';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -35,6 +35,12 @@ export default function DashboardPage() {
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <h1 className="text-xl font-semibold">{i18n.inventory}</h1>
         <div className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/report/print">
+              <Printer className="mr-2 h-4 w-4" />
+              {i18n.print} List
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/dashboard/report">
               <FileText className="mr-2 h-4 w-4" />
