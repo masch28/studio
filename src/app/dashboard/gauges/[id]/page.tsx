@@ -285,6 +285,12 @@ export default function GaugeDetailPage() {
                         <span className="text-right">{gauge.calibratingCorporation.name}</span>
                     </div>
                 )}
+                {gauge.calibrationMethod && (
+                    <div className="flex justify-between items-start">
+                        <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
+                        <span className="text-right">{gauge.calibrationMethod}</span>
+                    </div>
+                )}
                 {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
                 <div className="flex justify-between items-center border-t pt-4 mt-2">
                     <span className="text-muted-foreground">{i18n.notificationsSent}</span>

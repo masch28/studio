@@ -55,6 +55,7 @@ export const de = {
   auditNotesPlaceholder: 'Geben Sie relevante Notizen für die Prüfung ein...',
   fillInAuditDetails: 'Füllen Sie die Details aus, um eine neue Sonderprüfung zu planen.',
   testplans: 'Prüfpläne',
+  calibrationinstructions: 'Kalibrieranweisungen',
 
   productionaccompanying: 'Produktionsbegleitend',
   internallab: 'Internes Labor',
@@ -480,6 +481,7 @@ export const en: I18n = {
   auditNotesPlaceholder: 'Enter any relevant notes for the audit...',
   fillInAuditDetails: 'Fill in the details to schedule a new special audit.',
   testplans: 'Test Plans',
+  calibrationinstructions: 'Calibration Instructions',
 
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
@@ -628,7 +630,7 @@ export const en: I18n = {
   addNewServiceProvider: 'Add New Service Provider',
   approvedMeasurements: 'Approved Measurements',
   approvedMeasurementsPlaceholder: 'Describe the approved measurements, tolerance, or acceptance criteria for this gauge. e.g. ±0.05mm',
-  
+
   // Add/Edit Record Form
   addCalibrationRecord: 'Add Calibration Record',
   editCalibrationRecord: 'Edit Calibration Record',
@@ -803,7 +805,7 @@ export const en: I18n = {
   deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
-  resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
+  resetDialogDescription: 'This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
   yesResetData: 'Yes, Reset Data',
   
   // Toasts / Actions

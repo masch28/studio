@@ -59,14 +59,6 @@ export type TestPlan = {
     responsible?: Person;
 };
 
-export type CalibrationInstruction = {
-  id: string;
-  name: string;
-  description?: string;
-  methods: string;
-  requiredGaugeTypes: GaugeType[];
-}
-
 export type Audit = {
   id: string;
   gaugeId: string;
@@ -162,8 +154,7 @@ export type Gauge = {
   imageUrl?: string;
   calibrationType: CalibrationType;
   calibratingCorporation?: Corporation;
-  calibrationInstructionId?: string | null;
-  calibrationInstruction?: CalibrationInstruction | null;
+  calibrationMethod?: string;
   approvedMeasurements?: string;
   purchaseDate?: string; // ISO string
   acquisitionCost?: number;
@@ -189,13 +180,11 @@ export type CompanyInfo = {
   logoUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'calibrationInstruction'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; calibrationInstructionId?: string | null };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; };
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 
 export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
-
-export type CalibrationInstructionFormData = Omit<CalibrationInstruction, 'id'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
