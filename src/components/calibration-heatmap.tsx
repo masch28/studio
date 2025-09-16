@@ -31,10 +31,15 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
       }
     });
 
-    return GAUGE_TYPES.map(type => ({
-      type,
-      counts: Object.values(heatmap[type]),
-    })).filter(row => row.counts.some(count => count > 0));
+    return GAUGE_TYPES.map(type => {
+      const counts = Object.values(heatmap[type]);
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      return {
+        type,
+        counts,
+        total,
+      };
+    }).filter(row => row.total > 0);
   }, [gauges]);
 
   const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.counts)), [data]);
@@ -55,7 +60,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <TooltipProvider>
-          <div className="grid" style={{ gridTemplateColumns: `auto repeat(12, 1fr)`}}>
+          <div className="grid" style={{ gridTemplateColumns: `auto repeat(12, 1fr) auto`}}>
             {/* Empty corner */}
             <div />
             {/* Month Headers */}
@@ -64,9 +69,11 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
                 {label}
               </div>
             ))}
+             {/* Total Header */}
+            <div className="text-center text-xs font-semibold text-muted-foreground p-2">Total</div>
 
             {/* Heatmap Rows */}
-            {data.map(({ type, counts }) => (
+            {data.map(({ type, counts, total }) => (
               <React.Fragment key={type}>
                 {/* Type Label */}
                 <div className="text-sm font-medium text-muted-foreground pr-4 py-2 text-right whitespace-nowrap">
@@ -90,6 +97,10 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
                     </TooltipContent>
                   </Tooltip>
                 ))}
+                {/* Total Cell */}
+                <div className="flex items-center justify-center p-2 text-sm font-bold border-l ml-2">
+                  {total}
+                </div>
               </React.Fragment>
             ))}
           </div>
