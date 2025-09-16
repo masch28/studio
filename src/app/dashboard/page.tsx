@@ -11,6 +11,7 @@ import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function DashboardPage() {
   const { i18n } = useI18n();
@@ -36,7 +37,7 @@ export default function DashboardPage() {
         <h1 className="text-xl font-semibold">{i18n.inventory}</h1>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href="/dashboard/report/print">
+            <Link href="/dashboard/report/print" target='_blank'>
               <Printer className="mr-2 h-4 w-4" />
               {i18n.print} List
             </Link>
@@ -56,7 +57,15 @@ export default function DashboardPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <GaugeTable gauges={gauges} />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Gauge Inventory</CardTitle>
+                    <CardDescription>A complete list of all measurement devices in the system. You can search, sort, and filter the list below.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <GaugeTable gauges={gauges} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>
