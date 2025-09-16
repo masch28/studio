@@ -12,6 +12,12 @@ import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+interface HeatmapCellData {
+    gauges: Gauge[];
+    count: number;
+    hasOverdue: boolean;
+}
+
 export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -19,11 +25,11 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const [selectedYear, setSelectedYear] = React.useState<number>(currentYear);
 
   const data = React.useMemo(() => {
-    const heatmap: { [key: string]: { [key: number]: number } } = {};
+    const heatmap: { [key: string]: { [key: number]: HeatmapCellData } } = {};
     GAUGE_TYPES.forEach(type => {
       heatmap[type] = {};
       for (let i = 0; i < 12; i++) {
-        heatmap[type][i] = 0;
+        heatmap[type][i] = { gauges: [], count: 0, hasOverdue: false };
       }
     });
 
@@ -32,27 +38,30 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
       if (getYear(nextCalDate) === selectedYear) {
         const month = nextCalDate.getMonth();
         if (heatmap[gauge.type]) {
-          heatmap[gauge.type][month]++;
+          heatmap[gauge.type][month].gauges.push(gauge);
+          heatmap[gauge.type][month].count++;
+          if (gauge.status === 'Overdue') {
+            heatmap[gauge.type][month].hasOverdue = true;
+          }
         }
       }
     });
 
     return GAUGE_TYPES.map(type => {
-      const counts = Object.values(heatmap[type]);
-      const total = counts.reduce((sum, count) => sum + count, 0);
+      const cellData = Object.values(heatmap[type]);
+      const total = cellData.reduce((sum, cell) => sum + cell.count, 0);
       return {
         type,
-        counts,
+        cells: cellData,
         total,
       };
     }).filter(row => row.total > 0);
   }, [gauges, selectedYear]);
 
-  const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.counts)), [data]);
+  const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.cells.map(c => c.count))), [data]);
 
   const getCellColor = (count: number) => {
     if (count === 0) return 'bg-muted/30';
-    const opacity = Math.min(1, 0.2 + (count / maxCount) * 0.8);
     return `bg-primary`;
   };
   
@@ -89,28 +98,39 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
             <div className="text-center text-xs font-semibold text-muted-foreground p-2">Total</div>
 
             {/* Heatmap Rows */}
-            {data.map(({ type, counts, total }) => (
+            {data.map(({ type, cells, total }) => (
               <React.Fragment key={type}>
                 {/* Type Label */}
                 <div className="text-sm font-medium text-muted-foreground pr-4 py-2 text-right whitespace-nowrap">
                    {i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}
                 </div>
                 {/* Cells */}
-                {counts.map((count, monthIndex) => (
-                  <Tooltip key={`${type}-${monthIndex}`}>
+                {cells.map((cell, monthIndex) => (
+                  <Tooltip key={`${type}-${monthIndex}`} delayDuration={0}>
                     <TooltipTrigger asChild>
                       <div className="flex items-center justify-center p-1">
                         <div
-                          className={cn('w-full h-8 rounded-sm flex items-center justify-center', getCellColor(count))}
-                          style={{ opacity: count > 0 ? Math.min(1, 0.2 + (count / maxCount) * 0.8) : 1 }}
+                          className={cn('w-full h-8 rounded-sm flex items-center justify-center transition-all', 
+                            getCellColor(cell.count),
+                            cell.hasOverdue && 'ring-2 ring-destructive ring-offset-1 ring-offset-background'
+                            )}
+                          style={{ opacity: cell.count > 0 ? Math.min(1, 0.2 + (cell.count / maxCount) * 0.8) : 1 }}
                         >
-                           {count > 0 && <span className="text-xs font-bold mix-blend-screen text-white">{count}</span>}
+                           {cell.count > 0 && <span className="text-xs font-bold mix-blend-screen text-white">{cell.count}</span>}
                         </div>
                       </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{count} {count === 1 ? 'calibration' : 'calibrations'}</p>
-                    </TooltipContent>
+                    {cell.count > 0 && (
+                        <TooltipContent>
+                            <div className='space-y-1'>
+                                {cell.gauges.map(gauge => (
+                                    <div key={gauge.id} className={cn("text-xs", gauge.status === 'Overdue' && 'text-destructive font-bold')}>
+                                        {gauge.name}: {format(new Date(gauge.nextCalibrationDate), 'P', { locale })}
+                                    </div>
+                                ))}
+                            </div>
+                        </TooltipContent>
+                    )}
                   </Tooltip>
                 ))}
                 {/* Total Cell */}
@@ -128,3 +148,4 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
     </Card>
   );
 }
+
