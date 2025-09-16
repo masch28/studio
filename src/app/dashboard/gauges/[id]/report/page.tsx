@@ -102,7 +102,7 @@ export default function GaugeReportPage() {
 
              <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 not-prose">
                 <div className="lg:col-span-1 space-y-4">
-                    <div className="aspect-video relative">
+                    <div className="aspect-video relative print:w-48 print:h-32">
                         <Image 
                             src={gauge.imageUrl || "https://picsum.photos/600/400"}
                             alt={gauge.name} 
@@ -197,4 +197,3 @@ export default function GaugeReportPage() {
     </div>
   );
 }
-
