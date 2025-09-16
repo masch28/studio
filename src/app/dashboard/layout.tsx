@@ -119,6 +119,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/calibration-instructions">
+                                <ClipboardCheck />
+                                <span>{i18n.calibrationinstructions}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                      <SidebarMenuItem>
                     <SidebarMenuButton asChild>
                         <Link href="/dashboard/service">
