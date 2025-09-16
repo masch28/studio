@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
 import { GaugeTypeChart } from '@/components/gauge-type-chart';
-import { UpcomingCalibrationsTimeline } from '@/components/upcoming-calibrations-timeline';
 import { OverdueCalibrations } from '@/components/overdue-calibrations';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
@@ -12,6 +11,7 @@ import { Loader2 } from 'lucide-react';
 import { ServiceStatusCard } from '@/components/service-status-card';
 import { BlockedGaugesCard } from '@/components/blocked-gauges-card';
 import { KpiCard } from '@/components/kpi-card';
+import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
 
 
 export default function OverviewPage() {
@@ -73,7 +73,7 @@ export default function OverviewPage() {
             />
         </div>
          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <UpcomingCalibrationsTimeline gauges={dueSoonGauges} />
+            <UpcomingCalibrations gauges={dueSoonGauges} />
             <OverdueCalibrations gauges={overdueGauges} />
             <ServiceStatusCard gauges={inServiceGauges} />
             <BlockedGaugesCard gauges={blockedGauges} />

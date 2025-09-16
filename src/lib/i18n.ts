@@ -677,6 +677,7 @@ export const en: I18n = {
   'canManageContracts': 'Manage Contracts',
   'canManageContractsDescription': 'Can add, edit, and remove service contracts.',
 
+
   // Dialogs
   areYouSure: 'Are you sure?',
   deleteGaugeDescription: 'This action cannot be undone. This will permanently delete the gauge and all its calibration data.',
