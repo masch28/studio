@@ -6,12 +6,17 @@ All notable changes to this project will be documented in this file.
 
 This release focused on significant usability improvements and bug fixes across the application, particularly in dialogs and user workflows.
 
+### Known Issues
+- **Inventory Table Column Order**: The "Actions" column in the main inventory table is not reliably fixed as the last column, and the "Responsible" column is not correctly hidden by default. This will be addressed in a future update.
+
 ### Added
 - **"OK" Button for Date Pickers**: Added an "OK" button to all date selection dialogs, requiring explicit confirmation and preventing accidental changes.
 - **Improved Service Workflow**: The "Return from Service" dialog now offers a clear choice between returning a gauge with a new calibration record or simply canceling the service status to correct mistakes, resolving a workflow dead-end.
+- **Action Icons in Tables**: Added explicit "Edit" (pencil) and "Delete" (trash) icons to the actions column in the People, Service Providers, and Contracts tables for clearer, more ergonomic user interaction.
 
 ### Changed
 - **Gauge Label Polish**: The printable gauge label is now wider and includes the gauge's name for better identification. The "GaugeWise" icon has been removed for a cleaner look, and the "CW" (calendar week) prefix is now correctly translated to "KW" in the German UI.
+- **Action Button Hover-Effect**: Unified and enhanced the hover-effect for "Edit" and "Delete" buttons in tables, making the interaction clearer and more consistent. The buttons now scale slightly on hover to provide better visual feedback.
 
 ### Fixed
 - **Persistent Company Logo**: Fixed a critical bug where the uploaded company logo was not being saved, making it unavailable for delivery notes. The logo is now correctly persisted.
@@ -19,6 +24,7 @@ This release focused on significant usability improvements and bug fixes across 
     - Eliminated the "jumping" behavior in the date picker dialog when navigating between months by enforcing a fixed height.
     - Fixed the same "jumping" issue in the "Edit Gauge" form when switching between tabs.
 - **Next.js Server Module Error**: Resolved a startup error (`'import', and 'export' cannot be used outside of module code`) in `src/lib/data.ts` caused by an incorrect file structure.
+- **Event Bubbling in Tables**: Stopped hover events on action icons (like the delete button) from bubbling up to the table row, preventing the entire row from highlighting when interacting with a specific action icon.
 
 ## [0.3.1] - 2024-09-12
 
