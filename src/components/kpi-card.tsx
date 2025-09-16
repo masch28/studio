@@ -5,8 +5,8 @@ import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
-import { ChartContainer, ChartTooltipContent } from './ui/chart';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from './ui/chart';
 import { useI18n } from '@/hooks/use-i18n';
 
 interface KpiCardProps {
@@ -81,4 +81,3 @@ export function KpiCard({ title, value, description, helpText, breakdown }: KpiC
     </Card>
   );
 }
-
