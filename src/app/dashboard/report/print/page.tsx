@@ -3,18 +3,18 @@
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { getAllGauges, getAllPeople } from '@/lib/actions';
+import { getAllGauges } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Printer, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import type { Gauge, Person, GaugeStatus } from '@/lib/types';
+import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 
-function ReportPrintView() {
+function ReportPrintPageContent() {
   const searchParams = useSearchParams();
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +121,7 @@ function ReportPrintView() {
 export default function ReportPrintPage() {
     return (
         <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-            <ReportPrintView />
+            <ReportPrintPageContent />
         </Suspense>
     )
 }
