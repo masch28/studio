@@ -7,12 +7,14 @@ import { GaugeTypeChart } from '@/components/gauge-type-chart';
 import { OverdueCalibrations } from '@/components/overdue-calibrations';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
-import { Loader2 } from 'lucide-react';
+import { FileCheck2, Loader2 } from 'lucide-react';
 import { ServiceStatusCard } from '@/components/service-status-card';
 import { BlockedGaugesCard } from '@/components/blocked-gauges-card';
 import { KpiCard } from '@/components/kpi-card';
 import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
 import { CalibrationHeatmap } from '@/components/calibration-heatmap';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 
 export default function OverviewPage() {
@@ -61,6 +63,12 @@ export default function OverviewPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <h1 className="text-xl font-semibold">{i18n.dashboardOverview}</h1>
+         <Button asChild>
+          <Link href="/dashboard/audit-report" target="_blank">
+            <FileCheck2 className="mr-2 h-4 w-4" />
+            Audit-Bericht erstellen
+          </Link>
+        </Button>
       </header>
       <main className="flex-1 space-y-6 p-4 sm:p-6">
         <div className="grid gap-6 md:grid-cols-2">
