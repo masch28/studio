@@ -8,6 +8,9 @@ export type GaugeType = (typeof GAUGE_TYPES)[number];
 export const CALIBRATION_TYPES = ['Internal', 'External'] as const;
 export type CalibrationType = (typeof CALIBRATION_TYPES)[number];
 
+export const RECORD_TYPES = ['Calibration', 'Special Test'] as const;
+export type RecordType = (typeof RECORD_TYPES)[number];
+
 export const FREQUENCY_OPTIONS = {
   Monthly: 30,
   Quarterly: 90,
@@ -49,6 +52,7 @@ export type CalibrationRecord = {
   asLeft: number | null;
   isOOT: boolean | null; // Out Of Tolerance
   type: 'Internal' | 'External';
+  recordType: RecordType;
   certificateUrl?: string | null;
   calibrationMethod?: string;
 };

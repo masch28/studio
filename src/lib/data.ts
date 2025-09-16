@@ -243,8 +243,11 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     }
     const newId = `calibrationHistory-${uuidv4()}`;
     allGaugeHistory[gaugeId][newId] = { ...recordData };
-    allGauges[gaugeId].lastCalibrationDate = recordData.date;
-    allGauges[gaugeId].notificationsSent = 0;
+
+    if (recordData.recordType === 'Calibration') {
+        allGauges[gaugeId].lastCalibrationDate = recordData.date;
+        allGauges[gaugeId].notificationsSent = 0;
+    }
     
     if (isReturnFromService) {
         await returnGaugeFromService(gaugeId);
@@ -258,10 +261,13 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
 export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
     allGaugeHistory[gaugeId][recordId] = { ...allGaugeHistory[gaugeId][recordId], ...recordData };
     
-    // Check if this is the latest record and update gauge if so
-    const records = Object.values(allGaugeHistory[gaugeId]) as any[];
-    const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
-    allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
+    if (recordData.recordType === 'Calibration') {
+      const records = Object.values(allGaugeHistory[gaugeId]).filter(r => r.recordType === 'Calibration') as any[];
+      if (records.length > 0) {
+        const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
+        allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
+      }
+    }
     
     await writeData('gauge-history.json', allGaugeHistory);
     await writeData('gauges.json', allGauges);
@@ -271,7 +277,7 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
     delete allGaugeHistory[gaugeId][recordId];
     await writeData('gauge-history.json', allGaugeHistory);
     // Recalculate latest calibration date
-    const records = Object.values(allGaugeHistory[gaugeId]) as any[];
+    const records = Object.values(allGaugeHistory[gaugeId]).filter(r => r.recordType === 'Calibration') as any[];
     if (records.length > 0) {
         const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
         allGauges[gaugeId].lastCalibrationDate = latestRecord.date;

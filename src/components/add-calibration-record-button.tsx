@@ -60,7 +60,7 @@ export function AddCalibrationRecordButton({
     <>
       <Button onClick={() => onOpenChange(true)} disabled={gauge.isBlocked}>
         <PlusCircle />
-        {i18n.addRecord}
+        {'Ereignis Hinzufügen'}
       </Button>
       <AddCalibrationRecordForm
         gauge={gauge}
