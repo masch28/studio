@@ -11,6 +11,7 @@ import {
     getAllServiceContracts as getAllServiceContractsFromData,
     getServiceContractById as getServiceContractByIdFromData,
     getCalibrationRecordById as getCalibrationRecordByIdFromData,
+    getAllAudits as getAllAuditsFromData,
     getCompanyInfo as getCompanyInfoFromData,
     getRolePermissions as getRolePermissionsFromData,
     getAllLogs as getAllLogsFromData,
@@ -25,8 +26,9 @@ import {
     addServiceContract, updateServiceContract, deleteServiceContract as deleteServiceContractData,
     updateCompanyInfo as updateCompanyInfoData,
     cancelService as cancelServiceData,
+    addAudit,
 } from './data';
-import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData } from './types';
+import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -59,6 +61,9 @@ export async function getServiceContractById(id: string) {
 }
 export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
     return getCalibrationRecordByIdFromData(gaugeId, recordId);
+}
+export async function getAllAudits() {
+    return getAllAuditsFromData();
 }
 export async function getCompanyInfo() {
     return getCompanyInfoFromData();
@@ -199,6 +204,19 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
         return {
             success: false,
             message: `Database Error: Failed to delete calibration record. ${errorMessage}`,
+        };
+    }
+}
+
+export async function createAuditAction(formData: AuditFormData) {
+    try {
+        await addAudit(formData);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to create audit. ${errorMessage}`,
         };
     }
 }

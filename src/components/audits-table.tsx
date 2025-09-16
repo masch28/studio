@@ -1,0 +1,186 @@
+
+'use client';
+
+import * as React from 'react';
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type SortingState,
+} from '@tanstack/react-table';
+import { ArrowUpDown, Search } from 'lucide-react';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import type { Audit } from '@/lib/types';
+import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { Badge } from './ui/badge';
+
+
+export function AuditsTable({ audits }: { audits: Audit[] }) {
+  const [sorting, setSorting] = React.useState<SortingState>([
+      { id: 'dueDate', desc: true }
+  ]);
+  const [globalFilter, setGlobalFilter] = React.useState('');
+  const router = useRouter();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
+  const { hasPermission } = usePermissions();
+
+  const columns: ColumnDef<Audit>[] = React.useMemo(() => {
+    const cols: ColumnDef<Audit>[] = [
+    {
+        accessorKey: 'gauge.name',
+        header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+            Gauge
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+        ),
+        cell: ({ row }) => (
+            <div>
+                <div className="font-medium">{row.original.gauge?.name}</div>
+                <div className="text-xs text-muted-foreground">{row.original.gauge?.itemNumber}</div>
+            </div>
+        ),
+    },
+    {
+      accessorKey: 'dueDate',
+      header: 'Due Date',
+      cell: ({ row }) => format(new Date(row.original.dueDate), 'PPP', { locale })
+    },
+    {
+      accessorKey: 'category',
+      header: 'Category',
+    },
+    {
+      accessorKey: 'product',
+      header: 'Product',
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => {
+        const status = row.original.status;
+        const variant = status === 'Completed' ? 'secondary' : status === 'Overdue' ? 'destructive' : 'default';
+        return <Badge variant={variant}>{status}</Badge>
+      }
+    },
+    {
+      accessorKey: 'responsible.name',
+      header: 'Responsible',
+    },
+    {
+      id: 'actions',
+      header: () => <div className="text-right">Actions</div>,
+      cell: ({ row }) => {
+          const audit = row.original;
+          return (
+              <div className="text-right">
+                  <Button variant="ghost" size="sm">Details</Button>
+              </div>
+          )
+      }
+    },
+  ];
+
+  return cols;
+}, [i18n, locale, hasPermission]);
+
+  const table = useReactTable({
+    data: audits,
+    columns,
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
+    state: {
+      sorting,
+      globalFilter,
+    },
+  });
+  
+  const handleRowClick = (id: string) => {
+    // router.push(`/dashboard/audits/${id}`);
+  };
+
+  return (
+    <>
+      <div className="w-full">
+        <div className="flex items-center py-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder={'Search audits...'}
+              value={globalFilter}
+              onChange={(event) => setGlobalFilter(event.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow 
+                    key={row.id} 
+                    data-state={row.getIsSelected() && 'selected'}
+                    onClick={() => handleRowClick(row.original.id)}
+                    className={cn("cursor-pointer hover:bg-accent/50")}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    {i18n.noResults}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+        <div className="flex items-center justify-end space-x-2 py-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            {i18n.previous}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+            {i18n.next}
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}

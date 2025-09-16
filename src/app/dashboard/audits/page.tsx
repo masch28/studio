@@ -1,0 +1,66 @@
+
+'use client';
+import React, { useState, useEffect } from 'react';
+import { getAllAudits } from '@/lib/actions';
+import type { Audit } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
+import { Loader2, PlusCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AuditForm } from '@/components/audit-form';
+import { AuditsTable } from '@/components/audits-table';
+
+
+export default function AuditsPage() {
+  const { i18n } = useI18n();
+  const [audits, setAudits] = useState<Audit[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
+  const { refreshKey, triggerRefresh } = useRefresh();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      const data = await getAllAudits();
+      setAudits(data);
+      setLoading(false);
+    }
+    fetchData();
+  }, [refreshKey]);
+
+
+  return (
+    <>
+    <div className="flex h-full flex-col">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+        <h1 className="text-xl font-semibold">{i18n.audits}</h1>
+        <div className="flex items-center gap-2">
+          {/* Add print button later if needed */}
+          {hasPermission('canCreateEditGauges') && (
+            <Button onClick={() => setIsFormOpen(true)}>
+                <PlusCircle />
+                {i18n.newAudit}
+            </Button>
+          )}
+        </div>
+      </header>
+      <main className="flex-1 overflow-auto p-4 sm:p-6">
+        {loading ? (
+            <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        ) : (
+            <AuditsTable audits={audits} />
+        )}
+      </main>
+    </div>
+    <AuditForm
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        onSuccess={triggerRefresh}
+    />
+    </>
+  );
+}

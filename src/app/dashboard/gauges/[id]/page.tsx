@@ -9,13 +9,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, ClipboardCheck } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, Gauge } from '@/lib/types';
+import { FREQUENCY_OPTIONS, Gauge, Audit } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
@@ -28,6 +28,9 @@ import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
@@ -312,11 +315,8 @@ export default function GaugeDetailPage() {
 
         <Card>
             <CardHeader className='flex-row items-center justify-between'>
-                <div>
-                    <CardTitle>{i18n.calibrationHistory}</CardTitle>
-                    <CardDescription>{i18n.calibrationHistoryDescription}</CardDescription>
-                </div>
-                {hasPermission('canAddCalibrationRecords') && 
+                <CardTitle>Event History</CardTitle>
+                 {hasPermission('canAddCalibrationRecords') && 
                     <AddCalibrationRecordButton 
                         gauge={gauge} 
                         onRecordAdd={triggerRefresh} 
@@ -325,75 +325,113 @@ export default function GaugeDetailPage() {
                 }
             </CardHeader>
             <CardContent>
-            <Table>
-                <TableHeader>
-                <TableRow>
-                    <TableHead>{i18n.date}</TableHead>
-                    <TableHead>{i18n.technician}</TableHead>
-                    <TableHead>{i18n.type}</TableHead>
-                    <TableHead className="text-right">{i18n.asFound}</TableHead>
-                    <TableHead className="text-right">{i18n.asLeft}</TableHead>
-                    <TableHead className="text-center">{i18n.oot}</TableHead>
-                    <TableHead>{i18n.notes}</TableHead>
-                    <TableHead>{i18n.certificate}</TableHead>
-                    <TableHead className="text-right">{i18n.actions}</TableHead>
-                </TableRow>
-                </TableHeader>
-                <TableBody>
-                {gauge.calibrationHistory.map((record) => (
-                    <TableRow 
-                        key={record.id} 
-                        onClick={() => handleEditClick(record)} 
-                        className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
-                    >
-                    <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
-                    <TableCell>{record.technician}</TableCell>
-                    <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
-                    <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
-                    <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
-                    <TableCell className="text-center">
-                        {record.isOOT === null ? 'N/A' : record.isOOT ? (
-                            <XCircle className="h-5 w-5 text-destructive inline-block" />
-                        ) : (
-                            <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
-                        )}
-                    </TableCell>
-                    <TableCell>{record.notes ?? 'N/A'}</TableCell>
-                    <TableCell>
-                         <div onClick={(e) => e.stopPropagation()}>
-                            {record.certificateUrl ? (
-                            <Button variant="ghost" size="sm" asChild>
-                                <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
-                                <Paperclip className="mr-2 h-3 w-3" />
-                                {i18n.viewPDF}
-                                </a>
-                            </Button>
-                            ) : i18n.none}
-                        </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
-                                <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
-                                    <Printer className="h-4 w-4" />
-                                    <span className="sr-only">{i18n.printReport}</span>
-                                </Link>
-                            </Button>
-                            {hasPermission('canAddCalibrationRecords') && (
-                                <>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
-                                        <Pencil className="h-3.5 w-3.5" />
-                                        <span className="sr-only">Edit</span>
-                                    </Button>
-                                    <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
-                                </>
-                            )}
-                        </div>
-                    </TableCell>
-                    </TableRow>
-                ))}
-                </TableBody>
-            </Table>
+                <Tabs defaultValue="calibrations">
+                    <TabsList>
+                        <TabsTrigger value="calibrations">Calibrations</TabsTrigger>
+                        <TabsTrigger value="audits">Special Audits</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="calibrations">
+                        <Table>
+                            <TableHeader>
+                            <TableRow>
+                                <TableHead>{i18n.date}</TableHead>
+                                <TableHead>{i18n.technician}</TableHead>
+                                <TableHead>{i18n.type}</TableHead>
+                                <TableHead className="text-right">{i18n.asFound}</TableHead>
+                                <TableHead className="text-right">{i18n.asLeft}</TableHead>
+                                <TableHead className="text-center">{i18n.oot}</TableHead>
+                                <TableHead>{i18n.notes}</TableHead>
+                                <TableHead>{i18n.certificate}</TableHead>
+                                <TableHead className="text-right">{i18n.actions}</TableHead>
+                            </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                            {gauge.calibrationHistory.map((record) => (
+                                <TableRow 
+                                    key={record.id} 
+                                    onClick={() => handleEditClick(record)} 
+                                    className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
+                                >
+                                <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
+                                <TableCell>{record.technician}</TableCell>
+                                <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
+                                <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
+                                <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
+                                <TableCell className="text-center">
+                                    {record.isOOT === null ? 'N/A' : record.isOOT ? (
+                                        <XCircle className="h-5 w-5 text-destructive inline-block" />
+                                    ) : (
+                                        <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
+                                    )}
+                                </TableCell>
+                                <TableCell>{record.notes ?? 'N/A'}</TableCell>
+                                <TableCell>
+                                    <div onClick={(e) => e.stopPropagation()}>
+                                        {record.certificateUrl ? (
+                                        <Button variant="ghost" size="sm" asChild>
+                                            <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
+                                            <Paperclip className="mr-2 h-3 w-3" />
+                                            {i18n.viewPDF}
+                                            </a>
+                                        </Button>
+                                        ) : i18n.none}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
+                                            <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
+                                                <Printer className="h-4 w-4" />
+                                                <span className="sr-only">{i18n.printReport}</span>
+                                            </Link>
+                                        </Button>
+                                        {hasPermission('canAddCalibrationRecords') && (
+                                            <>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
+                                                    <Pencil className="h-3.5 w-3.5" />
+                                                    <span className="sr-only">Edit</span>
+                                                </Button>
+                                                <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
+                                            </>
+                                        )}
+                                    </div>
+                                </TableCell>
+                                </TableRow>
+                            ))}
+                            </TableBody>
+                        </Table>
+                    </TabsContent>
+                    <TabsContent value="audits">
+                         <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Due Date</TableHead>
+                                    <TableHead>Category</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Product</TableHead>
+                                    <TableHead>Result</TableHead>
+                                    <TableHead>Responsible</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                             <TableBody>
+                                {gauge.audits?.map((audit: Audit) => (
+                                    <TableRow key={audit.id}>
+                                        <TableCell>{format(new Date(audit.dueDate), 'P', { locale })}</TableCell>
+                                        <TableCell>{audit.category}</TableCell>
+                                        <TableCell><Badge variant={audit.status === 'Completed' ? 'secondary' : 'default'}>{audit.status}</Badge></TableCell>
+                                        <TableCell>{audit.product || 'N/A'}</TableCell>
+                                        <TableCell>{audit.result || 'N/A'}</TableCell>
+                                        <TableCell>{audit.responsible?.name || 'N/A'}</TableCell>
+                                        <TableCell className="text-right">
+                                            {/* Audit actions here */}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                         </Table>
+                    </TabsContent>
+                </Tabs>
             </CardContent>
         </Card>
       </main>
@@ -409,8 +447,3 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
-
-    
-
-    
-

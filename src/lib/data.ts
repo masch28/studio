@@ -26,6 +26,9 @@ import type {
   ServiceContract,
   CompanyInfo,
   ServiceContractFormData,
+  Audit,
+  AuditFormData,
+  AuditStatus,
 } from './types';
 import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
 
@@ -38,6 +41,7 @@ let allPeople = {};
 let allCorporations = {};
 let allGaugeHistory = {};
 let allServiceContracts = {};
+let allAudits = {};
 let companyInfo: CompanyInfo;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
@@ -47,6 +51,10 @@ async function readData<T>(filename: string): Promise<T> {
     const content = await fs.readFile(path.join(dataPath, filename), 'utf-8');
     return JSON.parse(content);
   } catch (error) {
+    // If file doesn't exist, return empty object
+    if (error.code === 'ENOENT') {
+      return {} as T;
+    }
     console.error(`Error reading ${filename}:`, error);
     return {} as T;
   }
@@ -66,6 +74,7 @@ async function initData() {
     allCorporations = await readData('corporations.json');
     allGaugeHistory = await readData('gauge-history.json');
     allServiceContracts = await readData('serviceContracts.json');
+    allAudits = await readData('audits.json');
     companyInfo = await readData('company-info.json');
     // These are still in-memory as they are not user-modifiable in the same way
     rolePermissions = {
@@ -104,6 +113,24 @@ const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
   return 'OK';
 };
 
+const getAuditStatus = (audit: Audit): AuditStatus => {
+    if (audit.status === 'Completed') return 'Completed';
+    if (isBefore(new Date(audit.dueDate), new Date())) return 'Overdue';
+    return audit.status;
+}
+
+const enrichAudit = (auditId: string, auditData: any): Audit => {
+    const enriched: any = {
+        ...auditData,
+        id: auditId,
+        gauge: allGauges[auditData.gaugeId] ? { id: auditData.gaugeId, ...allGauges[auditData.gaugeId] } : null,
+        responsible: allPeople[auditData.responsibleId] ? { id: auditData.responsibleId, ...allPeople[auditData.responsibleId] } : null,
+        serviceProvider: allCorporations[auditData.serviceProviderId] ? { id: auditData.serviceProviderId, ...allCorporations[auditData.serviceProviderId] } : null,
+    };
+    enriched.status = getAuditStatus(enriched);
+    return enriched;
+}
+
 const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const frequencyInDays = FREQUENCY_OPTIONS[gaugeData.calibrationFrequency as FrequencyOption];
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
@@ -114,6 +141,10 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         ...record,
     }));
     
+    const audits = Object.entries(allAudits)
+        .filter(([, audit]: [string, any]) => audit.gaugeId === gaugeId)
+        .map(([id, audit]: [string, any]) => enrichAudit(id, audit));
+    
     let enriched: any = {
         ...gaugeData,
         id: gaugeId,
@@ -121,6 +152,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
         calibrationHistory: history.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
+        audits: audits.sort((a,b) => isBefore(new Date(a.dueDate), new Date(b.dueDate)) ? 1 : -1),
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
     };
 
@@ -454,6 +486,26 @@ export async function cancelService(gaugeId: string) {
         gauge.serviceNotes = null;
     }
     await writeData('gauges.json', allGauges);
+}
+
+// --- AUDITS (SPECIAL TESTS) ---
+
+export async function getAllAudits(): Promise<Audit[]> {
+    await initData();
+    return Object.entries(allAudits).map(([id, audit]) => enrichAudit(id, audit));
+}
+
+export async function addAudit(auditData: AuditFormData) {
+    const newId = `audit-${uuidv4()}`;
+    allAudits[newId] = {
+        ...auditData,
+        id: newId,
+        status: 'Planned',
+        createdAt: new Date().toISOString(),
+        dueDate: auditData.dueDate.toISOString(),
+    };
+    await writeData('audits.json', allAudits);
+    await createLogEntry({ user: 'Admin', action: 'Create Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
 }
 
 

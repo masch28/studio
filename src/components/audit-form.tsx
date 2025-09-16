@@ -1,0 +1,324 @@
+
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { CalendarIcon, Loader2 } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { createAuditAction, getAllGauges, getAllPeople, getAllCorporations } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import type { Gauge, Person, Corporation, Audit } from '@/lib/types';
+import { AUDIT_CATEGORIES } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Textarea } from './ui/textarea';
+
+const auditFormSchema = z.object({
+  gaugeId: z.string().min(1, 'Gauge is required.'),
+  category: z.enum(AUDIT_CATEGORIES, { required_error: 'Category is required.' }),
+  product: z.string().optional(),
+  dueDate: z.date({ required_error: 'Due date is required.' }),
+  responsibleId: z.string().min(1, 'Responsible person is required.'),
+  serviceProviderId: z.string().optional(),
+  notes: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.category === 'External Lab' && !data.serviceProviderId) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['serviceProviderId'],
+            message: 'A service provider is required for external lab tests.',
+        });
+    }
+});
+
+type AuditFormValues = z.infer<typeof auditFormSchema>;
+
+interface AuditFormProps {
+  audit?: Audit;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormProps) {
+  const { toast } = useToast();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
+  const isEditMode = !!audit;
+  
+  const [gauges, setGauges] = useState<Gauge[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  
+  const [isDueDateOpen, setIsDueDateOpen] = useState(false);
+  const [tempDueDate, setTempDueDate] = useState<Date | undefined>();
+
+  const form = useForm<AuditFormValues>({
+    resolver: zodResolver(auditFormSchema),
+    defaultValues: {
+        gaugeId: '',
+        category: 'Internal Lab',
+        product: '',
+        dueDate: new Date(),
+        responsibleId: '',
+        serviceProviderId: undefined,
+        notes: '',
+    },
+  });
+
+  const fetchInitialData = useCallback(async () => {
+    const [gaugeData, peopleData, corpData] = await Promise.all([
+      getAllGauges(),
+      getAllPeople(),
+      getAllCorporations(),
+    ]);
+    setGauges(gaugeData);
+    setPeople(peopleData);
+    setCorporations(corpData);
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      fetchInitialData();
+    }
+  }, [open, fetchInitialData]);
+
+  const onSubmit = async (values: AuditFormValues) => {
+    // const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
+    const action = createAuditAction; // Placeholder
+    const result = await action(values);
+
+    if (result.success) {
+      toast({
+        title: isEditMode ? i18n.auditUpdated : i18n.auditCreated,
+        description: i18n.auditSaved,
+      });
+      onSuccess?.();
+    } else {
+       toast({
+        variant: 'destructive',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
+      });
+    }
+  };
+  
+  const category = form.watch('category');
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{isEditMode ? i18n.editAudit : i18n.newAudit}</DialogTitle>
+          <DialogDescription>
+            {i18n.fillInAuditDetails}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{i18n.category}</FormLabel>
+                   <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={i18n.selectCategory} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {AUDIT_CATEGORIES.map(cat => (
+                        <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                control={form.control}
+                name="gaugeId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{i18n.gauge}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectGauge} />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {gauges.map(g => (
+                            <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                    control={form.control}
+                    name="product"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.product}</FormLabel>
+                        <FormControl>
+                            <Input placeholder={i18n.productPlaceholder} {...field} />
+                        </FormControl>
+                         <FormDescription className="text-xs">{i18n.productDescription}</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="dueDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col justify-end">
+                        <FormLabel>{i18n.dueDate}</FormLabel>
+                        <Popover open={isDueDateOpen} onOpenChange={setIsDueDateOpen}>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={'outline'}
+                                className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                                >
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar mode="single" selected={tempDueDate} onSelect={setTempDueDate} initialFocus locale={locale}/>
+                                <div className="p-2 border-t flex justify-end">
+                                    <Button size="sm" onClick={() => {
+                                        if (tempDueDate) field.onChange(tempDueDate);
+                                        setIsDueDateOpen(false);
+                                    }}>OK</Button>
+                                </div>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="responsibleId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.responsible}</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={i18n.selectPerson} />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {people.map(person => (
+                                <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+            
+            {category === 'External Lab' && (
+                 <FormField
+                    control={form.control}
+                    name="serviceProviderId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.externalLab}</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={i18n.selectServiceProvider} />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {corporations.map(c => (
+                                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+            
+             <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{i18n.notes}</FormLabel>
+                    <FormControl>
+                        <Textarea
+                        placeholder={i18n.auditNotesPlaceholder}
+                        className="resize-none"
+                        {...field}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            <DialogFooter className="pt-4">
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  {i18n.cancel}
+                </Button>
+              </DialogClose>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isEditMode ? i18n.saveChanges : i18n.createAudit}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

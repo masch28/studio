@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -102,6 +102,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <span>{i18n.inventory}</span>
                         </Link>
                     </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                            <Link href="/dashboard/audits">
+                                <ClipboardCheck />
+                                <span>{i18n.audits}</span>
+                            </Link>
+                        </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
                     <SidebarMenuButton asChild>

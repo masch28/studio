@@ -38,6 +38,29 @@ export type RolePermissions = {
   [key in UserRole]?: Permission[];
 };
 
+export const AUDIT_CATEGORIES = ['Production-accompanying', 'Internal Lab', 'External Lab'] as const;
+export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
+
+export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;
+export type AuditStatus = (typeof AUDIT_STATUSES)[number];
+
+export type Audit = {
+  id: string;
+  gaugeId: string;
+  gauge?: Gauge;
+  category: AuditCategory;
+  product?: string;
+  dueDate: string; // ISO String
+  status: AuditStatus;
+  result?: 'Compliant' | 'Non-compliant';
+  notes?: string;
+  reportUrl?: string;
+  responsibleId: string;
+  responsible?: Person;
+  serviceProviderId?: string;
+  serviceProvider?: Corporation;
+  createdAt: string; // ISO String
+};
 
 export type CalibrationRecord = {
   id: string;
@@ -109,6 +132,7 @@ export type Gauge = {
   isBlocked: boolean;
   blockReason?: string;
   calibrationHistory: CalibrationRecord[];
+  audits?: Audit[];
   notificationsSent: number;
   imageUrl?: string;
   calibrationType: CalibrationType;
@@ -139,7 +163,9 @@ export type CompanyInfo = {
   logoUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null };
+
+export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate'> & { dueDate: Date };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
