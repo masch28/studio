@@ -57,7 +57,7 @@ export default function TestPlanDetailPage() {
                 </Link>
             </Button>
             <div>
-                <h1 className="text-xl font-semibold tracking-tight">Test Plan: {testPlan.planId}</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Prüfplan: {testPlan.planId}</h1>
                 <p className="text-sm text-muted-foreground">{testPlan.name}</p>
             </div>
         </div>

@@ -39,22 +39,17 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: 'Name des Prüfplans',
     },
     {
-        accessorKey: 'description',
-        header: 'Beschreibung',
-        cell: ({ row }) => <div className="truncate max-w-xs">{row.original.description}</div>,
+        accessorKey: 'methods',
+        header: 'Prüfmethoden / Produktionsschritte',
+        cell: ({ row }) => <div className="truncate max-w-xs">{row.original.methods}</div>,
     },
     {
         accessorKey: 'interval',
         header: 'Intervall',
         cell: ({ row }) => <Badge variant="secondary">{i18n[row.original.interval.replace(/-/g, '') as keyof typeof i18n] || row.original.interval}</Badge>
-    },
-    {
-        accessorKey: 'requiredGaugeTypes',
-        header: 'Benötigte Typen',
-        cell: ({ row }) => row.original.requiredGaugeTypes.length,
     },
     {
         accessorKey: 'responsible.name',
