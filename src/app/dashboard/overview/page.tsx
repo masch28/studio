@@ -44,11 +44,11 @@ export default function OverviewPage() {
   const inServiceGauges = gauges.filter((g) => g.status === 'In Service');
   const blockedGauges = gauges.filter((g) => g.status === 'Blocked');
 
+  const availableGauges = gauges.filter(g => g.status === 'OK' || g.status === 'Due Soon');
   const activeGauges = gauges.filter(g => g.status !== 'Blocked' && g.status !== 'In Service');
-  const availableGauges = activeGauges.filter(g => g.status === 'OK' || g.status === 'Due Soon');
   
   const availabilityRate = gauges.length > 0 ? (availableGauges.length / gauges.length) * 100 : 0;
-  const calibrationRate = activeGauges.length > 0 ? (availableGauges.length / activeGauges.length) * 100 : 0;
+  const calibrationRate = activeGauges.length > 0 ? (okGauges.length / activeGauges.length) * 100 : 0;
   
   const unavailabilityBreakdown = [
       { name: i18n.overdue, value: overdueGauges.length, fill: 'hsl(var(--destructive))' },
@@ -75,13 +75,10 @@ export default function OverviewPage() {
                 title={i18n.calibrationCompliance}
                 value={calibrationRate}
                 description={i18n.calibrationComplianceDescription}
-                helpText={`${availableGauges.length} / ${activeGauges.length} ${i18n.gaugesAreCompliant}`}
+                helpText={`${okGauges.length} / ${activeGauges.length} ${i18n.gaugesAreCompliant}`}
             />
         </div>
-        <div className="grid gap-6">
-          <CalibrationHeatmap gauges={gauges} />
-        </div>
-         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <UpcomingCalibrations gauges={dueSoonGauges} />
             <OverdueCalibrations gauges={overdueGauges} />
             <ServiceStatusCard gauges={inServiceGauges} />
@@ -95,8 +92,10 @@ export default function OverviewPage() {
             <GaugeTypeChart gauges={gauges} />
           </div>
         </div>
+        <div className="grid gap-6">
+          <CalibrationHeatmap gauges={gauges} />
+        </div>
       </main>
     </div>
   );
 }
-
