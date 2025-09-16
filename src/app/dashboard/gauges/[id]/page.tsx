@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -340,10 +341,7 @@ export default function GaugeDetailPage() {
                 </TableHeader>
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
-                    <TableRow 
-                        key={record.id}
-                        className="hover:bg-accent/50"
-                        >
+                    <TableRow key={record.id}>
                     <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
                     <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
@@ -360,7 +358,7 @@ export default function GaugeDetailPage() {
                     <TableCell>
                          <div onClick={(e) => e.stopPropagation()}>
                             {record.certificateUrl ? (
-                            <Button variant="outline" size="sm" asChild>
+                            <Button variant="ghost" size="sm" asChild>
                                 <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
                                 <Paperclip className="mr-2 h-3 w-3" />
                                 {i18n.viewPDF}
@@ -371,7 +369,7 @@ export default function GaugeDetailPage() {
                     </TableCell>
                     <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="outline" size="icon" asChild>
+                            <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
                                 <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
                                     <Printer className="h-4 w-4" />
                                     <span className="sr-only">{i18n.printReport}</span>
@@ -407,5 +405,7 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
+
+    
 
     
