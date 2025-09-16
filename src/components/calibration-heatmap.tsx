@@ -61,7 +61,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const maxCount = React.useMemo(() => Math.max(1, ...data.flatMap(row => row.cells.map(c => c.count))), [data]);
 
   const getCellColor = (count: number) => {
-    if (count === 0) return 'bg-muted/30';
+    if (count === 0) return 'bg-muted/50';
     return `bg-primary`;
   };
   
