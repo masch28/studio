@@ -18,6 +18,7 @@ import {
   Wrench,
   Ban,
   AlertTriangle,
+  PenSquare,
 } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -239,6 +240,24 @@ export default function AuditReportPage() {
                         </CardContent>
                      </Card>
                  </div>
+            </section>
+
+             {/* --- 3. Signature --- */}
+            <section className="not-prose page-break-before">
+                <h2 className="text-2xl font-semibold border-b pb-2 mb-12 flex items-center gap-3"><PenSquare /> Freigabe & Bestätigung</h2>
+                <div className="grid grid-cols-2 gap-x-16 gap-y-8">
+                    <div className="space-y-2">
+                        <div className="border-b w-full h-12"></div>
+                        <p className="text-sm text-center text-muted-foreground">Unterschrift (Qualitätsmanagement)</p>
+                    </div>
+                    <div className="space-y-2">
+                        <div className="border-b w-full h-12"></div>
+                        <p className="text-sm text-center text-muted-foreground">Datum</p>
+                    </div>
+                </div>
+                 <div className="mt-12 text-sm text-muted-foreground">
+                    <p>Hiermit wird bestätigt, dass die in diesem Bericht enthaltenen Informationen korrekt sind und die dokumentierten Maßnahmen zur Sicherstellung der Konformität geprüft und genehmigt wurden.</p>
+                </div>
             </section>
             
             {/* Footer */}
