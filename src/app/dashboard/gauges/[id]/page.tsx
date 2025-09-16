@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -58,7 +58,7 @@ export default function GaugeDetailPage() {
     fetchGauge();
   }, [params.id, refreshKey, fetchGauge]);
 
-  const handleRowClick = (record: any) => {
+  const handleEditClick = (record: any) => {
     if (hasPermission('canAddCalibrationRecords')) {
       setEditingRecord(record);
       setIsRecordFormOpen(true);
@@ -341,9 +341,8 @@ export default function GaugeDetailPage() {
                 <TableBody>
                 {gauge.calibrationHistory.map((record) => (
                     <TableRow 
-                        key={record.id} 
-                        onClick={() => handleRowClick(record)}
-                        className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
+                        key={record.id}
+                        className="hover:bg-accent/50"
                         >
                     <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                     <TableCell>{record.technician}</TableCell>
@@ -380,6 +379,10 @@ export default function GaugeDetailPage() {
                             </Button>
                             {hasPermission('canAddCalibrationRecords') && (
                                 <>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
+                                        <Pencil className="h-3.5 w-3.5" />
+                                        <span className="sr-only">Edit</span>
+                                    </Button>
                                     <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
                                 </>
                             )}
