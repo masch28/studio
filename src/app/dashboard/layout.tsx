@@ -148,26 +148,26 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
-                    {isClient && hasPermission('canManageContracts') && (
-                        <SidebarMenuItem>
-                            <SidebarMenuButton asChild>
-                                <Link href="/dashboard/contracts">
-                                <FileText />
-                                <span>{i18n.contracts}</span>
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    )}
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild>
-                            <Link href="/dashboard/workflow">
-                                <Workflow />
-                                <span>{i18n.workflow}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    {isClient && (hasPermission('canManageServiceProviders') || hasPermission('canManagePeople') || hasPermission('canAccessSettings')) && (
+                    {isClient && (
                         <>
+                            {hasPermission('canManageContracts') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild>
+                                        <Link href="/dashboard/contracts">
+                                        <FileText />
+                                        <span>{i18n.contracts}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild>
+                                    <Link href="/dashboard/workflow">
+                                        <Workflow />
+                                        <span>{i18n.workflow}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
                                 <SidebarMenuButton asChild>
