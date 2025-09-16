@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.2] - 2024-09-12
+
+This release focused on significant usability improvements and bug fixes across the application, particularly in dialogs and user workflows.
+
+### Added
+- **"OK" Button for Date Pickers**: Added an "OK" button to all date selection dialogs, requiring explicit confirmation and preventing accidental changes.
+- **Improved Service Workflow**: The "Return from Service" dialog now offers a clear choice between returning a gauge with a new calibration record or simply canceling the service status to correct mistakes, resolving a workflow dead-end.
+
+### Changed
+- **Gauge Label Polish**: The printable gauge label is now wider and includes the gauge's name for better identification. The "GaugeWise" icon has been removed for a cleaner look, and the "CW" (calendar week) prefix is now correctly translated to "KW" in the German UI.
+
+### Fixed
+- **Persistent Company Logo**: Fixed a critical bug where the uploaded company logo was not being saved, making it unavailable for delivery notes. The logo is now correctly persisted.
+- **Dialog Stability**:
+    - Eliminated the "jumping" behavior in the date picker dialog when navigating between months by enforcing a fixed height.
+    - Fixed the same "jumping" issue in the "Edit Gauge" form when switching between tabs.
+- **Next.js Server Module Error**: Resolved a startup error (`'import', and 'export' cannot be used outside of module code`) in `src/lib/data.ts` caused by an incorrect file structure.
+
 ## [0.3.1] - 2024-09-12
 
 This release stabilizes the application by reverting the data source from a live Firebase Firestore database back to the local mock data (`seed-data`). This resolves critical "RESOURCE_EXHAUSTED" errors caused by exceeding the Firestore free tier quota and ensures the application remains fully functional for further development.
