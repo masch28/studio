@@ -441,3 +441,5 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
+
+    
