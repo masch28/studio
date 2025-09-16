@@ -24,9 +24,8 @@ import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
-import { EditPersonButton } from './edit-person-button';
 import { DeletePersonButton } from './delete-person-button';
-import { useRefresh } from './refresh-provider';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 export function PeopleTable({ people }: { people: Person[] }) {
