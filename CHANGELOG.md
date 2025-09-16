@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 This release focused on significant usability improvements and bug fixes across the application, particularly in dialogs and user workflows.
 
 ### Known Issues
+- **Dialog Stability**: Some dialogs, particularly the date picker, still exhibit a "jumping" behavior when navigating between months, which can affect layout alignment. This will be addressed in a future update.
 - **Inventory Table Column Order**: The "Actions" column in the main inventory table is not reliably fixed as the last column, and the "Responsible" column is not correctly hidden by default. This will be addressed in a future update.
 
 ### Added
