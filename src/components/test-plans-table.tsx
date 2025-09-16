@@ -28,6 +28,11 @@ export function TestPlansTable({ testPlans }: { testPlans: TestPlan[] }) {
   
   const columns: ColumnDef<TestPlan>[] = React.useMemo(() => [
     {
+      accessorKey: 'planId',
+      header: 'Plan ID',
+      cell: ({ row }) => <div className="font-mono">{row.original.planId}</div>,
+    },
+    {
       accessorKey: 'name',
       header: 'Name',
     },

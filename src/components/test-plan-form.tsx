@@ -38,6 +38,7 @@ import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 
 const testPlanFormSchema = z.object({
+  planId: z.string().min(1, 'Plan ID is required.'),
   name: z.string().min(1, 'Plan name is required.'),
   description: z.string().optional(),
   interval: z.enum(TEST_PLAN_INTERVALS),
@@ -64,6 +65,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
   const form = useForm<TestPlanFormValues>({
     resolver: zodResolver(testPlanFormSchema),
     defaultValues: {
+      planId: '',
       name: '',
       description: '',
       interval: 'on-demand',
@@ -115,19 +117,34 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name des Prüfplans</FormLabel>
-                  <FormControl>
-                    <Input placeholder="z.B. Laugendurchdringungstest" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                control={form.control}
+                name="planId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Prüfplan-ID</FormLabel>
+                    <FormControl>
+                        <Input placeholder="z.B. PP001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Name des Prüfplans</FormLabel>
+                    <FormControl>
+                        <Input placeholder="z.B. Laugendurchdringungstest" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
             <FormField
               control={form.control}
               name="description"

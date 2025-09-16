@@ -50,6 +50,7 @@ export type TestPlanInterval = (typeof TEST_PLAN_INTERVALS)[number];
 
 export type TestPlan = {
     id: string;
+    planId: string;
     name: string;
     description?: string;
     interval: TestPlanInterval;
