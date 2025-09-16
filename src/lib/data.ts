@@ -1,5 +1,6 @@
-// @ts-nocheck
+
 'use server';
+// @ts-nocheck
 
 import { add as dateAdd, differenceInDays, isBefore } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
@@ -65,13 +66,8 @@ async function initData() {
     allCorporations = await readData('corporations.json');
     allGaugeHistory = await readData('gauge-history.json');
     allServiceContracts = await readData('serviceContracts.json');
+    companyInfo = await readData('company-info.json');
     // These are still in-memory as they are not user-modifiable in the same way
-    companyInfo = {
-        name: 'Ellerhold Oldenburg GmbH',
-        address: 'Langenweg 10-14',
-        city: '26125 Oldenburg',
-        logoUrl: 'https://www.ellerhold.de/wp-content/uploads/2021/03/ellerhold-logo.svg'
-    };
     rolePermissions = {
         'Admin': [...PERMISSIONS],
         'User': ['canCreateEditGauges', 'canAddCalibrationRecords'],
@@ -456,8 +452,7 @@ export async function getCompanyInfo(): Promise<CompanyInfo> {
 
 export async function updateCompanyInfo(data: CompanyInfo) {
     companyInfo = { ...companyInfo, ...data };
-    // This is not persisted to a file in this mock setup, remains in-memory
-    return { success: true };
+    await writeData('company-info.json', companyInfo);
 }
 
 export async function getRolePermissions(): Promise<RolePermissions> {

@@ -1,22 +1,11 @@
 {
-  "contract-1": {
-    "contractId": "SC-2024-001",
-    "serviceProviderId": "corp-1",
-    "startDate": "2025-03-14T10:07:02.133Z",
-    "cost": 2500,
-    "notes": "Standard annual contract for micrometers.",
-    "gaugeIds": [
-      "gauge-2",
-      "gauge-6"
-    ]
-  },
   "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04": {
     "contractId": "SC-2024-01",
     "serviceProviderId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
     "startDate": "2024-08-26T22:00:00.000Z",
     "endDate": null,
     "cost": 1500,
-    "notes": "Servicepaket\nDPG Updates\no Voraussetzung für die DPG-Updates ist, dass die Änderungen über ein\nSoftware-Update aufspielbar sind und die Vorschriften des DPG-Systems\nnicht in erheblichem Maße verändert werden\n• Kalibrierung, Reinigung und Verbrauchsmittel\n• Lieferung frei Haus zum Kunden innerhalb der EU\nWeitere Kosten fallen an für:\n• Leihgeräte-Service\no Leihgeräte während der Kalibrierungszeit Ihrer QS-Einheit werden mit\n€ 870,- pro Leihintervall berechnet\n• Reparaturservice\no Reparaturen erfolgen kostenpflichtig nach Kostenvoranschlag\nDie Laufzeit beträgt 12 Monate und verlängert sich jeweils um weitere 12 Monate, wenn der\nVertrag nicht 3 Monate vor Beendigung des Servicejahres schriftlich gekündigt wird.",
+    "notes": "Servicepaket QSE-DPG-5-Serien-Nr. 1003\nDPG Updates\no Voraussetzung für die DPG-Updates ist, dass die Änderungen über ein\nSoftware-Update aufspielbar sind und die Vorschriften des DPG-Systems\nnicht in erheblichem Maße verändert werden\n• Kalibrierung, Reinigung und Verbrauchsmittel\n• Lieferung frei Haus zum Kunden innerhalb der EU\nWeitere Kosten fallen an für:\n• Leihgeräte-Service\no Leihgeräte während der Kalibrierungszeit Ihrer QS-Einheit werden mit\n€ 870,- pro Leihintervall berechnet\n• Reparaturservice\no Reparaturen erfolgen kostenpflichtig nach Kostenvoranschlag\nDie Laufzeit beträgt 12 Monate und verlängert sich jeweils um weitere 12 Monate, wenn der\nVertrag nicht 3 Monate vor Beendigung des Servicejahres schriftlich gekündigt wird.",
     "gaugeIds": [
       "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5"
     ],
