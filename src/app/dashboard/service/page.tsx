@@ -13,6 +13,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function ServicePage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -50,10 +51,6 @@ export default function ServicePage() {
     return 'None';
   }
   
-  const handlePrint = () => {
-    window.print();
-  }
-
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -63,28 +60,26 @@ export default function ServicePage() {
   }
 
   return (
-    <div className="flex h-full flex-col print:bg-white">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print:hidden">
+    <div className="flex h-full flex-col">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-3">
             <Wrench className='h-6 w-6' />
             <h1 className="text-xl font-semibold">Gauges Out for Service</h1>
         </div>
-        <Button variant="outline" onClick={handlePrint}>
-            <Printer className="mr-2 h-4 w-4" />
-            Print List
+        <Button variant="outline" asChild>
+            <Link href="/dashboard/service/print" target="_blank">
+                <Printer className="mr-2 h-4 w-4" />
+                Print List
+            </Link>
         </Button>
       </header>
-      <main className="flex-1 overflow-auto p-4 sm:p-6 print:p-0">
-         <div className="hidden print:block mb-8">
-            <h1 className="text-2xl font-bold">Gauges Out for Service</h1>
-            <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}. Found {gauges.length} items.</p>
-        </div>
-         <Card className="print:shadow-none print:border-none">
-            <CardHeader className="print:hidden">
+      <main className="flex-1 overflow-auto p-4 sm:p-6">
+         <Card>
+            <CardHeader>
                 <CardTitle>Service Overview</CardTitle>
                 <CardDescription>This table shows all gauges that are currently out for external service or calibration.</CardDescription>
             </CardHeader>
-            <CardContent className="print:p-0">
+            <CardContent>
                 <Table>
                 <TableHeader>
                     <TableRow>
@@ -104,13 +99,13 @@ export default function ServicePage() {
                                 key={gauge.id}
                                 onClick={() => handleRowClick(gauge.id)}
                                 className={cn(
-                                    "cursor-pointer hover:bg-accent/50 print:cursor-default",
-                                    isReturnDateOverdue && "bg-destructive/10 hover:bg-destructive/20 text-destructive print:bg-transparent print:text-black"
+                                    "cursor-pointer hover:bg-accent/50",
+                                    isReturnDateOverdue && "bg-destructive/10 hover:bg-destructive/20 text-destructive"
                                     )}
                             >
                             <TableCell>
                                 <div className="font-medium">{gauge.name}</div>
-                                <div className="text-sm text-muted-foreground print:text-black">{gauge.itemNumber}</div>
+                                <div className="text-sm text-muted-foreground">{gauge.itemNumber}</div>
                             </TableCell>
                             <TableCell>{gauge.serviceProvider?.name ?? 'N/A'}</TableCell>
                             <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</TableCell>
