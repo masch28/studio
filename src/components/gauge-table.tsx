@@ -76,7 +76,6 @@ const defaultColumnOrder = [
     'status',
     'location',
     'responsible.name',
-    // 'actions' is handled separately
     'serialNumber',
     'supplier',
     'lastCalibrationDate',
@@ -189,6 +188,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             )
         },
         enableHiding: false,
+        enableReordering: false,
       });
   }
   
@@ -226,12 +226,12 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   };
 
   const handleDragStart = (header: Header<Gauge, unknown>) => {
-    if (header.id === 'actions') return;
+    if (!header.column.getCanResize()) return;
     setDraggedColumn(header.id);
   };
 
   const handleDrop = (header: Header<Gauge, unknown>) => {
-    if (draggedColumn && header.id !== 'actions') {
+    if (draggedColumn && header.column.getCanResize()) {
       setColumnOrder(reorderColumn(draggedColumn, header.id, columnOrder));
     }
     setDraggedColumn(null);
