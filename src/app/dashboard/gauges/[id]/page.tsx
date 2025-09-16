@@ -108,6 +108,12 @@ export default function GaugeDetailPage() {
             </div>
         </div>
         <div className='flex items-center gap-2'>
+             <Button variant="outline" asChild>
+                <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    {i18n.printReport}
+                </Link>
+            </Button>
             <Button variant="outline" asChild>
                 <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
                     <QrCode className="mr-2 h-4 w-4" />
