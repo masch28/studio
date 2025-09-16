@@ -1,9 +1,10 @@
+
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,21 +18,29 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteGaugeAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
-export function DeleteGaugeButton({ gaugeId }: { gaugeId: string }) {
+export function DeleteGaugeButton({ gaugeId, onActionSuccess }: { gaugeId: string, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { i18n } = useI18n();
 
   const handleDelete = async () => {
+    setIsSubmitting(true);
     const result = await deleteGaugeAction(gaugeId);
     if (result.success) {
       toast({
         title: i18n.gaugeDeleted,
         description: i18n.gaugeDeletedMessage,
       });
-      router.push('/dashboard');
+      if (onActionSuccess) {
+        onActionSuccess();
+      } else {
+        router.push('/dashboard');
+        router.refresh(); // To ensure the list is updated
+      }
     } else {
       toast({
         variant: 'destructive',
@@ -39,14 +48,33 @@ export function DeleteGaugeButton({ gaugeId }: { gaugeId: string }) {
         description: result.message || i18n.deleteGaugeError,
       });
     }
+    setIsSubmitting(false);
     setIsDialogOpen(false);
   };
+  
+  const isIcon = !onActionSuccess;
 
   return (
     <>
-      <Button variant="destructive" onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="mr-2 h-4 w-4" />
-        {i18n.delete}
+      <Button 
+        variant={isIcon ? "destructive" : "ghost"}
+        size={isIcon ? "default" : "icon"}
+        className={cn(
+            !isIcon && "h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
+        )}
+        onClick={() => setIsDialogOpen(true)}
+      >
+        {isIcon ? (
+            <>
+                <Trash2 className="mr-2 h-4 w-4" />
+                {i18n.delete}
+            </>
+        ) : (
+            <>
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="sr-only">{i18n.delete}</span>
+            </>
+        )}
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
@@ -57,11 +85,16 @@ export function DeleteGaugeButton({ gaugeId }: { gaugeId: string }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{i18n.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>{i18n.continue}</AlertDialogAction>
+            <AlertDialogCancel disabled={isSubmitting}>{i18n.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {i18n.continue}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
   );
 }
+
+    

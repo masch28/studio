@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getGaugeById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -402,3 +403,5 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
+
+    

@@ -34,6 +34,10 @@ import type { Gauge, GaugeStatus, GaugeType, CalibrationType } from '@/lib/types
 import { GAUGE_TYPES } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { EditGaugeButton } from './edit-gauge-button';
+import { DeleteGaugeButton } from './delete-gauge-button';
+import { useRefresh } from '@/hooks/use-refresh';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -71,6 +75,7 @@ const defaultColumnOrder = [
     'status',
     'location',
     'responsible.name',
+    'actions',
     'serialNumber',
     'supplier',
     'lastCalibrationDate',
@@ -80,6 +85,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+  const { hasPermission } = usePermissions();
+  const { triggerRefresh } = useRefresh();
   const [sorting, setSorting] = React.useState<SortingState>([{ id: 'name', desc: false }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
@@ -93,76 +100,99 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
 
   const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
 
-  const columns: ColumnDef<Gauge>[] = React.useMemo(() => [
-    {
-      accessorKey: 'itemNumber',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.itemNumber}</SortableHeader>,
-    },
-    {
-      accessorKey: 'name',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.name}</SortableHeader>,
-       cell: ({ row }) => (
-        <div className="flex items-center gap-2">
-          {row.original.isBlocked && <Ban className="h-4 w-4 text-inherit" />}
-          <span>{row.getValue('name')}</span>
-        </div>
-      ),
-    },
-    {
-      accessorKey: 'serialNumber',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.serialNumber}</SortableHeader>,
-    },
-    {
-      accessorKey: 'supplier',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.supplier}</SortableHeader>,
-    },
-    {
-      accessorKey: 'responsible.name',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.responsible}</SortableHeader>,
-    },
-    {
-      accessorKey: 'location',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.location}</SortableHeader>,
-    },
-    {
-      accessorKey: 'type',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.type}</SortableHeader>,
-      cell: ({ row }) => {
-          const type = row.getValue('type') as GaugeType;
-          const typeKey = (type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
-          return i18n[typeKey] || type;
+  const columns: ColumnDef<Gauge>[] = React.useMemo(() => {
+    const baseColumns: ColumnDef<Gauge>[] = [
+      {
+        accessorKey: 'itemNumber',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.itemNumber}</SortableHeader>,
       },
-      filterFn: (row, id, value) => {
-        return value.includes(row.getValue(id));
+      {
+        accessorKey: 'name',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.name}</SortableHeader>,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-2">
+            {row.original.isBlocked && <Ban className="h-4 w-4 text-inherit" />}
+            <span>{row.getValue('name')}</span>
+          </div>
+        ),
       },
-    },
-     {
-      accessorKey: 'calibrationType',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.calibrationType}</SortableHeader>,
-      cell: ({ row }) => {
-          const calType = row.getValue('calibrationType') as CalibrationType;
-          return i18n[calType.toLowerCase() as keyof typeof i18n] || calType;
+      {
+        accessorKey: 'serialNumber',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.serialNumber}</SortableHeader>,
       },
-    },
-    {
-      accessorKey: 'status',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.status}</SortableHeader>,
-      cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
-      filterFn: (row, id, value) => {
-        return value.includes(row.getValue(id));
+      {
+        accessorKey: 'supplier',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.supplier}</SortableHeader>,
       },
-    },
-    {
-      accessorKey: 'lastCalibrationDate',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.lastCalibration}</SortableHeader>,
-      cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'P', { locale }),
-    },
-    {
-      accessorKey: 'nextCalibrationDate',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.nextCalibration}</SortableHeader>,
-      cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'P', { locale }),
-    },
-  ], [i18n, locale]);
+      {
+        accessorKey: 'responsible.name',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.responsible}</SortableHeader>,
+      },
+      {
+        accessorKey: 'location',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.location}</SortableHeader>,
+      },
+      {
+        accessorKey: 'type',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.type}</SortableHeader>,
+        cell: ({ row }) => {
+            const type = row.getValue('type') as GaugeType;
+            const typeKey = (type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+            return i18n[typeKey] || type;
+        },
+        filterFn: (row, id, value) => {
+          return value.includes(row.getValue(id));
+        },
+      },
+      {
+        accessorKey: 'calibrationType',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.calibrationType}</SortableHeader>,
+        cell: ({ row }) => {
+            const calType = row.getValue('calibrationType') as CalibrationType;
+            return i18n[calType.toLowerCase() as keyof typeof i18n] || calType;
+        },
+      },
+      {
+        accessorKey: 'status',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.status}</SortableHeader>,
+        cell: ({ row }) => <GaugeStatusBadge status={row.getValue('status')} />,
+        filterFn: (row, id, value) => {
+          return value.includes(row.getValue(id));
+        },
+      },
+      {
+        accessorKey: 'lastCalibrationDate',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.lastCalibration}</SortableHeader>,
+        cell: ({ row }) => format(new Date(row.getValue('lastCalibrationDate')), 'P', { locale }),
+      },
+      {
+        accessorKey: 'nextCalibrationDate',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.nextCalibration}</SortableHeader>,
+        cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'P', { locale }),
+      },
+  ];
+
+  if (hasPermission('canCreateEditGauges') || hasPermission('canDeleteGauges')) {
+      baseColumns.push({
+        id: 'actions',
+        header: () => <div className="text-right">{i18n.actions}</div>,
+        cell: ({ row }) => {
+            const gauge = row.original;
+            return (
+                <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                    <div className="flex items-center justify-end gap-2">
+                        {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />}
+                        {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />}
+                    </div>
+                </div>
+            )
+        }
+      });
+  }
+  
+  return baseColumns;
+
+}, [i18n, locale, hasPermission, triggerRefresh]);
 
   const table = useReactTable({
     data: gauges,
@@ -362,3 +392,5 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
+
+    

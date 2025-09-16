@@ -8,23 +8,43 @@ import { Pencil } from 'lucide-react';
 import { GaugeForm } from './gauge-form';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
 interface EditGaugeButtonProps {
     gauge: Gauge;
     onGaugeUpdate?: () => void;
+    isIcon?: boolean;
 }
 
-export function EditGaugeButton({ gauge, onGaugeUpdate }: EditGaugeButtonProps) {
+export function EditGaugeButton({ gauge, onGaugeUpdate, isIcon = false }: EditGaugeButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
+  
+  const buttonContent = isIcon ? (
+    <>
+      <Pencil className="h-3.5 w-3.5" />
+      <span className="sr-only">{i18n.editGauge}</span>
+    </>
+    ) : (
+    <>
+      <Pencil className="mr-2 h-4 w-4" />
+      {i18n.editGauge}
+    </>
+  );
 
   return (
     <>
-      <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
-        <Pencil className="mr-2 h-4 w-4" />
-        {i18n.editGauge}
+      <Button 
+        variant={isIcon ? "ghost" : "outline"}
+        size={isIcon ? "icon" : "default"}
+        className={cn(isIcon ? "h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" : "")}
+        onClick={() => setIsDialogOpen(true)}
+      >
+        {buttonContent}
       </Button>
       <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={onGaugeUpdate} />
     </>
   );
 }
+
+    
