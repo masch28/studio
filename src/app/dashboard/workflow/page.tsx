@@ -18,7 +18,7 @@ const Step = ({ icon, title, description }: { icon: React.ReactNode, title: stri
 );
 
 const Arrow = () => (
-    <div className="flex justify-center my-4">
+    <div className="flex justify-center my-4 md:items-center">
         <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90 md:rotate-0" />
     </div>
 );
@@ -38,12 +38,12 @@ export default function WorkflowPage() {
                         <CardTitle>{i18n.gaugeLifecycle}</CardTitle>
                         <CardDescription>{i18n.workflowDescription}</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-6">
+                    <CardContent className="space-y-8">
                        
                         {/* Section 1: Creation & Monitoring */}
-                        <div className='p-6 border rounded-lg'>
-                            <h2 className="text-xl font-bold mb-4">{i18n.step1Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 md:items-center gap-6">
+                        <div className='p-6 border rounded-lg bg-card'>
+                            <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step1Title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] md:items-center gap-6">
                                 <Step 
                                     icon={<PlusCircle className="h-6 w-6" />}
                                     title={i18n.step1_1_title}
@@ -59,9 +59,9 @@ export default function WorkflowPage() {
                         </div>
 
                          {/* Section 2: Calibration Cycle */}
-                        <div className='p-6 border rounded-lg'>
-                             <h2 className="text-xl font-bold mb-4">{i18n.step2Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-center gap-6">
+                        <div className='p-6 border rounded-lg bg-card'>
+                             <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step2Title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center gap-6">
                                 <Step 
                                     icon={<Clock className="h-6 w-6" />}
                                     title={i18n.step2_1_title}
@@ -83,23 +83,24 @@ export default function WorkflowPage() {
                         </div>
 
                         {/* Section 3: Exceptions */}
-                        <div className='p-6 border rounded-lg'>
-                             <h2 className="text-xl font-bold mb-4">{i18n.step3Title}</h2>
+                        <div className='p-6 border rounded-lg bg-card'>
+                             <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step3Title}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-4">
+                                <div className="space-y-6 p-4 border rounded-md">
                                      <h3 className="font-semibold text-lg text-center">{i18n.step3_1_title}</h3>
                                      <Step 
                                         icon={<Wrench className="h-6 w-6" />}
                                         title={i18n.step3_1_1_title}
                                         description={i18n.step3_1_1_desc}
                                     />
+                                     <Arrow />
                                      <Step 
                                         icon={<Download className="h-6 w-6" />}
                                         title={i18n.step3_1_2_title}
                                         description={i18n.step3_1_2_desc}
                                     />
                                 </div>
-                                <div className="space-y-4">
+                                <div className="space-y-6 p-4 border rounded-md">
                                     <h3 className="font-semibold text-lg text-center">{i18n.step3_2_title}</h3>
                                     <Step 
                                         icon={<Ban className="h-6 w-6" />}
@@ -111,9 +112,9 @@ export default function WorkflowPage() {
                         </div>
 
                          {/* Section 4: Contracts */}
-                        <div className='p-6 border rounded-lg'>
-                             <h2 className="text-xl font-bold mb-4">{i18n.step4_title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-center gap-6">
+                        <div className='p-6 border rounded-lg bg-card'>
+                             <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step4_title}</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center gap-6">
                                 <Step 
                                     icon={<Building className="h-6 w-6" />}
                                     title={i18n.step4_1_title}
