@@ -62,6 +62,11 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
     {
       accessorKey: 'category',
       header: 'Category',
+       cell: ({ row }) => {
+        const cat = row.original.category;
+        const catKey = cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n;
+        return i18n[catKey] || cat;
+       }
     },
     {
       accessorKey: 'product',
@@ -123,7 +128,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={'Search audits...'}
+              placeholder={i18n.searchspecialaudits}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
               className="pl-10"

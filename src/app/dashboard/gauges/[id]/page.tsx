@@ -328,7 +328,7 @@ export default function GaugeDetailPage() {
                 <Tabs defaultValue="calibrations">
                     <TabsList>
                         <TabsTrigger value="calibrations">Calibrations</TabsTrigger>
-                        <TabsTrigger value="audits">Special Audits</TabsTrigger>
+                        <TabsTrigger value="audits">{i18n.specialaudits}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="calibrations">
                         <Table>
@@ -428,6 +428,13 @@ export default function GaugeDetailPage() {
                                         </TableCell>
                                     </TableRow>
                                 ))}
+                                 {(gauge.audits?.length === 0) && (
+                                     <TableRow>
+                                        <TableCell colSpan={7} className="text-center h-24">
+                                           No special audits found for this gauge.
+                                        </TableCell>
+                                    </TableRow>
+                                 )}
                             </TableBody>
                          </Table>
                     </TabsContent>

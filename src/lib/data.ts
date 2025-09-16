@@ -505,7 +505,7 @@ export async function addAudit(auditData: AuditFormData) {
         dueDate: auditData.dueDate.toISOString(),
     };
     await writeData('audits.json', allAudits);
-    await createLogEntry({ user: 'Admin', action: 'Create Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
+    await createLogEntry({ user: 'Admin', action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
 }
 
 

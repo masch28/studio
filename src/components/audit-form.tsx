@@ -117,10 +117,11 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
 
     if (result.success) {
       toast({
-        title: isEditMode ? i18n.auditUpdated : i18n.auditCreated,
-        description: i18n.auditSaved,
+        title: isEditMode ? i18n.specialauditupdated : i18n.specialauditcreated,
+        description: i18n.specialauditsaved,
       });
       onSuccess?.();
+      onOpenChange(false);
     } else {
        toast({
         variant: 'destructive',
@@ -136,7 +137,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editAudit : i18n.newAudit}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editspecialaudit : i18n.newspecialaudit}</DialogTitle>
           <DialogDescription>
             {i18n.fillInAuditDetails}
           </DialogDescription>
@@ -157,7 +158,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     </FormControl>
                     <SelectContent>
                       {AUDIT_CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
+                        <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -313,7 +314,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : i18n.createAudit}
+                {isEditMode ? i18n.saveChanges : i18n.createspecialaudit}
               </Button>
             </DialogFooter>
           </form>

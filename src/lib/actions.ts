@@ -216,7 +216,7 @@ export async function createAuditAction(formData: AuditFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create audit. ${errorMessage}`,
+            message: `Database Error: Failed to create special audit. ${errorMessage}`,
         };
     }
 }

@@ -35,13 +35,12 @@ export default function AuditsPage() {
     <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.audits}</h1>
+        <h1 className="text-xl font-semibold">{i18n.specialaudits}</h1>
         <div className="flex items-center gap-2">
-          {/* Add print button later if needed */}
           {hasPermission('canCreateEditGauges') && (
             <Button onClick={() => setIsFormOpen(true)}>
                 <PlusCircle />
-                {i18n.newAudit}
+                {i18n.newspecialaudit}
             </Button>
           )}
         </div>
