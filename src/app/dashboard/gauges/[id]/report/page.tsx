@@ -107,10 +107,10 @@ export default function GaugeReportPage() {
                 </div>
             </header>
 
-             <main className="grid grid-cols-1 not-prose print:gap-4">
-                <div className="grid grid-cols-1 print:grid-cols-3 print:gap-x-8">
-                    <div className="lg:col-span-1 space-y-4 print:space-y-2 print:col-span-1">
-                        <div className="aspect-video relative print:w-32 print:h-24">
+             <main className="not-prose space-y-6 print:space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6 print:grid-cols-[1fr_2fr] print:gap-x-8">
+                    <div className="space-y-4">
+                         <div className="aspect-video relative print:w-32 print:h-24">
                             <Image 
                                 src={gauge.imageUrl || "https://picsum.photos/600/400"}
                                 alt={gauge.name} 
@@ -120,7 +120,7 @@ export default function GaugeReportPage() {
                             />
                         </div>
                     </div>
-                    <div className="lg:col-span-2 space-y-4 print:space-y-2 print:col-span-2">
+                    <div className="space-y-4 print:space-y-2">
                         <div className='space-y-1 print:space-y-0.5'>
                             <h3 className="font-semibold text-lg border-b pb-1 print:text-base print:pb-0.5">General Details</h3>
                             <div className="flex justify-between text-sm print:text-xs"><span className="text-muted-foreground">{i18n.supplier}</span><span>{gauge.supplier}</span></div>
@@ -149,7 +149,7 @@ export default function GaugeReportPage() {
                     </div>
                 </div>
 
-                <div className="lg:col-span-3">
+                <div>
                     <h3 className="font-semibold text-lg border-b pb-1 mb-2 print:text-base print:pb-0.5 print:mb-1">Calibration History</h3>
                     <Table className="print:text-xs">
                         <TableHeader>
