@@ -19,7 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, Pencil, Trash2, Printer } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +39,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { EditGaugeButton } from './edit-gauge-button';
 import { DeleteGaugeButton } from './delete-gauge-button';
 import { useRefresh } from '@/hooks/use-refresh';
+import Link from 'next/link';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -220,6 +221,12 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             return (
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
+                            <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
+                                <Printer className="h-4 w-4" />
+                                <span className="sr-only">Print Report</span>
+                            </Link>
+                        </Button>
                          <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />
                          <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />
                     </div>
@@ -386,7 +393,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                       onDrop={() => handleDrop(header)}
                       className={cn(
                         (header.column.columnDef.enableReordering ?? true) && 'cursor-grab',
-                        draggedColumn === header.id && 'opacity-50'
+                        draggedColumn === header.id && 'opacity-50',
+                        'bg-muted'
                       )}
                     >
                     <div className="flex items-center">
