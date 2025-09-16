@@ -7,6 +7,7 @@ import { PersonForm } from './person-form';
 import type { Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
+import { cn } from '@/lib/utils';
 
 export function EditPersonButton({ person, isIcon = false }: { person: Person, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -29,7 +30,11 @@ export function EditPersonButton({ person, isIcon = false }: { person: Person, i
 
   return (
     <>
-      <Button variant="outline" size={isIcon ? "icon" : "default"} className={isIcon ? "h-8 w-8" : ""} onClick={() => setIsDialogOpen(true)}>
+      <Button 
+        variant="ghost" 
+        size={isIcon ? "icon" : "default"} 
+        className={cn(isIcon ? "h-8 w-8" : "", "text-muted-foreground hover:text-foreground hover:scale-110 transition-all")}
+        onClick={() => setIsDialogOpen(true)}>
         {buttonContent}
       </Button>
       <PersonForm person={person} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
