@@ -26,7 +26,7 @@ import type { Gauge, CompanyInfo, Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Link from 'next/link';
-import { GaugeStatusBadge } from '@/components/gauge-status-badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type ReportData = {
   gauges: Gauge[];
@@ -100,6 +100,7 @@ export default function AuditReportPage() {
   const dueSoonGauges = gauges.filter(g => g.status === 'Due Soon');
   const inServiceGauges = gauges.filter(g => g.status === 'In Service');
   const blockedGauges = gauges.filter(g => g.status === 'Blocked');
+  const okGauges = gauges.filter(g => g.status === 'OK');
 
   return (
     <div className="bg-background audit-report-page">
@@ -160,7 +161,7 @@ export default function AuditReportPage() {
 
              {/* --- 2. Detaillierte Statusübersicht --- */}
             <section className="not-prose page-break-before">
-                 <h2 className="text-2xl font-semibold border-b pb-2 mb-6">2. Detaillierte Statusübersicht</h2>
+                 <h2 className="text-2xl font-semibold border-b pb-2 mb-6">2. Detaillierte Statusübersicht & Maßnahmen</h2>
 
                  {/* Overdue Gauges */}
                  <Card className="mb-6">
@@ -169,15 +170,24 @@ export default function AuditReportPage() {
                             <AlertTriangle className="h-6 w-6 text-destructive" />
                             <CardTitle>Überfällige Kalibrierungen ({overdueGauges.length})</CardTitle>
                         </div>
-                        <CardDescription>Prüfmittel, deren Kalibrierfrist überschritten ist.</CardDescription>
+                        <CardDescription>Prüfmittel, deren Kalibrierfrist überschritten ist und die eine Maßnahme erfordern.</CardDescription>
                     </CardHeader>
                     <CardContent>
                        {overdueGauges.length > 0 ? (
-                            <ul className="list-disc pl-5 space-y-2">
-                                {overdueGauges.map(g => (
-                                    <li key={g.id}>{g.name} ({g.itemNumber}): Fällig am {format(new Date(g.nextCalibrationDate), 'P', {locale})} ({Math.abs(differenceInDays(new Date(g.nextCalibrationDate), reportDate))} Tage überfällig)</li>
-                                ))}
-                            </ul>
+                            <Table>
+                                <TableHeader><TableRow><TableHead>Prüfmittel</TableHead><TableHead>ID</TableHead><TableHead>Fällig am</TableHead><TableHead>Verantwortlich</TableHead><TableHead>Vorgeschlagene Maßnahme</TableHead></TableRow></TableHeader>
+                                <TableBody>
+                                    {overdueGauges.map(g => (
+                                        <TableRow key={g.id}>
+                                            <TableCell>{g.name}</TableCell>
+                                            <TableCell>{g.itemNumber}</TableCell>
+                                            <TableCell>{format(new Date(g.nextCalibrationDate), 'P', {locale})} ({Math.abs(differenceInDays(new Date(g.nextCalibrationDate), reportDate))} Tage überfällig)</TableCell>
+                                            <TableCell>{g.responsible?.name ?? 'N/A'}</TableCell>
+                                            <TableCell>Kalibrierung planen</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         ) : <p className="text-muted-foreground">Keine überfälligen Prüfmittel.</p>}
                     </CardContent>
                  </Card>
@@ -193,17 +203,56 @@ export default function AuditReportPage() {
                     </CardHeader>
                     <CardContent>
                        {dueSoonGauges.length > 0 ? (
-                            <ul className="list-disc pl-5 space-y-2">
-                                {dueSoonGauges.map(g => (
-                                    <li key={g.id}>{g.name} ({g.itemNumber}): Fällig am {format(new Date(g.nextCalibrationDate), 'P', {locale})}</li>
-                                ))}
-                            </ul>
+                            <Table>
+                                <TableHeader><TableRow><TableHead>Prüfmittel</TableHead><TableHead>ID</TableHead><TableHead>Fällig am</TableHead><TableHead>Verantwortlich</TableHead></TableRow></TableHeader>
+                                <TableBody>
+                                    {dueSoonGauges.map(g => (
+                                        <TableRow key={g.id}>
+                                            <TableCell>{g.name}</TableCell>
+                                            <TableCell>{g.itemNumber}</TableCell>
+                                            <TableCell>{format(new Date(g.nextCalibrationDate), 'P', {locale})}</TableCell>
+                                            <TableCell>{g.responsible?.name ?? 'N/A'}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         ) : <p className="text-muted-foreground">Keine anstehenden Kalibrierungen.</p>}
                     </CardContent>
                  </Card>
 
-                {/* Availability Status */}
-                 <h3 className="text-xl font-semibold mt-8 mb-4">Verfügbarkeitsstatus</h3>
+                {/* --- 3. Nachweis der Konformität --- */}
+                 <Card>
+                    <CardHeader>
+                        <div className='flex items-center gap-3'>
+                            <CheckCircle className="h-6 w-6 text-chart-2" />
+                            <CardTitle>Konforme Prüfmittel (Auszug)</CardTitle>
+                        </div>
+                        <CardDescription>Ein Auszug der Prüfmittel, die ordnungsgemäß kalibriert und konform sind.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {okGauges.length > 0 ? (
+                            <Table>
+                                <TableHeader><TableRow><TableHead>Prüfmittel</TableHead><TableHead>ID</TableHead><TableHead>Letzte Kalibrierung</TableHead><TableHead>Nächste Kalibrierung</TableHead></TableRow></TableHeader>
+                                <TableBody>
+                                    {okGauges.slice(0, 5).map(g => (
+                                        <TableRow key={g.id}>
+                                            <TableCell>{g.name}</TableCell>
+                                            <TableCell>{g.itemNumber}</TableCell>
+                                            <TableCell>{format(new Date(g.lastCalibrationDate), 'P', {locale})}</TableCell>
+                                            <TableCell>{format(new Date(g.nextCalibrationDate), 'P', {locale})}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        ) : <p className="text-muted-foreground">Keine konformen Prüfmittel gefunden.</p>}
+                         {okGauges.length > 5 && <p className="text-xs text-muted-foreground mt-2">... und {okGauges.length - 5} weitere.</p>}
+                    </CardContent>
+                 </Card>
+            </section>
+            
+            {/* --- 4. Verfügbarkeitsstatus --- */}
+            <section className="not-prose page-break-before">
+                <h2 className="text-2xl font-semibold border-b pb-2 mb-6">3. Verfügbarkeitsstatus</h2>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                      <Card>
                         <CardHeader>
@@ -242,7 +291,7 @@ export default function AuditReportPage() {
                  </div>
             </section>
 
-             {/* --- 3. Signature --- */}
+             {/* --- 5. Signature --- */}
             <section className="not-prose page-break-before">
                 <h2 className="text-2xl font-semibold border-b pb-2 mb-12 flex items-center gap-3"><PenSquare /> Freigabe & Bestätigung</h2>
                 <div className="grid grid-cols-2 gap-x-16 gap-y-8">
