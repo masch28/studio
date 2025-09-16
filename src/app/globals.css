@@ -86,6 +86,19 @@
 
 @layer utilities {
   @media print {
+    .prose h1, .print-h1 {
+        font-size: 1.5rem; /* 24px */
+        line-height: 2rem; /* 32px */
+    }
+    .prose h2, .print-h2 {
+        font-size: 1.25rem; /* 20px */
+        line-height: 1.75rem; /* 28px */
+    }
+    .prose h3, .print-h3 {
+        font-size: 1.125rem; /* 18px */
+        line-height: 1.75rem; /* 28px */
+    }
+
     @page {
       size: A4 landscape;
       margin: 1cm;
