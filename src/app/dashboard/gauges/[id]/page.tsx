@@ -369,7 +369,7 @@ export default function GaugeDetailPage() {
                         ) : i18n.none}
                     </TableCell>
                     <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                             <Button variant="outline" size="icon" asChild>
                                 <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
                                     <Printer className="h-4 w-4" />
