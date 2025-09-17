@@ -13,12 +13,10 @@
     "autoRenews": true,
     "documents": [
       {
-        "url": "/uploads/1758114828212-DOC060824-06082024123713.pdf",
-        "name": "Servicevertrag QSE-DPG-5"
-      },
-      {
-        "url": "/uploads/1758115551399-DOC060824-06082-024095438-.pdf",
-        "name": "TEST2"
+        "url": "/uploads/1758115894839-DOC060824-06082024123713.pdf",
+        "name": "Service Vertrag QSE-DPG-5",
+        "uploadedAt": "2025-09-17T13:31:34.878Z",
+        "uploadedBy": "Admin"
       }
     ]
   }

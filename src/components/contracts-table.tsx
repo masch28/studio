@@ -14,7 +14,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Pencil, Search } from 'lucide-react';
-import { format, addYears } from 'date-fns';
+import { format, addYears, differenceInDays } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
@@ -96,7 +96,13 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 );
             }
             if (contract.endDate) {
-                return format(new Date(contract.endDate), 'PPP', { locale });
+                const isExpiringSoon = differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                return (
+                    <div className={cn(isExpiringSoon && "text-amber-600 dark:text-amber-400 font-semibold")}>
+                        {format(new Date(contract.endDate), 'PPP', { locale })}
+                        {isExpiringSoon && <div className="text-xs font-normal">({i18n.expiresSoon})</div>}
+                    </div>
+                );
             }
             return 'N/A';
         }
@@ -190,18 +196,22 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow 
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  onClick={() => handleRowClick(row.original.id)}
-                  className={cn("cursor-pointer hover:bg-accent/50")}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
-                </TableRow>
-              ))
+              table.getRowModel().rows.map((row) => {
+                const contract = row.original;
+                const isExpiringSoon = !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                return (
+                    <TableRow 
+                      key={row.id}
+                      data-state={row.getIsSelected() && 'selected'}
+                      onClick={() => handleRowClick(row.original.id)}
+                      className={cn("cursor-pointer hover:bg-accent/50", isExpiringSoon && "bg-amber-500/10 hover:bg-amber-500/20")}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                      ))}
+                    </TableRow>
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">

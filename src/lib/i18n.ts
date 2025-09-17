@@ -63,7 +63,7 @@ export const de = {
 
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
-  'editContract': 'Vertrag bearbeiten',
+  'editContract': 'Bearbeiten',
   'newContractDescription': 'Füllen Sie die Details für den neuen Servicevertrag aus.',
   'editContractDescription': 'Nehmen Sie Änderungen am Vertrag unten vor.',
   'contractId': 'Vertrags-ID',
@@ -90,6 +90,7 @@ export const de = {
   'viewHistory': 'Änderungsverlauf anzeigen',
   'noHistoryAvailable': 'Kein Verlauf für diesen Vertrag verfügbar.',
   'contractChangeHistory': 'Vertragsänderungsverlauf',
+  'expiresSoon': 'läuft bald ab',
 
 
   productionaccompanying: 'Produktionsbegleitend',
@@ -296,7 +297,7 @@ export const de = {
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
   streetAddress: 'Straße',
-  streetAddressPlaceholder: 'z.B. Measurement Ave 123',
+  streetAddressPlaceholder: 'z.B. 123 Measurement Ave',
   city: 'Stadt',
   cityPlaceholder: 'z.B. Metropolis',
   zip: 'PLZ',
