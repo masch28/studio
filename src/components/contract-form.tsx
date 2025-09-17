@@ -41,7 +41,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { MultiSelect } from './ui/multi-select';
+import { ScrollArea } from './ui/scroll-area';
 
 
 const contractFormSchema = z.object({
@@ -387,12 +387,43 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{i18n.associatedGauges} *</FormLabel>
-                     <MultiSelect
-                        options={gauges.map(g => ({ value: g.id, label: `${g.name} (${g.itemNumber})` }))}
-                        selected={field.value}
-                        onChange={field.onChange}
-                        placeholder="Select gauges..."
-                    />
+                    <FormControl>
+                      <ScrollArea className="h-40 rounded-md border p-4">
+                        {gauges.map((gauge) => (
+                          <FormField
+                            key={gauge.id}
+                            control={form.control}
+                            name="gaugeIds"
+                            render={({ field }) => {
+                              return (
+                                <FormItem
+                                  key={gauge.id}
+                                  className="flex flex-row items-start space-x-3 space-y-0 mb-2"
+                                >
+                                  <FormControl>
+                                    <Checkbox
+                                      checked={field.value?.includes(gauge.id)}
+                                      onCheckedChange={(checked) => {
+                                        return checked
+                                          ? field.onChange([...(field.value || []), gauge.id])
+                                          : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== gauge.id
+                                            )
+                                          )
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormLabel className="font-normal">
+                                    {gauge.name} ({gauge.itemNumber})
+                                  </FormLabel>
+                                </FormItem>
+                              )
+                            }}
+                          />
+                        ))}
+                      </ScrollArea>
+                    </FormControl>
                     <FormDescription>
                       {i18n.associatedGaugesDescription}
                     </FormDescription>
