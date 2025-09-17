@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -41,6 +42,14 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
       onChange(selected.filter((i) => i !== item))
     }
 
+    const handleSelect = (value: string) => {
+      onChange(
+        selected.includes(value)
+          ? selected.filter((item) => item !== value)
+          : [...selected, value]
+      );
+    }
+
     return (
       <Popover open={open} onOpenChange={setOpen} {...props}>
         <PopoverTrigger asChild>
@@ -61,10 +70,10 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                             variant="secondary"
                             key={item}
                             className="mr-1"
-                            onClick={() => handleUnselect(item)}
                         >
                             {option ? option.label : item}
                             <button
+                                type="button"
                                 className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter") {
@@ -89,7 +98,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
             <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0">
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command className={className}>
             <CommandInput placeholder="Search..." />
             <CommandList>
@@ -97,15 +106,8 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                 <CommandGroup>
                 {options.map((option) => (
                     <CommandItem
-                    key={option.value}
-                    onSelect={() => {
-                      onChange(
-                        selected.includes(option.value)
-                          ? selected.filter((item) => item !== option.value)
-                          : [...selected, option.value]
-                      )
-                      setOpen(true)
-                    }}
+                      key={option.value}
+                      onSelect={() => handleSelect(option.value)}
                     >
                     <Check
                         className={cn(
