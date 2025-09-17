@@ -96,13 +96,18 @@ export default function GaugeReportPage() {
              <header className="border-b pb-4 mb-8 not-prose print:pb-2 print:mb-4">
                 <div className="flex justify-between items-start">
                     <div>
-                        {companyInfo && <p className="text-muted-foreground print:text-xs font-semibold">{companyInfo.name}</p>}
-                        <h2 className="text-3xl font-bold text-primary print:text-xl">{gauge.name}</h2>
+                        <p className="text-muted-foreground print:text-xs font-semibold uppercase">Prüfmittel-Stammblatt</p>
+                        <h2 className="text-3xl font-bold text-primary print:text-xl mt-1">{gauge.name}</h2>
                         <p className="text-muted-foreground print:text-xs">Serial Number: {gauge.serialNumber}</p>
                         <p className="text-muted-foreground print:text-xs">Item Number: {gauge.itemNumber}</p>
                     </div>
                     <div className="text-right">
                         <GaugeStatusBadge status={gauge.status} />
+                         {companyInfo?.logoUrl && (
+                            <div className="relative h-16 w-32 mt-4">
+                                <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+                            </div>
+                        )}
                     </div>
                 </div>
             </header>
