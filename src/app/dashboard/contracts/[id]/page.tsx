@@ -9,7 +9,7 @@ import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Edit, Trash2 } from 'lucide-react';
 import type { ServiceContract, ContractHistoryEntry } from '@/lib/types';
 import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -30,6 +30,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 
 function HistoryDialog({ history, locale, disabled }: { history: ContractHistoryEntry[], locale: Locale, disabled: boolean }) {
+    const { i18n } = useI18n();
     return (
         <Dialog>
             <TooltipProvider>
@@ -39,27 +40,27 @@ function HistoryDialog({ history, locale, disabled }: { history: ContractHistory
                             <DialogTrigger asChild>
                                 <Button variant="outline" size="icon" disabled={disabled}>
                                     <History className="h-4 w-4" />
-                                    <span className="sr-only">View History</span>
+                                    <span className="sr-only">{i18n.viewHistory}</span>
                                 </Button>
                             </DialogTrigger>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                        <p>{disabled ? "No history available for this contract." : "View change history"}</p>
+                        <p>{disabled ? i18n.noHistoryAvailable : i18n.viewHistory}</p>
                     </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
 
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>Contract Change History</DialogTitle>
+                    <DialogTitle>{i18n.contractChangeHistory}</DialogTitle>
                 </DialogHeader>
                  <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>User</TableHead>
-                            <TableHead>Action</TableHead>
+                            <TableHead>{i18n.date}</TableHead>
+                            <TableHead>{i18n.user}</TableHead>
+                            <TableHead>{i18n.action}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -138,8 +139,8 @@ export default function ContractDetailPage() {
                 </Link>
             </Button>
             <div>
-                <h1 className="text-xl font-semibold tracking-tight">Contract: {contract.contractId}</h1>
-                <p className="text-sm text-muted-foreground">Service contract details</p>
+                <h1 className="text-xl font-semibold tracking-tight">{i18n.contractPageTitle.replace('{contractId}', contract.contractId)}</h1>
+                <p className="text-sm text-muted-foreground">{i18n.contractPageDescription}</p>
             </div>
         </div>
         {hasPermission('canManageContracts') && (
@@ -153,8 +154,8 @@ export default function ContractDetailPage() {
        <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Contract Summary</CardTitle>
-                    <CardDescription>Key details for this service agreement.</CardDescription>
+                    <CardTitle>{i18n.contractSummaryTitle}</CardTitle>
+                    <CardDescription>{i18n.contractSummaryDescription}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
@@ -216,8 +217,8 @@ export default function ContractDetailPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Covered Gauges ({contract.gauges?.length})</CardTitle>
-                    <CardDescription>All gauges included under this service contract.</CardDescription>
+                    <CardTitle>{i18n.coveredGaugesTitle.replace('{count}', String(contract.gauges?.length ?? 0))}</CardTitle>
+                    <CardDescription>{i18n.coveredGaugesDescription}</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                     <ul className="divide-y">
