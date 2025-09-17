@@ -82,8 +82,8 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             cell: ({ row }) => {
                 const serviceProvider = row.original;
                 return (
-                    <div className="text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2" onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                    <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                        <div className="flex items-center justify-end gap-2">
                             <EditServiceProviderButton serviceProvider={serviceProvider} onActionSuccess={triggerRefresh} isIcon />
                             <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} />
                         </div>
