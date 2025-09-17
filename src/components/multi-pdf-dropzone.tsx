@@ -153,20 +153,20 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
         onDrop={handleDrop}
         onClick={onButtonClick}
         className={cn(
-          'flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
+          'flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
           isDragging && !isUploading ? 'border-primary bg-primary/10' : 'border-input',
           isUploading && 'cursor-not-allowed opacity-60'
         )}
       >
         {isUploading ? (
           <div className="flex flex-col items-center justify-center">
-              <Loader2 className="w-8 h-8 mb-4 text-muted-foreground animate-spin" />
+              <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
               <p className="text-sm text-muted-foreground">Uploading...</p>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
-              <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-              <p className="mb-2 text-sm text-muted-foreground">
+              <UploadCloud className="w-6 h-6 mb-2 text-muted-foreground" />
+              <p className="mb-1 text-sm text-muted-foreground">
               <span className="font-semibold">Klicken zum Hochladen</span> oder per Drag & Drop
               </p>
               <p className="text-xs text-muted-foreground">PDFs (MAX 5MB pro Datei)</p>
