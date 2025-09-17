@@ -24,6 +24,7 @@ import { getAllGaugeTypes, addGaugeType, updateGaugeType, deleteGaugeType } from
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const gaugeTypeFormSchema = z.object({
   name: z.string().min(1, 'Type name is required.'),
@@ -105,10 +106,19 @@ export function GaugeTypesSettings() {
             <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
             <CardDescription>Add, edit, or remove gauge types.</CardDescription>
           </div>
-          <Button size="sm" onClick={handleAddNew} className="whitespace-nowrap">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            {i18n.addGaugeType}
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button size="icon" onClick={handleAddNew}>
+                        <PlusCircle className="h-4 w-4" />
+                        <span className="sr-only">{i18n.addNewGaugeType}</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{i18n.addNewGaugeType}</p>
+                </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </CardHeader>
         <CardContent>
           {isLoading ? (
