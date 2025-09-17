@@ -34,7 +34,7 @@ import type {
   TestPlanFormData,
   GaugeTypeObject,
 } from './types';
-import { PERMISSIONS } from './types';
+import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
 // --- MOCK DATA STORE ---
 
