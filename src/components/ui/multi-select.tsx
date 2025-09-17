@@ -20,7 +20,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { FormControl } from "./form"
 
 export type OptionType = {
   label: string;
@@ -49,6 +48,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
           ? selected.filter((item) => item !== value)
           : [...selected, value]
       );
+      setOpen(true);
     }
 
     return (
@@ -73,22 +73,26 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                                 className="mr-1"
                             >
                                 {option ? option.label : item}
-                                <button
-                                    type="button"
+                                <span
+                                    role="button"
+                                    tabIndex={0}
                                     className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                                     onKeyDown={(e) => {
                                         if (e.key === "Enter") {
-                                        handleUnselect(item);
+                                          handleUnselect(item);
                                         }
                                     }}
                                     onMouseDown={(e) => {
                                         e.preventDefault();
                                         e.stopPropagation();
                                     }}
-                                    onClick={() => handleUnselect(item)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleUnselect(item);
+                                    }}
                                     >
                                     <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                                </button>
+                                </span>
                             </Badge>
                         )
                     })
