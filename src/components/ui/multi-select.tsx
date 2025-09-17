@@ -42,15 +42,6 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
       onChange(selected.filter((i) => i !== item))
     }
 
-    const handleSelect = (value: string) => {
-      onChange(
-        selected.includes(value)
-          ? selected.filter((item) => item !== value)
-          : [...selected, value]
-      );
-      setOpen(true);
-    }
-
     return (
       <Popover open={open} onOpenChange={setOpen} {...props}>
         <PopoverTrigger asChild>
@@ -113,7 +104,12 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                     <CommandItem
                       key={option.value}
                       onSelect={() => {
-                        handleSelect(option.value);
+                        onChange(
+                            selected.includes(option.value)
+                            ? selected.filter((item) => item !== option.value)
+                            : [...selected, option.value]
+                        )
+                        setOpen(true)
                       }}
                     >
                     <Check
