@@ -99,7 +99,7 @@ export const de = {
   externallab: 'Externes Labor',
 
   // Sidebar
-  gaugeWise: 'QSE-System',
+  gaugeWise: 'QontrolX',
   user: 'Benutzer',
   admin: 'Admin',
   contact: 'Kontakt',
@@ -394,7 +394,7 @@ export const de = {
 
   // Workflow Page
   'gaugeLifecycle': 'Lebenszyklus eines Prüfmittels',
-  'workflowDescription': 'Dieser Leitfaden erklärt den Standardprozess für die Verwaltung eines Prüfmittels in GaugeWise.',
+  'workflowDescription': 'Dieser Leitfaden erklärt den Standardprozess für die Verwaltung eines Prüfmittels in QontrolX.',
   'step1Title': 'Schritt 1: Erfassung & Überwachung',
   'step1_1_title': 'Prüfmittel anlegen',
   'step1_1_desc': 'Ein neues Prüfmittel wird mit allen Stammdaten (Seriennummer, Typ, Verantwortlicher, Kalibrierintervall) im Inventar erfasst.',
@@ -508,7 +508,7 @@ export const en: I18n = {
   service: 'Service',
 
   // Sidebar
-  gaugeWise: 'QSE-System',
+  gaugeWise: 'QontrolX',
   user: 'User',
   admin: 'Admin',
   contact: 'Contact',

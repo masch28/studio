@@ -41,11 +41,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             <Sidebar>
                 <SidebarHeader className="p-4">
                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-                        <Image src="/logo.png" alt="QSE-System Logo" width={24} height={24} />
-                    </Button>
                     <div className="flex flex-col">
-                    <span className="font-headline text-lg font-semibold tracking-tight">{i18n.gaugeWise}</span>
+                    <span className="font-headline text-lg font-semibold tracking-tight">QontrolX</span>
                     </div>
                 </div>
                 </SidebarHeader>

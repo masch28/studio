@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
@@ -207,7 +208,7 @@ export default function GaugeReportPage() {
                 </div>
              </main>
              <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground print:mt-4 print:pt-2'>
-                <p>Report generated on {format(new Date(), 'PPP p', { locale })} by GaugeWise</p>
+                <p>Report generated on {format(new Date(), 'PPP p', { locale })} by QontrolX</p>
              </footer>
        </div>
     </div>

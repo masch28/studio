@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/components/language-provider';
 
 export const metadata: Metadata = {
-  title: 'GaugeWise',
+  title: 'QontrolX',
   description: 'Precision Gauge Management',
 };
 

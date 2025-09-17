@@ -157,7 +157,7 @@ export default function CalibrationRecordReportPage() {
         </section>
         
         <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
-            <p>Report generated on {format(new Date(), 'PPP p', { locale })} by GaugeWise</p>
+            <p>Report generated on {format(new Date(), 'PPP p', { locale })} by QontrolX</p>
         </footer>
 
       </div>
