@@ -26,16 +26,32 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-function HistoryDialog({ history, locale }: { history: ContractHistoryEntry[], locale: Locale }) {
+
+function HistoryDialog({ history, locale, disabled }: { history: ContractHistoryEntry[], locale: Locale, disabled: boolean }) {
     return (
         <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="outline" size="icon">
-                    <History className="h-4 w-4" />
-                    <span className="sr-only">View History</span>
-                </Button>
-            </DialogTrigger>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" size="icon" disabled={disabled}>
+                                    <History className="h-4 w-4" />
+                                    <span className="sr-only">View History</span>
+                                </Button>
+                            </DialogTrigger>
+                        </span>
+                    </TooltipTrigger>
+                    {disabled && (
+                        <TooltipContent>
+                            <p>No history available for this contract.</p>
+                        </TooltipContent>
+                    )}
+                </Tooltip>
+            </TooltipProvider>
+
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>Contract Change History</DialogTitle>
@@ -111,6 +127,8 @@ export default function ContractDetailPage() {
     return 'N/A';
   };
 
+  const hasHistory = contract.history && contract.history.length > 0;
+
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -128,7 +146,7 @@ export default function ContractDetailPage() {
         </div>
         {hasPermission('canManageContracts') && (
             <div className='flex items-center gap-2'>
-                {contract.history && contract.history.length > 0 && <HistoryDialog history={contract.history} locale={locale} />}
+                <HistoryDialog history={contract.history || []} locale={locale} disabled={!hasHistory} />
                 <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
                 <DeleteContractButton contractId={contract.id} onActionSuccess={triggerRefresh} />
             </div>
