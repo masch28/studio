@@ -20,6 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { FormControl } from "./form"
 
 export type OptionType = {
   label: string;
@@ -53,50 +54,50 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
     return (
       <Popover open={open} onOpenChange={setOpen} {...props}>
         <PopoverTrigger asChild>
-          <Button
-            ref={ref}
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className={cn("w-full justify-between bg-input", selected.length > 0 ? "h-full" : "h-10")}
-            onClick={() => setOpen(!open)}
-          >
-            <div className="flex gap-1 flex-wrap">
-              {selected.length > 0 ? 
-                selected.map((item) => {
-                    const option = options.find(opt => opt.value === item);
-                    return (
-                        <Badge
-                            variant="secondary"
-                            key={item}
-                            className="mr-1"
-                        >
-                            {option ? option.label : item}
-                            <button
-                                type="button"
-                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                    handleUnselect(item);
-                                    }
-                                }}
-                                onMouseDown={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                }}
-                                onClick={() => handleUnselect(item)}
-                                >
-                                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                            </button>
-                        </Badge>
-                    )
-                })
-               : (
-                <span className="text-muted-foreground">{placeholder}</span>
-              )}
-            </div>
-            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-          </Button>
+            <Button
+                ref={ref}
+                variant="outline"
+                role="combobox"
+                aria-expanded={open}
+                className={cn("w-full justify-between bg-input", selected.length > 0 ? "h-full" : "h-10")}
+                onClick={() => setOpen(!open)}
+            >
+                <div className="flex gap-1 flex-wrap">
+                {selected.length > 0 ? 
+                    selected.map((item) => {
+                        const option = options.find(opt => opt.value === item);
+                        return (
+                            <Badge
+                                variant="secondary"
+                                key={item}
+                                className="mr-1"
+                            >
+                                {option ? option.label : item}
+                                <button
+                                    type="button"
+                                    className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                        handleUnselect(item);
+                                        }
+                                    }}
+                                    onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                    }}
+                                    onClick={() => handleUnselect(item)}
+                                    >
+                                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                </button>
+                            </Badge>
+                        )
+                    })
+                : (
+                    <span className="text-muted-foreground">{placeholder}</span>
+                )}
+                </div>
+                <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+            </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command className={className}>
@@ -107,7 +108,9 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                 {options.map((option) => (
                     <CommandItem
                       key={option.value}
-                      onSelect={() => handleSelect(option.value)}
+                      onSelect={() => {
+                        handleSelect(option.value);
+                      }}
                     >
                     <Check
                         className={cn(
