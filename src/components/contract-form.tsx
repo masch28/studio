@@ -78,6 +78,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const isEditMode = !!contract;
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [costDisplayValue, setCostDisplayValue] = useState('');
   
   const [isStartCalOpen, setIsStartCalOpen] = useState(false);
   const [tempStartDate, setTempStartDate] = useState<Date | undefined>();
@@ -125,8 +126,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       form.reset(initialValues);
       setTempStartDate(initialValues.startDate);
       setTempEndDate(initialValues.endDate ?? undefined);
+      setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        useGrouping: false, // For easier editing
+      }).format(initialValues.cost));
     }
-  }, [open, contract, form]);
+  }, [open, contract, form, language]);
   
   const autoRenews = form.watch('autoRenews');
   
@@ -157,12 +163,37 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     }
   };
 
-  const handleCostBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
-    const value = parseFloat(e.target.value);
-    if (!isNaN(value)) {
-        field.onChange(value.toFixed(2));
+  const parseLocaleNumber = (stringNumber: string) => {
+    const thousandSeparator = (1111.1).toLocaleString(language).substring(1, 2);
+    const decimalSeparator = (1.1).toLocaleString(language).substring(1, 2);
+
+    return parseFloat(
+      stringNumber
+        .replace(new RegExp('\\' + thousandSeparator, 'g'), '')
+        .replace(new RegExp('\\' + decimalSeparator), '.')
+    );
+  };
+
+  const handleCostBlur = () => {
+    const numericValue = parseLocaleNumber(costDisplayValue);
+    if (!isNaN(numericValue)) {
+      form.setValue('cost', numericValue, { shouldValidate: true });
+      setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(numericValue));
+    } else {
+        form.setValue('cost', 0);
+        setCostDisplayValue('0,00');
     }
   };
+
+  const handleCostFocus = () => {
+    const numericValue = parseLocaleNumber(costDisplayValue);
+     if (!isNaN(numericValue)) {
+        setCostDisplayValue(String(numericValue));
+    }
+  }
 
 
   return (
@@ -306,9 +337,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{i18n.cost}</FormLabel>
-                  <FormControl>
-                    <Input type="text" placeholder="z.B. 1500,00" {...field} onBlur={(e) => handleCostBlur(e, field)} />
-                  </FormControl>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        placeholder="z.B. 1500,00"
+                        value={costDisplayValue}
+                        onChange={(e) => setCostDisplayValue(e.target.value)}
+                        onBlur={handleCostBlur}
+                        onFocus={handleCostFocus}
+                      />
+                    </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
