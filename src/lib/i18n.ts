@@ -99,7 +99,7 @@ export const de = {
   externallab: 'Externes Labor',
 
   // Sidebar
-  gaugeWise: 'GaugeWise',
+  gaugeWise: 'QSE-System',
   user: 'Benutzer',
   admin: 'Admin',
   contact: 'Kontakt',
@@ -508,7 +508,7 @@ export const en: I18n = {
   service: 'Service',
 
   // Sidebar
-  gaugeWise: 'GaugeWise',
+  gaugeWise: 'QSE-System',
   user: 'User',
   admin: 'Admin',
   contact: 'Contact',
