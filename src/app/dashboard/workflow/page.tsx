@@ -73,7 +73,7 @@ export default function WorkflowPage() {
                          {/* Section 2: Calibration Cycle */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
                              <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step2Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-start gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-start gap-x-4 gap-y-6">
                                 <Step 
                                     icon={<Clock className="h-6 w-6" />}
                                     title={i18n.step2_1_title}
