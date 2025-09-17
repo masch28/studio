@@ -69,7 +69,7 @@ export default function WorkflowPage() {
                          {/* Section 2: Calibration Cycle */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
                              <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step2Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr_auto_2fr] md:items-start gap-x-4 gap-y-6">
+                            <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-x-4">
                                 <Step 
                                     icon={<Clock className="h-6 w-6" />}
                                     title={i18n.step2_1_title}
@@ -124,7 +124,7 @@ export default function WorkflowPage() {
                          {/* Section 4: Contracts */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
                              <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step4_title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr_auto_2fr] md:items-start gap-x-4 gap-y-6">
+                            <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-x-4">
                                 <Step 
                                     icon={<Building className="h-6 w-6" />}
                                     title={i18n.step4_1_title}
@@ -150,7 +150,7 @@ export default function WorkflowPage() {
                              <h2 className="text-xl font-bold mb-6 text-center">Das Ergebnis: Audit-sichere Dokumentation</h2>
                              <div className="text-center max-w-2xl mx-auto">
                                 <p className="text-muted-foreground mb-6">
-                                    Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis, der jederzeit in einem formatierten Audit-Bericht exportiert werden kann.
+                                    Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis.
                                 </p>
                              </div>
                         </div>
@@ -160,3 +160,5 @@ export default function WorkflowPage() {
             </main>
         </div>
     );
+
+}
