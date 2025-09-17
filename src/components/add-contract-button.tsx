@@ -21,7 +21,7 @@ export function AddContractButton({ onContractAdd }: { onContractAdd?: () => voi
     <>
       <Button onClick={() => setIsDialogOpen(true)}>
         <PlusCircle />
-        {'Add Contract'}
+        {i18n.addNewContract}
       </Button>
       <ContractForm
         open={isDialogOpen}

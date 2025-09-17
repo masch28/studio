@@ -144,8 +144,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
     if (result.success) {
       toast({
-        title: isEditMode ? 'Contract Updated' : 'Contract Created',
-        description: 'The service contract has been saved.',
+        title: isEditMode ? i18n.contractUpdated : i18n.contractCreated,
+        description: i18n.contractSaved,
       });
       onSuccess?.();
     } else {
@@ -161,9 +161,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Service Contract' : 'Add New Service Contract'}</DialogTitle>
+          <DialogTitle>{isEditMode ? i18n.editContract : i18n.addNewContract}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Make changes to the contract below.' : 'Fill in the details for the new service contract.'}
+            {isEditMode ? i18n.editContractDescription : i18n.newContractDescription}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -174,9 +174,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 name="contractId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Contract ID</FormLabel>
+                    <FormLabel>{i18n.contractId}</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., SC-2024-001" {...field} />
+                        <Input placeholder="z.B. SC-2024-001" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -187,11 +187,11 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="serviceProviderId"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Service Provider</FormLabel>
+                        <FormLabel>{i18n.serviceProvider}</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                                 <SelectTrigger>
-                                <SelectValue placeholder="Select a service provider" />
+                                <SelectValue placeholder={i18n.selectServiceProvider} />
                                 </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -211,7 +211,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="startDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col justify-end">
-                        <FormLabel>Start Date</FormLabel>
+                        <FormLabel>{i18n.startDate}</FormLabel>
                         <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -219,7 +219,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                                 variant={'outline'}
                                 className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
                                 >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date</span>}
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                             </FormControl>
@@ -251,7 +251,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             </FormControl>
                             <div className="space-y-1 leading-none">
                                 <FormLabel>
-                                   Auto-renews annually
+                                   {i18n.autoRenews}
                                 </FormLabel>
                             </div>
                         </FormItem>
@@ -264,7 +264,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="endDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
-                        <FormLabel>End Date</FormLabel>
+                        <FormLabel>{i18n.endDate}</FormLabel>
                          <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -272,7 +272,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                                 variant={'outline'}
                                 className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
                                 >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date</span>}
+                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                             </FormControl>
@@ -297,9 +297,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               name="cost"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Total Cost (€)</FormLabel>
+                  <FormLabel>{i18n.totalCost}</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 1500.00" {...field} />
+                    <Input type="number" placeholder="z.B. 1500.00" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -310,9 +310,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>{i18n.notes}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Add any relevant notes about the contract..." {...field} />
+                    <Textarea placeholder={i18n.contractNotesPlaceholder} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -324,9 +324,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               render={() => (
                 <FormItem>
                    <div className="mb-4">
-                    <FormLabel className="text-base">Associated Gauges</FormLabel>
+                    <FormLabel className="text-base">{i18n.associatedGauges}</FormLabel>
                     <FormDescription>
-                        Select all gauges that are covered by this service contract.
+                        {i18n.associatedGaugesDescription}
                     </FormDescription>
                   </div>
                   <ScrollArea className="h-40 rounded-md border p-4">
