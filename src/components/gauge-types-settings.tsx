@@ -105,9 +105,9 @@ export function GaugeTypesSettings() {
             <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
             <CardDescription>Add, edit, or remove gauge types.</CardDescription>
           </div>
-          <Button size="sm" onClick={handleAddNew}>
+          <Button size="sm" onClick={handleAddNew} className="whitespace-nowrap">
             <PlusCircle className="mr-2 h-4 w-4" />
-            {i18n.addNewGaugeType}
+            {i18n.addGaugeType}
           </Button>
         </CardHeader>
         <CardContent>

@@ -139,7 +139,8 @@ export const de = {
   'temperaturgauge': 'Temperaturmessgerät',
   'dpg': 'DPG',
   'manageGaugeTypes': 'Prüfmitteltypen verwalten',
-  'addNewGaugeType': 'Neuen Prüfmitteltyp hinzufügen',
+  'addNewGaugeType': 'Typ hinzufügen',
+  'addGaugeType': 'Typ hinzufügen',
   'editGaugeType': 'Prüfmitteltyp bearbeiten',
   'gaugeTypeSaved': 'Der Prüfmitteltyp wurde gespeichert.',
   'gaugeTypeDeleted': 'Der Prüfmitteltyp wurde gelöscht.',
@@ -532,13 +533,7 @@ export const en: I18n = {
   'torque wrench': 'Torque Wrench',
   'height gauge': 'Height Gauge',
   'depth gauge': 'Depth Gauge',
-  'temperaturgauge': 'Temperature Gauge',
-  'manageGaugeTypes': 'Manage Gauge Types',
-  'addNewGaugeType': 'Add New Gauge Type',
-  'editGaugeType': 'Edit Gauge Type',
-  'gaugeTypeSaved': 'The gauge type has been saved.',
-  'gaugeTypeDeleted': 'The gauge type has been deleted.',
-
+  'temperatur gauge': 'Temperature Gauge',
 
   // Inventory Page
   createReport: 'Create Report',
