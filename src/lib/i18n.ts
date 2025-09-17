@@ -71,7 +71,7 @@ export const de = {
   'startDate': 'Startdatum',
   'endDate': 'Enddatum',
   'autoRenews': 'Verlängert sich automatisch',
-  'cost': 'Kosten (€)',
+  cost: 'Kosten (€)',
   'contractNotesPlaceholder': 'Fügen Sie relevante Notizen zum Vertrag hinzu...',
   'associatedGauges': 'Zugehörige Prüfmittel',
   'associatedGaugesDescription': 'Wählen Sie alle Prüfmittel aus, die von diesem Servicevertrag abgedeckt sind.',
@@ -79,6 +79,8 @@ export const de = {
   'contractUpdated': 'Vertrag aktualisiert',
   'contractSaved': 'Der Servicevertrag wurde gespeichert.',
   'planId': 'Prüfplan-ID',
+  'serviceContracts': 'Serviceverträge',
+  'contractsDescription': 'Eine vollständige Liste aller Serviceverträge im System.',
 
 
   productionaccompanying: 'Produktionsbegleitend',
@@ -524,7 +526,7 @@ export const en: I18n = {
   'startDate': 'Start Date',
   'endDate': 'End Date',
   'autoRenews': 'Auto-renews annually',
-  'cost': 'Cost (€)',
+  cost: 'Cost (€)',
   'contractNotesPlaceholder': 'Add any relevant notes about the contract...',
   'associatedGauges': 'Associated Gauges',
   'associatedGaugesDescription': 'Select all gauges that are covered by this service contract.',
@@ -532,6 +534,8 @@ export const en: I18n = {
   'contractUpdated': 'Contract Updated',
   'contractSaved': 'The service contract has been saved.',
   'planId': 'Plan ID',
+  'serviceContracts': 'Service Contracts',
+  'contractsDescription': 'A complete list of all service contracts in the system.',
 
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
@@ -907,3 +911,4 @@ export const translations = {
     en,
     de,
 };
+

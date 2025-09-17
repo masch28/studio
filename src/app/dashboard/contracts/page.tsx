@@ -55,8 +55,8 @@ export default function ContractsPage() {
         ) : (
              <Card>
                 <CardHeader>
-                    <CardTitle>Service Contracts</CardTitle>
-                    <CardDescription>A complete list of all service contracts in the system.</CardDescription>
+                    <CardTitle>{i18n.serviceContracts}</CardTitle>
+                    <CardDescription>{i18n.contractsDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <ContractsTable contracts={contracts} onActionSuccess={triggerRefresh} />
