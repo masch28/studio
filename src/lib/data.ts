@@ -33,6 +33,7 @@ import type {
   TestPlan,
   TestPlanFormData,
   GaugeTypeObject,
+  ContractHistoryEntry,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -45,6 +46,7 @@ let allPeople = {};
 let allCorporations = {};
 let allGaugeHistory = {};
 let allServiceContracts = {};
+let allContractHistory = {};
 let allAudits = {};
 let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
@@ -80,6 +82,7 @@ async function initData() {
     allCorporations = await readData('corporations.json');
     allGaugeHistory = await readData('gauge-history.json');
     allServiceContracts = await readData('serviceContracts.json');
+    allContractHistory = await readData('contract-history.json');
     allAudits = await readData('audits.json');
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
@@ -104,6 +107,20 @@ const createLogEntry = async (data: Omit<LogEntry, 'id' | 'timestamp'>) => {
     };
     activityLogs.push(newLog);
 }
+
+const createContractHistoryEntry = async (contractId: string, data: Omit<ContractHistoryEntry, 'id' | 'timestamp'>) => {
+    if (!allContractHistory[contractId]) {
+        allContractHistory[contractId] = {};
+    }
+    const newId = `ch-${uuidv4()}`;
+    const newEntry: ContractHistoryEntry = {
+        id: newId,
+        timestamp: new Date().toISOString(),
+        ...data,
+    };
+    allContractHistory[contractId][newId] = newEntry;
+    await writeData('contract-history.json', allContractHistory);
+};
 
 // --- HELPER FUNCTIONS ---
 const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
@@ -188,11 +205,15 @@ const enrichTestPlan = (testPlanId: string, testPlanData: any): TestPlan => {
 }
 
 const enrichServiceContract = (contractId: string, contractData: any): ServiceContract => {
+    const history = Object.values(allContractHistory[contractId] || {}) as ContractHistoryEntry[];
+    history.sort((a, b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
+
     return {
         ...contractData,
         id: contractId,
         serviceProvider: allCorporations[contractData.serviceProviderId] ? { id: contractData.serviceProviderId, ...allCorporations[contractData.serviceProviderId] } : null,
-        gauges: (contractData.gaugeIds || []).map(gid => ({id: gid, ...allGauges[gid]}))
+        gauges: (contractData.gaugeIds || []).map(gid => ({id: gid, ...allGauges[gid]})),
+        history: history,
     }
 }
 
@@ -418,6 +439,7 @@ export async function addServiceContract(data: ServiceContractFormData) {
     });
     await writeData('serviceContracts.json', allServiceContracts);
     await writeData('gauges.json', allGauges);
+    await createContractHistoryEntry(newId, { user: 'Admin', action: 'Contract created' });
 }
 
 export async function updateServiceContract(id: string, data: ServiceContractFormData): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
@@ -442,8 +464,10 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
     allServiceContracts[id] = { ...oldContract, ...data };
     await writeData('serviceContracts.json', allServiceContracts);
     await writeData('gauges.json', allGauges);
+    await createContractHistoryEntry(id, { user: 'Admin', action: 'Contract updated' });
     return { success: true, affectedGaugeIds: allAffectedIds };
 }
+
 
 export async function deleteServiceContract(id: string) {
     const contract = allServiceContracts[id];
@@ -455,7 +479,9 @@ export async function deleteServiceContract(id: string) {
         });
     }
     delete allServiceContracts[id];
+    delete allContractHistory[id];
     await writeData('serviceContracts.json', allServiceContracts);
+    await writeData('contract-history.json', allContractHistory);
     await writeData('gauges.json', allGauges);
 }
 
@@ -634,5 +660,3 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
-
-    

@@ -9,8 +9,8 @@ import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight } from 'lucide-react';
-import type { ServiceContract } from '@/lib/types';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History } from 'lucide-react';
+import type { ServiceContract, ContractHistoryEntry } from '@/lib/types';
 import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -18,6 +18,50 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { DeleteContractButton } from '@/components/delete-contract-button';
 import { EditContractButton } from '@/components/edit-contract-button';
 import { Loader2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+function HistoryDialog({ history, locale }: { history: ContractHistoryEntry[], locale: Locale }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="icon">
+                    <History className="h-4 w-4" />
+                    <span className="sr-only">View History</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>Contract Change History</DialogTitle>
+                </DialogHeader>
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Date</TableHead>
+                            <TableHead>User</TableHead>
+                            <TableHead>Action</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {history.map(entry => (
+                            <TableRow key={entry.id}>
+                                <TableCell>{format(new Date(entry.timestamp), 'Pp', { locale })}</TableCell>
+                                <TableCell>{entry.user}</TableCell>
+                                <TableCell>{entry.action}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function ContractDetailPage() {
   const params = useParams<{ id: string }>();
@@ -84,6 +128,7 @@ export default function ContractDetailPage() {
         </div>
         {hasPermission('canManageContracts') && (
             <div className='flex items-center gap-2'>
+                {contract.history && contract.history.length > 0 && <HistoryDialog history={contract.history} locale={locale} />}
                 <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
                 <DeleteContractButton contractId={contract.id} onActionSuccess={triggerRefresh} />
             </div>

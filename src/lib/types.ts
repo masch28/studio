@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -122,6 +123,15 @@ export type LogEntry = {
     details: string;
 }
 
+export type ContractHistoryEntry = {
+    id: string;
+    timestamp: string; // ISO string
+    user: string;
+    action: string;
+    details?: string;
+};
+
+
 export type ServiceContract = {
   id: string;
   contractId: string;
@@ -133,7 +143,8 @@ export type ServiceContract = {
   cost: number;
   notes?: string;
   gaugeIds: string[];
-  gauges?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>[]; 
+  gauges?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>[];
+  history?: ContractHistoryEntry[];
 };
 
 export type Gauge = {
@@ -202,9 +213,7 @@ export type ServiceFormData = {
   serviceNotes?: string;
 }
 
-export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate'> & {
+export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate' | 'history'> & {
     startDate: Date;
     endDate?: Date | null;
 };
-
-    
