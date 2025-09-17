@@ -134,6 +134,8 @@ export type ContractHistoryEntry = {
 export type Document = {
   url: string;
   name: string;
+  uploadedAt: string; // ISO String
+  uploadedBy: string;
 };
 
 

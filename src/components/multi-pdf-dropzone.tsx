@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -64,7 +65,12 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
       const result = await uploadFileAction(formData);
 
       if (result.success && result.url) {
-        const newDocument: Document = { url: result.url, name: documentName };
+        const newDocument: Document = { 
+            url: result.url, 
+            name: documentName,
+            uploadedAt: new Date().toISOString(),
+            uploadedBy: "Admin" // Mocked user
+        };
         const updatedDocuments = [...documents, newDocument];
         setDocuments(updatedDocuments);
         onDocumentsChange(updatedDocuments);
