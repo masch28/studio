@@ -145,6 +145,7 @@ export type ServiceContract = {
   gaugeIds: string[];
   gauges?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>[];
   history?: ContractHistoryEntry[];
+  documentUrls?: string[];
 };
 
 export type Gauge = {

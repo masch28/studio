@@ -9,7 +9,7 @@ import { format, addYears } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Edit, Trash2 } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Paperclip, FileArchive } from 'lucide-react';
 import type { ServiceContract, ContractHistoryEntry } from '@/lib/types';
 import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -147,7 +147,7 @@ export default function ContractDetailPage() {
             <div className='flex items-center gap-2'>
                 <HistoryDialog history={contract.history || []} locale={locale} disabled={!hasHistory} />
                 <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
-                <DeleteContractButton contractId={contract.id} onActionSuccess={triggerRefresh} />
+                <DeleteContractButton contractId={contract.id} redirectOnDelete />
             </div>
         )}
       </header>
@@ -244,6 +244,35 @@ export default function ContractDetailPage() {
                     </ul>
                 </CardContent>
             </Card>
+
+             {contract.documentUrls && contract.documentUrls.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Dokumente</CardTitle>
+                        <CardDescription>Zugehörige Vertragsdokumente.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ul className="space-y-2">
+                            {contract.documentUrls.map((url, index) => {
+                                const fileName = url.split('-').slice(1).join('-') || `Dokument ${index + 1}`;
+                                return (
+                                    <li key={url}>
+                                        <a
+                                            href={url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-3 p-3 -m-3 rounded-lg hover:bg-accent/50"
+                                        >
+                                            <FileArchive className="h-5 w-5 text-muted-foreground" />
+                                            <span className="text-sm font-medium text-primary hover:underline">{fileName}</span>
+                                        </a>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </CardContent>
+                </Card>
+            )}
 
        </main>
     </div>

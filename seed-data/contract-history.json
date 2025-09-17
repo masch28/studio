@@ -23,6 +23,18 @@
       "timestamp": "2025-09-17T11:19:30.566Z",
       "user": "Admin",
       "action": "Updated cost."
+    },
+    "ch-5e4558ba-d2ea-4402-bff9-770e5b20d936": {
+      "id": "ch-5e4558ba-d2ea-4402-bff9-770e5b20d936",
+      "timestamp": "2025-09-17T13:07:58.275Z",
+      "user": "Admin",
+      "action": "Added gauge: Temperature Gauge"
+    },
+    "ch-30581838-a21d-461e-89c4-fd486fb375dc": {
+      "id": "ch-30581838-a21d-461e-89c4-fd486fb375dc",
+      "timestamp": "2025-09-17T13:08:13.920Z",
+      "user": "Admin",
+      "action": "Removed gauge: Temperature Gauge"
     }
   }
 }

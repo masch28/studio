@@ -155,7 +155,8 @@
     "calibrationType": "Internal",
     "calibratingCorporationId": null,
     "approvedMeasurements": "±0.5°C",
-    "imageUrl": "https://picsum.photos/seed/9/600/400"
+    "imageUrl": "https://picsum.photos/seed/9/600/400",
+    "serviceContractId": null
   },
   "gauge-10": {
     "name": "Digital Height Gauge",

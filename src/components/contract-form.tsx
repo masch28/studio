@@ -42,6 +42,7 @@ import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { ScrollArea } from './ui/scroll-area';
+import { MultiPdfDropzone } from './multi-pdf-dropzone';
 
 
 const contractFormSchema = z.object({
@@ -53,6 +54,7 @@ const contractFormSchema = z.object({
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
+  documentUrls: z.array(z.string()).optional(),
 }).superRefine((data, ctx) => {
     if (!data.autoRenews && !data.endDate) {
         ctx.addIssue({
@@ -99,6 +101,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       cost: 0,
       notes: '',
       gaugeIds: [],
+      documentUrls: [],
     },
   });
 
@@ -124,6 +127,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         cost: contract?.cost ?? 0,
         notes: contract?.notes ?? '',
         gaugeIds: contract?.gaugeIds ?? [],
+        documentUrls: contract?.documentUrls ?? [],
       };
       form.reset(initialValues);
       setTempStartDate(initialValues.startDate);
@@ -426,6 +430,25 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     </FormControl>
                     <FormDescription>
                       {i18n.associatedGaugesDescription}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="documentUrls"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Dokumente</FormLabel>
+                    <FormControl>
+                      <MultiPdfDropzone
+                        onFileUrlsChange={field.onChange}
+                        initialFileUrls={field.value}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Laden Sie zugehörige Vertragsdokumente hoch (PDF, max. 5MB pro Datei).
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
