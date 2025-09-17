@@ -221,13 +221,13 @@ export default function GaugeDetailPage() {
                 </div>
                 {gauge.purchaseDate && (
                     <div className="flex justify-between items-center border-t pt-4">
-                        <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> Date of Purchase</span>
+                        <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
                         <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
                     </div>
                 )}
                 {gauge.acquisitionCost && (
                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> Acquisition Cost</span>
+                        <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> {i18n.acquisitionCost}</span>
                         <span>
                             {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
                                 style: 'currency',
@@ -240,7 +240,7 @@ export default function GaugeDetailPage() {
                     <>
                         <Separator className="my-2" />
                         <div className="space-y-2">
-                            <span className="text-muted-foreground">Service Contract</span>
+                            <span className="text-muted-foreground">{i18n.serviceContract}</span>
                             <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">

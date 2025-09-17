@@ -56,6 +56,9 @@ export const de = {
   fillInAuditDetails: 'Füllen Sie die Details aus, um eine neue Sonderprüfung zu planen.',
   testplans: 'Prüfpläne',
   calibrationinstructions: 'Kalibrieranweisungen',
+  dateOfPurchase: 'Kaufdatum',
+  acquisitionCost: 'Anschaffungskosten',
+  serviceContract: 'Servicevertrag',
 
   productionaccompanying: 'Produktionsbegleitend',
   internallab: 'Internes Labor',
@@ -485,6 +488,9 @@ export const en: I18n = {
   fillInAuditDetails: 'Fill in the details to schedule a new special audit.',
   testplans: 'Test Plans',
   calibrationinstructions: 'Calibration Instructions',
+  dateOfPurchase: 'Date of Purchase',
+  acquisitionCost: 'Acquisition Cost',
+  serviceContract: 'Service Contract',
 
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
