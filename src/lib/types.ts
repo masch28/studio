@@ -1,8 +1,11 @@
 
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
-export const GAUGE_TYPES = ['Caliper', 'Micrometer', 'Pressure Gauge', 'Torque Wrench', 'Height Gauge', 'Depth Gauge', 'Temperatur Gauge', 'DPG'] as const;
-export type GaugeType = (typeof GAUGE_TYPES)[number];
+export type GaugeTypeObject = {
+  id: string;
+  name: string;
+}
+export type GaugeType = string;
 
 export const CALIBRATION_TYPES = ['Internal', 'External'] as const;
 export type CalibrationType = (typeof CALIBRATION_TYPES)[number];
@@ -203,3 +206,5 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     startDate: Date;
     endDate?: Date | null;
 };
+
+    

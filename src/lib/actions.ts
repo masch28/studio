@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { 
@@ -17,6 +18,10 @@ import {
     getAllLogs as getAllLogsFromData,
     getAllTestPlans as getAllTestPlansFromData,
     getTestPlanById as getTestPlanByIdFromData,
+    getAllGaugeTypes as getAllGaugeTypesFromData,
+    addGaugeType as addGaugeTypeFromData,
+    updateGaugeType as updateGaugeTypeFromData,
+    deleteGaugeType as deleteGaugeTypeFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
     addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
@@ -84,6 +89,9 @@ export async function getAllTestPlans() {
 }
 export async function getTestPlanById(id: string) {
     return getTestPlanByIdFromData(id);
+}
+export async function getAllGaugeTypes() {
+    return getAllGaugeTypesFromData();
 }
 
 
@@ -466,3 +474,35 @@ export async function deleteServiceContractAction(id: string) {
         return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
     }
 }
+
+export async function addGaugeType(name: string) {
+    try {
+        await addGaugeTypeFromData(name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add gauge type.";
+        return { success: false, message };
+    }
+}
+
+export async function updateGaugeType(id: string, name: string) {
+    try {
+        await updateGaugeTypeFromData(id, name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update gauge type.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteGaugeType(id: string) {
+    try {
+        await deleteGaugeTypeFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete gauge type.";
+        return { success: false, message };
+    }
+}
+
+    

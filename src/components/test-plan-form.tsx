@@ -30,9 +30,9 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { TestPlan, Person } from '@/lib/types';
-import { TEST_PLAN_INTERVALS, GAUGE_TYPES } from '@/lib/types';
-import { createTestPlanAction, updateTestPlanAction, getAllPeople } from '@/lib/actions';
+import type { TestPlan, Person, GaugeTypeObject } from '@/lib/types';
+import { TEST_PLAN_INTERVALS } from '@/lib/types';
+import { createTestPlanAction, updateTestPlanAction, getAllPeople, getAllGaugeTypes } from '@/lib/actions';
 import { Textarea } from './ui/textarea';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
@@ -61,6 +61,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
   const { i18n } = useI18n();
   const isEditMode = !!testPlan;
   const [people, setPeople] = useState<Person[]>([]);
+  const [gaugeTypes, setGaugeTypes] = useState<GaugeTypeObject[]>([]);
 
   const form = useForm<TestPlanFormValues>({
     resolver: zodResolver(testPlanFormSchema),
@@ -76,12 +77,16 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
   });
   
   useEffect(() => {
-    async function fetchPeople() {
-        const peopleData = await getAllPeople();
+    async function fetchData() {
+        const [peopleData, typesData] = await Promise.all([
+          getAllPeople(),
+          getAllGaugeTypes()
+        ]);
         setPeople(peopleData);
+        setGaugeTypes(typesData);
     }
     if (open) {
-      fetchPeople();
+      fetchData();
       form.reset({
         planId: testPlan?.planId ?? '',
         name: testPlan?.name ?? '',
@@ -238,28 +243,28 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                     </FormDescription>
                   </div>
                   <ScrollArea className="h-32 rounded-md border p-4">
-                    {GAUGE_TYPES.map((type) => (
+                    {gaugeTypes.map((type) => (
                       <FormField
-                        key={type}
+                        key={type.id}
                         control={form.control}
                         name="requiredGaugeTypes"
                         render={({ field }) => {
                           return (
-                            <FormItem key={type} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                            <FormItem key={type.id} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
                               <FormControl>
                                 <Checkbox
-                                  checked={field.value?.includes(type)}
+                                  checked={field.value?.includes(type.name)}
                                   onCheckedChange={(checked) => {
                                     return checked
-                                      ? field.onChange([...(field.value || []), type])
+                                      ? field.onChange([...(field.value || []), type.name])
                                       : field.onChange(
-                                          field.value?.filter((value) => value !== type)
+                                          field.value?.filter((value) => value !== type.name)
                                         );
                                   }}
                                 />
                               </FormControl>
                               <FormLabel className="font-normal">
-                                {i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}
+                                {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
                               </FormLabel>
                             </FormItem>
                           );

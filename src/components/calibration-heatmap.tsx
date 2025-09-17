@@ -4,13 +4,13 @@
 import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import type { Gauge } from '@/lib/types';
-import { GAUGE_TYPES } from '@/lib/types';
+import type { Gauge, GaugeTypeObject } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
 import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getAllGaugeTypes } from '@/lib/actions';
 
 interface HeatmapCellData {
     gauges: Gauge[];
@@ -23,6 +23,15 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
   const locale = language === 'de' ? de : enUS;
   const currentYear = getYear(new Date());
   const [selectedYear, setSelectedYear] = React.useState<number>(currentYear);
+  const [gaugeTypes, setGaugeTypes] = React.useState<GaugeTypeObject[]>([]);
+
+  React.useEffect(() => {
+    async function fetchTypes() {
+      const typesData = await getAllGaugeTypes();
+      setGaugeTypes(typesData);
+    }
+    fetchTypes();
+  }, []);
 
   const fullHeatmapData = React.useMemo(() => {
     const heatmap: { [year: number]: { [type: string]: { [month: number]: HeatmapCellData } } } = {};
@@ -70,7 +79,8 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
 
   const data = React.useMemo(() => {
      const yearData = fullHeatmapData[selectedYear] || {};
-     return GAUGE_TYPES.map(type => {
+     return gaugeTypes.map(typeObj => {
+      const type = typeObj.name;
       const typeData = yearData[type];
       const cells = Array.from({length: 12}, (_, i) => typeData?.[i] || { gauges: [], count: 0, hasOverdue: false });
       const total = cells.reduce((sum, cell) => sum + cell.count, 0);
@@ -80,7 +90,7 @@ export function CalibrationHeatmap({ gauges }: { gauges: Gauge[] }) {
         total,
       };
     });
-  }, [selectedYear, fullHeatmapData]);
+  }, [selectedYear, fullHeatmapData, gaugeTypes]);
 
   const getCellColor = (count: number) => {
     if (count === 0) return 'bg-muted/50';

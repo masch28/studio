@@ -34,9 +34,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { Gauge, Corporation, FrequencyOption, Person } from '@/lib/types';
-import { GAUGE_TYPES, GAUGE_FREQUENCIES, CALIBRATION_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
-import { createGaugeAction, updateGaugeAction, getAllCorporations, getAllPeople } from '@/lib/actions';
+import type { Gauge, Corporation, FrequencyOption, Person, GaugeTypeObject } from '@/lib/types';
+import { GAUGE_FREQUENCIES, CALIBRATION_TYPES, FREQUENCY_OPTIONS } from '@/lib/types';
+import { createGaugeAction, updateGaugeAction, getAllCorporations, getAllPeople, getAllGaugeTypes } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
@@ -53,7 +53,7 @@ const gaugeFormSchema = z.object({
   serialNumber: z.string().min(1, 'Serial number is required.'),
   itemNumber: z.string().min(1, 'Item number is required.'),
   supplier: z.string().min(1, 'Supplier is required.'),
-  type: z.enum(GAUGE_TYPES, { required_error: 'Please select a gauge type.' }),
+  type: z.string({ required_error: 'Please select a gauge type.' }),
   location: z.string().min(1, 'Location is required.'),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   calibrationFrequency: z.enum(GAUGE_FREQUENCIES, { required_error: 'Please select a frequency.' }),
@@ -92,6 +92,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const isEditMode = !!gauge;
   const [serviceProviders, setServiceProviders] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
+  const [gaugeTypes, setGaugeTypes] = useState<GaugeTypeObject[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
   
   const [isLastCalOpen, setIsLastCalOpen] = useState(false);
@@ -100,12 +101,14 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const [tempPurchaseDate, setTempPurchaseDate] = useState<Date | undefined>();
 
   const fetchInitialData = useCallback(async () => {
-    const [corpData, peopleData] = await Promise.all([
+    const [corpData, peopleData, gaugeTypeData] = await Promise.all([
       getAllCorporations(),
       getAllPeople(),
+      getAllGaugeTypes(),
     ]);
     setServiceProviders(corpData);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
+    setGaugeTypes(gaugeTypeData);
   }, []);
 
   useEffect(() => {
@@ -305,8 +308,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                           </SelectTrigger>
                                           </FormControl>
                                           <SelectContent>
-                                          {GAUGE_TYPES.map(type => (
-                                              <SelectItem key={type} value={type}>{i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}</SelectItem>
+                                          {gaugeTypes.map(type => (
+                                              <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
                                           ))}
                                           </SelectContent>
                                       </Select>
@@ -619,3 +622,5 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
+    

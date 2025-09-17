@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -31,8 +32,9 @@ import type {
   AuditStatus,
   TestPlan,
   TestPlanFormData,
+  GaugeTypeObject,
 } from './types';
-import { FREQUENCY_OPTIONS, PERMISSIONS } from './types';
+import { PERMISSIONS } from './types';
 
 // --- MOCK DATA STORE ---
 
@@ -45,6 +47,7 @@ let allGaugeHistory = {};
 let allServiceContracts = {};
 let allAudits = {};
 let allTestPlans = {};
+let allGaugeTypes: GaugeTypeObject[] = [];
 let companyInfo: CompanyInfo;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
@@ -54,12 +57,12 @@ async function readData<T>(filename: string): Promise<T> {
     const content = await fs.readFile(path.join(dataPath, filename), 'utf-8');
     return JSON.parse(content);
   } catch (error) {
-    // If file doesn't exist, return empty object
+    // If file doesn't exist, return empty object/array
     if (error.code === 'ENOENT') {
-      return {} as T;
+      return filename.endsWith('s.json') ? {} : [];
     }
     console.error(`Error reading ${filename}:`, error);
-    return {} as T;
+    return filename.endsWith('s.json') ? {} : [];
   }
 }
 
@@ -79,6 +82,7 @@ async function initData() {
     allServiceContracts = await readData('serviceContracts.json');
     allAudits = await readData('audits.json');
     allTestPlans = await readData('test-plans.json');
+    allGaugeTypes = await readData('gauge-types.json');
     companyInfo = await readData('company-info.json');
     // These are still in-memory as they are not user-modifiable in the same way
     rolePermissions = {
@@ -559,6 +563,48 @@ export async function deleteTestPlan(id: string) {
 }
 
 
+// --- GAUGE TYPES ---
+export async function getAllGaugeTypes(): Promise<GaugeTypeObject[]> {
+    await initData();
+    return allGaugeTypes;
+}
+
+export async function addGaugeType(name: string) {
+    const newId = `type-${uuidv4()}`;
+    allGaugeTypes.push({ id: newId, name });
+    await writeData('gauge-types.json', allGaugeTypes);
+    await createLogEntry({ user: 'Admin', action: 'Create Gauge Type', details: `Created gauge type: ${name}` });
+}
+
+export async function updateGaugeType(id: string, name: string) {
+    const type = allGaugeTypes.find(t => t.id === id);
+    if (type) {
+        const oldName = type.name;
+        type.name = name;
+        // Also update all gauges using this type
+        Object.keys(allGauges).forEach(gaugeId => {
+            if (allGauges[gaugeId].type === oldName) {
+                allGauges[gaugeId].type = name;
+            }
+        });
+        await writeData('gauge-types.json', allGaugeTypes);
+        await writeData('gauges.json', allGauges);
+        await createLogEntry({ user: 'Admin', action: 'Update Gauge Type', details: `Updated gauge type ${oldName} to ${name}` });
+    }
+}
+
+export async function deleteGaugeType(id: string) {
+    const typeToDelete = allGaugeTypes.find(t => t.id === id);
+    if (!typeToDelete) return;
+    const isUsed = Object.values(allGauges).some(gauge => gauge.type === typeToDelete.name);
+    if (isUsed) {
+        throw new Error('This gauge type is in use and cannot be deleted.');
+    }
+    allGaugeTypes = allGaugeTypes.filter(t => t.id !== id);
+    await writeData('gauge-types.json', allGaugeTypes);
+    await createLogEntry({ user: 'Admin', action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
+}
+
 // --- SETTINGS & LOGS ---
 
 export async function getCompanyInfo(): Promise<CompanyInfo> {
@@ -588,3 +634,5 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
+
+    

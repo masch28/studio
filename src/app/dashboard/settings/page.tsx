@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type } from 'lucide-react';
 import { getAllLogs } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
@@ -31,6 +31,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ImageDropzone } from '@/components/image-dropzone';
+import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 
 
 interface PermissionRowProps {
@@ -463,9 +464,10 @@ export default function SettingsPage() {
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">
-                    <TabsList className="grid w-full grid-cols-6 max-w-3xl">
+                    <TabsList className="grid w-full grid-cols-7 max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="company">Company</TabsTrigger>
+                        <TabsTrigger value="gauge-types">{i18n.gaugeTypes}</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
                         <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
@@ -476,6 +478,9 @@ export default function SettingsPage() {
                     </TabsContent>
                     <TabsContent value="company" className='max-w-md'>
                         <CompanySettings />
+                    </TabsContent>
+                    <TabsContent value="gauge-types" className="max-w-md">
+                        <GaugeTypesSettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>
@@ -528,5 +533,7 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    
 
     

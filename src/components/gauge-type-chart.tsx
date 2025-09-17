@@ -18,9 +18,9 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from "@/components/ui/chart"
-import type { Gauge } from "@/lib/types"
-import { GAUGE_TYPES } from "@/lib/types"
+import type { Gauge, GaugeTypeObject } from "@/lib/types"
 import { useI18n } from "@/hooks/use-i18n"
+import { getAllGaugeTypes } from "@/lib/actions"
 
 const COLORS = [
   "hsl(var(--chart-1))",
@@ -34,10 +34,23 @@ const COLORS = [
 
 export function GaugeTypeChart({ gauges }: { gauges: Gauge[] }) {
   const { i18n } = useI18n();
-  const typeCounts = GAUGE_TYPES.map((type) => ({
-    type: i18n[type] || type,
-    count: gauges.filter((g) => g.type === type).length,
-  })).filter(item => item.count > 0);
+  const [gaugeTypes, setGaugeTypes] = React.useState<GaugeTypeObject[]>([]);
+
+  React.useEffect(() => {
+    async function fetchTypes() {
+      const typesData = await getAllGaugeTypes();
+      setGaugeTypes(typesData);
+    }
+    fetchTypes();
+  }, []);
+
+  const typeCounts = gaugeTypes.map((typeObj) => {
+    const type = typeObj.name;
+    return {
+      type: i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type,
+      count: gauges.filter((g) => g.type === type).length,
+    }
+  }).filter(item => item.count > 0);
 
   const chartConfig = typeCounts.reduce((acc, item, index) => {
     acc[item.type] = {

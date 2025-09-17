@@ -31,8 +31,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, GaugeType, CalibrationType } from '@/lib/types';
-import { GAUGE_TYPES } from '@/lib/types';
+import type { Gauge, GaugeStatus, GaugeType, CalibrationType, GaugeTypeObject } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -40,6 +39,7 @@ import { EditGaugeButton } from './edit-gauge-button';
 import { DeleteGaugeButton } from './delete-gauge-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import Link from 'next/link';
+import { getAllGaugeTypes } from '@/lib/actions';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -109,6 +109,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     'responsible.name': false,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
+  const [gaugeTypes, setGaugeTypes] = React.useState<GaugeTypeObject[]>([]);
   
   const [columnOrder, setColumnOrder] = React.useState<string[]>(() => {
       if (typeof window === 'undefined') {
@@ -118,6 +119,14 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       return savedOrder ? JSON.parse(savedOrder) : defaultColumnOrder
     }
   );
+
+  React.useEffect(() => {
+    async function fetchGaugeTypes() {
+      const types = await getAllGaugeTypes();
+      setGaugeTypes(types);
+    }
+    fetchGaugeTypes();
+  }, []);
 
   const [draggedColumn, setDraggedColumn] = React.useState<string | null>(null);
   
@@ -306,20 +315,20 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {GAUGE_TYPES.map((type) => (
+            {gaugeTypes.map((type) => (
               <DropdownMenuCheckboxItem
-                key={type}
+                key={type.id}
                 className="capitalize"
-                checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type)}
+                checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type.name)}
                 onCheckedChange={() => {
                   const currentFilter = (table.getColumn('type')?.getFilterValue() as string[] | undefined) || [];
-                  const newFilter = currentFilter.includes(type)
-                    ? currentFilter.filter(t => t !== type)
-                    : [...currentFilter, type];
+                  const newFilter = currentFilter.includes(type.name)
+                    ? currentFilter.filter(t => t !== type.name)
+                    : [...currentFilter, type.name];
                   table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}
+                {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>

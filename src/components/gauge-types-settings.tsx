@@ -1,0 +1,191 @@
+
+'use client';
+
+import { useState, useEffect, useCallback, useTransition } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Loader2, PlusCircle, Trash2, Pencil } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import type { GaugeTypeObject } from '@/lib/types';
+import { getAllGaugeTypes, addGaugeType, updateGaugeType, deleteGaugeType } from '@/lib/actions';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+const gaugeTypeFormSchema = z.object({
+  name: z.string().min(1, 'Type name is required.'),
+});
+type GaugeTypeFormValues = z.infer<typeof gaugeTypeFormSchema>;
+
+export function GaugeTypesSettings() {
+  const { i18n } = useI18n();
+  const { toast } = useToast();
+  const [types, setTypes] = useState<GaugeTypeObject[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingType, setEditingType] = useState<GaugeTypeObject | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const fetchTypes = useCallback(async () => {
+    setIsLoading(true);
+    const data = await getAllGaugeTypes();
+    setTypes(data);
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchTypes();
+  }, [fetchTypes]);
+
+  const form = useForm<GaugeTypeFormValues>({
+    resolver: zodResolver(gaugeTypeFormSchema),
+    defaultValues: { name: '' },
+  });
+
+  const handleAddNew = () => {
+    setEditingType(null);
+    form.reset({ name: '' });
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (type: GaugeTypeObject) => {
+    setEditingType(type);
+    form.reset({ name: type.name });
+    setIsFormOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    startTransition(async () => {
+        const result = await deleteGaugeType(id);
+        if (result.success) {
+            toast({ title: i18n.gaugeTypeDeleted });
+            fetchTypes();
+        } else {
+            toast({ variant: 'destructive', title: i18n.error, description: result.message });
+        }
+    });
+  }
+
+  const onSubmit = (values: GaugeTypeFormValues) => {
+    startTransition(async () => {
+      const action = editingType
+        ? updateGaugeType.bind(null, editingType.id, values.name)
+        : addGaugeType.bind(null, values.name);
+      
+      const result = await action();
+      if (result.success) {
+        toast({ title: i18n.gaugeTypeSaved });
+        fetchTypes();
+        setIsFormOpen(false);
+      } else {
+        toast({ variant: 'destructive', title: i18n.error, description: result.message });
+      }
+    });
+  };
+
+  return (
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
+            <CardDescription>Add, edit, or remove gauge types.</CardDescription>
+          </div>
+          <Button size="sm" onClick={handleAddNew}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            {i18n.addNewGaugeType}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-24">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <div className="border rounded-md">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {types.length > 0 ? (
+                    types.map((type) => (
+                      <TableRow key={type.id}>
+                        <TableCell className="font-medium">{type.name}</TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(type.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={2} className="text-center h-24">
+                        No gauge types found.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{editingType ? i18n.editGaugeType : i18n.addNewGaugeType}</DialogTitle>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Caliper" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">{i18n.cancel}</Button>
+                </DialogClose>
+                <Button type="submit" disabled={isPending}>
+                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {i18n.save}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+    
