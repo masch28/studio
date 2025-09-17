@@ -1,3 +1,4 @@
+
 'use client';
 
 import { format } from 'date-fns';
@@ -6,6 +7,7 @@ import { Mail, Check } from 'lucide-react';
 import type { Gauge } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { markNotificationSentAction } from '@/lib/actions';
+import { useI18n } from '@/hooks/use-i18n';
 
 interface EmailNotificationButtonProps {
     gauge: Gauge;
@@ -14,6 +16,7 @@ interface EmailNotificationButtonProps {
 
 export function EmailNotificationButton({ gauge, onActionSuccess }: EmailNotificationButtonProps) {
   const { toast } = useToast();
+  const { i18n } = useI18n();
 
   const handleMailClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,8 +48,8 @@ GaugeWise System
     
     if (result.success) {
       toast({
-        title: 'Notification Logged',
-        description: 'The email client has been opened to send a notification.',
+        title: i18n.notificationLogged,
+        description: i18n.notificationLoggedDescription,
       });
       onActionSuccess?.();
       window.location.href = mailtoLink;
@@ -67,12 +70,12 @@ GaugeWise System
       {gauge.notificationsSent > 0 ? (
         <>
             <Mail className="mr-2 h-4 w-4" />
-            Send Reminder to {gauge.responsible.name}
+            {i18n.sendReminderTo} {gauge.responsible.name}
         </>
       ) : (
         <>
             <Mail className="mr-2 h-4 w-4" />
-            Email Reminder to {gauge.responsible.name}
+            {i18n.emailReminderTo} {gauge.responsible.name}
         </>
       )}
     </Button>
