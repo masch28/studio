@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -205,7 +206,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         name="date"
                         render={({ field }) => (
                             <FormItem className="flex flex-col justify-end">
-                            <FormLabel>{i18n.calibrationDate}</FormLabel>
+                            <FormLabel>{i18n.calibrationDate} *</FormLabel>
                             <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                                 <PopoverTrigger asChild>
                                 <FormControl>
@@ -247,7 +248,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         name="technician"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician}</FormLabel>
+                            <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician} *</FormLabel>
                             <FormControl>
                                 <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
                             </FormControl>
@@ -265,7 +266,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         name="asFound"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>{i18n.asFound}</FormLabel>
+                            <FormLabel>{i18n.asFound} *</FormLabel>
                             <FormControl>
                                 <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
                             </FormControl>
@@ -278,7 +279,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         name="asLeft"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>{i18n.asLeft}</FormLabel>
+                            <FormLabel>{i18n.asLeft} *</FormLabel>
                             <FormControl>
                             <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
                             </FormControl>
@@ -333,7 +334,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         name="certificateUrl"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>{i18n.calibrationCertificate}</FormLabel>
+                            <FormLabel>{i18n.calibrationCertificate} *</FormLabel>
                             <FormControl>
                                 <PdfDropzone 
                                     onFileChange={field.onChange}
@@ -428,7 +429,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                 {i18n.cancel}
                 </Button>
             </DialogClose>
-            <Button type="submit" disabled={form.formState.isSubmitting}>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)} disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isReturnFromServiceFlow ? 'Return to Service' : isEditMode ? i18n.saveChanges : i18n.addRecord}
             </Button>

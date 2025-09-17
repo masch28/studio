@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -137,7 +138,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                 name="planId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Prüfplan-ID</FormLabel>
+                    <FormLabel>Prüfplan-ID *</FormLabel>
                     <FormControl>
                         <Input placeholder="z.B. PP001" {...field} />
                     </FormControl>
@@ -150,7 +151,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                 name="name"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Name des Prüfplans</FormLabel>
+                    <FormLabel>Name des Prüfplans *</FormLabel>
                     <FormControl>
                         <Input placeholder="z.B. Laugendurchdringungstest" {...field} />
                     </FormControl>
@@ -178,7 +179,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                 name="interval"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Intervall</FormLabel>
+                    <FormLabel>Intervall *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -200,7 +201,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                 name="responsibleId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Verantwortlicher</FormLabel>
+                    <FormLabel>Verantwortlicher *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -223,7 +224,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
               name="methods"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prüfmethoden / Produktionsschritte</FormLabel>
+                  <FormLabel>Prüfmethoden / Produktionsschritte *</FormLabel>
                   <FormControl>
                     <Textarea placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung, z.B. pro Produktionsschritt (Druck, Weiterverarbeitung, Labor)" {...field} />
                   </FormControl>
@@ -237,7 +238,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
               render={() => (
                 <FormItem>
                   <div className="mb-4">
-                    <FormLabel className="text-base">Benötigte Prüfmitteltypen</FormLabel>
+                    <FormLabel className="text-base">Benötigte Prüfmitteltypen *</FormLabel>
                     <FormDescription>
                       Wählen Sie alle Prüfmitteltypen aus, die für diesen Plan benötigt werden.
                     </FormDescription>

@@ -283,7 +283,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="name"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.gaugeName}</FormLabel>
+                                        <FormLabel>{i18n.gaugeName} *</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
                                         </FormControl>
@@ -296,7 +296,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="serialNumber"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.serialNumber}</FormLabel>
+                                        <FormLabel>{i18n.serialNumber} *</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
                                         </FormControl>
@@ -313,7 +313,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="itemNumber"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.itemNumber}</FormLabel>
+                                        <FormLabel>{i18n.itemNumber} *</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.itemNumberPlaceholder} {...field} />
                                         </FormControl>
@@ -326,7 +326,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="supplier"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.supplier}</FormLabel>
+                                        <FormLabel>{i18n.supplier} *</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.supplierPlaceholder} {...field} />
                                         </FormControl>
@@ -342,7 +342,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="type"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.type}</FormLabel>
+                                        <FormLabel>{i18n.type} *</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                             <SelectTrigger>
@@ -364,7 +364,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="location"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.location}</FormLabel>
+                                        <FormLabel>{i18n.location} *</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.locationPlaceholder} {...field} />
                                         </FormControl>
@@ -446,7 +446,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 name="responsibleId"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>{i18n.responsiblePerson}</FormLabel>
+                                    <FormLabel>{i18n.responsiblePerson} *</FormLabel>
                                     <Select onValueChange={field.onChange} value={field.value} name={field.name}>
                                         <FormControl>
                                         <SelectTrigger>
@@ -472,7 +472,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="calibrationFrequency"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.calibrationFrequency}</FormLabel>
+                                        <FormLabel>{i18n.calibrationFrequency} *</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                             <SelectTrigger>
@@ -494,7 +494,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="lastCalibrationDate"
                                     render={({ field }) => (
                                         <FormItem className="flex flex-col justify-end">
-                                        <FormLabel>{i18n.lastCalibrationDate}</FormLabel>
+                                        <FormLabel>{i18n.lastCalibrationDate} *</FormLabel>
                                         <Popover open={isLastCalOpen} onOpenChange={setIsLastCalOpen}>
                                             <PopoverTrigger asChild>
                                             <FormControl>
@@ -547,7 +547,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 name="calibrationType"
                                 render={({ field }) => (
                                     <FormItem className="space-y-3">
-                                    <FormLabel>{i18n.calibrationType}</FormLabel>
+                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
                                     <FormControl>
                                         <RadioGroup
                                         onValueChange={(value) => {
@@ -601,7 +601,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="calibratingCorporationId"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.calibrationServiceProvider}</FormLabel>
+                                        <FormLabel>{i18n.calibrationServiceProvider} *</FormLabel>
                                         <div className="flex items-center gap-2">
                                             <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                                                 <FormControl>

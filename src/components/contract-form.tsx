@@ -216,7 +216,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 name="contractId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>{i18n.contractId}</FormLabel>
+                    <FormLabel>{i18n.contractId} *</FormLabel>
                     <FormControl>
                         <Input placeholder="z.B. SC-2024-001" {...field} />
                     </FormControl>
@@ -229,7 +229,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="serviceProviderId"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.serviceProvider}</FormLabel>
+                        <FormLabel>{i18n.serviceProvider} *</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                                 <SelectTrigger>
@@ -253,7 +253,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="startDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col justify-end">
-                        <FormLabel>{i18n.startDate}</FormLabel>
+                        <FormLabel>{i18n.startDate} *</FormLabel>
                         <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -306,7 +306,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     name="endDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
-                        <FormLabel>{i18n.endDate}</FormLabel>
+                        <FormLabel>{i18n.endDate} *</FormLabel>
                          <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -339,7 +339,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               name="cost"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.cost}</FormLabel>
+                  <FormLabel>{i18n.cost} *</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
@@ -377,7 +377,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               render={() => (
                 <FormItem>
                    <div className="mb-4">
-                    <FormLabel className="text-base">{i18n.associatedGauges}</FormLabel>
+                    <FormLabel className="text-base">{i18n.associatedGauges} *</FormLabel>
                     <FormDescription>
                         {i18n.associatedGaugesDescription}
                     </FormDescription>

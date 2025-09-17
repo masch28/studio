@@ -120,7 +120,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.corporationName}</FormLabel>
+                  <FormLabel>{i18n.corporationName} *</FormLabel>
                   <FormControl>
                     <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
                   </FormControl>
@@ -174,7 +174,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                 name="address"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>{i18n.streetAddress}</FormLabel>
+                    <FormLabel>{i18n.streetAddress} *</FormLabel>
                     <FormControl>
                         <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
                     </FormControl>
@@ -188,7 +188,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     name="zip"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.zip}</FormLabel>
+                        <FormLabel>{i18n.zip} *</FormLabel>
                         <FormControl>
                             <Input placeholder={i18n.zipPlaceholder} {...field} />
                         </FormControl>
@@ -201,7 +201,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     name="city"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.city}</FormLabel>
+                        <FormLabel>{i18n.city} *</FormLabel>
                         <FormControl>
                             <Input placeholder={i18n.cityPlaceholder} {...field} />
                         </FormControl>

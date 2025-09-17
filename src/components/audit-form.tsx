@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -154,7 +155,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.category}</FormLabel>
+                  <FormLabel>{i18n.category} *</FormLabel>
                    <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -203,7 +204,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                 name="gaugeId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>{i18n.gauge}</FormLabel>
+                    <FormLabel>{i18n.gauge} *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                         <SelectTrigger>
@@ -242,7 +243,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     name="dueDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col justify-end">
-                        <FormLabel>{i18n.dueDate}</FormLabel>
+                        <FormLabel>{i18n.dueDate} *</FormLabel>
                         <Popover open={isDueDateOpen} onOpenChange={setIsDueDateOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -274,7 +275,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     name="responsibleId"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.responsible}</FormLabel>
+                        <FormLabel>{i18n.responsible} *</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                             <SelectTrigger>
@@ -299,7 +300,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     name="serviceProviderId"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.externalLab}</FormLabel>
+                        <FormLabel>{i18n.externalLab} *</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                             <SelectTrigger>

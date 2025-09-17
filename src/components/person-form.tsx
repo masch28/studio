@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -108,7 +109,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.fullName}</FormLabel>
+                  <FormLabel>{i18n.fullName} *</FormLabel>
                   <FormControl>
                     <Input placeholder={i18n.personNamePlaceholder} {...field} />
                   </FormControl>
@@ -121,7 +122,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.emailAddress}</FormLabel>
+                  <FormLabel>{i18n.emailAddress} *</FormLabel>
                   <FormControl>
                     <Input type="email" placeholder={i18n.personEmailPlaceholder} {...field} />
                   </FormControl>
@@ -134,7 +135,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.role}</FormLabel>
+                  <FormLabel>{i18n.role} *</FormLabel>
                    <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
