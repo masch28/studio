@@ -211,7 +211,7 @@
     "acquisitionCost": 22699,
     "id": "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5",
     "isBlocked": false,
-    "notificationsSent": 0,
+    "notificationsSent": 1,
     "calibratingCorporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
     "serviceProviderId": null,
     "sentForServiceDate": null,

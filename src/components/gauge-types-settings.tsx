@@ -23,6 +23,7 @@ import type { GaugeTypeObject } from '@/lib/types';
 import { getAllGaugeTypes, addGaugeType, updateGaugeType, deleteGaugeType } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 const gaugeTypeFormSchema = z.object({
   name: z.string().min(1, 'Type name is required.'),
@@ -187,5 +188,3 @@ export function GaugeTypesSettings() {
     </>
   );
 }
-
-    
