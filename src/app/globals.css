@@ -34,8 +34,8 @@
     --sidebar-background: 216 43% 96%;
     --sidebar-foreground: 215.4 16.3% 46.9%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-accent: hsl(var(--accent));
-    --sidebar-accent-foreground: hsl(var(--accent-foreground));
+    --sidebar-accent: 220 80% 94%;
+    --sidebar-accent-foreground: 220 63% 45%;
     --sidebar-ring: 220 63% 45%;
   }
  
@@ -69,8 +69,8 @@
     --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 215 20.2% 65.1%;
     --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-accent: hsl(var(--accent));
-    --sidebar-accent-foreground: hsl(var(--accent-foreground));
+    --sidebar-accent: 220 70% 25%;
+    --sidebar-accent-foreground: 220 63% 85%;
     --sidebar-ring: 220 63% 65%;
   }
 }
