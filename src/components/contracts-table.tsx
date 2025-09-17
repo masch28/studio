@@ -14,7 +14,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Pencil, Search } from 'lucide-react';
-import { format, addYears, differenceInDays } from 'date-fns';
+import { format, addYears, differenceInDays, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
@@ -96,11 +96,22 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 );
             }
             if (contract.endDate) {
-                const isExpiringSoon = differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                const isExpired = isPast(new Date(contract.endDate));
+                const isExpiringSoon = !isExpired && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                
+                let text = format(new Date(contract.endDate), 'PPP', { locale });
+                let subtext = '';
+
+                if (isExpired) {
+                    subtext = `(${i18n.expired})`;
+                } else if (isExpiringSoon) {
+                    subtext = `(${i18n.expiresSoon})`;
+                }
+
                 return (
-                    <div className={cn(isExpiringSoon && "text-amber-600 dark:text-amber-400 font-semibold")}>
-                        {format(new Date(contract.endDate), 'PPP', { locale })}
-                        {isExpiringSoon && <div className="text-xs font-normal">({i18n.expiresSoon})</div>}
+                    <div className={cn(isExpiringSoon && "text-amber-600 dark:text-amber-400 font-semibold", isExpired && "text-destructive font-semibold")}>
+                        {text}
+                        {subtext && <div className="text-xs font-normal">{subtext}</div>}
                     </div>
                 );
             }
@@ -138,7 +149,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
                          <EditContractButton contract={contract} onContractUpdate={onActionSuccess} isIcon />
-                         <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} isIcon />
+                         <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} />
                     </div>
                 </div>
             )
@@ -198,13 +209,17 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => {
                 const contract = row.original;
-                const isExpiringSoon = !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                const isExpired = !contract.autoRenews && contract.endDate && isPast(new Date(contract.endDate));
+                const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
                 return (
                     <TableRow 
                       key={row.id}
                       data-state={row.getIsSelected() && 'selected'}
                       onClick={() => handleRowClick(row.original.id)}
-                      className={cn("cursor-pointer hover:bg-accent/50", isExpiringSoon && "bg-amber-500/10 hover:bg-amber-500/20")}
+                      className={cn("cursor-pointer hover:bg-accent/50", 
+                        isExpiringSoon && "bg-amber-500/10 hover:bg-amber-500/20",
+                        isExpired && "bg-destructive/10 hover:bg-destructive/20"
+                      )}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>

@@ -91,6 +91,7 @@ export const de = {
   'noHistoryAvailable': 'Kein Verlauf für diesen Vertrag verfügbar.',
   'contractChangeHistory': 'Vertragsänderungsverlauf',
   'expiresSoon': 'läuft bald ab',
+  'expired': 'Abgelaufen',
 
 
   productionaccompanying: 'Produktionsbegleitend',
@@ -821,6 +822,3 @@ export const translations = {
     en,
     de,
 };
-
-    
-    

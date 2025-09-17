@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { format, addYears, differenceInDays, isBefore } from 'date-fns';
+import { format, addYears, differenceInDays, isBefore, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -109,7 +109,8 @@ export default function ContractDetailPage() {
     );
   }
   
-  const isExpiringSoon = !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+  const isExpired = !contract.autoRenews && contract.endDate && isPast(new Date(contract.endDate));
+  const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
   
   const getEndDateDisplay = () => {
     if (contract.autoRenews) {
@@ -125,6 +126,9 @@ export default function ContractDetailPage() {
     }
     if (contract.endDate) {
       const formattedDate = format(new Date(contract.endDate), 'PPP', { locale });
+      if (isExpired) {
+          return `${formattedDate} (${i18n.expired})`;
+      }
       if (isExpiringSoon) {
           return `${formattedDate} (${i18n.expiresSoon})`;
       }
@@ -193,11 +197,17 @@ export default function ContractDetailPage() {
                                 <p className="font-medium">{format(new Date(contract.startDate), 'PPP', { locale })}</p>
                             </div>
                         </div>
-                         <div className={cn("flex items-center gap-4 p-3 bg-muted/50 rounded-lg", isExpiringSoon && "bg-amber-100 dark:bg-amber-900/40")}>
+                         <div className={cn("flex items-center gap-4 p-3 bg-muted/50 rounded-lg", 
+                            isExpiringSoon && "bg-amber-100 dark:bg-amber-900/40",
+                            isExpired && "bg-destructive/10 dark:bg-destructive/20"
+                         )}>
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">{i18n.endDate}</p>
-                                <p className={cn("font-medium", isExpiringSoon && "text-amber-600 dark:text-amber-400")}>{getEndDateDisplay()}</p>
+                                <p className={cn("font-medium", 
+                                    isExpiringSoon && "text-amber-600 dark:text-amber-400",
+                                    isExpired && "text-destructive"
+                                )}>{getEndDateDisplay()}</p>
                             </div>
                         </div>
                     </div>
