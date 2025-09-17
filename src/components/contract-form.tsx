@@ -28,6 +28,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import type { Gauge, ServiceContract, Corporation } from '@/lib/types';
 import { addServiceContractAction, updateServiceContractAction, getAllGauges, getAllCorporations } from '@/lib/actions';
@@ -210,242 +211,242 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
             {isEditMode ? i18n.editContractDescription : i18n.newContractDescription}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <div className="grid grid-cols-2 gap-4">
+        <DialogBody>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
-                control={form.control}
-                name="contractId"
-                render={({ field }) => (
+                  control={form.control}
+                  name="contractId"
+                  render={({ field }) => (
                     <FormItem>
-                    <FormLabel>{i18n.contractId} *</FormLabel>
-                    <FormControl>
+                      <FormLabel>{i18n.contractId} *</FormLabel>
+                      <FormControl>
                         <Input placeholder="z.B. SC-2024-001" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="serviceProviderId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.serviceProvider} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectServiceProvider} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {corporations.map((corp) => (
+                            <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <FormField
+                  control={form.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col justify-end">
+                      <FormLabel>{i18n.startDate} *</FormLabel>
+                      <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
+                            >
+                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <Calendar mode="single" selected={tempStartDate} onSelect={setTempStartDate} initialFocus locale={locale} />
+                          <div className="p-2 border-t flex justify-end">
+                            <Button size="sm" onClick={() => {
+                              if (tempStartDate) field.onChange(tempStartDate);
+                              setIsStartCalOpen(false);
+                            }}>OK</Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="autoRenews"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-start space-x-3 space-y-0 rounded-md border p-3 h-10 bg-input">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          {i18n.autoRenews}
+                        </FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </div>
+              {!autoRenews && (
+                <FormField
+                  control={form.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>{i18n.endDate} *</FormLabel>
+                      <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
+                            >
+                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <Calendar mode="single" selected={tempEndDate} onSelect={setTempEndDate} initialFocus locale={locale} />
+                          <div className="p-2 border-t flex justify-end">
+                            <Button size="sm" onClick={() => {
+                              field.onChange(tempEndDate);
+                              setIsEndCalOpen(false);
+                            }}>OK</Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              <FormField
+                control={form.control}
+                name="cost"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.cost} *</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                        <Input
+                          type="text"
+                          placeholder="z.B. 1500,00"
+                          value={costDisplayValue}
+                          onChange={(e) => setCostDisplayValue(e.target.value)}
+                          onBlur={handleCostBlur}
+                          onFocus={handleCostFocus}
+                          className="pl-7"
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="serviceProviderId"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.serviceProvider} *</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                <SelectValue placeholder={i18n.selectServiceProvider} />
-                                </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                {corporations.map((corp) => (
-                                <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                 />
-            </div>
-            <div className="grid grid-cols-2 gap-4 items-end">
-                <FormField
-                    control={form.control}
-                    name="startDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                        <FormLabel>{i18n.startDate} *</FormLabel>
-                        <Popover open={isStartCalOpen} onOpenChange={setIsStartCalOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                                <Calendar mode="single" selected={tempStartDate} onSelect={setTempStartDate} initialFocus locale={locale}/>
-                                <div className="p-2 border-t flex justify-end">
-                                    <Button size="sm" onClick={() => {
-                                        if(tempStartDate) field.onChange(tempStartDate);
-                                        setIsStartCalOpen(false);
-                                    }}>OK</Button>
-                                </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="autoRenews"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-start space-x-3 space-y-0 rounded-md border p-3 h-10 bg-input">
-                            <FormControl>
-                                <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                                <FormLabel>
-                                   {i18n.autoRenews}
-                                </FormLabel>
-                            </div>
-                        </FormItem>
-                    )}
-                />
-            </div>
-             {!autoRenews && (
-                <FormField
-                    control={form.control}
-                    name="endDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>{i18n.endDate} *</FormLabel>
-                         <Popover open={isEndCalOpen} onOpenChange={setIsEndCalOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                                <Calendar mode="single" selected={tempEndDate} onSelect={setTempEndDate} initialFocus locale={locale}/>
-                                 <div className="p-2 border-t flex justify-end">
-                                    <Button size="sm" onClick={() => {
-                                        field.onChange(tempEndDate);
-                                        setIsEndCalOpen(false);
-                                    }}>OK</Button>
-                                </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-             )}
-            <FormField
-              control={form.control}
-              name="cost"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{i18n.cost} *</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
-                      <Input
-                        type="text"
-                        placeholder="z.B. 1500,00"
-                        value={costDisplayValue}
-                        onChange={(e) => setCostDisplayValue(e.target.value)}
-                        onBlur={handleCostBlur}
-                        onFocus={handleCostFocus}
-                        className="pl-7"
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{i18n.notes}</FormLabel>
-                  <FormControl>
-                    <Textarea 
+              />
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.notes}</FormLabel>
+                    <FormControl>
+                      <Textarea
                         maxLength={1000}
-                        placeholder={i18n.contractNotesPlaceholder} 
+                        placeholder={i18n.contractNotesPlaceholder}
                         {...field} />
-                  </FormControl>
-                  <div className="flex justify-end text-xs text-muted-foreground">
-                    {notesWatch?.length || 0} / 1000
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="gaugeIds"
-              render={() => (
-                <FormItem>
-                   <div className="mb-4">
-                    <FormLabel className="text-base">{i18n.associatedGauges} *</FormLabel>
-                    <FormDescription>
+                    </FormControl>
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                      {notesWatch?.length || 0} / 1000
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="gaugeIds"
+                render={() => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <FormLabel className="text-base">{i18n.associatedGauges} *</FormLabel>
+                      <FormDescription>
                         {i18n.associatedGaugesDescription}
-                    </FormDescription>
-                  </div>
-                  <ScrollArea className="h-40 rounded-md border bg-input p-4">
-                  {gauges.map((gauge) => (
-                    <FormField
-                      key={gauge.id}
-                      control={form.control}
-                      name="gaugeIds"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={gauge.id}
-                            className="flex flex-row items-start space-x-3 space-y-0 mb-2"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value?.includes(gauge.id)}
-                                onCheckedChange={(checked) => {
-                                  return checked
-                                    ? field.onChange([...(field.value || []), gauge.id])
-                                    : field.onChange(
-                                        field.value?.filter(
-                                          (value) => value !== gauge.id
+                      </FormDescription>
+                    </div>
+                    <ScrollArea className="h-40 rounded-md border bg-input p-4">
+                      {gauges.map((gauge) => (
+                        <FormField
+                          key={gauge.id}
+                          control={form.control}
+                          name="gaugeIds"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={gauge.id}
+                                className="flex flex-row items-start space-x-3 space-y-0 mb-2"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(gauge.id)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...(field.value || []), gauge.id])
+                                        : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== gauge.id
+                                          )
                                         )
-                                      )
-                                }}
-                              />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              {gauge.name} ({gauge.itemNumber})
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  ))}
-                  </ScrollArea>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {gauge.name} ({gauge.itemNumber})
+                                </FormLabel>
+                              </FormItem>
+                            )
+                          }}
+                        />
+                      ))}
+                    </ScrollArea>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <DialogFooter className="pt-4">
-              <DialogClose asChild>
-                <Button type="button" variant="outline">
-                  {i18n.cancel}
+              <DialogFooter className="pt-4">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    {i18n.cancel}
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isEditMode ? i18n.saveChanges : i18n.create}
                 </Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : i18n.create}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
 }
-
-    

@@ -29,6 +29,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -149,215 +150,215 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
             {i18n.fillInAuditDetails}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{i18n.category} *</FormLabel>
-                   <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={i18n.selectCategory} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {AUDIT_CATEGORIES.map(cat => (
-                        <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="testPlanId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Prüfplan (Optional)</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Wählen Sie einen Prüfplan aus" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                       <SelectItem value="">Kein Prüfplan</SelectItem>
-                       {testPlans.map(plan => (
-                        <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                   <FormDescription className="text-xs">Verknüpfen Sie diese Prüfung mit einem bestehenden Prüfplan.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-                <FormField
+        <DialogBody>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
                 control={form.control}
-                name="gaugeId"
+                name="category"
                 render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{i18n.gauge} *</FormLabel>
+                  <FormItem>
+                    <FormLabel>{i18n.category} *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
+                      <FormControl>
                         <SelectTrigger>
-                            <SelectValue placeholder={i18n.selectGauge} />
+                          <SelectValue placeholder={i18n.selectCategory} />
                         </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        {gauges.map(g => (
-                            <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                      </FormControl>
+                      <SelectContent>
+                        {AUDIT_CATEGORIES.map(cat => (
+                          <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
                         ))}
-                        </SelectContent>
+                      </SelectContent>
                     </Select>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-                />
+              />
+
+              <FormField
+                control={form.control}
+                name="testPlanId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prüfplan (Optional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Wählen Sie einen Prüfplan aus" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="">Kein Prüfplan</SelectItem>
+                        {testPlans.map(plan => (
+                          <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription className="text-xs">Verknüpfen Sie diese Prüfung mit einem bestehenden Prüfplan.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
-                    control={form.control}
-                    name="product"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.product}</FormLabel>
+                  control={form.control}
+                  name="gaugeId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.gauge} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                            <Input placeholder={i18n.productPlaceholder} {...field} />
+                          <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectGauge} />
+                          </SelectTrigger>
                         </FormControl>
-                         <FormDescription className="text-xs">{i18n.productDescription}</FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-                 <FormField
-                    control={form.control}
-                    name="dueDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                        <FormLabel>{i18n.dueDate} *</FormLabel>
-                        <Popover open={isDueDateOpen} onOpenChange={setIsDueDateOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                                <Calendar mode="single" selected={tempDueDate} onSelect={setTempDueDate} initialFocus locale={locale}/>
-                                <div className="p-2 border-t flex justify-end">
-                                    <Button size="sm" onClick={() => {
-                                        if (tempDueDate) field.onChange(tempDueDate);
-                                        setIsDueDateOpen(false);
-                                    }}>OK</Button>
-                                </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                        <SelectContent>
+                          {gauges.map(g => (
+                            <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                 <FormField
-                    control={form.control}
-                    name="responsibleId"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.responsible} *</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder={i18n.selectPerson} />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {people.map(person => (
-                                <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                  control={form.control}
+                  name="product"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.product}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.productPlaceholder} {...field} />
+                      </FormControl>
+                      <FormDescription className="text-xs">{i18n.productDescription}</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-            </div>
-            
-            {category === 'External Lab' && (
-                 <FormField
-                    control={form.control}
-                    name="serviceProviderId"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.externalLab} *</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder={i18n.selectServiceProvider} />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {corporations.map(c => (
-                                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="dueDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col justify-end">
+                      <FormLabel>{i18n.dueDate} *</FormLabel>
+                      <Popover open={isDueDateOpen} onOpenChange={setIsDueDateOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
+                            >
+                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <Calendar mode="single" selected={tempDueDate} onSelect={setTempDueDate} initialFocus locale={locale} />
+                          <div className="p-2 border-t flex justify-end">
+                            <Button size="sm" onClick={() => {
+                              if (tempDueDate) field.onChange(tempDueDate);
+                              setIsDueDateOpen(false);
+                            }}>OK</Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-            )}
-            
-             <FormField
+                <FormField
+                  control={form.control}
+                  name="responsibleId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.responsible} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectPerson} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {people.map(person => (
+                            <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {category === 'External Lab' && (
+                <FormField
+                  control={form.control}
+                  name="serviceProviderId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.externalLab} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectServiceProvider} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {corporations.map(c => (
+                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              <FormField
                 control={form.control}
                 name="notes"
                 render={({ field }) => (
-                    <FormItem>
+                  <FormItem>
                     <FormLabel>{i18n.notes}</FormLabel>
                     <FormControl>
-                        <Textarea
-                            maxLength={1000}
-                            placeholder={i18n.auditNotesPlaceholder}
-                            className="resize-none"
-                            {...field}
-                        />
+                      <Textarea
+                        maxLength={1000}
+                        placeholder={i18n.auditNotesPlaceholder}
+                        className="resize-none"
+                        {...field}
+                      />
                     </FormControl>
-                     <div className="flex justify-end text-xs text-muted-foreground">
-                        {notesWatch?.length || 0} / 1000
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                      {notesWatch?.length || 0} / 1000
                     </div>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
+              />
 
-            <DialogFooter className="pt-4">
-              <DialogClose asChild>
-                <Button type="button" variant="outline">
-                  {i18n.cancel}
+              <DialogFooter className="pt-4">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    {i18n.cancel}
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isEditMode ? i18n.saveChanges : i18n.createspecialaudit}
                 </Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : i18n.createspecialaudit}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
 }
-
-    

@@ -27,6 +27,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -133,179 +134,179 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
             Definieren Sie einen standardisierten Plan für wiederkehrende Prüfungen.
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <div className="grid grid-cols-2 gap-4">
+        <DialogBody>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
-                control={form.control}
-                name="planId"
-                render={({ field }) => (
+                  control={form.control}
+                  name="planId"
+                  render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Prüfplan-ID *</FormLabel>
-                    <FormControl>
+                      <FormLabel>Prüfplan-ID *</FormLabel>
+                      <FormControl>
                         <Input placeholder="z.B. PP001" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                      </FormControl>
+                      <FormMessage />
                     </FormItem>
-                )}
+                  )}
                 />
                 <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Name des Prüfplans *</FormLabel>
-                    <FormControl>
+                      <FormLabel>Name des Prüfplans *</FormLabel>
+                      <FormControl>
                         <Input placeholder="z.B. Laugendurchdringungstest" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                      </FormControl>
+                      <FormMessage />
                     </FormItem>
-                )}
+                  )}
                 />
-            </div>
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Beschreibung</FormLabel>
-                  <FormControl>
-                    <Textarea 
-                        maxLength={1000}
-                        placeholder="Beschreiben Sie den Zweck dieses Prüfplans..." 
-                        {...field} />
-                  </FormControl>
-                   <div className="flex justify-end text-xs text-muted-foreground">
-                        {descriptionWatch?.length || 0} / 1000
-                    </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-2 gap-4">
+              </div>
               <FormField
                 control={form.control}
-                name="interval"
+                name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Intervall *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Wählen Sie ein Intervall" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {TEST_PLAN_INTERVALS.map(interval => (
-                          <SelectItem key={interval} value={interval}>{i18n[(interval.replace(/-/g, '')) as keyof typeof i18n] || interval}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Beschreibung</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        maxLength={1000}
+                        placeholder="Beschreiben Sie den Zweck dieses Prüfplans..."
+                        {...field} />
+                    </FormControl>
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                      {descriptionWatch?.length || 0} / 1000
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="interval"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Intervall *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Wählen Sie ein Intervall" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {TEST_PLAN_INTERVALS.map(interval => (
+                            <SelectItem key={interval} value={interval}>{i18n[(interval.replace(/-/g, '')) as keyof typeof i18n] || interval}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="responsibleId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Verantwortlicher *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Wählen Sie eine Person" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {people.map(person => (
+                            <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="methods"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prüfmethoden / Produktionsschritte *</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        maxLength={1000}
+                        placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung, z.B. pro Produktionsschritt (Druck, Weiterverarbeitung, Labor)"
+                        {...field} />
+                    </FormControl>
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                      {methodsWatch?.length || 0} / 1000
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
                 control={form.control}
-                name="responsibleId"
-                render={({ field }) => (
+                name="requiredGaugeTypes"
+                render={() => (
                   <FormItem>
-                    <FormLabel>Verantwortlicher *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Wählen Sie eine Person" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {people.map(person => (
-                          <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="methods"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Prüfmethoden / Produktionsschritte *</FormLabel>
-                  <FormControl>
-                    <Textarea 
-                        maxLength={1000}
-                        placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung, z.B. pro Produktionsschritt (Druck, Weiterverarbeitung, Labor)" 
-                        {...field} />
-                  </FormControl>
-                  <div className="flex justify-end text-xs text-muted-foreground">
-                        {methodsWatch?.length || 0} / 1000
+                    <div className="mb-4">
+                      <FormLabel className="text-base">Benötigte Prüfmitteltypen *</FormLabel>
+                      <FormDescription>
+                        Wählen Sie alle Prüfmitteltypen aus, die für diesen Plan benötigt werden.
+                      </FormDescription>
                     </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="requiredGaugeTypes"
-              render={() => (
-                <FormItem>
-                  <div className="mb-4">
-                    <FormLabel className="text-base">Benötigte Prüfmitteltypen *</FormLabel>
-                    <FormDescription>
-                      Wählen Sie alle Prüfmitteltypen aus, die für diesen Plan benötigt werden.
-                    </FormDescription>
-                  </div>
-                  <ScrollArea className="h-32 rounded-md border p-4">
-                    {gaugeTypes.map((type) => (
-                      <FormField
-                        key={type.id}
-                        control={form.control}
-                        name="requiredGaugeTypes"
-                        render={({ field }) => {
-                          return (
-                            <FormItem key={type.id} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(type.name)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([...(field.value || []), type.name])
-                                      : field.onChange(
+                    <ScrollArea className="h-32 rounded-md border p-4">
+                      {gaugeTypes.map((type) => (
+                        <FormField
+                          key={type.id}
+                          control={form.control}
+                          name="requiredGaugeTypes"
+                          render={({ field }) => {
+                            return (
+                              <FormItem key={type.id} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(type.name)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...(field.value || []), type.name])
+                                        : field.onChange(
                                           field.value?.filter((value) => value !== type.name)
                                         );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    ))}
-                  </ScrollArea>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <DialogFooter className="pt-4">
-              <DialogClose asChild>
-                <Button type="button" variant="outline">{i18n.cancel}</Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : 'Prüfplan erstellen'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </ScrollArea>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter className="pt-4">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">{i18n.cancel}</Button>
+                </DialogClose>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isEditMode ? i18n.saveChanges : 'Prüfplan erstellen'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
 }
-
-    

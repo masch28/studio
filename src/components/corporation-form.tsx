@@ -25,6 +25,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import type { Corporation } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
@@ -113,118 +114,120 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
             {isEditMode ? i18n.makeChangesToServiceProvider : i18n.fillInServiceProviderDetails}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{i18n.corporationName} *</FormLabel>
-                  <FormControl>
-                    <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <DialogBody>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="contactPerson"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{i18n.contactPerson}</FormLabel>
+                    <FormLabel>{i18n.corporationName} *</FormLabel>
                     <FormControl>
-                      <Input placeholder={i18n.contactPersonPlaceholder} {...field} />
+                      <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="contactPerson"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.contactPerson}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.contactPersonPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.phoneNumber}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.phonePlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.emailAddress}</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder={i18n.emailPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{i18n.phoneNumber}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={i18n.phonePlaceholder} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{i18n.emailAddress}</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder={i18n.emailPlaceholder} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
                 control={form.control}
                 name="address"
                 render={({ field }) => (
-                    <FormItem>
+                  <FormItem>
                     <FormLabel>{i18n.streetAddress} *</FormLabel>
                     <FormControl>
-                        <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
+                      <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <FormField
-                    control={form.control}
-                    name="zip"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.zip} *</FormLabel>
-                        <FormControl>
-                            <Input placeholder={i18n.zipPlaceholder} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="zip"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.zip} *</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.zipPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                 <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.city} *</FormLabel>
-                        <FormControl>
-                            <Input placeholder={i18n.cityPlaceholder} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                  control={form.control}
+                  name="city"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.city} *</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.cityPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-            </div>
+              </div>
 
 
-            <DialogFooter className="pt-4">
-              <DialogClose asChild>
-                <Button type="button" variant="outline">
-                  {i18n.cancel}
+              <DialogFooter className="pt-4">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    {i18n.cancel}
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isEditMode ? i18n.saveChanges : i18n.create}
                 </Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : i18n.create}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

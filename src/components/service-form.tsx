@@ -28,6 +28,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -141,184 +142,184 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             Log the details for sending "{gauge.name}" for external service or calibration. This will take it out of service.
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
+        <DialogBody>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
                 control={form.control}
                 name="serviceProviderId"
                 render={({ field }) => (
-                    <FormItem>
+                  <FormItem>
                     <FormLabel>Service Provider *</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a service provider" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                {corporations.map(corp => (
-                                    <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a service provider" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {corporations.map(corp => (
+                          <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
-            <div className="grid grid-cols-2 gap-4">
+              />
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
-                    control={form.control}
-                    name="sentForServiceDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                        <FormLabel>Date Sent *</FormLabel>
-                        <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn(
-                                    'w-full pl-3 text-left font-normal bg-input',
-                                    !field.value && 'text-muted-foreground'
-                                )}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={tempSentDate}
-                                onSelect={setTempSentDate}
-                                disabled={(date) => date < new Date('1900-01-01')}
-                                initialFocus
-                                locale={locale}
-                            />
-                             <div className="p-2 border-t flex justify-end">
-                                <Button size="sm" onClick={() => {
-                                    if(tempSentDate) field.onChange(tempSentDate);
-                                    setIsSentCalOpen(false);
-                                }}>OK</Button>
-                            </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                  control={form.control}
+                  name="sentForServiceDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col justify-end">
+                      <FormLabel>Date Sent *</FormLabel>
+                      <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn(
+                                'w-full pl-3 text-left font-normal bg-input',
+                                !field.value && 'text-muted-foreground'
+                              )}
+                            >
+                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={tempSentDate}
+                            onSelect={setTempSentDate}
+                            disabled={(date) => date < new Date('1900-01-01')}
+                            initialFocus
+                            locale={locale}
+                          />
+                          <div className="p-2 border-t flex justify-end">
+                            <Button size="sm" onClick={() => {
+                              if (tempSentDate) field.onChange(tempSentDate);
+                              setIsSentCalOpen(false);
+                            }}>OK</Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-                 <FormField
-                    control={form.control}
-                    name="expectedReturnDate"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                        <FormLabel>Expected Return Date</FormLabel>
-                        <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn(
-                                    'w-full pl-3 text-left font-normal bg-input',
-                                    !field.value && 'text-muted-foreground'
-                                )}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date (Optional)</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={tempReturnDate}
-                                onSelect={setTempReturnDate}
-                                disabled={(date) => date < new Date()}
-                                initialFocus
-                                locale={locale}
-                            />
-                             <div className="p-2 border-t flex justify-end">
-                                <Button size="sm" onClick={() => {
-                                    field.onChange(tempReturnDate);
-                                    setIsReturnCalOpen(false);
-                                }}>OK</Button>
-                            </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                <FormField
+                  control={form.control}
+                  name="expectedReturnDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col justify-end">
+                      <FormLabel>Expected Return Date</FormLabel>
+                      <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn(
+                                'w-full pl-3 text-left font-normal bg-input',
+                                !field.value && 'text-muted-foreground'
+                              )}
+                            >
+                              {field.value ? format(field.value, 'PPP', { locale }) : <span>Pick a date (Optional)</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={tempReturnDate}
+                            onSelect={setTempReturnDate}
+                            disabled={(date) => date < new Date()}
+                            initialFocus
+                            locale={locale}
+                          />
+                          <div className="p-2 border-t flex justify-end">
+                            <Button size="sm" onClick={() => {
+                              field.onChange(tempReturnDate);
+                              setIsReturnCalOpen(false);
+                            }}>OK</Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-            </div>
+              </div>
 
-            <FormField
+              <FormField
                 control={form.control}
                 name="replacementGaugeId"
                 render={({ field }) => (
-                    <FormItem>
+                  <FormItem>
                     <FormLabel>Replacement Gauge (Optional)</FormLabel>
-                    <Select 
-                        onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} 
-                        value={field.value ?? "none"}
+                    <Select
+                      onValueChange={(value) => field.onChange(value === "none" ? undefined : value)}
+                      value={field.value ?? "none"}
                     >
-                        <FormControl>
+                      <FormControl>
                         <SelectTrigger>
-                            <SelectValue placeholder="Select a temporary replacement" />
+                          <SelectValue placeholder="Select a temporary replacement" />
                         </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            <SelectItem value="none">None</SelectItem>
-                            <SelectItem value="provider-replacement">Replacement by Provider</SelectItem>
-                            {availableGauges.map(g => (
-                                <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
-                            ))}
-                        </SelectContent>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        <SelectItem value="provider-replacement">Replacement by Provider</SelectItem>
+                        {availableGauges.map(g => (
+                          <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
+                        ))}
+                      </SelectContent>
                     </Select>
                     <FormDescription>Select a gauge from the inventory to use as a temporary replacement.</FormDescription>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
-            
-            <FormField
+              />
+
+              <FormField
                 control={form.control}
                 name="serviceNotes"
                 render={({ field }) => (
-                    <FormItem>
+                  <FormItem>
                     <FormLabel>Service Notes (Optional)</FormLabel>
                     <FormControl>
-                        <Textarea
-                            maxLength={1000}
-                            placeholder="e.g., Requested 3-point calibration, check for damages..."
-                            className="resize-none"
-                            {...field}
-                        />
+                      <Textarea
+                        maxLength={1000}
+                        placeholder="e.g., Requested 3-point calibration, check for damages..."
+                        className="resize-none"
+                        {...field}
+                      />
                     </FormControl>
                     <div className="flex justify-end text-xs text-muted-foreground">
-                        {notesWatch?.length || 0} / 1000
+                      {notesWatch?.length || 0} / 1000
                     </div>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
+              />
 
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="outline">
-                  {i18n.cancel}
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">
+                    {i18n.cancel}
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Confirm and Send
                 </Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Confirm and Send
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
 }
-
-    
