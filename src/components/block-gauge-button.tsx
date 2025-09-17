@@ -106,11 +106,15 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
             <div className="grid gap-2">
                 <Label htmlFor="block-reason">{i18n.reasonForBlocking}</Label>
                 <Textarea
+                    maxLength={500}
                     id="block-reason"
                     placeholder={i18n.reasonForBlockingPlaceholder}
                     value={blockReason}
                     onChange={(e) => setBlockReason(e.target.value)}
                 />
+                <div className="flex justify-end text-xs text-muted-foreground">
+                    {blockReason.length} / 500
+                </div>
             </div>
           )}
           <AlertDialogFooter>

@@ -50,7 +50,7 @@ const contractFormSchema = z.object({
   autoRenews: z.boolean().default(false),
   endDate: z.date().optional().nullable(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
-  notes: z.string().optional(),
+  notes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
 }).superRefine((data, ctx) => {
     if (!data.autoRenews && !data.endDate) {
@@ -198,6 +198,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     }
   }
 
+  const notesWatch = form.watch('notes');
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -209,7 +211,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
              <div className="grid grid-cols-2 gap-4">
                 <FormField
                 control={form.control}
@@ -365,8 +367,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 <FormItem>
                   <FormLabel>{i18n.notes}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={i18n.contractNotesPlaceholder} {...field} />
+                    <Textarea 
+                        maxLength={500}
+                        placeholder={i18n.contractNotesPlaceholder} 
+                        {...field} />
                   </FormControl>
+                  <div className="flex justify-end text-xs text-muted-foreground">
+                    {notesWatch?.length || 0} / 500
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

@@ -46,7 +46,7 @@ const serviceFormSchema = z.object({
   sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
   expectedReturnDate: z.date().optional(),
   replacementGaugeId: z.string().optional(),
-  serviceNotes: z.string().optional(),
+  serviceNotes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
 });
 
 
@@ -130,6 +130,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     }
   };
   
+  const notesWatch = form.watch('serviceNotes');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -140,13 +142,13 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
                 control={form.control}
                 name="serviceProviderId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Service Provider</FormLabel>
+                    <FormLabel>Service Provider *</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                             <SelectTrigger>
@@ -169,7 +171,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     name="sentForServiceDate"
                     render={({ field }) => (
                         <FormItem className="flex flex-col justify-end">
-                        <FormLabel>Date Sent</FormLabel>
+                        <FormLabel>Date Sent *</FormLabel>
                         <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
                             <PopoverTrigger asChild>
                             <FormControl>
@@ -287,11 +289,15 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     <FormLabel>Service Notes (Optional)</FormLabel>
                     <FormControl>
                         <Textarea
-                        placeholder="e.g., Requested 3-point calibration, check for damages..."
-                        className="resize-none"
-                        {...field}
+                            maxLength={500}
+                            placeholder="e.g., Requested 3-point calibration, check for damages..."
+                            className="resize-none"
+                            {...field}
                         />
                     </FormControl>
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                        {notesWatch?.length || 0} / 500
+                    </div>
                     <FormMessage />
                     </FormItem>
                 )}

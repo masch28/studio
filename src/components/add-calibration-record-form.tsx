@@ -45,7 +45,7 @@ import { PdfDropzone } from './pdf-dropzone';
 const baseSchema = z.object({
   date: z.date({ required_error: 'Calibration date is required.' }),
   technician: z.string().min(1, 'Technician name is required.'),
-  notes: z.string().optional(),
+  notes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
 });
 
 const internalSchema = baseSchema.extend({
@@ -187,6 +187,8 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     if (isEditMode) return i18n.updateCalibrationEvent;
     return i18n.logNewCalibrationEvent.replace('{calibrationType}', i18n[calibrationType.toLowerCase() as keyof typeof i18n]);
   }
+  
+  const notesWatch = form.watch('notes');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -411,11 +413,15 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         <FormLabel>{i18n.notes}</FormLabel>
                         <FormControl>
                             <Textarea
-                            placeholder={i18n.notesPlaceholder}
-                            className="resize-none"
-                            {...field}
+                                maxLength={500}
+                                placeholder={i18n.notesPlaceholder}
+                                className="resize-none"
+                                {...field}
                             />
                         </FormControl>
+                         <div className="flex justify-end text-xs text-muted-foreground">
+                            {notesWatch?.length || 0} / 500
+                        </div>
                         <FormMessage />
                         </FormItem>
                     )}

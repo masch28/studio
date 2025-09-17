@@ -48,7 +48,7 @@ const auditFormSchema = z.object({
   dueDate: z.date({ required_error: 'Due date is required.' }),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
   testPlanId: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.category === 'External Lab' && !data.serviceProviderId) {
@@ -138,6 +138,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   };
   
   const category = form.watch('category');
+  const notesWatch = form.watch('notes');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -149,7 +150,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="category"
@@ -327,11 +328,15 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     <FormLabel>{i18n.notes}</FormLabel>
                     <FormControl>
                         <Textarea
-                        placeholder={i18n.auditNotesPlaceholder}
-                        className="resize-none"
-                        {...field}
+                            maxLength={500}
+                            placeholder={i18n.auditNotesPlaceholder}
+                            className="resize-none"
+                            {...field}
                         />
                     </FormControl>
+                     <div className="flex justify-end text-xs text-muted-foreground">
+                        {notesWatch?.length || 0} / 500
+                    </div>
                     <FormMessage />
                     </FormItem>
                 )}
