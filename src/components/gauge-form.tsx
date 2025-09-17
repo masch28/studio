@@ -108,7 +108,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     ]);
     setServiceProviders(corpData);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
-    setGaugeTypes(gaugeTypeData);
+    setGaugeTypes(gaugeTypeData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
 
   useEffect(() => {
