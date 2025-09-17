@@ -518,14 +518,14 @@ const sidebarMenuButtonVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-full bg-transparent text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground hover:bg-muted hover:text-secondary-foreground",
+          "rounded-md bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-accent data-[active=true]:text-accent-foreground",
         outline:
           "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
       },
       size: {
         default: "h-9 text-base font-medium",
         sm: "h-7 text-xs",
-        lg: "h-12 text-sm group-data-[collapsible=icon]:!p-0",
+        lg: "h-12 text-base group-data-[collapsible=icon]:!p-0",
       },
     },
     defaultVariants: {
@@ -763,5 +763,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-    
