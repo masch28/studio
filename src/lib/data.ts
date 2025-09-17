@@ -456,10 +456,16 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
             changes.push(`Updated ${field}.`);
         }
     });
-     if (new Date(oldContract.startDate).toDateString() !== data.startDate.toDateString()) {
+
+    const oldStartDate = oldContract.startDate ? new Date(oldContract.startDate).toDateString() : null;
+    const newStartDate = data.startDate ? new Date(data.startDate).toDateString() : null;
+    if (oldStartDate !== newStartDate) {
         changes.push('Updated start date.');
     }
-     if (new Date(oldContract.endDate).toDateString() !== data.endDate.toDateString()) {
+
+    const oldEndDate = oldContract.endDate ? new Date(oldContract.endDate).toDateString() : null;
+    const newEndDate = data.endDate ? new Date(data.endDate).toDateString() : null;
+    if (oldEndDate !== newEndDate) {
         changes.push('Updated end date.');
     }
 
