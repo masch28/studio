@@ -73,7 +73,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-3">
                     <QontrolXLogo />
                     <div>
-                        <span className="font-headline text-lg font-semibold tracking-tight">QontrolX</span>
+                        <span className="font-headline text-xl font-semibold tracking-tight">QontrolX</span>
                         <p className="text-xs font-light text-muted-foreground tracking-wider">QUALITYSOFT</p>
                     </div>
                 </div>
