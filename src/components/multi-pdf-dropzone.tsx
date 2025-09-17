@@ -188,7 +188,7 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
           <DialogHeader>
             <DialogTitle>Dokument benennen</DialogTitle>
           </DialogHeader>
-          <div className="py-4">
+          <div className="px-4 py-4 space-y-2">
             <Label htmlFor="doc-name">Name des Dokuments</Label>
             <Input
               id="doc-name"
