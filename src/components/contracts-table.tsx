@@ -27,6 +27,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { DeleteContractButton } from './delete-contract-button';
 import { usePermissions } from '@/hooks/use-permissions';
 import { EditContractButton } from './edit-contract-button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -177,16 +178,26 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             <TableBody>
               {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow 
-                    key={row.id} 
-                    data-state={row.getIsSelected() && 'selected'}
-                    onClick={() => handleRowClick(row.original.id)}
-                    className={cn("cursor-pointer hover:bg-accent/50")}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                    ))}
-                  </TableRow>
+                  <TooltipProvider key={row.id}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <TableRow 
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => handleRowClick(row.original.id)}
+                          className={cn("cursor-pointer hover:bg-accent/50")}
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                          ))}
+                        </TableRow>
+                      </TooltipTrigger>
+                      {row.original.notes && (
+                        <TooltipContent>
+                          <p className="max-w-xs whitespace-pre-wrap">{row.original.notes}</p>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
                 ))
               ) : (
                 <TableRow>
@@ -215,3 +226,4 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     </>
   );
 }
+
