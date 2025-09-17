@@ -16,8 +16,8 @@
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 92%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 186 54% 45%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 220 63% 90%;
+    --accent-foreground: 220 63% 45%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 85%;
@@ -31,11 +31,11 @@
     --radius: 0.5rem;
     
     /* Sidebar Light Theme */
-    --sidebar-background: 218 42% 98%;
-    --sidebar-foreground: 222 47% 11%;
+    --sidebar-background: 216 43% 96%;
+    --sidebar-foreground: 215.4 16.3% 46.9%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-accent: 210 40% 93%;
-    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-accent: hsl(var(--accent));
+    --sidebar-accent-foreground: hsl(var(--accent-foreground));
     --sidebar-ring: 220 63% 45%;
   }
  
@@ -52,8 +52,8 @@
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 186 54% 65%;
-    --accent-foreground: 186 54% 15%;
+    --accent: 220 63% 20%;
+    --accent-foreground: 220 63% 85%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
@@ -66,11 +66,11 @@
     --chart-5: 340 75% 55%;
 
     /* Sidebar Dark Theme */
-    --sidebar-background: 224 45% 9%;
-    --sidebar-foreground: 210 40% 98%;
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 215 20.2% 65.1%;
     --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-accent: 217.2 32.6% 20.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-accent: hsl(var(--accent));
+    --sidebar-accent-foreground: hsl(var(--accent-foreground));
     --sidebar-ring: 220 63% 65%;
   }
 }

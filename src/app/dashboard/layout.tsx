@@ -83,7 +83,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild className="p-2 rounded-full">
                         <Link href="/dashboard/overview">
                         <LayoutDashboard />
                         <span>{i18n.overview}</span>
@@ -91,7 +91,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild className="p-2 rounded-full">
                         <Link href="/dashboard">
                         <SlidersHorizontal />
                         <span>{i18n.inventory}</span>
@@ -99,7 +99,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild>
+                        <SidebarMenuButton asChild className="p-2 rounded-full">
                             <Link href="/dashboard/test-plans">
                                 <ClipboardCheck />
                                 <span>{i18n.testplans}</span>
@@ -107,7 +107,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarMenuButton asChild>
+                        <SidebarMenuButton asChild className="p-2 rounded-full">
                             <Link href="/dashboard/audits">
                                 <ClipboardCheck />
                                 <span>{i18n.specialaudits}</span>
@@ -115,7 +115,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild className="p-2 rounded-full">
                         <Link href="/dashboard/service">
                         <Wrench />
                         <span>{i18n.service}</span>
@@ -123,7 +123,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild className="p-2 rounded-full">
                         <Link href="/dashboard/calendar">
                         <Calendar />
                         <span>{i18n.calendar}</span>
@@ -134,7 +134,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <>
                             {hasPermission('canManageContracts') && (
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton asChild>
+                                    <SidebarMenuButton asChild className="p-2 rounded-full">
                                         <Link href="/dashboard/contracts">
                                         <FileText />
                                         <span>{i18n.contracts}</span>
@@ -143,7 +143,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuItem>
                             )}
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild>
+                                <SidebarMenuButton asChild className="p-2 rounded-full">
                                     <Link href="/dashboard/workflow">
                                         <Workflow />
                                         <span>{i18n.workflow}</span>
@@ -152,7 +152,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </SidebarMenuItem>
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild>
+                                <SidebarMenuButton asChild className="p-2 rounded-full">
                                     <Link href="/dashboard/service-providers">
                                     <Building />
                                     <span>{i18n.serviceProviders}</span>
@@ -162,7 +162,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             )}
                             {hasPermission('canManagePeople') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild>
+                                <SidebarMenuButton asChild className="p-2 rounded-full">
                                     <Link href="/dashboard/people">
                                     <Users />
                                     <span>{i18n.people}</span>
@@ -172,7 +172,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             )}
                             {hasPermission('canAccessSettings') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild>
+                                <SidebarMenuButton asChild className="p-2 rounded-full">
                                     <Link href="/dashboard/settings">
                                     <Settings />
                                     <span>{i18n.settings}</span>
