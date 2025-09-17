@@ -642,7 +642,7 @@ dataManagement: 'Data Management',
   deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
-  resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
+  resetDialogDescription: 'This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
   yesResetData: 'Yes, Reset Data',
   
   // Toasts / Actions
@@ -686,3 +686,5 @@ export const translations = {
     en,
     de,
 };
+
+    
