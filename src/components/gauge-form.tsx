@@ -379,7 +379,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="purchaseDate"
                                     render={({ field }) => (
                                         <FormItem className="flex flex-col justify-end">
-                                        <FormLabel>Date of Purchase</FormLabel>
+                                        <FormLabel>{i18n.dateOfPurchase}</FormLabel>
                                         <Popover open={isPurchaseDateOpen} onOpenChange={setIsPurchaseDateOpen}>
                                             <PopoverTrigger asChild>
                                             <FormControl>
@@ -421,7 +421,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="acquisitionCost"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>Acquisition Costs</FormLabel>
+                                        <FormLabel>{i18n.acquisitionCost}</FormLabel>
                                         <FormControl>
                                              <div className="relative">
                                                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
