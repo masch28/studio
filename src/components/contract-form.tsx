@@ -340,7 +340,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{i18n.cost}</FormLabel>
-                    <FormControl>
+                  <FormControl>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
                       <Input
                         type="text"
                         placeholder="z.B. 1500,00"
@@ -348,8 +350,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         onChange={(e) => setCostDisplayValue(e.target.value)}
                         onBlur={handleCostBlur}
                         onFocus={handleCostFocus}
+                        className="pl-7"
                       />
-                    </FormControl>
+                    </div>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
