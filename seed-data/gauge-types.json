@@ -1,13 +1,38 @@
-
 [
-  { "id": "type-1", "name": "Caliper" },
-  { "id": "type-2", "name": "Micrometer" },
-  { "id": "type-3", "name": "Pressure Gauge" },
-  { "id": "type-4", "name": "Torque Wrench" },
-  { "id": "type-5", "name": "Height Gauge" },
-  { "id": "type-6", "name": "Depth Gauge" },
-  { "id": "type-7", "name": "Temperatur Gauge" },
-  { "id": "type-8", "name": "DPG" }
+  {
+    "id": "type-1",
+    "name": "Caliper"
+  },
+  {
+    "id": "type-2",
+    "name": "Micrometer"
+  },
+  {
+    "id": "type-3",
+    "name": "Pressure Gauge"
+  },
+  {
+    "id": "type-4",
+    "name": "Torque Wrench"
+  },
+  {
+    "id": "type-5",
+    "name": "Height Gauge"
+  },
+  {
+    "id": "type-6",
+    "name": "Depth Gauge"
+  },
+  {
+    "id": "type-7",
+    "name": "Temperatur Gauge"
+  },
+  {
+    "id": "type-8",
+    "name": "DPG"
+  },
+  {
+    "id": "type-2d969ff6-7b48-4254-9fce-b88695fc1302",
+    "name": "EAN"
+  }
 ]
-
-    
