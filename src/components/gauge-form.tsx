@@ -95,6 +95,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   const [people, setPeople] = useState<Person[]>([]);
   const [gaugeTypes, setGaugeTypes] = useState<GaugeTypeObject[]>([]);
   const [isCorpFormOpen, setIsCorpFormOpen] = useState(false);
+  const [costDisplayValue, setCostDisplayValue] = useState('');
   
   const [isLastCalOpen, setIsLastCalOpen] = useState(false);
   const [tempLastCalDate, setTempLastCalDate] = useState<Date | undefined>();
@@ -146,8 +147,13 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
           form.reset(initialValues);
           setTempLastCalDate(initialValues.lastCalibrationDate);
           setTempPurchaseDate(initialValues.purchaseDate);
+          if (initialValues.acquisitionCost) {
+            setCostDisplayValue(new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(initialValues.acquisitionCost));
+          } else {
+            setCostDisplayValue('');
+          }
       }
-  }, [gauge, open, form]);
+  }, [gauge, open, form, language]);
 
   const calibrationType = form.watch('calibrationType');
   const lastCalibrationDate = form.watch('lastCalibrationDate');
@@ -174,7 +180,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     // Make sure optional nullable fields that are empty strings are set to null
     if (formData.calibratingCorporationId === '') formData.calibratingCorporationId = null;
     if (formData.purchaseDate === '') formData.purchaseDate = null;
-    if (formData.acquisitionCost === '') formData.acquisitionCost = null;
+    if (formData.acquisitionCost === '' || isNaN(formData.acquisitionCost)) formData.acquisitionCost = null;
 
 
     const result = isEditMode
@@ -196,6 +202,40 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
       });
     }
   };
+  
+    const parseLocaleNumber = (stringNumber: string) => {
+        if (!stringNumber) return NaN;
+        const thousandSeparator = (1111.1).toLocaleString(language).substring(1, 2);
+        const decimalSeparator = (1.1).toLocaleString(language).substring(1, 2);
+
+        return parseFloat(
+        stringNumber
+            .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
+            .replace(new RegExp(`\\${decimalSeparator}`), '.')
+        );
+    };
+
+    const handleCostBlur = () => {
+        const numericValue = parseLocaleNumber(costDisplayValue);
+        if (!isNaN(numericValue)) {
+            form.setValue('acquisitionCost', numericValue, { shouldValidate: true });
+            setCostDisplayValue(new Intl.NumberFormat(language, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(numericValue));
+        } else {
+            form.setValue('acquisitionCost', null);
+            setCostDisplayValue('');
+        }
+    };
+
+    const handleCostFocus = () => {
+        const numericValue = parseLocaleNumber(costDisplayValue);
+        if (!isNaN(numericValue)) {
+            setCostDisplayValue(numericValue.toFixed(2).replace('.', language === 'de' ? ',' : '.'));
+        }
+    }
+
 
   return (
     <>
@@ -383,7 +423,18 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <FormItem>
                                         <FormLabel>Acquisition Costs</FormLabel>
                                         <FormControl>
-                                            <Input type="number" placeholder="e.g., 299.99" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} value={field.value ?? ''} />
+                                             <div className="relative">
+                                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                                                <Input
+                                                    type="text"
+                                                    placeholder="z.B. 299,99"
+                                                    value={costDisplayValue}
+                                                    onChange={(e) => setCostDisplayValue(e.target.value)}
+                                                    onBlur={handleCostBlur}
+                                                    onFocus={handleCostFocus}
+                                                    className="pl-7"
+                                                />
+                                            </div>
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
@@ -625,3 +676,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   );
 }
 
+
+
+    
