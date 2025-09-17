@@ -28,6 +28,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -195,242 +196,243 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
              {getDialogDescription()}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-1">
-            <div className="grid grid-cols-2 gap-4">
-                <FormField
-                    control={form.control}
-                    name="date"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col justify-end">
-                        <FormLabel>{i18n.calibrationDate}</FormLabel>
-                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={'outline'}
-                                className={cn(
-                                    'w-full pl-3 text-left font-normal bg-input',
-                                    !field.value && 'text-muted-foreground'
-                                )}
-                                >
-                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0 bg-input" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={tempDate}
-                                onSelect={setTempDate}
-                                disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
-                                initialFocus
-                                locale={locale}
-                            />
-                            <div className="p-2 border-t flex justify-end">
-                                <Button size="sm" onClick={() => {
-                                    if(tempDate) field.onChange(tempDate);
-                                    setIsCalendarOpen(false);
-                                }}>OK</Button>
-                            </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="technician"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician}</FormLabel>
-                        <FormControl>
-                            <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-            </div>
-            
-            {form.watch('type') === 'Internal' && (
-              <>
+        <DialogBody>
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                      control={form.control}
-                      name="asFound"
-                      render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>{i18n.asFound}</FormLabel>
-                          <FormControl>
-                              <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
-                          </FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )}
-                      />
-                  <FormField
-                      control={form.control}
-                      name="asLeft"
-                      render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>{i18n.asLeft}</FormLabel>
-                          <FormControl>
-                          <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
-                          </FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )}
-                      />
+                    <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col justify-end">
+                            <FormLabel>{i18n.calibrationDate}</FormLabel>
+                            <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={'outline'}
+                                    className={cn(
+                                        'w-full pl-3 text-left font-normal bg-input',
+                                        !field.value && 'text-muted-foreground'
+                                    )}
+                                    >
+                                    {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0 bg-input" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={tempDate}
+                                    onSelect={setTempDate}
+                                    disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                    initialFocus
+                                    locale={locale}
+                                />
+                                <div className="p-2 border-t flex justify-end">
+                                    <Button size="sm" onClick={() => {
+                                        if(tempDate) field.onChange(tempDate);
+                                        setIsCalendarOpen(false);
+                                    }}>OK</Button>
+                                </div>
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="technician"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician}</FormLabel>
+                            <FormControl>
+                                <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
                 </div>
-                 <FormField
-                    control={form.control}
-                    name="calibrationMethod"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
-                        <FormControl>
-                            <Input placeholder={i18n.methodPlaceholder} {...field} />
-                        </FormControl>
-                        <FormDescription>
-                            {i18n.calibrationMethodDescription}
-                        </FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="isOOT"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                        <FormControl>
-                            <Checkbox
-                            checked={field.value as boolean}
-                            onCheckedChange={field.onChange}
-                            />
-                        </FormControl>
-                        <div className="space-y-1 leading-none">
-                            <FormLabel>{i18n.outOfTolerance}</FormLabel>
-                            <FormDescription>
-                           {i18n.ootDescription}
-                            </FormDescription>
-                        </div>
-                        </FormItem>
-                    )}
-                />
-              </>
-            )}
-
-            {form.watch('type') === 'External' && (
+                
+                {form.watch('type') === 'Internal' && (
                 <>
+                    <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="asFound"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{i18n.asFound}</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="asLeft"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{i18n.asLeft}</FormLabel>
+                            <FormControl>
+                            <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    </div>
+                    <FormField
+                        control={form.control}
+                        name="calibrationMethod"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
+                            <FormControl>
+                                <Input placeholder={i18n.methodPlaceholder} {...field} />
+                            </FormControl>
+                            <FormDescription>
+                                {i18n.calibrationMethodDescription}
+                            </FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="isOOT"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value as boolean}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <FormLabel>{i18n.outOfTolerance}</FormLabel>
+                                <FormDescription>
+                            {i18n.ootDescription}
+                                </FormDescription>
+                            </div>
+                            </FormItem>
+                        )}
+                    />
+                </>
+                )}
+
+                {form.watch('type') === 'External' && (
+                    <>
+                    <FormField
+                        control={form.control}
+                        name="certificateUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{i18n.calibrationCertificate}</FormLabel>
+                            <FormControl>
+                                <PdfDropzone 
+                                    onFileChange={field.onChange}
+                                    initialFileUrl={field.value}
+                                />
+                            </FormControl>
+                            <FormDescription>
+                                {i18n.pdfDragAndDrop}
+                            </FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    {form.watch('certificateUrl') && (
+                        <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="asFound"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.asFound}</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''}/>
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                                control={form.control}
+                                name="asLeft"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.asLeft}</FormLabel>
+                                    <FormControl>
+                                    <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="isOOT"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Checkbox
+                                    checked={field.value as boolean}
+                                    onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>{i18n.outOfTolerance}</FormLabel>
+                                    <FormDescription>
+                                    {i18n.ootDescription}
+                                    </FormDescription>
+                                </div>
+                                </FormItem>
+                            )}
+                        />
+                        </div>
+                    )}
+                    </>
+                )}
+
                 <FormField
                     control={form.control}
-                    name="certificateUrl"
+                    name="notes"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>{i18n.calibrationCertificate}</FormLabel>
+                        <FormLabel>{i18n.notes}</FormLabel>
                         <FormControl>
-                            <PdfDropzone 
-                                onFileChange={field.onChange}
-                                initialFileUrl={field.value}
+                            <Textarea
+                            placeholder={i18n.notesPlaceholder}
+                            className="resize-none"
+                            {...field}
                             />
                         </FormControl>
-                         <FormDescription>
-                            {i18n.pdfDragAndDrop}
-                        </FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
-                 {form.watch('certificateUrl') && (
-                    <div className="space-y-4">
-                       <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                            control={form.control}
-                            name="asFound"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.asFound}</FormLabel>
-                                <FormControl>
-                                    <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''}/>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                        <FormField
-                            control={form.control}
-                            name="asLeft"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.asLeft}</FormLabel>
-                                <FormControl>
-                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                      </div>
-                       <FormField
-                          control={form.control}
-                          name="isOOT"
-                          render={({ field }) => (
-                              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                              <FormControl>
-                                  <Checkbox
-                                  checked={field.value as boolean}
-                                  onCheckedChange={field.onChange}
-                                  />
-                              </FormControl>
-                              <div className="space-y-1 leading-none">
-                                  <FormLabel>{i18n.outOfTolerance}</FormLabel>
-                                  <FormDescription>
-                                {i18n.ootDescription}
-                                  </FormDescription>
-                              </div>
-                              </FormItem>
-                          )}
-                      />
-                    </div>
-                )}
-                </>
-            )}
-
-             <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{i18n.notes}</FormLabel>
-                    <FormControl>
-                        <Textarea
-                        placeholder={i18n.notesPlaceholder}
-                        className="resize-none"
-                        {...field}
-                        />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-
-            <DialogFooter>
-              <DialogClose asChild>
+            </form>
+            </Form>
+        </DialogBody>
+        <DialogFooter>
+            <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  {i18n.cancel}
+                {i18n.cancel}
                 </Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+            </DialogClose>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                 {isReturnFromServiceFlow ? 'Return to Service' : isEditMode ? i18n.saveChanges : i18n.addRecord}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+                {isReturnFromServiceFlow ? 'Return to Service' : isEditMode ? i18n.saveChanges : i18n.addRecord}
+            </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
