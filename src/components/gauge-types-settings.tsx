@@ -42,6 +42,7 @@ export function GaugeTypesSettings() {
   const fetchTypes = useCallback(async () => {
     setIsLoading(true);
     const data = await getAllGaugeTypes();
+    data.sort((a, b) => a.name.localeCompare(b.name));
     setTypes(data);
     setIsLoading(false);
   }, []);
