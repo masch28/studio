@@ -242,7 +242,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                     control={form.control}
                     name="autoRenews"
                     render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-start space-x-3 space-y-0 rounded-md border p-3 h-10">
+                        <FormItem className="flex flex-row items-center justify-start space-x-3 space-y-0 rounded-md border p-3 h-10 bg-input">
                             <FormControl>
                                 <Checkbox
                                 checked={field.value}
