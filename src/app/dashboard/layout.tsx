@@ -74,7 +74,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <SidebarHeader className="p-4">
                 <div className="flex items-center gap-3">
                     <QontrolXLogo />
-                    <span className="font-headline text-lg font-semibold tracking-tight">QontrolX</span>
+                    <div>
+                        <span className="font-headline text-lg font-semibold tracking-tight">QontrolX</span>
+                        <p className="text-xs font-light text-muted-foreground tracking-wider">QUALITYSOFT</p>
+                    </div>
                 </div>
                 </SidebarHeader>
                 <SidebarContent>
