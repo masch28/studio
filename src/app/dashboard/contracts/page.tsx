@@ -39,7 +39,7 @@ export default function ContractsPage() {
             <Button variant="outline" asChild>
                 <Link href="/dashboard/contracts/print" target="_blank">
                     <Printer className="mr-2 h-4 w-4" />
-                    Print List
+                    {i18n.printList}
                 </Link>
             </Button>
             {hasPermission('canManageContracts') && (

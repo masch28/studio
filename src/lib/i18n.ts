@@ -22,6 +22,7 @@ export const de = {
   supplier: 'Lieferant',
   today: 'Heute',
   print: 'Drucken',
+  printList: 'Liste drucken',
   overview: 'Übersicht',
   inventory: 'Inventar',
   calendar: 'Kalender',
@@ -61,8 +62,8 @@ export const de = {
   serviceContract: 'Servicevertrag',
 
   // Contracts
-  'addNewContract': 'Neuen Servicevertrag hinzufügen',
-  'editContract': 'Servicevertrag bearbeiten',
+  'addNewContract': 'Neuen Vertrag erstellen',
+  'editContract': 'Vertrag bearbeiten',
   'newContractDescription': 'Füllen Sie die Details für den neuen Servicevertrag aus.',
   'editContractDescription': 'Nehmen Sie Änderungen am Vertrag unten vor.',
   'contractId': 'Vertrags-ID',
@@ -473,6 +474,7 @@ export const en: I18n = {
   supplier: 'Supplier',
   today: 'Today',
   print: 'Print',
+  printList: 'Print List',
   overview: 'Overview',
   inventory: 'Inventory',
   calendar: 'Calendar',
@@ -512,8 +514,8 @@ export const en: I18n = {
   serviceContract: 'Service Contract',
   
   // Contracts
-  'addNewContract': 'Add New Service Contract',
-  'editContract': 'Edit Service Contract',
+  'addNewContract': 'Add New Contract',
+  'editContract': 'Edit Contract',
   'newContractDescription': 'Fill in the details for the new service contract.',
   'editContractDescription': 'Make changes to the contract below.',
   'contractId': 'Contract ID',
