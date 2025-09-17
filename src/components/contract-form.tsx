@@ -50,7 +50,7 @@ const contractFormSchema = z.object({
   autoRenews: z.boolean().default(false),
   endDate: z.date().optional().nullable(),
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
-  notes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
 }).superRefine((data, ctx) => {
     if (!data.autoRenews && !data.endDate) {
@@ -368,12 +368,12 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                   <FormLabel>{i18n.notes}</FormLabel>
                   <FormControl>
                     <Textarea 
-                        maxLength={500}
+                        maxLength={1000}
                         placeholder={i18n.contractNotesPlaceholder} 
                         {...field} />
                   </FormControl>
                   <div className="flex justify-end text-xs text-muted-foreground">
-                    {notesWatch?.length || 0} / 500
+                    {notesWatch?.length || 0} / 1000
                   </div>
                   <FormMessage />
                 </FormItem>
@@ -447,3 +447,5 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     </Dialog>
   );
 }
+
+    

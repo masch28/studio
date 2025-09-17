@@ -46,7 +46,7 @@ const serviceFormSchema = z.object({
   sentForServiceDate: z.date({ required_error: 'Service date is required.' }),
   expectedReturnDate: z.date().optional(),
   replacementGaugeId: z.string().optional(),
-  serviceNotes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
+  serviceNotes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
 });
 
 
@@ -289,14 +289,14 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     <FormLabel>Service Notes (Optional)</FormLabel>
                     <FormControl>
                         <Textarea
-                            maxLength={500}
+                            maxLength={1000}
                             placeholder="e.g., Requested 3-point calibration, check for damages..."
                             className="resize-none"
                             {...field}
                         />
                     </FormControl>
                     <div className="flex justify-end text-xs text-muted-foreground">
-                        {notesWatch?.length || 0} / 500
+                        {notesWatch?.length || 0} / 1000
                     </div>
                     <FormMessage />
                     </FormItem>
@@ -320,3 +320,5 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
+    

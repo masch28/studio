@@ -41,9 +41,9 @@ import { ScrollArea } from './ui/scroll-area';
 const testPlanFormSchema = z.object({
   planId: z.string().min(1, 'Plan ID is required.'),
   name: z.string().min(1, 'Plan name is required.'),
-  description: z.string().max(500, "Description cannot exceed 500 characters.").optional(),
+  description: z.string().max(1000, "Description cannot exceed 1000 characters.").optional(),
   interval: z.enum(TEST_PLAN_INTERVALS),
-  methods: z.string().min(1, 'At least one method is required.').max(500, "Methods cannot exceed 500 characters."),
+  methods: z.string().min(1, 'At least one method is required.').max(1000, "Methods cannot exceed 1000 characters."),
   requiredGaugeTypes: z.array(z.string()).min(1, 'At least one gauge type must be selected.'),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
 });
@@ -171,12 +171,12 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                   <FormLabel>Beschreibung</FormLabel>
                   <FormControl>
                     <Textarea 
-                        maxLength={500}
+                        maxLength={1000}
                         placeholder="Beschreiben Sie den Zweck dieses Prüfplans..." 
                         {...field} />
                   </FormControl>
                    <div className="flex justify-end text-xs text-muted-foreground">
-                        {descriptionWatch?.length || 0} / 500
+                        {descriptionWatch?.length || 0} / 1000
                     </div>
                   <FormMessage />
                 </FormItem>
@@ -236,12 +236,12 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                   <FormLabel>Prüfmethoden / Produktionsschritte *</FormLabel>
                   <FormControl>
                     <Textarea 
-                        maxLength={500}
+                        maxLength={1000}
                         placeholder="Beschreiben Sie die einzelnen Schritte der Prüfung, z.B. pro Produktionsschritt (Druck, Weiterverarbeitung, Labor)" 
                         {...field} />
                   </FormControl>
                   <div className="flex justify-end text-xs text-muted-foreground">
-                        {methodsWatch?.length || 0} / 500
+                        {methodsWatch?.length || 0} / 1000
                     </div>
                   <FormMessage />
                 </FormItem>
@@ -307,3 +307,5 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
     </Dialog>
   );
 }
+
+    

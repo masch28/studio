@@ -48,7 +48,7 @@ const auditFormSchema = z.object({
   dueDate: z.date({ required_error: 'Due date is required.' }),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
-  notes: z.string().max(500, "Notes cannot exceed 500 characters.").optional(),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   testPlanId: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.category === 'External Lab' && !data.serviceProviderId) {
@@ -328,14 +328,14 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     <FormLabel>{i18n.notes}</FormLabel>
                     <FormControl>
                         <Textarea
-                            maxLength={500}
+                            maxLength={1000}
                             placeholder={i18n.auditNotesPlaceholder}
                             className="resize-none"
                             {...field}
                         />
                     </FormControl>
                      <div className="flex justify-end text-xs text-muted-foreground">
-                        {notesWatch?.length || 0} / 500
+                        {notesWatch?.length || 0} / 1000
                     </div>
                     <FormMessage />
                     </FormItem>
@@ -359,3 +359,5 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     </Dialog>
   );
 }
+
+    
