@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.3] - 2024-09-12
+
+This release focused on unifying the application's look and feel by migrating all main table views to a consistent card-based layout. It also introduces the foundation for "Special Audits" and resolves several visual glitches and layout inconsistencies.
+
+### Added
+- **Special Audits**: Introduced a new "Special Audits" section with a dedicated page (`/dashboard/audits`) to plan and track non-standard quality checks. Includes functionality to create new audits.
+- **Consistent Card Layout**: All primary data tables (Inventory, Contracts, Service Providers, People) are now wrapped in a `Card` component, creating a unified and polished user interface across the application.
+- **Report Titles**: Added clear, descriptive titles to all print-view pages (e.g., "Prüfmittel-Stammblatt") for better document identification.
+
+### Changed
+- **Workflow Visualization**: Improved the layout of the workflow visualization pages (web and print) by adjusting spacing and alignment to ensure multi-step processes are displayed cleanly on a single line.
+
+### Fixed
+- **Table Hover-Effect**: Corrected an issue where action buttons (Edit/Delete) in tables would improperly trigger the row's hover state. The button hover effect is now isolated and consistent.
+- **Report Print Page Crash**: Fixed a critical runtime error (`Failed to load chunk`) on the inventory report print page caused by an incorrect implementation of React Suspense.
+- **Form Layout**: Resolved an issue in the "Test Plan" dialog where input fields were overflowing their container.
+- **Localization**: Corrected several missing German translations on the gauge detail page and for email reminder buttons.
+
 ## [0.3.2] - 2024-09-12
 
 This release focused on significant usability improvements and bug fixes across the application, particularly in dialogs and user workflows.
