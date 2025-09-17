@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getAllCorporations } from '@/lib/actions';
 import { CorporationTable } from '@/components/corporation-table';
@@ -53,13 +54,15 @@ export default function CorporationsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <div>
-                <div className="mb-4">
-                    <h2 className="text-2xl font-bold tracking-tight">Service Providers</h2>
-                    <p className="text-muted-foreground">A list of all external service providers and calibration labs.</p>
-                </div>
-                <CorporationTable corporations={corporations} />
-            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Service Providers</CardTitle>
+                    <CardDescription>A list of all external service providers and calibration labs.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <CorporationTable corporations={corporations} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>

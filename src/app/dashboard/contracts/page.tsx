@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getAllServiceContracts } from '@/lib/actions';
 import { ContractsTable } from '@/components/contracts-table';
@@ -53,13 +54,15 @@ export default function ContractsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-             <div>
-                <div className='mb-4'>
-                    <h2 className="text-2xl font-bold tracking-tight">{i18n.serviceContracts}</h2>
-                    <p className="text-muted-foreground">{i18n.contractsDescription}</p>
-                </div>
-                <ContractsTable contracts={contracts} onActionSuccess={triggerRefresh} />
-            </div>
+             <Card>
+                <CardHeader>
+                    <CardTitle>{i18n.serviceContracts}</CardTitle>
+                    <CardDescription>{i18n.contractsDescription}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ContractsTable contracts={contracts} onActionSuccess={triggerRefresh} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>

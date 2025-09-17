@@ -58,13 +58,15 @@ export default function DashboardPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <div>
-                <div className='mb-4'>
-                    <h2 className="text-2xl font-bold tracking-tight">{i18n.gaugeInventory}</h2>
-                    <p className="text-muted-foreground">{i18n.gaugeInventoryDescription}</p>
-                </div>
-                <GaugeTable gauges={gauges} />
-            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>{i18n.gaugeInventory}</CardTitle>
+                    <CardDescription>{i18n.gaugeInventoryDescription}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <GaugeTable gauges={gauges} />
+                </CardContent>
+            </Card>
         )}
       </main>
     </div>
