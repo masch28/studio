@@ -1,3 +1,4 @@
+
 {
   "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04": {
     "contractId": "SC-2024-01",
@@ -10,6 +11,12 @@
       "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5"
     ],
     "id": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
-    "autoRenews": true
+    "autoRenews": true,
+    "documents": [
+      {
+        "url": "/uploads/1758114828212-DOC060824-06082024123713.pdf",
+        "name": "Servicevertrag QSE-DPG-5"
+      }
+    ]
   }
 }

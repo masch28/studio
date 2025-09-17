@@ -54,7 +54,10 @@ const contractFormSchema = z.object({
   cost: z.coerce.number().min(0, 'Cost must be a positive number.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   gaugeIds: z.array(z.string()).min(1, 'At least one gauge must be selected.'),
-  documentUrls: z.array(z.string()).optional(),
+  documents: z.array(z.object({
+    url: z.string(),
+    name: z.string(),
+  })).optional(),
 }).superRefine((data, ctx) => {
     if (!data.autoRenews && !data.endDate) {
         ctx.addIssue({
@@ -101,7 +104,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       cost: 0,
       notes: '',
       gaugeIds: [],
-      documentUrls: [],
+      documents: [],
     },
   });
 
@@ -127,7 +130,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         cost: contract?.cost ?? 0,
         notes: contract?.notes ?? '',
         gaugeIds: contract?.gaugeIds ?? [],
-        documentUrls: contract?.documentUrls ?? [],
+        documents: contract?.documents ?? [],
       };
       form.reset(initialValues);
       setTempStartDate(initialValues.startDate);
@@ -437,14 +440,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               />
                <FormField
                 control={form.control}
-                name="documentUrls"
+                name="documents"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Dokumente</FormLabel>
                     <FormControl>
                       <MultiPdfDropzone
-                        onFileUrlsChange={field.onChange}
-                        initialFileUrls={field.value}
+                        onDocumentsChange={field.onChange}
+                        initialDocuments={field.value}
                       />
                     </FormControl>
                     <FormDescription>

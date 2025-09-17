@@ -131,6 +131,11 @@ export type ContractHistoryEntry = {
     details?: string;
 };
 
+export type Document = {
+  url: string;
+  name: string;
+};
+
 
 export type ServiceContract = {
   id: string;
@@ -145,7 +150,7 @@ export type ServiceContract = {
   gaugeIds: string[];
   gauges?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>[];
   history?: ContractHistoryEntry[];
-  documentUrls?: string[];
+  documents?: Document[];
 };
 
 export type Gauge = {
@@ -203,8 +208,6 @@ export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'> & { responsi
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
-
-export type PersonFormData = Omit<Person, 'id'>;
 
 export type ServiceFormData = {
   serviceProviderId: string;

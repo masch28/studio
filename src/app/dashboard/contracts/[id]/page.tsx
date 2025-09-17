@@ -245,7 +245,7 @@ export default function ContractDetailPage() {
                 </CardContent>
             </Card>
 
-             {contract.documentUrls && contract.documentUrls.length > 0 && (
+             {contract.documents && contract.documents.length > 0 && (
                 <Card>
                     <CardHeader>
                         <CardTitle>Dokumente</CardTitle>
@@ -253,18 +253,17 @@ export default function ContractDetailPage() {
                     </CardHeader>
                     <CardContent>
                         <ul className="space-y-2">
-                            {contract.documentUrls.map((url, index) => {
-                                const fileName = url.split('-').slice(1).join('-') || `Dokument ${index + 1}`;
+                            {contract.documents.map((doc, index) => {
                                 return (
-                                    <li key={url}>
+                                    <li key={doc.url}>
                                         <a
-                                            href={url}
+                                            href={doc.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="flex items-center gap-3 p-3 -m-3 rounded-lg hover:bg-accent/50"
                                         >
                                             <FileArchive className="h-5 w-5 text-muted-foreground" />
-                                            <span className="text-sm font-medium text-primary hover:underline">{fileName}</span>
+                                            <span className="text-sm font-medium text-primary hover:underline">{doc.name}</span>
                                         </a>
                                     </li>
                                 );
