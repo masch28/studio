@@ -329,7 +329,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         {i18n.associatedGaugesDescription}
                     </FormDescription>
                   </div>
-                  <ScrollArea className="h-40 rounded-md border p-4">
+                  <ScrollArea className="h-40 rounded-md border bg-input p-4">
                   {gauges.map((gauge) => (
                     <FormField
                       key={gauge.id}
