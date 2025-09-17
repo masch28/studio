@@ -57,6 +57,8 @@ const contractFormSchema = z.object({
   documents: z.array(z.object({
     url: z.string(),
     name: z.string(),
+    uploadedAt: z.string(),
+    uploadedBy: z.string(),
   })).optional(),
 }).superRefine((data, ctx) => {
     if (!data.autoRenews && !data.endDate) {
