@@ -616,8 +616,8 @@ export const en: I18n = {
   calibrationType: 'Calibration Type',
   notificationsSent: 'Notifications Sent',
   none: 'None',
-  emailReminderTo: 'Email reminder to',
-  sendReminderTo: 'Send reminder to',
+  emailReminderTo: 'Email Reminder to',
+  sendReminderTo: 'Send Reminder to',
   aiPoweredAnalysis: 'AI-Powered Analysis',
   aiAnalysisDescription: "Get a quick summary of this gauge's calibration history and identify potential issues.",
   analyzeHistory: 'Analyze History',
@@ -856,7 +856,7 @@ export const en: I18n = {
   deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
-  resetDialogDescription: 'This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
+  resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
   yesResetData: 'Yes, Reset Data',
   
   // Toasts / Actions

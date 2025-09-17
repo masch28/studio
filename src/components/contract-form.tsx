@@ -157,6 +157,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     }
   };
 
+  const handleCostBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
+    const value = parseFloat(e.target.value);
+    if (!isNaN(value)) {
+        field.onChange(value.toFixed(2));
+    }
+  };
+
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
@@ -299,7 +307,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 <FormItem>
                   <FormLabel>{i18n.cost}</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="z.B. 1500.00" {...field} />
+                    <Input type="text" placeholder="z.B. 1500,00" {...field} onBlur={(e) => handleCostBlur(e, field)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
