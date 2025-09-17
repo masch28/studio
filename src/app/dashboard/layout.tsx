@@ -199,7 +199,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                      <div className="text-center text-xs text-muted-foreground">
-                        Version {process.env.NEXT_PUBLIC_APP_VERSION} Prototype
+                        <div>Version {process.env.NEXT_PUBLIC_APP_VERSION} Prototype</div>
+                        <div className='text-[10px]'>(c) M.Schmidt</div>
                     </div>
                 </SidebarFooter>
             </Sidebar>
