@@ -36,9 +36,18 @@ function QSEIcon() {
       xmlns="http://www.w3.org/2000/svg"
       className="text-primary"
     >
-        <text x="0" y="18" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="bold" fill="currentColor">
-            QSE
-        </text>
+      <text
+        x="0"
+        y="18"
+        style={{
+          fontFamily: 'Arial, sans-serif',
+          fontSize: '14px',
+          fontWeight: 'bold',
+        }}
+        fill="currentColor"
+      >
+        QSE
+      </text>
     </svg>
   );
 }
