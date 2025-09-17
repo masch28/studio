@@ -20,8 +20,8 @@ const Step = ({ icon, title, description }: { icon: React.ReactNode, title: stri
 );
 
 const Arrow = () => (
-    <div className="flex justify-center my-4 md:my-0 items-center">
-        <ArrowRight className="h-6 w-6 text-muted-foreground md:rotate-0 rotate-90" />
+    <div className="flex justify-center items-center">
+        <ArrowRight className="h-6 w-6 text-muted-foreground" />
     </div>
 );
 
@@ -51,35 +51,31 @@ export default function WorkflowPage() {
                         {/* Section 1: Creation & Monitoring */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent'>
                             <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step1Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-5 md:items-center gap-6">
-                                <div className="md:col-span-2">
-                                    <Step 
-                                        icon={<PlusCircle className="h-6 w-6" />}
-                                        title={i18n.step1_1_title}
-                                        description={i18n.step1_1_desc}
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr] md:items-center gap-6">
+                                <Step 
+                                    icon={<PlusCircle className="h-6 w-6" />}
+                                    title={i18n.step1_1_title}
+                                    description={i18n.step1_1_desc}
+                                />
                                 <Arrow />
-                                <div className="md:col-span-2">
-                                    <Step 
-                                        icon={<CheckCircle className="h-6 w-6" />}
-                                        title={i18n.step1_2_title}
-                                        description={i18n.step1_2_desc}
-                                    />
-                                </div>
+                                <Step 
+                                    icon={<CheckCircle className="h-6 w-6" />}
+                                    title={i18n.step1_2_title}
+                                    description={i18n.step1_2_desc}
+                                />
                             </div>
                         </div>
 
                          {/* Section 2: Calibration Cycle */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
                              <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step2Title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-start gap-x-4 gap-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr_auto_2fr] md:items-start gap-x-4 gap-y-6">
                                 <Step 
                                     icon={<Clock className="h-6 w-6" />}
                                     title={i18n.step2_1_title}
                                     description={i18n.step2_1_desc}
                                 />
-                                 <Arrow />
+                                <Arrow />
                                 <Step 
                                     icon={<AlertTriangle className="h-6 w-6" />}
                                     title={i18n.step2_2_title}
@@ -105,7 +101,9 @@ export default function WorkflowPage() {
                                         title={i18n.step3_1_1_title}
                                         description={i18n.step3_1_1_desc}
                                     />
-                                     <Arrow />
+                                     <div className="flex justify-center my-4 md:my-0 items-center">
+                                        <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90" />
+                                     </div>
                                      <Step 
                                         icon={<Download className="h-6 w-6" />}
                                         title={i18n.step3_1_2_title}
@@ -126,7 +124,7 @@ export default function WorkflowPage() {
                          {/* Section 4: Contracts */}
                         <div className='p-6 border rounded-lg bg-card print:border-black print:p-0 print:bg-transparent page-break-before'>
                              <h2 className="text-xl font-bold mb-6 text-center md:text-left">{i18n.step4_title}</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 md:items-center gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr_auto_2fr] md:items-start gap-x-4 gap-y-6">
                                 <Step 
                                     icon={<Building className="h-6 w-6" />}
                                     title={i18n.step4_1_title}
@@ -162,4 +160,3 @@ export default function WorkflowPage() {
             </main>
         </div>
     );
-}
