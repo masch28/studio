@@ -27,6 +27,28 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
 import { RefreshProvider } from '@/components/refresh-provider';
 
+function QontrolXLogo() {
+    return (
+        <svg
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-7 w-7 text-primary"
+            >
+            <path
+                d="M17.284 10.958a6.53 6.53 0 00-5.326-5.326.87.87 0 00-.817.817 6.53 6.53 0 005.326 5.326.87.87 0 00.817-.817zM23.95 21.05l-3.308-3.308a9.408 9.408 0 002.3-5.918c0-5.2-4.218-9.42-9.42-9.42-5.2 0-9.419 4.22-9.419 9.42s4.219 9.42 9.42 9.42a9.41 9.41 0 005.917-2.3l3.308 3.309a.87.87 0 101.23-1.231zM26.25 10.5h-1.75a.875.875 0 000 1.75h1.75a.875.875 0 000-1.75zm-1.897-4.053l1.237-1.237a.875.875 0 10-1.237-1.237l-1.237 1.237a.875.875 0 101.237 1.237zm-19.2-.001l-1.237-1.237a.875.875 0 10-1.237 1.237l1.237 1.237a.875.875 0 001.237-1.237zm-1.897 4.054H1.75a.875.875 0 000 1.75h1.75a.875.875 0 000-1.75zM14 3.5V1.75a.875.875 0 00-1.75 0V3.5a.875.875 0 001.75 0z"
+                fill="currentColor"
+            ></path>
+            <path
+                d="M13.125 15.341a.875.875 0 00-1.238 0l-2.187 2.187-1.01-1.01a.875.875 0 10-1.237 1.238l1.628 1.628a.875.875 0 001.237 0l2.813-2.813a.875.875 0 000-1.23z"
+                fill="currentColor"
+            ></path>
+        </svg>
+    )
+}
+
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
     const { hasPermission } = usePermissions();
@@ -40,10 +62,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         <SidebarProvider>
             <Sidebar>
                 <SidebarHeader className="p-4">
-                <div className="flex items-center gap-2">
-                    <div className="flex flex-col">
+                <div className="flex items-center gap-3">
+                    <QontrolXLogo />
                     <span className="font-headline text-lg font-semibold tracking-tight">QontrolX</span>
-                    </div>
                 </div>
                 </SidebarHeader>
                 <SidebarContent>
