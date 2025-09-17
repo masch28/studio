@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
@@ -59,8 +60,8 @@ export default function DashboardPage() {
         ) : (
             <Card>
                 <CardHeader>
-                    <CardTitle>Gauge Inventory</CardTitle>
-                    <CardDescription>A complete list of all measurement devices in the system. You can search, sort, and filter the list below.</CardDescription>
+                    <CardTitle>{i18n.gaugeInventory}</CardTitle>
+                    <CardDescription>{i18n.gaugeInventoryDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <GaugeTable gauges={gauges} />

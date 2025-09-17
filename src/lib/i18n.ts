@@ -160,6 +160,9 @@ export const de = {
   noResults: 'Keine Ergebnisse.',
   previous: 'Zurück',
   next: 'Weiter',
+  gaugeInventory: 'Prüfmittel-Inventar',
+  gaugeInventoryDescription: 'Eine vollständige Liste aller Messgeräte im System. Sie können die Liste unten durchsuchen, sortieren und filtern.',
+
 
   // Gauge Detail Page
   gaugeImage: 'Prüfmittelbild',
@@ -517,7 +520,7 @@ export const en: I18n = {
   dateOfPurchase: 'Date of Purchase',
   acquisitionCost: 'Acquisition Cost',
   serviceContract: 'Service Contract',
-  
+
   // Contracts
   'addNewContract': 'Add New Contract',
   'editContract': 'Edit Contract',
@@ -615,6 +618,8 @@ export const en: I18n = {
   noResults: 'No results.',
   previous: 'Previous',
   next: 'Next',
+  gaugeInventory: 'Gauge Inventory',
+  gaugeInventoryDescription: 'A complete list of all measurement devices in the system. You can search, sort, and filter the list below.',
 
   // Gauge Detail Page
   gaugeImage: 'Gauge Image',
