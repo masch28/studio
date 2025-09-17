@@ -32,21 +32,17 @@ function QontrolXLogo() {
         <svg
             width="28"
             height="28"
-            viewBox="0 0 28 28"
+            viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             className="h-7 w-7 text-primary"
             >
             <path
-                d="M14 2.5C20.352 2.5 25.5 7.648 25.5 14C25.5 20.352 20.352 25.5 14 25.5C7.648 25.5 2.5 20.352 2.5 14C2.5 7.648 7.648 2.5 14 2.5Z"
-                stroke="currentColor"
-                strokeWidth="3"
-            />
-            <path
-                d="M20.5 20.5L25 25"
+                d="M12 2.5C18.352 2.5 25.5 7.648 25.5 14C25.5 20.352 20.352 25.5 14 25.5C7.648 25.5 2.5 20.352 2.5 14C2.5 7.648 7.648 2.5 14 2.5Z"
                 stroke="currentColor"
                 strokeWidth="3"
                 strokeLinecap="round"
+                strokeLinejoin="round"
             />
             <path
                 d="M9 14L13 18L19.5 10"

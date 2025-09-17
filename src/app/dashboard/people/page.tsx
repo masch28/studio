@@ -53,15 +53,13 @@ export default function PeoplePage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Card>
-                <CardHeader>
-                    <CardTitle>{i18n.peopleAndRoles}</CardTitle>
-                    <CardDescription>{i18n.peopleDescription}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <PeopleTable people={people} />
-                </CardContent>
-            </Card>
+            <div>
+                <div className='mb-4'>
+                    <h2 className="text-2xl font-bold tracking-tight">{i18n.peopleAndRoles}</h2>
+                    <p className="text-muted-foreground">{i18n.peopleDescription}</p>
+                </div>
+                <PeopleTable people={people} />
+            </div>
         )}
       </main>
     </div>
