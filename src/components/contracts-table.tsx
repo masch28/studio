@@ -212,19 +212,27 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 const isExpired = !contract.autoRenews && contract.endDate && isPast(new Date(contract.endDate));
                 const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 120;
                 return (
-                    <TableRow 
-                      key={row.id}
-                      data-state={row.getIsSelected() && 'selected'}
-                      onClick={() => handleRowClick(row.original.id)}
-                      className={cn("cursor-pointer hover:bg-accent/50", 
-                        isExpiringSoon && "bg-amber-500/10 hover:bg-amber-500/20",
-                        isExpired && "bg-destructive/10 hover:bg-destructive/20"
-                      )}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                      ))}
-                    </TableRow>
+                  <TooltipProvider key={row.id}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <TableRow
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => handleRowClick(row.original.id)}
+                          className={cn("cursor-pointer hover:bg-accent/50", 
+                            isExpiringSoon && "bg-amber-500/10 hover:bg-amber-500/20",
+                            isExpired && "bg-destructive/10 hover:bg-destructive/20"
+                          )}
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                          ))}
+                        </TableRow>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Details</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 )
               })
             ) : (

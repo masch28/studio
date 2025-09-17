@@ -40,6 +40,7 @@ import { DeleteGaugeButton } from './delete-gauge-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import Link from 'next/link';
 import { getAllGaugeTypes } from '@/lib/actions';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -419,18 +420,26 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  onClick={() => handleRowClick(row.original.id)}
-                  className={cn("cursor-pointer hover:bg-accent/50", {
-                      "text-destructive": row.original.status === 'Blocked'
-                  })}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
-                </TableRow>
+                <TooltipProvider key={row.id}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <TableRow
+                        data-state={row.getIsSelected() && 'selected'}
+                        onClick={() => handleRowClick(row.original.id)}
+                        className={cn("cursor-pointer hover:bg-accent/50", {
+                            "text-destructive": row.original.status === 'Blocked'
+                        })}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                        ))}
+                      </TableRow>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Details</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               ))
             ) : (
               <TableRow>
@@ -458,5 +467,3 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
-
-    

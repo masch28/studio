@@ -27,6 +27,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { DeletePersonButton } from './delete-person-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import { EditPersonButton } from './edit-person-button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 
 export function PeopleTable({ people }: { people: Person[] }) {
@@ -139,16 +140,24 @@ export function PeopleTable({ people }: { people: Person[] }) {
             <TableBody>
               {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow 
-                      key={row.id} 
-                      data-state={row.getIsSelected() && 'selected'}
-                      onClick={() => handleRowClick(row.original.id)}
-                      className={cn("cursor-pointer hover:bg-accent/50")}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                    ))}
-                  </TableRow>
+                  <TooltipProvider key={row.id}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <TableRow
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => handleRowClick(row.original.id)}
+                          className={cn("cursor-pointer hover:bg-accent/50")}
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                          ))}
+                        </TableRow>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Details</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 ))
               ) : (
                 <TableRow>

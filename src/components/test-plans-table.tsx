@@ -24,6 +24,7 @@ import { Badge } from './ui/badge';
 import { usePermissions } from '@/hooks/use-permissions';
 import { EditTestPlanButton } from './edit-test-plan-button';
 import { DeleteTestPlanButton } from './delete-test-plan-button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: TestPlan[], onActionSuccess?: () => void }) {
   const { i18n } = useI18n();
@@ -123,18 +124,26 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && 'selected'}
-                className="cursor-pointer hover:bg-accent/50"
-                onClick={() => handleRowClick(row.original.id)}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
+              <TooltipProvider key={row.id}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <TableRow
+                      data-state={row.getIsSelected() && 'selected'}
+                      className="cursor-pointer hover:bg-accent/50"
+                      onClick={() => handleRowClick(row.original.id)}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Details</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             ))
           ) : (
             <TableRow>

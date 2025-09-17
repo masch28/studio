@@ -26,6 +26,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { DeleteServiceProviderButton } from './delete-service-provider-button';
 import { EditServiceProviderButton } from './edit-service-provider-button';
 import { useRefresh } from '@/hooks/use-refresh';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -144,16 +145,24 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             <TableBody>
               {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow 
-                    key={row.id} 
-                    data-state={row.getIsSelected() && 'selected'}
-                    onClick={() => handleRowClick(row.original.id)}
-                    className={cn("cursor-pointer hover:bg-accent/50")}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                    ))}
-                  </TableRow>
+                  <TooltipProvider key={row.id}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <TableRow
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => handleRowClick(row.original.id)}
+                          className={cn("cursor-pointer hover:bg-accent/50")}
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                          ))}
+                        </TableRow>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Details</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 ))
               ) : (
                 <TableRow>
