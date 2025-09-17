@@ -266,9 +266,11 @@ export default function ContractDetailPage() {
                                                 <FileArchive className="h-5 w-5 text-muted-foreground mt-1" />
                                                 <div>
                                                     <span className="text-sm font-medium text-primary hover:underline">{doc.name}</span>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Hochgeladen von {doc.uploadedBy} am {format(new Date(doc.uploadedAt), 'P', { locale })}
-                                                    </p>
+                                                    {doc.uploadedAt && (
+                                                      <p className="text-xs text-muted-foreground">
+                                                          Hochgeladen von {doc.uploadedBy} am {format(new Date(doc.uploadedAt), 'P', { locale })}
+                                                      </p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </a>
