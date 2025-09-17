@@ -169,13 +169,13 @@ export function GaugeTypesSettings() {
             <DialogTitle>{editingType ? i18n.editGaugeType : i18n.addNewGaugeType}</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type Name</FormLabel>
+                    <FormLabel>Type Name *</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., Caliper" {...field} />
                     </FormControl>
