@@ -29,6 +29,7 @@ import {
   DialogFooter,
   DialogClose,
   DialogBody,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -208,7 +209,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         </DialogHeader>
         <DialogBody>
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+            <form onSubmit={form.handleSubmit(onSubmit)} id="gauge-form-id">
                 <div className="h-[70vh] flex flex-col">
                 <Tabs defaultValue="general" className="w-full flex-grow flex flex-col">
                     <TabsList className="grid w-full grid-cols-3">
