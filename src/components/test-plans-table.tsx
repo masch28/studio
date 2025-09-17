@@ -65,7 +65,7 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
         cell: ({ row }) => {
             const testPlan = row.original;
             return (
-                 <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
                         <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={onActionSuccess} isIcon/>
                         <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={onActionSuccess} isIcon/>
