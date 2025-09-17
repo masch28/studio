@@ -374,17 +374,15 @@ export default function GaugeDetailPage() {
                             )}
                         </TableCell>
                         <TableCell>{record.notes ?? 'N/A'}</TableCell>
-                        <TableCell>
-                            <div onClick={(e) => e.stopPropagation()}>
-                                {record.certificateUrl ? (
-                                <Button variant="ghost" size="sm" asChild>
-                                    <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
-                                    <Paperclip className="mr-2 h-3 w-3" />
-                                    {i18n.viewPDF}
-                                    </a>
-                                </Button>
-                                ) : i18n.none}
-                            </div>
+                        <TableCell onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                            {record.certificateUrl ? (
+                            <Button variant="ghost" size="sm" asChild>
+                                <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
+                                <Paperclip className="mr-2 h-3 w-3" />
+                                {i18n.viewPDF}
+                                </a>
+                            </Button>
+                            ) : i18n.none}
                         </TableCell>
                         <TableCell className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                             <div className="flex items-center justify-end gap-2">
