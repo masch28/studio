@@ -215,7 +215,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                       <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
                       <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
                   </TabsList>
-                  <div className="py-6 px-1 flex-grow overflow-hidden">
+                  <div className="py-6 flex-grow overflow-hidden">
                     <ScrollArea className="h-full pr-4">
                       <TabsContent value="general" className="space-y-6 mt-0">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
