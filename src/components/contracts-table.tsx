@@ -42,7 +42,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       accessorKey: 'contractId',
       header: ({ column }) => (
         <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          Contract ID
+          {i18n.contractId}
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
@@ -52,16 +52,16 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'serviceProvider.name',
-      header: 'Service Provider',
+      header: i18n.serviceProvider,
     },
     {
         accessorKey: 'startDate',
-        header: 'Start Date',
+        header: i18n.startDate,
         cell: ({ row }) => format(new Date(row.original.startDate), 'PPP', { locale })
     },
     {
         accessorKey: 'endDate',
-        header: 'End Date',
+        header: i18n.endDate,
         cell: ({ row }) => {
             const contract = row.original;
             if (contract.autoRenews) {
@@ -76,7 +76,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 return (
                     <div>
                         {format(nextRenewalDate, 'PPP', { locale })}
-                        <div className="text-xs text-muted-foreground">(auto-renews)</div>
+                        <div className="text-xs text-muted-foreground">({i18n.autoRenews})</div>
                     </div>
                 );
             }
@@ -88,7 +88,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'cost',
-      header: 'Cost',
+      header: i18n.cost,
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
         const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
@@ -100,7 +100,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: 'Associated Gauges',
+        header: i18n.associatedGauges,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             return gauges.length;
@@ -110,7 +110,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
   if (hasPermission('canManageContracts')) {
       cols.push({
         id: 'actions',
-        header: () => <div className="text-right">Actions</div>,
+        header: () => <div className="text-right">{i18n.actions}</div>,
         cell: ({ row }) => {
             const contract = row.original;
             return (
@@ -154,7 +154,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={'Search all columns...'}
+              placeholder={i18n.searchAllColumns}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
               className="pl-10"
