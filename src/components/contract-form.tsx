@@ -108,6 +108,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
           getAllGauges(),
           getAllCorporations()
         ]);
+        gaugeData.sort((a, b) => a.name.localeCompare(b.name));
         setGauges(gaugeData);
         setCorporations(corpData);
       }
@@ -129,7 +130,6 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-        useGrouping: false, // For easier editing
       }).format(initialValues.cost));
     }
   }, [open, contract, form, language]);
@@ -169,8 +169,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
     return parseFloat(
       stringNumber
-        .replace(new RegExp('\\' + thousandSeparator, 'g'), '')
-        .replace(new RegExp('\\' + decimalSeparator), '.')
+        .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
+        .replace(new RegExp(`\\${decimalSeparator}`), '.')
     );
   };
 
@@ -178,20 +178,23 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
     const numericValue = parseLocaleNumber(costDisplayValue);
     if (!isNaN(numericValue)) {
       form.setValue('cost', numericValue, { shouldValidate: true });
-      setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+      setCostDisplayValue(new Intl.NumberFormat(language, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(numericValue));
     } else {
         form.setValue('cost', 0);
-        setCostDisplayValue('0,00');
+        setCostDisplayValue(new Intl.NumberFormat(language, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(0));
     }
   };
 
   const handleCostFocus = () => {
     const numericValue = parseLocaleNumber(costDisplayValue);
      if (!isNaN(numericValue)) {
-        setCostDisplayValue(String(numericValue));
+        setCostDisplayValue(numericValue.toFixed(2).replace('.', language === 'de' ? ',' : '.'));
     }
   }
 
