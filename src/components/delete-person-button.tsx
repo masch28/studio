@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { deletePersonAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function DeletePersonButton({ personId, redirectOnDelete = false, onActionSuccess }: { personId: string, redirectOnDelete?: boolean, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -27,6 +28,17 @@ export function DeletePersonButton({ personId, redirectOnDelete = false, onActio
   const { toast } = useToast();
   const router = useRouter();
   const { i18n } = useI18n();
+  
+  const button = (
+       <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
+        onClick={() => setIsDialogOpen(true)}>
+        <Trash2 className="h-3.5 w-3.5" />
+        <span className="sr-only">{i18n.deletePersonTooltip}</span>
+      </Button>
+  );
 
   const handleDelete = async () => {
     setIsSubmitting(true);
@@ -53,14 +65,13 @@ export function DeletePersonButton({ personId, redirectOnDelete = false, onActio
 
   return (
     <>
-      <Button 
-        variant="ghost" 
-        size="icon" 
-        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
-        onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="h-3.5 w-3.5" />
-        <span className="sr-only">{i18n.deletePersonTooltip}</span>
-      </Button>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.delete}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

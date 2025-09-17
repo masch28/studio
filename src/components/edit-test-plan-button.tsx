@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +9,7 @@ import { TestPlanForm } from './test-plan-form';
 import type { TestPlan } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface EditTestPlanButtonProps {
     testPlan: TestPlan;
@@ -24,8 +26,7 @@ export function EditTestPlanButton({ testPlan, onTestPlanUpdate, isIcon = false 
     setIsDialogOpen(false);
   }
 
-  return (
-    <>
+  const button = (
       <Button 
         variant={isIcon ? "ghost" : "outline"}
         size={isIcon ? "icon" : "default"} 
@@ -34,6 +35,16 @@ export function EditTestPlanButton({ testPlan, onTestPlanUpdate, isIcon = false 
         <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"} />
         {isIcon ? <span className="sr-only">Edit Test Plan</span> : 'Edit Test Plan'}
       </Button>
+  );
+
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent><p>{i18n.edit}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <TestPlanForm testPlan={testPlan} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>
   );

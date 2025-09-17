@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 export default function GaugeDetailPage() {
@@ -386,21 +387,33 @@ export default function GaugeDetailPage() {
                         </TableCell>
                         <TableCell className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                             <div className="flex items-center justify-end gap-2">
-                                <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
-                                    <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
-                                        <Printer className="h-4 w-4" />
-                                        <span className="sr-only">{i18n.printReport}</span>
-                                    </Link>
-                                </Button>
-                                {hasPermission('canAddCalibrationRecords') && (
-                                    <>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
-                                            <Pencil className="h-3.5 w-3.5" />
-                                            <span className="sr-only">Edit</span>
-                                        </Button>
-                                        <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
-                                    </>
-                                )}
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
+                                                <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
+                                                    <Printer className="h-4 w-4" />
+                                                    <span className="sr-only">{i18n.printReport}</span>
+                                                </Link>
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{i18n.printReport}</p></TooltipContent>
+                                    </Tooltip>
+                                    {hasPermission('canAddCalibrationRecords') && (
+                                        <>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
+                                                        <Pencil className="h-3.5 w-3.5" />
+                                                        <span className="sr-only">Edit</span>
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>{i18n.edit}</p></TooltipContent>
+                                            </Tooltip>
+                                            <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
+                                        </>
+                                    )}
+                                </TooltipProvider>
                             </div>
                         </TableCell>
                         </TableRow>

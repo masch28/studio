@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,6 +9,7 @@ import type { Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function EditPersonButton({ person, isIcon = false }: { person: Person, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -27,16 +29,26 @@ export function EditPersonButton({ person, isIcon = false }: { person: Person, i
   ) : (
       <>{i18n.editPersonTooltip}</>
   )
-
-  return (
-    <>
-      <Button 
+  
+  const button = (
+    <Button 
         variant="ghost" 
         size={isIcon ? "icon" : "default"} 
         className={cn(isIcon ? "h-8 w-8" : "", "text-muted-foreground hover:text-foreground hover:scale-110 transition-all")}
         onClick={() => setIsDialogOpen(true)}>
         {buttonContent}
       </Button>
+  );
+
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.edit}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <PersonForm person={person} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>
   );

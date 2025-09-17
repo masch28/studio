@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { deleteServiceContractAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function DeleteContractButton({ contractId, onActionSuccess, isIcon = false }: { contractId: string, onActionSuccess?: () => void, isIcon?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -63,15 +64,27 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
       {i18n.delete}
     </>
   );
-
-  return (
-    <>
+  
+  const button = (
        <Button 
         variant="destructive"
-        onClick={() => setIsDialogOpen(true)}
+        onClick={(e) => {
+            e.stopPropagation();
+            setIsDialogOpen(true);
+        }}
       >
         {buttonContent}
       </Button>
+  );
+
+  return (
+    <>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>{button}</TooltipTrigger>
+                <TooltipContent><p>{i18n.delete}</p></TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

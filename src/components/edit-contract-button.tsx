@@ -9,6 +9,7 @@ import { ContractForm } from './contract-form';
 import type { ServiceContract } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface EditContractButtonProps {
     contract: ServiceContract;
@@ -24,15 +25,25 @@ export function EditContractButton({ contract, onContractUpdate, isIcon = false 
     onContractUpdate?.();
     setIsDialogOpen(false);
   }
-
-  return (
-    <>
-      <Button 
+  
+  const button = (
+       <Button 
         variant="outline"
         onClick={() => setIsDialogOpen(true)}>
         <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"} />
         {isIcon ? <span className="sr-only">Edit Contract</span> : i18n.edit}
       </Button>
+  );
+
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.edit}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <ContractForm contract={contract} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>
   );

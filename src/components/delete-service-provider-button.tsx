@@ -20,6 +20,7 @@ import { deleteCorporationAction } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelete = false }: { serviceProviderId: string, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -48,9 +49,8 @@ export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelet
     }
     setIsDialogOpen(false);
   };
-
-  return (
-    <>
+  
+  const button = (
       <Button 
         variant="ghost" 
         size="icon" 
@@ -59,6 +59,17 @@ export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelet
         <Trash2 className="h-3.5 w-3.5" />
         <span className="sr-only">{i18n.delete}</span>
       </Button>
+  )
+
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.delete}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
