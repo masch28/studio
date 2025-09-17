@@ -39,7 +39,7 @@ export default function PeoplePage() {
             <Button variant="outline" asChild>
                 <Link href="/dashboard/people/print" target="_blank">
                     <Printer className="mr-2 h-4 w-4" />
-                    Print List
+                    {i18n.printList}
                 </Link>
             </Button>
             {hasPermission('canManagePeople') && (
@@ -55,8 +55,8 @@ export default function PeoplePage() {
         ) : (
             <Card>
                 <CardHeader>
-                    <CardTitle>People & Roles</CardTitle>
-                    <CardDescription>A list of all users and contacts in the system.</CardDescription>
+                    <CardTitle>{i18n.peopleAndRoles}</CardTitle>
+                    <CardDescription>{i18n.peopleDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <PeopleTable people={people} />

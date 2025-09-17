@@ -288,6 +288,8 @@ export const de = {
   addPerson: 'Person hinzufügen',
   searchPeople: 'Nach Name oder E-Mail suchen...',
   noPeopleFound: 'Keine Personen gefunden. Fügen Sie eine hinzu, um zu beginnen.',
+  peopleAndRoles: 'Personen & Rollen',
+  peopleDescription: 'Eine Liste aller Benutzer und Kontakte im System.',
   
   // Person Detail Page
   personDetails: 'Personendaten',
@@ -741,6 +743,8 @@ export const en: I18n = {
   addPerson: 'Add Person',
   searchPeople: 'Search by name or email...',
   noPeopleFound: 'No people found. Add one to get started.',
+  peopleAndRoles: 'People & Roles',
+  peopleDescription: 'A list of all users and contacts in the system.',
   
   // Person Detail Page
   personDetails: 'Person Details',
@@ -911,4 +915,3 @@ export const translations = {
     en,
     de,
 };
-
