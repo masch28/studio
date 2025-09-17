@@ -14,7 +14,8 @@
     "calibrationType": "Internal",
     "calibrationMethod": "SOP-CAL-001",
     "approvedMeasurements": "±0.02 mm",
-    "imageUrl": "https://picsum.photos/seed/1/600/400"
+    "imageUrl": "https://picsum.photos/seed/1/600/400",
+    "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04"
   },
   "gauge-2": {
     "name": "Micrometer 0-1\"",

@@ -446,6 +446,35 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
     const oldContract = allServiceContracts[id];
     const oldGaugeIds = oldContract.gaugeIds || [];
     const newGaugeIds = data.gaugeIds || [];
+    
+    let changes: string[] = [];
+
+    // Check for changes in simple fields
+    const fieldsToCompare = ['contractId', 'serviceProviderId', 'cost', 'notes', 'autoRenews'];
+    fieldsToCompare.forEach(field => {
+        if (oldContract[field] !== data[field]) {
+            changes.push(`Updated ${field}.`);
+        }
+    });
+     if (new Date(oldContract.startDate).toDateString() !== data.startDate.toDateString()) {
+        changes.push('Updated start date.');
+    }
+     if (new Date(oldContract.endDate).toDateString() !== data.endDate.toDateString()) {
+        changes.push('Updated end date.');
+    }
+
+    // Check for added/removed gauges
+    const addedGauges = newGaugeIds.filter(gid => !oldGaugeIds.includes(gid));
+    const removedGauges = oldGaugeIds.filter(gid => !newGaugeIds.includes(gid));
+
+    addedGauges.forEach(gid => {
+        const gauge = allGauges[gid];
+        changes.push(`Added gauge: ${gauge ? gauge.name : gid}`);
+    });
+    removedGauges.forEach(gid => {
+        const gauge = allGauges[gid];
+        changes.push(`Removed gauge: ${gauge ? gauge.name : gid}`);
+    });
 
     const allAffectedIds = [...new Set([...oldGaugeIds, ...newGaugeIds])];
 
@@ -464,7 +493,10 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
     allServiceContracts[id] = { ...oldContract, ...data };
     await writeData('serviceContracts.json', allServiceContracts);
     await writeData('gauges.json', allGauges);
-    await createContractHistoryEntry(id, { user: 'Admin', action: 'Contract updated' });
+    
+    const historyAction = changes.length > 0 ? changes.join(' ') : 'Contract saved with no changes.';
+    await createContractHistoryEntry(id, { user: 'Admin', action: historyAction });
+
     return { success: true, affectedGaugeIds: allAffectedIds };
 }
 

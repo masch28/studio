@@ -1,1 +1,10 @@
-{}
+{
+  "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04": {
+    "ch-7c77b406-9feb-4e92-9251-2b253b0b5b2c": {
+      "id": "ch-7c77b406-9feb-4e92-9251-2b253b0b5b2c",
+      "timestamp": "2025-09-17T11:14:31.932Z",
+      "user": "Admin",
+      "action": "Contract updated"
+    }
+  }
+}
