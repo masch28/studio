@@ -35,7 +35,7 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
     const baseColumns: ColumnDef<TestPlan>[] = [
     {
       accessorKey: 'planId',
-      header: 'Plan ID',
+      header: i18n.planId,
       cell: ({ row }) => <div className="font-mono">{row.original.planId}</div>,
     },
     {

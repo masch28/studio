@@ -78,6 +78,7 @@ export const de = {
   'contractCreated': 'Vertrag erstellt',
   'contractUpdated': 'Vertrag aktualisiert',
   'contractSaved': 'Der Servicevertrag wurde gespeichert.',
+  'planId': 'Prüfplan-ID',
 
 
   productionaccompanying: 'Produktionsbegleitend',
@@ -530,6 +531,7 @@ export const en: I18n = {
   'contractCreated': 'Contract Created',
   'contractUpdated': 'Contract Updated',
   'contractSaved': 'The service contract has been saved.',
+  'planId': 'Plan ID',
 
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
