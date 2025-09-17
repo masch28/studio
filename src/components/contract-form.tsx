@@ -217,14 +217,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             <FormControl>
                                 <Button
                                 variant={'outline'}
-                                className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                                className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
                                 >
                                 {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                             </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0 bg-input" align="start">
                                 <Calendar mode="single" selected={tempStartDate} onSelect={setTempStartDate} initialFocus locale={locale}/>
                                 <div className="p-2 border-t flex justify-end">
                                     <Button size="sm" onClick={() => {
@@ -270,14 +270,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             <FormControl>
                                 <Button
                                 variant={'outline'}
-                                className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}
+                                className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
                                 >
                                 {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                             </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0 bg-input" align="start">
                                 <Calendar mode="single" selected={tempEndDate} onSelect={setTempEndDate} initialFocus locale={locale}/>
                                  <div className="p-2 border-t flex justify-end">
                                     <Button size="sm" onClick={() => {
@@ -297,7 +297,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
               name="cost"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{i18n.totalCost}</FormLabel>
+                  <FormLabel>{i18n.cost}</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="z.B. 1500.00" {...field} />
                   </FormControl>

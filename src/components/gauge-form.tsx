@@ -341,7 +341,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                               <Button
                                               variant={'outline'}
                                               className={cn(
-                                                  'w-full pl-3 text-left font-normal',
+                                                  'w-full pl-3 text-left font-normal bg-input',
                                                   !field.value && 'text-muted-foreground'
                                               )}
                                               >
@@ -350,7 +350,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                               </Button>
                                           </FormControl>
                                           </PopoverTrigger>
-                                          <PopoverContent className="w-auto p-0" align="start">
+                                          <PopoverContent className="w-auto p-0 bg-input" align="start">
                                               <Calendar
                                                   mode="single"
                                                   selected={tempPurchaseDate}
@@ -445,7 +445,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                               <Button
                                               variant={'outline'}
                                               className={cn(
-                                                  'w-full pl-3 text-left font-normal',
+                                                  'w-full pl-3 text-left font-normal bg-input',
                                                   !field.value && 'text-muted-foreground'
                                               )}
                                               >
@@ -454,7 +454,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                               </Button>
                                           </FormControl>
                                           </PopoverTrigger>
-                                          <PopoverContent className="w-auto p-0" align="start">
+                                          <PopoverContent className="w-auto p-0 bg-input" align="start">
                                               <Calendar
                                                   mode="single"
                                                   selected={tempLastCalDate}

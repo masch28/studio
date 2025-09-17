@@ -210,7 +210,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                                 <Button
                                 variant={'outline'}
                                 className={cn(
-                                    'w-full pl-3 text-left font-normal',
+                                    'w-full pl-3 text-left font-normal bg-input',
                                     !field.value && 'text-muted-foreground'
                                 )}
                                 >
@@ -219,7 +219,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                                 </Button>
                             </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0 bg-input" align="start">
                             <Calendar
                                 mode="single"
                                 selected={tempDate}
@@ -435,5 +435,3 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     </Dialog>
   );
 }
-
-    

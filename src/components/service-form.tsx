@@ -176,7 +176,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 <Button
                                 variant={'outline'}
                                 className={cn(
-                                    'w-full pl-3 text-left font-normal',
+                                    'w-full pl-3 text-left font-normal bg-input',
                                     !field.value && 'text-muted-foreground'
                                 )}
                                 >
@@ -185,7 +185,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 </Button>
                             </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0 bg-input" align="start">
                             <Calendar
                                 mode="single"
                                 selected={tempSentDate}
@@ -218,7 +218,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 <Button
                                 variant={'outline'}
                                 className={cn(
-                                    'w-full pl-3 text-left font-normal',
+                                    'w-full pl-3 text-left font-normal bg-input',
                                     !field.value && 'text-muted-foreground'
                                 )}
                                 >
@@ -227,7 +227,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 </Button>
                             </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0 bg-input" align="start">
                             <Calendar
                                 mode="single"
                                 selected={tempReturnDate}
