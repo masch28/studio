@@ -44,11 +44,9 @@ function HistoryDialog({ history, locale, disabled }: { history: ContractHistory
                             </DialogTrigger>
                         </span>
                     </TooltipTrigger>
-                    {disabled && (
-                        <TooltipContent>
-                            <p>No history available for this contract.</p>
-                        </TooltipContent>
-                    )}
+                    <TooltipContent>
+                        <p>{disabled ? "No history available for this contract." : "View change history"}</p>
+                    </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
 

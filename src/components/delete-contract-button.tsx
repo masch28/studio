@@ -67,12 +67,7 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
   return (
     <>
        <Button 
-        variant="ghost" 
-        size={isIcon ? "icon" : "default"} 
-        className={cn(
-            isIcon ? "h-8 w-8" : "",
-            "text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
-        )}
+        variant="destructive"
         onClick={() => setIsDialogOpen(true)}
       >
         {buttonContent}

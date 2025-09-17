@@ -28,9 +28,7 @@ export function EditContractButton({ contract, onContractUpdate, isIcon = false 
   return (
     <>
       <Button 
-        variant="ghost" 
-        size={isIcon ? "icon" : "default"} 
-        className={cn(isIcon ? "h-8 w-8" : "", "text-muted-foreground hover:text-foreground hover:scale-110 transition-all")}
+        variant="outline"
         onClick={() => setIsDialogOpen(true)}>
         <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"} />
         {isIcon ? <span className="sr-only">Edit Contract</span> : i18n.edit}

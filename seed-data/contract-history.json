@@ -5,6 +5,24 @@
       "timestamp": "2025-09-17T11:14:31.932Z",
       "user": "Admin",
       "action": "Contract updated"
+    },
+    "ch-02d3e795-f314-4fc2-81bd-edc5f2bd524d": {
+      "id": "ch-02d3e795-f314-4fc2-81bd-edc5f2bd524d",
+      "timestamp": "2025-09-17T11:18:55.405Z",
+      "user": "Admin",
+      "action": "Removed gauge: Digital Caliper 6\""
+    },
+    "ch-d658e723-a364-4154-b26a-7d8ea48efdc6": {
+      "id": "ch-d658e723-a364-4154-b26a-7d8ea48efdc6",
+      "timestamp": "2025-09-17T11:19:11.749Z",
+      "user": "Admin",
+      "action": "Updated cost."
+    },
+    "ch-7876fafe-e43e-4cd0-9900-5c5ab62b607a": {
+      "id": "ch-7876fafe-e43e-4cd0-9900-5c5ab62b607a",
+      "timestamp": "2025-09-17T11:19:30.566Z",
+      "user": "Admin",
+      "action": "Updated cost."
     }
   }
 }
