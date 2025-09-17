@@ -149,7 +149,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
   };
 
   return (
-    <>
+    <TooltipProvider>
       <div className="w-full">
         <div className="flex items-center py-4">
           <div className="relative flex-1">
@@ -178,26 +178,24 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             <TableBody>
               {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <TooltipProvider key={row.id}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <TableRow 
-                          data-state={row.getIsSelected() && 'selected'}
-                          onClick={() => handleRowClick(row.original.id)}
-                          className={cn("cursor-pointer hover:bg-accent/50")}
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                          ))}
-                        </TableRow>
-                      </TooltipTrigger>
-                      {row.original.notes && (
-                        <TooltipContent>
-                          <p className="max-w-xs whitespace-pre-wrap">{row.original.notes}</p>
-                        </TooltipContent>
-                      )}
-                    </Tooltip>
-                  </TooltipProvider>
+                  <Tooltip key={row.id}>
+                    <TooltipTrigger asChild>
+                      <TableRow 
+                        data-state={row.getIsSelected() && 'selected'}
+                        onClick={() => handleRowClick(row.original.id)}
+                        className={cn("cursor-pointer hover:bg-accent/50")}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                        ))}
+                      </TableRow>
+                    </TooltipTrigger>
+                    {row.original.notes && (
+                      <TooltipContent>
+                        <p className="max-w-xs whitespace-pre-wrap">{row.original.notes}</p>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
                 ))
               ) : (
                 <TableRow>
@@ -223,7 +221,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
           </Button>
         </div>
       </div>
-    </>
+    </TooltipProvider>
   );
 }
-
