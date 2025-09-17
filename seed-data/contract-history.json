@@ -71,6 +71,24 @@
       "timestamp": "2025-09-17T13:39:50.947Z",
       "user": "Admin",
       "action": "Updated autoRenews. Updated end date."
+    },
+    "ch-9a1806df-f642-4d86-adf5-1271043d46f4": {
+      "id": "ch-9a1806df-f642-4d86-adf5-1271043d46f4",
+      "timestamp": "2025-09-17T13:48:20.310Z",
+      "user": "Admin",
+      "action": "Updated end date."
+    },
+    "ch-718ab3ee-2cf2-43e9-9b3e-d2f6c2890d1d": {
+      "id": "ch-718ab3ee-2cf2-43e9-9b3e-d2f6c2890d1d",
+      "timestamp": "2025-09-17T13:48:51.819Z",
+      "user": "Admin",
+      "action": "Updated end date."
+    },
+    "ch-fe5f85b9-4047-4850-9385-e5d5b0899231": {
+      "id": "ch-fe5f85b9-4047-4850-9385-e5d5b0899231",
+      "timestamp": "2025-09-17T13:49:03.788Z",
+      "user": "Admin",
+      "action": "Updated end date."
     }
   }
 }

@@ -97,7 +97,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             }
             if (contract.endDate) {
                 const isExpired = isPast(new Date(contract.endDate));
-                const isExpiringSoon = !isExpired && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                const isExpiringSoon = !isExpired && differenceInDays(new Date(contract.endDate), new Date()) < 120;
                 
                 let text = format(new Date(contract.endDate), 'PPP', { locale });
                 let subtext = '';
@@ -210,7 +210,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
               table.getRowModel().rows.map((row) => {
                 const contract = row.original;
                 const isExpired = !contract.autoRenews && contract.endDate && isPast(new Date(contract.endDate));
-                const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+                const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 120;
                 return (
                     <TableRow 
                       key={row.id}

@@ -110,7 +110,7 @@ export default function ContractDetailPage() {
   }
   
   const isExpired = !contract.autoRenews && contract.endDate && isPast(new Date(contract.endDate));
-  const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 180;
+  const isExpiringSoon = !isExpired && !contract.autoRenews && contract.endDate && differenceInDays(new Date(contract.endDate), new Date()) < 120;
   
   const getEndDateDisplay = () => {
     if (contract.autoRenews) {
