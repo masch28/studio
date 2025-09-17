@@ -59,7 +59,7 @@ export default function ContractDetailPage() {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
 
-        return `${format(nextRenewalDate, 'PPP', { locale })} (auto-renews)`;
+        return `${format(nextRenewalDate, 'PPP', { locale })} (${i18n.autoRenews})`;
     }
     if (contract.endDate) {
       return format(new Date(contract.endDate), 'PPP', { locale });
@@ -99,14 +99,14 @@ export default function ContractDetailPage() {
                      <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                         <FileText className="h-5 w-5 text-muted-foreground" />
                         <div>
-                            <p className="text-sm text-muted-foreground">Contract ID</p>
+                            <p className="text-sm text-muted-foreground">{i18n.contractId}</p>
                             <p className="font-medium">{contract.contractId}</p>
                         </div>
                     </div>
                      <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                         <Building className="h-5 w-5 text-muted-foreground" />
                         <div>
-                            <p className="text-sm text-muted-foreground">Service Provider</p>
+                            <p className="text-sm text-muted-foreground">{i18n.serviceProvider}</p>
                              {contract.serviceProvider ? (
                                 <Link href={`/dashboard/service-providers/${contract.serviceProviderId}`} className="font-medium text-primary hover:underline">
                                     {contract.serviceProvider.name}
@@ -120,14 +120,14 @@ export default function ContractDetailPage() {
                         <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
-                                <p className="text-sm text-muted-foreground">Start Date</p>
+                                <p className="text-sm text-muted-foreground">{i18n.startDate}</p>
                                 <p className="font-medium">{format(new Date(contract.startDate), 'PPP', { locale })}</p>
                             </div>
                         </div>
                          <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
-                                <p className="text-sm text-muted-foreground">End Date</p>
+                                <p className="text-sm text-muted-foreground">{i18n.endDate}</p>
                                 <p className="font-medium">{getEndDateDisplay()}</p>
                             </div>
                         </div>
@@ -135,7 +135,7 @@ export default function ContractDetailPage() {
                      <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                         <Banknote className="h-5 w-5 text-muted-foreground" />
                         <div>
-                            <p className="text-sm text-muted-foreground">Total Cost</p>
+                            <p className="text-sm text-muted-foreground">{i18n.cost}</p>
                             <p className="font-medium">
                                 {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
                                     style: 'currency',
@@ -146,7 +146,7 @@ export default function ContractDetailPage() {
                     </div>
                     {contract.notes && (
                         <div className="space-y-1">
-                            <p className="text-sm text-muted-foreground pl-1">Notes</p>
+                            <p className="text-sm text-muted-foreground pl-1">{i18n.notes}</p>
                             <p className="text-sm p-3 bg-background rounded-lg border">{contract.notes}</p>
                         </div>
                     )}

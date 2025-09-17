@@ -71,7 +71,7 @@ export const de = {
   'startDate': 'Startdatum',
   'endDate': 'Enddatum',
   'autoRenews': 'Verlängert sich automatisch',
-  'cost': 'Kosten',
+  'cost': 'Kosten (€)',
   'contractNotesPlaceholder': 'Fügen Sie relevante Notizen zum Vertrag hinzu...',
   'associatedGauges': 'Zugehörige Prüfmittel',
   'associatedGaugesDescription': 'Wählen Sie alle Prüfmittel aus, die von diesem Servicevertrag abgedeckt sind.',
@@ -523,7 +523,7 @@ export const en: I18n = {
   'startDate': 'Start Date',
   'endDate': 'End Date',
   'autoRenews': 'Auto-renews annually',
-  'cost': 'Cost',
+  'cost': 'Cost (€)',
   'contractNotesPlaceholder': 'Add any relevant notes about the contract...',
   'associatedGauges': 'Associated Gauges',
   'associatedGaugesDescription': 'Select all gauges that are covered by this service contract.',
@@ -856,7 +856,7 @@ export const en: I18n = {
   deletePersonDescription: 'This action cannot be undone. This will permanently delete this person. Any gauges assigned to this person will need to be reassigned.',
   deleteRecordDescription: 'This action cannot be undone. This will permanently delete this calibration record. This may affect the gauge\'s calibration status.',
   resetDialogTitle: 'Are you absolutely sure?',
-  resetDialogDescription: 'This action cannot be undone. This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
+  resetDialogDescription: 'This will permanently delete all gauges, people, corporations, and logs, and reset the application to its original demonstration state.',
   yesResetData: 'Yes, Reset Data',
   
   // Toasts / Actions

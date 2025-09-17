@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -39,7 +40,7 @@ export default function ContractsPrintPage() {
         while (nextRenewalDate < now) {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
-        return `${format(nextRenewalDate, 'PPP', { locale })} (auto-renews)`;
+        return `${format(nextRenewalDate, 'PPP', { locale })} (${i18n.autoRenews})`;
     }
     if (contract.endDate) {
       return format(new Date(contract.endDate), 'PPP', { locale });
@@ -67,7 +68,7 @@ export default function ContractsPrintPage() {
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">Service Contracts</h1>
+                <h1 className="text-2xl font-bold">{i18n.contracts}</h1>
                 <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}. Found {contracts.length} items.</p>
             </div>
             <Card className="shadow-none border">
@@ -75,12 +76,12 @@ export default function ContractsPrintPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Contract ID</TableHead>
-                                <TableHead>Service Provider</TableHead>
-                                <TableHead>Start Date</TableHead>
-                                <TableHead>End Date</TableHead>
-                                <TableHead>Cost</TableHead>
-                                <TableHead>Associated Gauges</TableHead>
+                                <TableHead>{i18n.contractId}</TableHead>
+                                <TableHead>{i18n.serviceProvider}</TableHead>
+                                <TableHead>{i18n.startDate}</TableHead>
+                                <TableHead>{i18n.endDate}</TableHead>
+                                <TableHead>{i18n.cost}</TableHead>
+                                <TableHead>{i18n.associatedGauges}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
