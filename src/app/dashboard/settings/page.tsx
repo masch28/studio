@@ -464,7 +464,7 @@ export default function SettingsPage() {
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">
-                    <TabsList className="grid w-full grid-cols-7 max-w-4xl">
+                    <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="company">Company</TabsTrigger>
                         <TabsTrigger value="gauge-types">{i18n.gaugeTypes}</TabsTrigger>
