@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Pencil, Search } from 'lucide-react';
+import { ArrowUpDown, Pencil, Search, ArrowUp, ArrowDown } from 'lucide-react';
 import { format, addYears, differenceInDays, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -29,6 +29,17 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { EditContractButton } from './edit-contract-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
+const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+    const isSorted = column.getIsSorted();
+    return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+            {children}
+            {isSorted === 'asc' && <ArrowUp className="ml-2 h-4 w-4" />}
+            {isSorted === 'desc' && <ArrowDown className="ml-2 h-4 w-4" />}
+        </Button>
+    )
+}
+
 export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -41,12 +52,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     const cols: ColumnDef<ServiceContract>[] = [
     {
       accessorKey: 'contractId',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          {i18n.contractId}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      header: ({ column }) => <SortableHeader column={column}>{i18n.contractId}</SortableHeader>,
        cell: ({ row }) => {
         const contract = row.original;
         return (
@@ -67,31 +73,16 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'serviceProvider.name',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-          {i18n.serviceProvider}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      header: ({ column }) => <SortableHeader column={column}>{i18n.serviceProvider}</SortableHeader>,
     },
     {
         accessorKey: 'startDate',
-        header: ({ column }) => (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-                {i18n.startDate}
-                <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        ),
+        header: ({ column }) => <SortableHeader column={column}>{i18n.startDate}</SortableHeader>,
         cell: ({ row }) => format(new Date(row.original.startDate), 'PPP', { locale })
     },
     {
         accessorKey: 'endDate',
-        header: ({ column }) => (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-                {i18n.endDate}
-                <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        ),
+        header: ({ column }) => <SortableHeader column={column}>{i18n.endDate}</SortableHeader>,
         cell: ({ row }) => {
             const contract = row.original;
             if (contract.autoRenews) {
@@ -135,12 +126,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'cost',
-      header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-            {i18n.cost}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      header: ({ column }) => <SortableHeader column={column}>{i18n.cost}</SortableHeader>,
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
         const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
@@ -152,12 +138,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: ({ column }) => (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-                {i18n.associatedGauges}
-                <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        ),
+        header: ({ column }) => <SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader>,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             return gauges.length;
