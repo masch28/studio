@@ -341,7 +341,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-4">
-        <div className="relative flex-initial border rounded-md">
+        <div className="relative flex-grow border rounded-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={i18n.searchAllColumns}
@@ -360,7 +360,6 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           )}
         </div>
-        <div className="ml-auto" />
         <div className="flex items-center gap-2">
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -537,4 +536,3 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
-
