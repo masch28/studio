@@ -78,7 +78,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     {
         accessorKey: 'startDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.startDate}</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.startDate), 'PPP', { locale })
+        cell: ({ row }) => format(new Date(row.original.startDate), 'P', { locale })
     },
     {
         accessorKey: 'endDate',
@@ -96,7 +96,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 
                 return (
                     <div>
-                        {format(nextRenewalDate, 'PPP', { locale })}
+                        {format(nextRenewalDate, 'P', { locale })}
                         <div className="text-xs text-muted-foreground">({i18n.autoRenews})</div>
                     </div>
                 );
@@ -105,7 +105,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 const isExpired = isPast(new Date(contract.endDate));
                 const isExpiringSoon = !isExpired && differenceInDays(new Date(contract.endDate), new Date()) < 120;
                 
-                let text = format(new Date(contract.endDate), 'PPP', { locale });
+                let text = format(new Date(contract.endDate), 'P', { locale });
                 let subtext = '';
 
                 if (isExpired) {
