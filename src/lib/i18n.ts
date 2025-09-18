@@ -562,6 +562,7 @@ export const en: I18n = {
   overview: 'Overview',
   inventory: 'Inventory',
   calendar: 'Calendar',
+  corporations: 'Corporations',
   people: 'People',
   settings: 'Settings',
   service: 'Service',
@@ -874,9 +875,6 @@ dataManagement: 'Data Management',
   resetError: 'Failed to reset application data.',
   deletePersonError: 'Failed to delete person.',
   deleteCorporationError: 'Failed to delete corporation.',
-  deleteServiceProviderError: 'Failed to delete service provider.',
-  deleteServiceProviderDescription: 'This action cannot be undone. This will permanently delete the service provider.',
-
 };
 
 
