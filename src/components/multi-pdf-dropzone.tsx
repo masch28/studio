@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -42,8 +41,8 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
         alert(`Invalid file type: ${file.name}. Only PDFs are allowed.`);
         return;
     }
-    if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        alert(`File size exceeds 5MB: ${file.name}.`);
+    if (file.size > 10 * 1024 * 1024) { // 10MB limit
+        alert(`File size exceeds 10MB: ${file.name}.`);
         return;
     }
 
@@ -169,7 +168,7 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
               <p className="mb-1 text-sm text-muted-foreground">
               <span className="font-semibold">Klicken zum Hochladen</span> oder per Drag & Drop
               </p>
-              <p className="text-xs text-muted-foreground">PDFs (MAX 5MB pro Datei)</p>
+              <p className="text-xs text-muted-foreground">PDFs (MAX 10MB pro Datei)</p>
           </div>
         )}
         <input

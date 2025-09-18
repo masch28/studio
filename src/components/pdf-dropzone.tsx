@@ -47,8 +47,8 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
         alert("Invalid file type. Please upload a PDF.");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-        alert("File size exceeds 5MB. Please choose a smaller file.");
+      if (file.size > 10 * 1024 * 1024) { // 10MB limit
+        alert("File size exceeds 10MB. Please choose a smaller file.");
         return;
       }
       setIsUploading(true);
@@ -149,7 +149,7 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
                 <p className="mb-2 text-sm text-muted-foreground">
                 <span className="font-semibold">Click to upload</span> or drag and drop
                 </p>
-                <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                <p className="text-xs text-muted-foreground">PDF (MAX. 10MB)</p>
             </div>
           )}
           <input
