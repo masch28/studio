@@ -76,15 +76,15 @@ const defaultColumnOrder = [
     'itemNumber',
     'name',
     'nextCalibrationDate',
+    'lastCalibrationDate',
     'calibrationFrequency',
-    'type',
     'calibrationType',
     'status',
+    'type',
     'location',
     'responsible.name',
     'serialNumber',
     'supplier',
-    'lastCalibrationDate',
 ]
 
 const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
@@ -111,8 +111,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
     serialNumber: false,
     supplier: false,
-    lastCalibrationDate: false,
-    'responsible.name': false,
+    lastCalibrationDate: true,
+    'responsible.name': true,
     calibrationFrequency: true,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -536,3 +536,4 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
+
