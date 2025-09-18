@@ -82,6 +82,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [dateInputValue, setDateInputValue] = useState('');
   
 
   const form = useForm<AuditFormValues>({
@@ -116,8 +117,9 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       fetchInitialData();
       const initialDate = audit?.dueDate ? new Date(audit.dueDate) : new Date();
       setSelectedDate(initialDate);
+      setDateInputValue(format(initialDate, dateFormat));
     }
-  }, [open, audit, fetchInitialData]);
+  }, [open, audit, fetchInitialData, dateFormat]);
 
   const onSubmit = async (values: AuditFormValues) => {
     // const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
@@ -253,16 +255,8 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                         <div className="relative">
                            <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedDate(parsedDate);
-                                  }
-                                } catch (error) {}
-                              }}
+                              value={dateInputValue}
+                              onChange={(e) => setDateInputValue(e.target.value)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
@@ -287,7 +281,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                           <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              if (selectedDate) field.onChange(selectedDate);
+                              if (selectedDate) {
+                                field.onChange(selectedDate);
+                                setDateInputValue(format(selectedDate, dateFormat));
+                              }
                               setDatePickerOpen(false);
                             }}>
                               {i18n.ok}

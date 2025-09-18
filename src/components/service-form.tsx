@@ -71,6 +71,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const [returnDatePickerOpen, setReturnDatePickerOpen] = useState(false);
   const [selectedSentDate, setSelectedSentDate] = useState<Date | undefined>(undefined);
   const [selectedReturnDate, setSelectedReturnDate] = useState<Date | undefined>(undefined);
+  const [sentDateInputValue, setSentDateInputValue] = useState('');
+  const [returnDateInputValue, setReturnDateInputValue] = useState('');
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, gaugeData] = await Promise.all([
@@ -107,8 +109,10 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
           form.reset(initialValues);
           setSelectedSentDate(initialValues.sentForServiceDate);
           setSelectedReturnDate(initialValues.expectedReturnDate);
+          setSentDateInputValue(format(initialValues.sentForServiceDate, dateFormat));
+          setReturnDateInputValue('');
       }
-  }, [gauge, open, form]);
+  }, [gauge, open, form, dateFormat]);
 
   const onSubmit = async (values: ServiceFormValues) => {
     const result = await sendGaugeForServiceAction(gauge.id, values);
@@ -176,16 +180,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         <div className="relative">
                           <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedSentDate(parsedDate);
-                                  }
-                                } catch (error) {}
-                              }}
+                              value={sentDateInputValue}
+                              onChange={(e) => setSentDateInputValue(e.target.value)}
                                onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
@@ -216,7 +212,10 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                           <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setSentDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              if (selectedSentDate) field.onChange(selectedSentDate);
+                              if (selectedSentDate) {
+                                field.onChange(selectedSentDate);
+                                setSentDateInputValue(format(selectedSentDate, dateFormat));
+                              }
                               setSentDatePickerOpen(false);
                             }}>
                               {i18n.ok}
@@ -238,20 +237,18 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         <div className="relative">
                            <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedReturnDate(parsedDate);
-                                  }
-                                } catch (error) {}
-                              }}
+                              value={returnDateInputValue}
+                              onChange={(e) => setReturnDateInputValue(e.target.value)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : undefined);
-                                setSelectedReturnDate(!isNaN(parsedDate.getTime()) ? parsedDate : undefined);
+                                if (!isNaN(parsedDate.getTime())) {
+                                  field.onChange(parsedDate);
+                                  setSelectedReturnDate(parsedDate);
+                                } else {
+                                    field.onChange(undefined);
+                                    setSelectedReturnDate(undefined);
+                                    setReturnDateInputValue('');
+                                }
                               }}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
@@ -268,7 +265,10 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                           <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setReturnDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              field.onChange(selectedReturnDate);
+                              if (selectedReturnDate) {
+                                field.onChange(selectedReturnDate);
+                                setReturnDateInputValue(format(selectedReturnDate, dateFormat));
+                              }
                               setReturnDatePickerOpen(false);
                             }}>
                               {i18n.ok}

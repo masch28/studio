@@ -87,6 +87,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [dateInputValue, setDateInputValue] = useState('');
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
@@ -141,8 +142,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       });
       form.reset(defaultValues as any);
       setSelectedDate(initialDate);
+      setDateInputValue(format(initialDate, dateFormat));
     }
-  }, [open, isEditMode, record, form, gauge, calibrationType]);
+  }, [open, isEditMode, record, form, gauge, calibrationType, dateFormat]);
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode && record
@@ -213,28 +215,17 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         <div className="relative">
                           <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedDate(parsedDate);
-                                  }
-                                } catch (error) {
-                                  // Ignore invalid date formats during typing
-                                }
-                              }}
+                              value={dateInputValue}
+                              onChange={(e) => setDateInputValue(e.target.value)}
                                onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedDate(parsedDate);
                                 } else {
-                                    // Reset or show error if date is invalid on blur
-                                    form.setError('date', { type: 'manual', message: 'Invalid date format' });
+                                  form.setError('date', { type: 'manual', message: 'Invalid date format' });
                                 }
-                            }}
+                              }}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
                             />
@@ -262,7 +253,10 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                           <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              if (selectedDate) field.onChange(selectedDate);
+                              if (selectedDate) {
+                                field.onChange(selectedDate);
+                                setDateInputValue(format(selectedDate, dateFormat));
+                              }
                               setDatePickerOpen(false);
                             }}>
                               {i18n.ok}

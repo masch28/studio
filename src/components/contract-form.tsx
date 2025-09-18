@@ -91,6 +91,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const [endDatePickerOpen, setEndDatePickerOpen] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>(undefined);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null | undefined>(undefined);
+  const [startDateInputValue, setStartDateInputValue] = useState('');
+  const [endDateInputValue, setEndDateInputValue] = useState('');
   
 
   const form = useForm<ContractFormValues>({
@@ -135,12 +137,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
       form.reset(initialValues);
       setSelectedStartDate(initialValues.startDate);
       setSelectedEndDate(initialValues.endDate);
+      setStartDateInputValue(format(initialValues.startDate, dateFormat));
+      setEndDateInputValue(initialValues.endDate ? format(initialValues.endDate, dateFormat) : '');
       setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(initialValues.cost));
     }
-  }, [open, contract, form, language]);
+  }, [open, contract, form, language, dateFormat]);
   
   const autoRenews = form.watch('autoRenews');
   
@@ -269,16 +273,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         <div className="relative">
                            <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedStartDate(parsedDate);
-                                  }
-                                } catch (error) {}
-                              }}
+                              value={startDateInputValue}
+                              onChange={(e) => setStartDateInputValue(e.target.value)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
@@ -303,7 +299,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                            <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setStartDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              if (selectedStartDate) field.onChange(selectedStartDate);
+                              if (selectedStartDate) {
+                                field.onChange(selectedStartDate);
+                                setStartDateInputValue(format(selectedStartDate, dateFormat));
+                              }
                               setStartDatePickerOpen(false);
                             }}>
                               {i18n.ok}
@@ -346,20 +345,18 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                         <div className="relative">
                           <FormControl>
                             <Input
-                              value={field.value ? format(field.value, dateFormat) : ''}
-                              onChange={(e) => {
-                                try {
-                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                  if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedEndDate(parsedDate);
-                                  }
-                                } catch (error) {}
-                              }}
+                              value={endDateInputValue}
+                              onChange={(e) => setEndDateInputValue(e.target.value)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : null);
-                                setSelectedEndDate(!isNaN(parsedDate.getTime()) ? parsedDate : null);
+                                if (!isNaN(parsedDate.getTime())) {
+                                  field.onChange(parsedDate);
+                                  setSelectedEndDate(parsedDate);
+                                } else {
+                                  field.onChange(null);
+                                  setSelectedEndDate(null);
+                                  setEndDateInputValue('');
+                                }
                               }}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
@@ -376,7 +373,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                            <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setEndDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
-                              if (selectedEndDate) field.onChange(selectedEndDate);
+                              if (selectedEndDate) {
+                                field.onChange(selectedEndDate);
+                                setEndDateInputValue(format(selectedEndDate, dateFormat));
+                              }
                               setEndDatePickerOpen(false);
                             }}>
                               {i18n.ok}
