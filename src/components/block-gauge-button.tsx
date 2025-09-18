@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Ban, Unlock, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import {
@@ -30,7 +30,8 @@ import { Label } from './ui/label';
 import { useI18n } from '@/hooks/use-i18n';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
+import { Input } from './ui/input';
 
 interface BlockGaugeButtonProps {
     gauge: Gauge;
@@ -43,8 +44,23 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
   const [blockReason, setBlockReason] = useState('');
   const [blockedDate, setBlockedDate] = useState<Date | undefined>(new Date());
   const { toast } = useToast();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const { isBlocked } = gauge;
+  
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [dateInputValue, setDateInputValue] = useState('');
+  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
+
+  useEffect(() => {
+    if (isDialogOpen && !isBlocked) {
+        const initialDate = new Date();
+        setBlockedDate(initialDate);
+        setSelectedDate(initialDate);
+        setDateInputValue(format(initialDate, dateFormat));
+    }
+  }, [isDialogOpen, isBlocked, dateFormat]);
+
 
   const handleAction = async () => {
     setIsSubmitting(true);
@@ -111,26 +127,46 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
             <div className="space-y-4">
                 <div className="grid gap-2">
                     <Label htmlFor="blocked-date">Sperrdatum</Label>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                        <Button
-                            variant={"outline"}
-                            className={cn(
-                            "justify-start text-left font-normal",
-                            !blockedDate && "text-muted-foreground"
-                            )}
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {blockedDate ? format(blockedDate, "PPP") : <span>Wählen Sie ein Datum</span>}
-                        </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                        <Calendar
-                            mode="single"
-                            selected={blockedDate}
-                            onSelect={setBlockedDate}
-                            initialFocus
-                        />
+                    <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                        <div className="relative">
+                            <Input
+                              value={dateInputValue}
+                              onChange={(e) => setDateInputValue(e.target.value)}
+                              onBlur={(e) => {
+                                const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                if (!isNaN(parsedDate.getTime())) {
+                                  setBlockedDate(parsedDate);
+                                  setSelectedDate(parsedDate);
+                                }
+                              }}
+                              placeholder={dateFormat}
+                              className="bg-input pr-10"
+                            />
+                            <PopoverTrigger asChild>
+                               <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                              </Button>
+                            </PopoverTrigger>
+                        </div>
+                        <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={setSelectedDate}
+                                initialFocus
+                            />
+                            <div className="flex justify-end gap-2 p-2 border-t">
+                                <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                <Button size="sm" onClick={() => {
+                                if (selectedDate) {
+                                    setBlockedDate(selectedDate);
+                                    setDateInputValue(format(selectedDate, dateFormat));
+                                }
+                                setDatePickerOpen(false);
+                                }}>
+                                {i18n.ok}
+                                </Button>
+                            </div>
                         </PopoverContent>
                     </Popover>
                 </div>
