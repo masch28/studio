@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -217,6 +217,12 @@ export default function GaugeDetailPage() {
                     <span className="text-muted-foreground">{i18n.responsible}</span>
                     <span>{gauge.responsible?.name || 'N/A'}</span>
                 </div>
+                 {gauge.releaseStatus && (
+                    <div className="flex justify-between items-center border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Freigabestatus</span>
+                        <span className="font-semibold">{gauge.releaseStatus}</span>
+                    </div>
+                )}
                 {gauge.purchaseDate && (
                     <div className="flex justify-between items-center border-t pt-4">
                         <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
@@ -365,7 +371,9 @@ export default function GaugeDetailPage() {
                         <TableCell className="text-right">{record.asFound !== null && record.asFound !== undefined ? record.asFound.toFixed(4) : 'N/A'}</TableCell>
                         <TableCell className="text-right">{record.asLeft !== null && record.asLeft !== undefined ? record.asLeft.toFixed(4) : 'N/A'}</TableCell>
                         <TableCell className="text-center">
-                            {record.isOOT === null || record.isOOT === undefined ? 'N/A' : record.isOOT ? (
+                            {record.isOOT === null || record.isOOT === undefined ? (
+                                'N/A'
+                            ) : record.isOOT ? (
                                 <XCircle className="h-5 w-5 text-destructive inline-block" />
                             ) : (
                                 <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />

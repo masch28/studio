@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, add, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, PlusCircle, Info } from 'lucide-react';
+import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -62,6 +62,7 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional().nullable(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  releaseStatus: z.string().optional(),
   purchaseDate: z.date().optional().nullable(),
   acquisitionCost: z.coerce.number().optional().nullable(),
 }).superRefine((data, ctx) => {
@@ -145,6 +146,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
+            releaseStatus: gauge?.releaseStatus ?? '',
             purchaseDate: initialPurchaseDate,
             acquisitionCost: gauge?.acquisitionCost ?? undefined,
           };
@@ -670,6 +672,22 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                             placeholder={i18n.approvedMeasurementsPlaceholder}
                                             className="resize-none"
                                             rows={5}
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="releaseStatus"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Freigabestatus</FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="z.B. Freigegeben, Bedingt freigegeben"
                                             {...field}
                                         />
                                     </FormControl>
