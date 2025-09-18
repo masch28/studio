@@ -129,7 +129,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'cost',
-      header: ({ column }) => <SortableHeader column={column}>{i18n.cost}</SortableHeader>,
+      header: ({ column }) => <div className="text-right w-full pr-4"><SortableHeader column={column}>{i18n.cost}</SortableHeader></div>,
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
         const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
