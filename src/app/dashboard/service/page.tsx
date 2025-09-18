@@ -39,7 +39,7 @@ export default function ServicePage() {
 
   const getReplacementInfo = (gauge: Gauge) => {
     if (gauge.replacementGaugeId === 'provider-replacement') {
-        return "Provided by service provider";
+        return i18n.providedByProvider;
     }
     if (gauge.replacementGauge) {
         return (
@@ -49,7 +49,7 @@ export default function ServicePage() {
             </div>
         )
     }
-    return 'None';
+    return i18n.none;
   }
   
   if (loading) {
@@ -65,30 +65,30 @@ export default function ServicePage() {
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-3">
             <Wrench className='h-6 w-6' />
-            <h1 className="text-xl font-semibold">Gauges Out for Service</h1>
+            <h1 className="text-xl font-semibold">{i18n.gaugesOutForService}</h1>
         </div>
         <Button variant="outline" asChild>
             <Link href="/dashboard/service/print" target="_blank">
                 <Printer className="mr-2 h-4 w-4" />
-                Print List
+                {i18n.printList}
             </Link>
         </Button>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
          <Card>
             <CardHeader>
-                <CardTitle>Service Overview</CardTitle>
-                <CardDescription>This table shows all gauges that are currently out for external service or calibration.</CardDescription>
+                <CardTitle>{i18n.serviceOverview}</CardTitle>
+                <CardDescription>{i18n.serviceOverviewDescription}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead>Gauge</TableHead>
-                    <TableHead>Service Provider</TableHead>
-                    <TableHead>Sent Date</TableHead>
-                    <TableHead>Expected Return</TableHead>
-                    <TableHead>Replacement Gauge</TableHead>
+                    <TableHead>{i18n.gauge}</TableHead>
+                    <TableHead>{i18n.serviceProvider}</TableHead>
+                    <TableHead>{i18n.sentDate}</TableHead>
+                    <TableHead>{i18n.expectedReturn}</TableHead>
+                    <TableHead>{i18n.replacementGauge}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -114,7 +114,7 @@ export default function ServicePage() {
                                 {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}
                                 {isReturnDateOverdue && (
                                     <div className="text-xs font-normal">
-                                        ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue)
+                                        ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} {i18n.daysOverdue})
                                     </div>
                                 )}
                             </TableCell>
@@ -127,7 +127,7 @@ export default function ServicePage() {
                     ) : (
                     <TableRow>
                         <TableCell colSpan={5} className="h-24 text-center">
-                        No gauges are currently out for service.
+                        {i18n.noGaugesInService}
                         </TableCell>
                     </TableRow>
                     )}

@@ -31,7 +31,7 @@ export default function ServicePrintPage() {
   
   const getReplacementInfo = (gauge: Gauge) => {
     if (gauge.replacementGaugeId === 'provider-replacement') {
-        return "Provided by service provider";
+        return i18n.providedByProvider;
     }
     if (gauge.replacementGauge) {
         return (
@@ -41,7 +41,7 @@ export default function ServicePrintPage() {
             </div>
         )
     }
-    return 'None';
+    return i18n.none;
   }
   
   const handlePrint = () => {
@@ -52,7 +52,7 @@ export default function ServicePrintPage() {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4">Loading print view...</span>
+        <span className="ml-4">{i18n.loadingPrintView}...</span>
       </div>
     );
   }
@@ -60,27 +60,27 @@ export default function ServicePrintPage() {
   return (
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
-        <h1 className="text-2xl font-bold tracking-tight">Print Preview: Gauges Out for Service</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.gaugesOutForService}</h1>
         <Button onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
-            Print List
+            {i18n.printList}
         </Button>
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">Gauges Out for Service</h1>
-                <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}. Found {gauges.length} items.</p>
+                <h1 className="text-2xl font-bold">{i18n.gaugesOutForService}</h1>
+                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'PPP', { locale }))} {i18n.foundItems.replace('{count}', String(gauges.length))}</p>
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
                     <Table>
                     <TableHeader>
                         <TableRow>
-                        <TableHead>Gauge</TableHead>
-                        <TableHead>Service Provider</TableHead>
-                        <TableHead>Sent Date</TableHead>
-                        <TableHead>Expected Return</TableHead>
-                        <TableHead>Replacement Gauge</TableHead>
+                        <TableHead>{i18n.gauge}</TableHead>
+                        <TableHead>{i18n.serviceProvider}</TableHead>
+                        <TableHead>{i18n.sentDate}</TableHead>
+                        <TableHead>{i18n.expectedReturn}</TableHead>
+                        <TableHead>{i18n.replacementGauge}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -102,7 +102,7 @@ export default function ServicePrintPage() {
                                     {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}
                                     {isReturnDateOverdue && (
                                         <div className="text-xs font-normal">
-                                            ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue)
+                                            ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} {i18n.daysOverdue})
                                         </div>
                                     )}
                                 </TableCell>
@@ -115,7 +115,7 @@ export default function ServicePrintPage() {
                         ) : (
                         <TableRow>
                             <TableCell colSpan={5} className="text-center h-24">
-                            No gauges are currently out for service.
+                            {i18n.noGaugesInService}
                             </TableCell>
                         </TableRow>
                         )}
@@ -127,4 +127,3 @@ export default function ServicePrintPage() {
     </div>
   );
 }
-
