@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -194,7 +193,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
   return (
     <div className="w-full">
       <div className="flex items-center py-4">
-        <div className="relative flex-1">
+        <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={i18n.searchAllColumns}
@@ -295,6 +294,8 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     </div>
   );
 }
+
+    
 
     
 
