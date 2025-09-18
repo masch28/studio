@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -87,6 +88,7 @@ const defaultColumnOrder = [
 ]
 
 const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
+const GAUGE_TABLE_COLUMN_ORDER_KEY = 'gauge-table-column-order-v1';
 
 export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
@@ -120,7 +122,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       if (typeof window === 'undefined') {
         return defaultColumnOrder
       }
-      const savedOrder = window.localStorage.getItem('gauge-table-column-order')
+      const savedOrder = window.localStorage.getItem(GAUGE_TABLE_COLUMN_ORDER_KEY);
       return savedOrder ? JSON.parse(savedOrder) : defaultColumnOrder
     }
   );
@@ -140,7 +142,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   }, [sorting]);
 
   React.useEffect(() => {
-    window.localStorage.setItem('gauge-table-column-order', JSON.stringify(columnOrder));
+    window.localStorage.setItem(GAUGE_TABLE_COLUMN_ORDER_KEY, JSON.stringify(columnOrder));
   }, [columnOrder]);
 
   const columns: ColumnDef<Gauge>[] = React.useMemo(() => {
@@ -358,7 +360,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto" />
+        <div className="flex items-center gap-2">
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline">
@@ -534,3 +537,4 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
+
