@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -104,7 +105,7 @@ export function GaugeTypesSettings() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
-            <CardDescription>Add, edit, or remove gauge types.</CardDescription>
+            <CardDescription>{i18n.addGaugeType}</CardDescription>
           </div>
           <TooltipProvider>
             <Tooltip>
@@ -130,8 +131,8 @@ export function GaugeTypesSettings() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{i18n.name}</TableHead>
+                    <TableHead className="text-right">{i18n.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -152,7 +153,7 @@ export function GaugeTypesSettings() {
                   ) : (
                     <TableRow>
                       <TableCell colSpan={2} className="text-center h-24">
-                        No gauge types found.
+                        {i18n.noGaugeTypesFound}
                       </TableCell>
                     </TableRow>
                   )}
@@ -175,9 +176,9 @@ export function GaugeTypesSettings() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type Name *</FormLabel>
+                    <FormLabel>{i18n.typeName} *</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Caliper" {...field} />
+                      <Input placeholder={i18n.typeNamePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -143,7 +143,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                   name="planId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Prüfplan-ID *</FormLabel>
+                      <FormLabel>{i18n.planId} *</FormLabel>
                       <FormControl>
                         <Input placeholder="z.B. PP001" {...field} />
                       </FormControl>
@@ -212,11 +212,11 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                   name="responsibleId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Verantwortlicher *</FormLabel>
+                      <FormLabel>{i18n.responsible} *</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Wählen Sie eine Person" />
+                            <SelectValue placeholder={i18n.selectPerson} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>

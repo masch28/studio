@@ -74,12 +74,20 @@ export const de = {
   replacementGauge: 'Ersatz-Prüfmittel',
   providedByProvider: 'Vom Dienstleister gestellt',
   noGaugesInService: 'Es befinden sich keine Prüfmittel im Service.',
-
+  returnFromService: 'Aus Service zurück',
+  sendForService: 'Zum Service senden',
+  returnFromServiceTitle: 'Prüfmittel "{gaugeName}" aus Service zurückmelden',
+  returnFromServiceDescription: 'Wie möchten Sie dieses Prüfmittel wieder in einen aktiven Status versetzen?',
+  returnWithNewCalibration: 'Mit neuer Kalibrierung zurückmelden',
+  returnWithNewCalibrationDescription: 'Protokollieren Sie einen neuen externen Kalibrierdatensatz und laden Sie das Zertifikat hoch.',
+  cancelServiceStatus: 'Servicestatus abbrechen',
+  cancelServiceStatusDescription: 'Korrigieren Sie einen Fehler. Setzen Sie das Prüfmittel ohne neuen Datensatz in den aktiven Status zurück.',
+  
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
-  'editContract': 'Bearbeiten',
+  'editContract': 'Vertrag bearbeiten',
   'newContractDescription': 'Füllen Sie die Details für den neuen Servicevertrag aus.',
-  'editContractDescription': 'Nehmen Sie Änderungen am Vertrag unten vor.',
+  'editContractDescription': 'Nehmen Sie Änderungen an den Vertragsdetails unten vor.',
   'contractId': 'Vertrags-ID',
   'serviceProvider': 'Dienstleister',
   'startDate': 'Startdatum',
@@ -170,6 +178,10 @@ export const de = {
   'editGaugeType': 'Prüfmitteltyp bearbeiten',
   'gaugeTypeSaved': 'Der Prüfmitteltyp wurde gespeichert.',
   'gaugeTypeDeleted': 'Der Prüfmitteltyp wurde gelöscht.',
+  'noGaugeTypesFound': 'Keine Prüfmitteltypen gefunden.',
+  'typeName': 'Typenbezeichnung',
+  'typeNamePlaceholder': 'z.B. Messschieber',
+
 
   // Frequency
   'daily': 'Täglich',
@@ -365,6 +377,7 @@ export const de = {
   userAccess: 'Benutzerzugriff',
   activityLog: 'Aktivitätsprotokoll',
   application: 'Anwendung',
+  company: 'Firma',
   profileSettings: 'Profileinstellungen',
   updateYourInfo: 'Aktualisieren Sie Ihre persönlichen Informationen.',
   notificationSettings: 'Benachrichtigungseinstellungen',
@@ -387,6 +400,17 @@ export const de = {
   dataManagement: 'Datenverwaltung',
   resetDataDescription: 'Dies wird alle aktuellen Daten dauerhaft löschen und die Anwendung in ihren Ausgangszustand zurücksetzen.',
   resetApplicationData: 'Anwendungsdaten zurücksetzen',
+  companyInformation: 'Firmeninformationen',
+  manageCompanyInfo: 'Verwalten Sie Ihr Firmenlogo und Ihre Adresse für Lieferscheine.',
+  companyLogo: 'Firmenlogo',
+  streetAndNumber: 'Straße und Hausnummer',
+  cityAndZip: 'Stadt & PLZ',
+  saveCompanyInfo: 'Firmeninformationen speichern',
+  companyInfoUpdated: 'Firmeninformationen aktualisiert',
+  companyInfoUpdatedMessage: 'Ihre Firmeninformationen wurden gespeichert.',
+  profileUpdated: 'Profil aktualisiert',
+  profileUpdatedMessage: 'Ihre Profilinformationen wurden gespeichert.',
+
 
   // Permissions
   'canCreateEditGauges': 'Prüfmittel erstellen & bearbeiten',
@@ -565,7 +589,15 @@ export const en: I18n = {
   replacementGauge: 'Replacement Gauge',
   providedByProvider: 'Provided by service provider',
   noGaugesInService: 'No gauges are currently out for service.',
-
+  returnFromService: 'Return from Service',
+  sendForService: 'Send for Service',
+  returnFromServiceTitle: 'Return "{gaugeName}" From Service',
+  returnFromServiceDescription: 'How do you want to return this gauge to an active status?',
+  returnWithNewCalibration: 'Return with New Calibration',
+  returnWithNewCalibrationDescription: 'Log a new external calibration record and upload the certificate.',
+  cancelServiceStatus: 'Cancel Service Status',
+  cancelServiceStatusDescription: 'Correct a mistake. Return the gauge to active status without a new record.',
+  
   // Contracts
   'addNewContract': 'Add New Contract',
   'editContract': 'Edit Contract',
@@ -659,6 +691,9 @@ export const en: I18n = {
   'editGaugeType': 'Edit Gauge Type',
   'gaugeTypeSaved': 'The gauge type has been saved.',
   'gaugeTypeDeleted': 'The gauge type has been deleted.',
+  'noGaugeTypesFound': 'No gauge types found.',
+  'typeName': 'Type Name',
+  'typeNamePlaceholder': 'e.g., Caliper',
 
 
   // Frequency
@@ -677,8 +712,8 @@ export const en: I18n = {
   columns: 'Columns',
   itemNumber: 'Item Number',
   serialNumber: 'Serial Number',
-  lastCalibration: 'Last Cal.',
-  nextCalibration: 'Next Cal.',
+  lastCalibration: 'Last Calibration',
+  nextCalibration: 'Next Calibration',
   noResults: 'No results.',
   previous: 'Previous',
   next: 'Next',
@@ -856,6 +891,7 @@ export const en: I18n = {
   userAccess: 'User Access',
   activityLog: 'Activity Log',
   application: 'Application',
+  company: 'Company',
   profileSettings: 'Profile Settings',
   updateYourInfo: 'Update your personal information.',
   notificationSettings: 'Notification Settings',
@@ -875,9 +911,20 @@ export const en: I18n = {
   noLogEntries: 'No log entries found.',
   applicationSettings: 'Application Settings',
   manageGeneralPreferences: 'Manage general application preferences.',
-dataManagement: 'Data Management',
+  dataManagement: 'Data Management',
   resetDataDescription: 'This will permanently delete all current data and reset the application to its initial state.',
   resetApplicationData: 'Reset Application Data',
+  companyInformation: 'Company Information',
+  manageCompanyInfo: 'Manage your company logo and address for delivery notes.',
+  companyLogo: 'Company Logo',
+  streetAndNumber: 'Street Address',
+  cityAndZip: 'City, State & ZIP Code',
+  saveCompanyInfo: 'Save Company Info',
+  companyInfoUpdated: 'Company Info Updated',
+  companyInfoUpdatedMessage: 'Your company information has been saved.',
+  profileUpdated: 'Profile Updated',
+  profileUpdatedMessage: 'Your profile information has been saved.',
+
 
   // Permissions
   'canCreateEditGauges': 'Create & Edit Gauges',

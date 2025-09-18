@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import { FilePlus2, XCircle } from 'lucide-react';
 import { AddCalibrationRecordForm } from './add-calibration-record-form';
 import { CancelServiceDialog } from './cancel-service-dialog';
 import type { Gauge } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 interface ReturnFromServiceDialogProps {
   gauge: Gauge;
@@ -27,6 +29,7 @@ interface ReturnFromServiceDialogProps {
 export function ReturnFromServiceDialog({ gauge, open, onOpenChange, onSuccess }: ReturnFromServiceDialogProps) {
   const [isCalibrationFormOpen, setIsCalibrationFormOpen] = useState(false);
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const { i18n } = useI18n();
   
   const handleSuccess = () => {
     onOpenChange(false);
@@ -38,9 +41,9 @@ export function ReturnFromServiceDialog({ gauge, open, onOpenChange, onSuccess }
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Return "{gauge.name}" From Service</DialogTitle>
+            <DialogTitle>{i18n.returnFromServiceTitle.replace('{gaugeName}', gauge.name)}</DialogTitle>
             <DialogDescription>
-              How do you want to return this gauge to an active status?
+              {i18n.returnFromServiceDescription}
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -49,21 +52,21 @@ export function ReturnFromServiceDialog({ gauge, open, onOpenChange, onSuccess }
               className="flex flex-col items-center justify-center p-6 border rounded-lg text-center hover:bg-accent hover:border-primary transition-all"
             >
               <FilePlus2 className="h-10 w-10 mb-2 text-primary" />
-              <h3 className="font-semibold">Return with New Calibration</h3>
-              <p className="text-sm text-muted-foreground">Log a new external calibration record and upload the certificate.</p>
+              <h3 className="font-semibold">{i18n.returnWithNewCalibration}</h3>
+              <p className="text-sm text-muted-foreground">{i18n.returnWithNewCalibrationDescription}</p>
             </button>
             <button
               onClick={() => setIsCancelDialogOpen(true)}
               className="flex flex-col items-center justify-center p-6 border rounded-lg text-center hover:bg-accent hover:border-destructive transition-all"
             >
               <XCircle className="h-10 w-10 mb-2 text-destructive" />
-              <h3 className="font-semibold">Cancel Service Status</h3>
-              <p className="text-sm text-muted-foreground">Correct a mistake. Return the gauge to active status without a new record.</p>
+              <h3 className="font-semibold">{i18n.cancelServiceStatus}</h3>
+              <p className="text-sm text-muted-foreground">{i18n.cancelServiceStatusDescription}</p>
             </button>
           </div>
            <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline">{i18n.cancel}</Button>
                 </DialogClose>
             </DialogFooter>
         </DialogContent>

@@ -33,7 +33,7 @@ export function EditTestPlanButton({ testPlan, onTestPlanUpdate, isIcon = false 
         className={cn(isIcon ? "h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" : "")}
         onClick={() => setIsDialogOpen(true)}>
         <Pencil className={isIcon ? "h-3.5 w-3.5" : "mr-2 h-4 w-4"} />
-        {isIcon ? <span className="sr-only">Edit Test Plan</span> : 'Edit Test Plan'}
+        {isIcon ? <span className="sr-only">Prüfplan bearbeiten</span> : 'Prüfplan bearbeiten'}
       </Button>
   );
 

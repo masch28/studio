@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -84,8 +85,8 @@ function ProfileSettings() {
             // For now, we just simulate a successful save.
             await new Promise(resolve => setTimeout(resolve, 500));
             toast({
-                title: 'Profile Updated',
-                description: 'Your profile information has been saved.',
+                title: i18n.profileUpdated,
+                description: i18n.profileUpdatedMessage,
             });
         });
     };
@@ -106,7 +107,7 @@ function ProfileSettings() {
                                 <FormItem>
                                 <FormLabel>{i18n.name}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Your Name" {...field} />
+                                    <Input placeholder={i18n.personNamePlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -119,7 +120,7 @@ function ProfileSettings() {
                                 <FormItem>
                                 <FormLabel>{i18n.email}</FormLabel>
                                 <FormControl>
-                                    <Input type="email" placeholder="your.email@example.com" {...field} />
+                                    <Input type="email" placeholder={i18n.personEmailPlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -168,8 +169,8 @@ function CompanySettings() {
             const result = await updateCompanyInfoAction(values);
             if (result.success) {
                 toast({
-                    title: 'Company Info Updated',
-                    description: 'Your company information has been saved.',
+                    title: i18n.companyInfoUpdated,
+                    description: i18n.companyInfoUpdatedMessage,
                 });
             } else {
                 toast({
@@ -184,8 +185,8 @@ function CompanySettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Company Information</CardTitle>
-                <CardDescription>Manage your company logo and address for delivery notes.</CardDescription>
+                <CardTitle>{i18n.companyInformation}</CardTitle>
+                <CardDescription>{i18n.manageCompanyInfo}</CardDescription>
             </CardHeader>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -195,7 +196,7 @@ function CompanySettings() {
                             name="logoUrl"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Company Logo</FormLabel>
+                                <FormLabel>{i18n.companyLogo}</FormLabel>
                                 <FormControl>
                                     <ImageDropzone 
                                         currentImageUrl={field.value}
@@ -211,9 +212,9 @@ function CompanySettings() {
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Company Name</FormLabel>
+                                <FormLabel>{i18n.corporationName}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Your Company Name" {...field} />
+                                    <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -224,9 +225,9 @@ function CompanySettings() {
                             name="address"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Street Address</FormLabel>
+                                <FormLabel>{i18n.streetAndNumber}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g. 123 Main St" {...field} />
+                                    <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -237,9 +238,9 @@ function CompanySettings() {
                             name="city"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>City, State & ZIP Code</FormLabel>
+                                <FormLabel>{i18n.cityAndZip}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g. Anytown, CA 90210" {...field} />
+                                    <Input placeholder={i18n.cityPlaceholder} {...field} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -249,7 +250,7 @@ function CompanySettings() {
                     <CardFooter>
                         <Button type="submit" disabled={isPending}>
                             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Save Company Info
+                            {i18n.saveCompanyInfo}
                         </Button>
                     </CardFooter>
                 </form>
@@ -466,7 +467,7 @@ export default function SettingsPage() {
                 <Tabs defaultValue="profile" className="w-full">
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
-                        <TabsTrigger value="company">Company</TabsTrigger>
+                        <TabsTrigger value="company">{i18n.company}</TabsTrigger>
                         <TabsTrigger value="gauge-types">{i18n.gaugeTypes}</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
@@ -533,7 +534,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
-    
-
-    

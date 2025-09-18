@@ -29,7 +29,7 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
         onClick={() => isOutOfService ? setIsReturnDialogOpen(true) : setIsServiceFormOpen(true)}
       >
         {isOutOfService ? <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> : <Wrench className="mr-2 h-4 w-4" />}
-        {isOutOfService ? 'Return from Service' : 'Send for Service'}
+        {isOutOfService ? i18n.returnFromService : i18n.sendForService}
       </Button>
 
       <ServiceForm
