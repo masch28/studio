@@ -459,11 +459,12 @@ export const de = {
   'step3_2_1_desc': 'Wenn ein Prüfmittel defekt oder ungeeignet ist, kann es mit einem Grund "Gesperrt" werden, um seine Verwendung zu verhindern.',
   'step4_title': 'Dienstleister & Verträge',
   'step4_1_title': 'Dienstleister anlegen',
-  'step4_1_desc': 'Externe Firmen können als "Dienstleister" für Kalibrierung oder Reparatur angelegt werden.',
+  'step4_1_desc': 'Erfassen Sie externe Firmen als "Dienstleister", inklusive Kontaktdaten.',
   'step4_2_title': 'Wartungsvertrag erstellen',
   'step4_2_desc': 'Erstellen Sie detaillierte Wartungsverträge mit Dienstleistern, inklusive Laufzeiten und Kosten.',
   'step4_3_title': 'Prüfmittel zuweisen',
   'step4_3_desc': 'Weisen Sie einem Vertrag Prüfmittel zu, um die Verwaltung der Abdeckung und der Kosten zu vereinfachen.',
+
 
   // Dialogs
   areYouSure: 'Sind Sie sicher?',
@@ -972,13 +973,13 @@ export const en: I18n = {
   'step3_2_title': 'Blocking',
   'step3_2_1_title': 'Block Gauge',
   'step3_2_1_desc': 'If a gauge is defective or unsuitable, it can be "Blocked" with a reason to prevent its use.',
-  'step4_title': 'Dienstleister & Verträge',
-  'step4_1_title': 'Dienstleister anlegen',
-  'step4_1_desc': 'Externe Firmen können als "Dienstleister" für Kalibrierung oder Reparatur angelegt werden.',
-  'step4_2_title': 'Wartungsvertrag erstellen',
-  'step4_2_desc': 'Erstellen Sie detaillierte Wartungsverträge mit Dienstleistern, inklusive Laufzeiten und Kosten.',
-  'step4_3_title': 'Prüfmittel zuweisen',
-  'step4_3_desc': 'Weisen Sie einem Vertrag Prüfmittel zu, um die Verwaltung der Abdeckung und der Kosten zu vereinfachen.',
+  'step4_title': 'Service Providers & Contracts',
+  'step4_1_title': 'Add Service Provider',
+  'step4_1_desc': 'Register external companies as "Service Providers" for calibration or repair.',
+  'step4_2_title': 'Create Service Contract',
+  'step4_2_desc': 'Create detailed service contracts with providers, including terms and costs.',
+  'step4_3_title': 'Assign Gauges',
+  'step4_3_desc': 'Assign gauges to a contract to simplify management of coverage and costs.',
 
 
   // Dialogs
