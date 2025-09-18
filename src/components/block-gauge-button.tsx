@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Ban, Unlock, Loader2 } from 'lucide-react';
+import { Ban, Unlock, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +28,9 @@ import { cn } from '@/lib/utils';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { useI18n } from '@/hooks/use-i18n';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Calendar } from './ui/calendar';
+import { format } from 'date-fns';
 
 interface BlockGaugeButtonProps {
     gauge: Gauge;
@@ -38,13 +41,14 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [blockReason, setBlockReason] = useState('');
+  const [blockedDate, setBlockedDate] = useState<Date | undefined>(new Date());
   const { toast } = useToast();
   const { i18n } = useI18n();
   const { isBlocked } = gauge;
 
   const handleAction = async () => {
     setIsSubmitting(true);
-    const result = await setGaugeBlockedAction(gauge.id, !isBlocked, blockReason);
+    const result = await setGaugeBlockedAction(gauge.id, !isBlocked, blockReason, blockedDate);
     if (result.success) {
       toast({
         title: isBlocked ? i18n.gaugeUnblocked : i18n.gaugeBlocked,
@@ -63,6 +67,7 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
     setIsSubmitting(false);
     setIsDialogOpen(false);
     setBlockReason('');
+    setBlockedDate(new Date());
   };
 
   return (
@@ -103,17 +108,44 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
             </AlertDialogDescription>
           </AlertDialogHeader>
           {!isBlocked && (
-            <div className="grid gap-2">
-                <Label htmlFor="block-reason">{i18n.reasonForBlocking}</Label>
-                <Textarea
-                    maxLength={1000}
-                    id="block-reason"
-                    placeholder={i18n.reasonForBlockingPlaceholder}
-                    value={blockReason}
-                    onChange={(e) => setBlockReason(e.target.value)}
-                />
-                <div className="flex justify-end text-xs text-muted-foreground">
-                    {blockReason.length} / 1000
+            <div className="space-y-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="blocked-date">Sperrdatum</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className={cn(
+                            "justify-start text-left font-normal",
+                            !blockedDate && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {blockedDate ? format(blockedDate, "PPP") : <span>Wählen Sie ein Datum</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={blockedDate}
+                            onSelect={setBlockedDate}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="block-reason">{i18n.reasonForBlocking}</Label>
+                    <Textarea
+                        maxLength={1000}
+                        id="block-reason"
+                        placeholder={i18n.reasonForBlockingPlaceholder}
+                        value={blockReason}
+                        onChange={(e) => setBlockReason(e.target.value)}
+                    />
+                    <div className="flex justify-end text-xs text-muted-foreground">
+                        {blockReason.length} / 1000
+                    </div>
                 </div>
             </div>
           )}
@@ -129,5 +161,3 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
     </>
   );
 }
-
-    

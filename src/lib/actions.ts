@@ -175,9 +175,9 @@ export async function markNotificationSentAction(id: string) {
     }
 }
 
-export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
     try {
-        const result = await setGaugeBlockedStatus(id, isBlocked, reason);
+        const result = await setGaugeBlockedStatus(id, isBlocked, reason, blockedDate);
         if (result.success) {
             return { success: true, newStatus: result.newStatus };
         }

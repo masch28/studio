@@ -137,7 +137,7 @@ export default function GaugeDetailPage() {
         {gauge.isBlocked && (
             <Alert variant="destructive">
             <Ban className="h-4 w-4" />
-            <AlertTitle>{i18n.thisGaugeIsBlocked}</AlertTitle>
+            <AlertTitle>{i18n.thisGaugeIsBlocked}{gauge.blockedDate && ` since ${format(new Date(gauge.blockedDate), 'P', { locale })}`}</AlertTitle>
             <AlertDescription>
                 {i18n.blockedGaugeDescription}
                 {gauge.blockReason && <p className="mt-2 font-semibold">{i18n.reason}: <span className="font-normal">{gauge.blockReason}</span></p>}

@@ -1,5 +1,4 @@
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -170,6 +169,7 @@ export type Gauge = {
   status: GaugeStatus;
   isBlocked: boolean;
   blockReason?: string;
+  blockedDate?: string; // ISO string
   calibrationHistory: CalibrationRecord[];
   notificationsSent: number;
   imageUrl?: string;
@@ -203,7 +203,7 @@ export type CompanyInfo = {
   defaultGaugeImageUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; };
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 

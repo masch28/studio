@@ -281,10 +281,11 @@ export async function markNotificationSent(id: string) {
     await writeData('gauges.json', allGauges);
 }
 
-export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string) {
+export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
     if (allGauges[id]) {
         allGauges[id].isBlocked = isBlocked;
         allGauges[id].blockReason = reason || null;
+        allGauges[id].blockedDate = isBlocked && blockedDate ? blockedDate.toISOString() : null;
     }
     await writeData('gauges.json', allGauges);
     const updatedGauge = enrichGauge(id, allGauges[id]);
