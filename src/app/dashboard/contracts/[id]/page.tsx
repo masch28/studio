@@ -9,7 +9,7 @@ import { format, addYears, differenceInDays, isBefore, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Paperclip, FileArchive } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Paperclip, FileArchive, Printer } from 'lucide-react';
 import type { ServiceContract, ContractHistoryEntry } from '@/lib/types';
 import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -122,7 +122,7 @@ export default function ContractDetailPage() {
         const startDate = new Date(contract.startDate);
         let nextRenewalDate = new Date(startDate);
 
-        while (nextRenewalDate < now) {
+        while (isBefore(nextRenewalDate, now)) {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
 
@@ -160,6 +160,21 @@ export default function ContractDetailPage() {
         </div>
         {hasPermission('canManageContracts') && (
             <div className='flex items-center gap-2'>
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" asChild>
+                                <Link href={`/dashboard/contracts/${contract.id}/print`} target="_blank">
+                                    <Printer className="h-4 w-4" />
+                                    <span className="sr-only">Print Contract</span>
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Print Contract</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                 <HistoryDialog history={contract.history || []} locale={locale} disabled={!hasHistory} />
                 <EditContractButton contract={contract} onContractUpdate={triggerRefresh} />
                 <DeleteContractButton contractId={contract.id} redirectOnDelete />
