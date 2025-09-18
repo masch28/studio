@@ -111,7 +111,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     supplier: false,
     lastCalibrationDate: false,
     'responsible.name': false,
-    calibrationFrequency: false,
+    calibrationFrequency: true,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
   const [gaugeTypes, setGaugeTypes] = React.useState<GaugeTypeObject[]>([]);
@@ -358,91 +358,92 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           )}
         </div>
-        <div className="flex-grow" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              {i18n.type} <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {gaugeTypes.map((type) => {
-              const typeKey = (type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
-              const translatedType = i18n[typeKey] || type.name;
-              return (
-              <DropdownMenuCheckboxItem
-                key={type.id}
-                className="capitalize"
-                checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type.name)}
-                onCheckedChange={() => {
-                  const currentFilter = (table.getColumn('type')?.getFilterValue() as string[] | undefined) || [];
-                  const newFilter = currentFilter.includes(type.name)
-                    ? currentFilter.filter(t => t !== type.name)
-                    : [...currentFilter, type.name];
-                  table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
-                }}
-              >
-                {translatedType}
-              </DropdownMenuCheckboxItem>
-            )})}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              {i18n.status} <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {GAUGE_STATUSES.map((status) => {
-              const statusKey = status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n;
-              const translatedStatus = i18n[statusKey] || status;
-              return (
-              <DropdownMenuCheckboxItem
-                key={status}
-                className="capitalize"
-                checked={((table.getColumn('status')?.getFilterValue() as string[]) ?? []).includes(status)}
-                onCheckedChange={() => {
-                    const currentFilter = (table.getColumn('status')?.getFilterValue() as string[] | undefined) || [];
-                    const newFilter = currentFilter.includes(status)
-                      ? currentFilter.filter(s => s !== status)
-                      : [...currentFilter, status];
-                    table.getColumn('status')?.setFilterValue(newFilter.length ? newFilter : undefined);
-                }}
-              >
-                {translatedStatus}
-              </DropdownMenuCheckboxItem>
-            )})}
-          </DropdownMenuContent>
-        </DropdownMenu>
-         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              {i18n.columns} <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => {
-                const i18nKey = columnDisplayNames[column.id];
-                const translatedHeader = i18n[i18nKey] || column.id;
+        <div className="ml-auto flex items-center gap-2">
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                {i18n.type} <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {gaugeTypes.map((type) => {
+                const typeKey = (type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+                const translatedType = i18n[typeKey] || type.name;
                 return (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
+                <DropdownMenuCheckboxItem
+                    key={type.id}
                     className="capitalize"
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) =>
-                      column.toggleVisibility(!!value)
-                    }
-                  >
-                    {translatedHeader}
-                  </DropdownMenuCheckboxItem>
-                )
-              })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                    checked={((table.getColumn('type')?.getFilterValue() as string[]) ?? []).includes(type.name)}
+                    onCheckedChange={() => {
+                    const currentFilter = (table.getColumn('type')?.getFilterValue() as string[] | undefined) || [];
+                    const newFilter = currentFilter.includes(type.name)
+                        ? currentFilter.filter(t => t !== type.name)
+                        : [...currentFilter, type.name];
+                    table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                    }}
+                >
+                    {translatedType}
+                </DropdownMenuCheckboxItem>
+                )})}
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                {i18n.status} <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {GAUGE_STATUSES.map((status) => {
+                const statusKey = status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n;
+                const translatedStatus = i18n[statusKey] || status;
+                return (
+                <DropdownMenuCheckboxItem
+                    key={status}
+                    className="capitalize"
+                    checked={((table.getColumn('status')?.getFilterValue() as string[]) ?? []).includes(status)}
+                    onCheckedChange={() => {
+                        const currentFilter = (table.getColumn('status')?.getFilterValue() as string[] | undefined) || [];
+                        const newFilter = currentFilter.includes(status)
+                        ? currentFilter.filter(s => s !== status)
+                        : [...currentFilter, status];
+                        table.getColumn('status')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                    }}
+                >
+                    {translatedStatus}
+                </DropdownMenuCheckboxItem>
+                )})}
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                {i18n.columns} <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {table
+                .getAllColumns()
+                .filter((column) => column.getCanHide())
+                .map((column) => {
+                    const i18nKey = columnDisplayNames[column.id];
+                    const translatedHeader = i18n[i18nKey] || column.id;
+                    return (
+                    <DropdownMenuCheckboxItem
+                        key={column.id}
+                        className="capitalize"
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(value) =>
+                        column.toggleVisibility(!!value)
+                        }
+                    >
+                        {translatedHeader}
+                    </DropdownMenuCheckboxItem>
+                    )
+                })}
+            </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       </div>
       <div className="rounded-md border">
         <Table>

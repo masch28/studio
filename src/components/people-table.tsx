@@ -143,7 +143,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
                     </Button>
                 )}
               </div>
-              <div className="flex-grow" />
+              <div className="ml-auto" />
         </div>
         <div className="rounded-md border">
           <Table>

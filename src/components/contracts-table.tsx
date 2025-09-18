@@ -212,7 +212,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 </Button>
             )}
         </div>
-        <div className="flex-grow" />
+        <div className="ml-auto" />
       </div>
       <div className="rounded-md border">
         <Table>

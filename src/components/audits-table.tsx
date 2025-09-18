@@ -145,7 +145,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
                 </Button>
             )}
           </div>
-           <div className="flex-grow" />
+           <div className="ml-auto" />
         </div>
         <div className="rounded-md border">
           <Table>
