@@ -2,5 +2,6 @@
   "name": "Ellerhold Oldenburg GmbH",
   "address": "Langenweg 10-14",
   "city": "26125 Oldenburg",
-  "logoUrl": "/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg"
+  "logoUrl": "/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg",
+  "defaultGaugeImageUrl": ""
 }

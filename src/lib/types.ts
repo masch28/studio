@@ -200,6 +200,7 @@ export type CompanyInfo = {
   address: string;
   city: string;
   logoUrl?: string;
+  defaultGaugeImageUrl?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; };

@@ -77,6 +77,9 @@ export default function GaugeReportPage() {
   const translatedType = i18n[gaugeTypeKey] || gauge.type;
   const frequencyKey = gauge.calibrationFrequency.toLowerCase().replace('-', '') as keyof typeof i18n;
   const translatedFrequency = i18n[frequencyKey] || gauge.calibrationFrequency;
+  
+  const imageUrl = gauge.imageUrl || companyInfo?.defaultGaugeImageUrl || "https://picsum.photos/600/400";
+
 
   return (
     <div className={cn("bg-background p-4 md:p-8 print:p-0", "gauge-report-page")}>
@@ -118,7 +121,7 @@ export default function GaugeReportPage() {
                     <div className="space-y-4">
                          <div className="aspect-video relative print:w-32 print:h-24">
                             <Image 
-                                src={gauge.imageUrl || "https://picsum.photos/600/400"}
+                                src={imageUrl}
                                 alt={gauge.name} 
                                 fill
                                 className="rounded-md object-contain border"

@@ -33,6 +33,7 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ImageDropzone } from '@/components/image-dropzone';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
+import { Separator } from '@/components/ui/separator';
 
 
 interface PermissionRowProps {
@@ -54,6 +55,7 @@ const companyInfoFormSchema = z.object({
     address: z.string().min(1, 'Address is required.'),
     city: z.string().min(1, 'City and ZIP code are required.'),
     logoUrl: z.string().optional(),
+    defaultGaugeImageUrl: z.string().optional(),
 });
 type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
 
@@ -151,6 +153,7 @@ function CompanySettings() {
             address: '',
             city: '',
             logoUrl: '',
+            defaultGaugeImageUrl: '',
         },
     });
 
@@ -207,7 +210,7 @@ function CompanySettings() {
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                         <FormField
                             control={form.control}
                             name="name"
                             render={({ field }) => (
@@ -242,6 +245,26 @@ function CompanySettings() {
                                 <FormControl>
                                     <Input placeholder={i18n.cityPlaceholder} {...field} />
                                 </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Separator />
+                        <FormField
+                            control={form.control}
+                            name="defaultGaugeImageUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Standard-Prüfmittelbild</FormLabel>
+                                <FormControl>
+                                    <ImageDropzone 
+                                        currentImageUrl={field.value}
+                                        onImageChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
+                                </FormDescription>
                                 <FormMessage />
                                 </FormItem>
                             )}

@@ -1,7 +1,7 @@
 
 
 'use client';
-import { getGaugeById } from '@/lib/actions';
+import { getGaugeById, getCompanyInfo } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -15,7 +15,7 @@ import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, Gauge, Audit } from '@/lib/types';
+import { FREQUENCY_OPTIONS, Gauge, Audit, CompanyInfo } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
@@ -34,6 +34,7 @@ export default function GaugeDetailPage() {
   const { i18n, language } = useI18n();
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRecordFormOpen, setIsRecordFormOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<any>(null);
@@ -41,14 +42,18 @@ export default function GaugeDetailPage() {
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
 
-  const fetchGauge = useCallback(async () => {
+  const fetchGaugeData = useCallback(async () => {
     setLoading(true);
     try {
-        const gaugeData = await getGaugeById(params.id);
+        const [gaugeData, companyInfoData] = await Promise.all([
+          getGaugeById(params.id),
+          getCompanyInfo()
+        ]);
         if (!gaugeData) {
           notFound();
         }
         setGauge(gaugeData);
+        setCompanyInfo(companyInfoData);
     } catch (e) {
         notFound();
     } finally {
@@ -57,8 +62,8 @@ export default function GaugeDetailPage() {
   }, [params.id]);
 
   useEffect(() => {
-    fetchGauge();
-  }, [params.id, refreshKey, fetchGauge]);
+    fetchGaugeData();
+  }, [params.id, refreshKey, fetchGaugeData]);
 
   const handleEditClick = (record: any) => {
     if (hasPermission('canAddCalibrationRecords')) {
@@ -89,6 +94,9 @@ export default function GaugeDetailPage() {
   const translatedFrequency = i18n[frequencyKey] || gauge.calibrationFrequency;
 
   const isReturnDateOverdue = gauge.expectedReturnDate && new Date(gauge.expectedReturnDate) < new Date() && !isToday(new Date(gauge.expectedReturnDate));
+  
+  const imageUrl = gauge.imageUrl || companyInfo?.defaultGaugeImageUrl || "https://picsum.photos/600/400";
+
 
   return (
     <div className="flex h-full flex-col">
@@ -182,7 +190,7 @@ export default function GaugeDetailPage() {
                 <CardContent>
                     <div className="aspect-video relative">
                         <Image 
-                            src={gauge.imageUrl || "https://picsum.photos/600/400"}
+                            src={imageUrl}
                             alt={gauge.name} 
                             fill
                             className="rounded-md object-contain"
@@ -371,12 +379,12 @@ export default function GaugeDetailPage() {
                         <TableCell className="text-right">{record.asFound !== null && record.asFound !== undefined ? record.asFound.toFixed(4) : 'N/A'}</TableCell>
                         <TableCell className="text-right">{record.asLeft !== null && record.asLeft !== undefined ? record.asLeft.toFixed(4) : 'N/A'}</TableCell>
                         <TableCell className="text-center">
-                            {record.isOOT === null || record.isOOT === undefined ? (
-                                'N/A'
-                            ) : record.isOOT ? (
-                                <XCircle className="h-5 w-5 text-destructive inline-block" />
-                            ) : (
-                                <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
+                             {record.isOOT === null || record.isOOT === undefined ? 'N/A' : (
+                                record.isOOT ? (
+                                    <XCircle className="h-5 w-5 text-destructive inline-block" />
+                                ) : (
+                                    <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />
+                                )
                             )}
                         </TableCell>
                         <TableCell>{record.notes ?? 'N/A'}</TableCell>

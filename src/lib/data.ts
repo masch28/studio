@@ -170,6 +170,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     let enriched: any = {
         ...gaugeData,
         id: gaugeId,
+        imageUrl: gaugeData.imageUrl || companyInfo?.defaultGaugeImageUrl || null,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
