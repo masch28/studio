@@ -114,6 +114,7 @@ export const de = {
   'contractChangeHistory': 'Vertragsänderungsverlauf',
   'expiresSoon': 'läuft bald ab',
   'expired': 'Abgelaufen',
+  'showingContracts': '{filteredCount} von {totalCount} Vertrag (Verträgen) angezeigt.',
 
 
   productionaccompanying: 'Produktionsbegleitend',
@@ -248,6 +249,7 @@ export const de = {
   reasonForBlocking: 'Grund für die Sperrung (Optional)',
   reasonForBlockingPlaceholder: 'z.B. Zur Wartung geschickt, Bildschirm kaputt...',
   continue: 'Fortfahren',
+  back: 'Zurück',
   
   // Gauge Form
   addNewGauge: 'Neues Prüfmittel hinzufügen',
@@ -271,6 +273,7 @@ export const de = {
   pickADate: 'Wählen Sie ein Datum',
   nextCalibrationDueOn: 'Die nächste Kalibrierung ist fällig am',
   basedOnYourSelections: 'Basierend auf Ihrer Auswahl,',
+  calibrationType: 'Kalibrierart',
   internal: 'Intern',
   external: 'Extern',
   standardCalibrationMethod: 'Standard-Kalibriermethode',
@@ -579,7 +582,7 @@ export const en: I18n = {
   foundItems: 'Found {count} items.',
   loadingPrintView: 'Loading print view',
   printPreview: 'Print Preview',
-
+  
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
   serviceOverview: 'Service Overview',
@@ -629,6 +632,7 @@ export const en: I18n = {
   'contractChangeHistory': 'Contract Change History',
   'expiresSoon': 'expires soon',
   'expired': 'Expired',
+  'showingContracts': 'Showing {filteredCount} of {totalCount} contract(s).',
   
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
@@ -695,7 +699,6 @@ export const en: I18n = {
   'typeName': 'Type Name',
   'typeNamePlaceholder': 'e.g., Caliper',
 
-
   // Frequency
   'daily': 'Daily',
   'weekly': 'Weekly',
@@ -722,7 +725,6 @@ export const en: I18n = {
 
 
   // Gauge Detail Page
-  back: 'Back',
   gaugeImage: 'Gauge Image',
   details: 'Details',
   generalInformation: 'General information about the gauge.',
@@ -762,6 +764,7 @@ export const en: I18n = {
   reasonForBlocking: 'Reason for Blocking (Optional)',
   reasonForBlockingPlaceholder: 'e.g., Sent for maintenance, screen broken...',
   continue: 'Continue',
+  back: 'Back',
   
   // Gauge Form
   addNewGauge: 'Add New Gauge',
@@ -785,6 +788,7 @@ export const en: I18n = {
   pickADate: 'Pick a date',
   nextCalibrationDueOn: 'Next calibration will be due on',
   basedOnYourSelections: 'Based on your selections,',
+  calibrationType: 'Calibration Type',
   internal: 'Internal',
   external: 'External',
   standardCalibrationMethod: 'Standard Calibration Method',
