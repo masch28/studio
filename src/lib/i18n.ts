@@ -507,6 +507,7 @@ export const en: I18n = {
   people: 'People',
   settings: 'Settings',
   service: 'Service',
+  pageOf: 'Page {currentPage} of {pageCount}',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
@@ -533,19 +534,21 @@ export const en: I18n = {
   distributionByGaugeType: 'Distribution of different gauge types in inventory.',
   
   // Gauge Status
-  'OK': 'OK',
-  'Due Soon': 'Due Soon',
-  'Overdue': 'Overdue',
-  'Blocked': 'Blocked',
+  'ok': 'OK',
+  'duesoon': 'Due Soon',
+  'overdue': 'Overdue',
+  'blocked': 'Blocked',
+  'inservice': 'In Service',
+
 
   // Gauge Types
   'caliper': 'Caliper',
   'micrometer': 'Micrometer',
-  'pressure gauge': 'Pressure Gauge',
-  'torque wrench': 'Torque Wrench',
-  'height gauge': 'Height Gauge',
-  'depth gauge': 'Depth Gauge',
-  'temperatur gauge': 'Temperature Gauge',
+  'pressuregauge': 'Pressure Gauge',
+  'torquewrench': 'Torque Wrench',
+  'heightgauge': 'Height Gauge',
+  'depthgauge': 'Depth Gauge',
+  'temperaturgauge': 'Temperature Gauge',
 
   // Inventory Page
   createReport: 'Create Report',
@@ -771,6 +774,8 @@ dataManagement: 'Data Management',
   'canManageCorporationsDescription': 'Can add, edit, and remove external calibration corporations.',
   'canAccessSettings': 'Access Settings',
   'canAccessSettingsDescription': 'Can view and modify application settings and user access.',
+  'canManageContracts': 'Manage Contracts',
+  'canManageContractsDescription': 'Can add, edit, and remove service contracts.',
 
   // Dialogs
   areYouSure: 'Are you sure?',
