@@ -362,10 +362,10 @@ export default function GaugeDetailPage() {
                         <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
                         <TableCell>{record.technician}</TableCell>
                         <TableCell>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</TableCell>
-                        <TableCell className="text-right">{record.asFound?.toFixed(4) ?? 'N/A'}</TableCell>
-                        <TableCell className="text-right">{record.asLeft?.toFixed(4) ?? 'N/A'}</TableCell>
+                        <TableCell className="text-right">{record.asFound !== null && record.asFound !== undefined ? record.asFound.toFixed(4) : 'N/A'}</TableCell>
+                        <TableCell className="text-right">{record.asLeft !== null && record.asLeft !== undefined ? record.asLeft.toFixed(4) : 'N/A'}</TableCell>
                         <TableCell className="text-center">
-                            {record.isOOT === null ? 'N/A' : record.isOOT ? (
+                            {record.isOOT === null || record.isOOT === undefined ? 'N/A' : record.isOOT ? (
                                 <XCircle className="h-5 w-5 text-destructive inline-block" />
                             ) : (
                                 <CheckCircle className="h-5 w-5 text-chart-2 inline-block" />

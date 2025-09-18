@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getCalibrationRecordById } from '@/lib/actions';
@@ -100,19 +101,19 @@ export default function CalibrationRecordReportPage() {
               <span className="font-medium text-muted-foreground">Calibration Type</span>
               <span className='font-mono'>{record.type}</span>
             </div>
-            {record.type === 'Internal' && (
+            {(record.type === 'Internal' || record.asFound !== null) && (
                <>
                  <div className="flex justify-between border-b pb-2">
                     <span className="font-medium text-muted-foreground">As Found</span>
-                    <span className='font-mono'>{record.asFound?.toFixed(4) ?? 'N/A'}</span>
+                    <span className='font-mono'>{record.asFound !== null && record.asFound !== undefined ? record.asFound.toFixed(4) : 'N/A'}</span>
                  </div>
                  <div className="flex justify-between border-b pb-2">
                     <span className="font-medium text-muted-foreground">As Left</span>
-                    <span className='font-mono'>{record.asLeft?.toFixed(4) ?? 'N/A'}</span>
+                    <span className='font-mono'>{record.asLeft !== null && record.asLeft !== undefined ? record.asLeft.toFixed(4) : 'N/A'}</span>
                  </div>
                  <div className="flex justify-between items-center border-b pb-2">
                     <span className="font-medium text-muted-foreground">Out of Tolerance (OOT)</span>
-                    {record.isOOT === null ? 'N/A' : record.isOOT ? (
+                    {record.isOOT === null || record.isOOT === undefined ? 'N/A' : record.isOOT ? (
                         <span className='flex items-center gap-2 font-mono text-destructive'>
                             <XCircle className="h-5 w-5" /> YES
                         </span>
