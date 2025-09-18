@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -24,10 +25,10 @@ export function EditPersonButton({ person, isIcon = false }: { person: Person, i
   const buttonContent = isIcon ? (
       <>
         <Pencil className="h-3.5 w-3.5" />
-        <span className="sr-only">{i18n.editPersonTooltip}</span>
+        <span className="sr-only">{i18n.editPerson}</span>
       </>
   ) : (
-      <>{i18n.editPersonTooltip}</>
+      <>{i18n.editPerson}</>
   )
   
   const button = (

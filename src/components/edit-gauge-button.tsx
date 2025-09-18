@@ -9,6 +9,7 @@ import { GaugeForm } from './gauge-form';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface EditGaugeButtonProps {
     gauge: Gauge;
@@ -32,9 +33,8 @@ export function EditGaugeButton({ gauge, onGaugeUpdate, isIcon = false }: EditGa
     </>
   );
 
-  return (
-    <>
-      <Button 
+  const button = (
+       <Button 
         variant={isIcon ? "ghost" : "outline"}
         size={isIcon ? "icon" : "default"}
         className={cn(isIcon ? "h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" : "")}
@@ -42,9 +42,17 @@ export function EditGaugeButton({ gauge, onGaugeUpdate, isIcon = false }: EditGa
       >
         {buttonContent}
       </Button>
+  )
+
+  return (
+    <>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.edit}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={onGaugeUpdate} />
     </>
   );
 }
-
-    
