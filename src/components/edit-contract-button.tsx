@@ -10,14 +10,16 @@ import type { ServiceContract } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenuItem } from './ui/dropdown-menu';
 
 interface EditContractButtonProps {
     contract: ServiceContract;
     onContractUpdate?: () => void;
     isIcon?: boolean;
+    asMenuItem?: boolean;
 }
 
-export function EditContractButton({ contract, onContractUpdate, isIcon = false }: EditContractButtonProps) {
+export function EditContractButton({ contract, onContractUpdate, isIcon = false, asMenuItem = false }: EditContractButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
 
@@ -26,6 +28,18 @@ export function EditContractButton({ contract, onContractUpdate, isIcon = false 
     setIsDialogOpen(false);
   }
   
+  if (asMenuItem) {
+    return (
+      <>
+        <DropdownMenuItem onSelect={() => setIsDialogOpen(true)}>
+          <Pencil className="mr-2 h-4 w-4" />
+          <span>{i18n.edit}</span>
+        </DropdownMenuItem>
+        <ContractForm contract={contract} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
+      </>
+    );
+  }
+
   const button = (
        <Button 
         variant={isIcon ? "ghost" : "outline"}
