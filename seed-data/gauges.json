@@ -223,5 +223,26 @@
     "serviceNotes": null,
     "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
     "purchaseDate": "2024-08-21T22:00:00.000Z"
+  },
+  "gauge-71fe898d-52b0-4af8-b74e-95ae92cb28ac": {
+    "name": "Saugfähigkeitstester Cobb",
+    "serialNumber": "",
+    "itemNumber": "PM-105",
+    "supplier": "Schröder",
+    "type": "Physikalisch",
+    "location": "Labor",
+    "responsibleId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+    "calibrationFrequency": "Annually",
+    "lastCalibrationDate": "2025-01-05T23:00:00.000Z",
+    "imageUrl": "",
+    "calibrationType": "Internal",
+    "calibrationMethod": "",
+    "approvedMeasurements": "",
+    "releaseStatus": "",
+    "purchaseDate": "1996-12-31T23:00:00.000Z",
+    "acquisitionCost": null,
+    "id": "gauge-71fe898d-52b0-4af8-b74e-95ae92cb28ac",
+    "isBlocked": false,
+    "notificationsSent": 0
   }
 }

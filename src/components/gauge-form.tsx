@@ -324,7 +324,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <FormItem>
                                         <FormLabel>{i18n.itemNumber} *</FormLabel>
                                         <FormControl>
-                                            <Input placeholder={i18n.itemNumberPlaceholder} {...field} />
+                                            <Input placeholder="PM-" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
@@ -726,4 +726,5 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+
 
