@@ -164,7 +164,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     if (result.success) {
       toast({
         title: isEditMode ? i18n.recordUpdated : i18n.recordAdded,
-        description: isReturnFromServiceFlow ? `${gauge.name} has been returned to service.` : i18n.calibrationRecordSaved,
+        description: isReturnFromServiceFlow ? i18n.gaugeReturnedToService.replace('{gaugeName}', gauge.name) : i18n.calibrationRecordSaved,
       });
       onSuccess?.();
       onOpenChange(false);
@@ -178,12 +178,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   };
   
   const getDialogTitle = () => {
-    if(isReturnFromServiceFlow) return `Return ${gauge.name} from Service`;
+    if(isReturnFromServiceFlow) return i18n.returnFromServiceTitle.replace('{gaugeName}', gauge.name);
     return isEditMode ? i18n.editCalibrationRecord : i18n.addCalibrationRecord;
   }
   
   const getDialogDescription = () => {
-    if(isReturnFromServiceFlow) return `Add the new calibration record to return the gauge to an active status.`;
+    if(isReturnFromServiceFlow) return i18n.returnFromServiceCalibrationDesc;
     if (isEditMode) return i18n.updateCalibrationEvent;
     return i18n.logNewCalibrationEvent.replace('{calibrationType}', i18n[calibrationType.toLowerCase() as keyof typeof i18n]);
   }
@@ -437,7 +437,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
           </DialogClose>
           <Button type="submit" onClick={form.handleSubmit(onSubmit)} disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isReturnFromServiceFlow ? 'Return to Service' : isEditMode ? i18n.saveChanges : i18n.addRecord}
+            {isReturnFromServiceFlow ? i18n.returnToService : isEditMode ? i18n.saveChanges : i18n.addRecord}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -78,6 +78,7 @@ export const de = {
   sendForService: 'Zum Service senden',
   returnFromServiceTitle: 'Prüfmittel "{gaugeName}" aus Service zurückmelden',
   returnFromServiceDescription: 'Wie möchten Sie dieses Prüfmittel wieder in einen aktiven Status versetzen?',
+  returnFromServiceCalibrationDesc: 'Fügen Sie den neuen Kalibrierdatensatz hinzu, um das Prüfmittel wieder in den aktiven Status zu versetzen.',
   returnWithNewCalibration: 'Mit neuer Kalibrierung zurückmelden',
   returnWithNewCalibrationDescription: 'Protokollieren Sie einen neuen externen Kalibrierdatensatz und laden Sie das Zertifikat hoch.',
   cancelServiceStatus: 'Servicestatus abbrechen',
@@ -96,6 +97,9 @@ export const de = {
   cancelInServiceStatusTitle: 'Servicestatus "Im Service" abbrechen?',
   cancelInServiceStatusDescription: 'Diese Aktion setzt {gaugeName} in den vorherigen aktiven Status zurück. Sie dient der Korrektur eines Fehlers und protokolliert keine neue Kalibrierung. Sind Sie sicher?',
   yesCancelService: 'Ja, Service abbrechen',
+  returnToService: 'In Betrieb nehmen',
+  gaugeReturnedToService: '{gaugeName} wurde wieder in Betrieb genommen.',
+
 
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
@@ -473,11 +477,11 @@ export const de = {
   'step3_2_1_desc': 'Wenn ein Prüfmittel defekt oder ungeeignet ist, kann es mit einem Grund "Gesperrt" werden, um seine Verwendung zu verhindern.',
   'step4_title': 'Dienstleister & Verträge',
   'step4_1_title': 'Dienstleister anlegen',
-  'step4_1_desc': 'Externe Firmen können als "Dienstleister" für Kalibrierung oder Reparatur angelegt werden.',
+  'step4_1_desc': 'Erfassen Sie externe Firmen als "Dienstleister", inklusive Kontaktdaten.',
   'step4_2_title': 'Wartungsvertrag erstellen',
-  'step4_2_desc': 'Erstellen Sie detaillierte Wartungsverträge mit Dienstleistern, inklusive Laufzeiten und Kosten.',
+  'step4_2_desc': 'Erstellen Sie detaillierte Wartungsverträge mit Laufzeiten und Kosten.',
   'step4_3_title': 'Prüfmittel zuweisen',
-  'step4_3_desc': 'Weisen Sie einem Vertrag Prüfmittel zu, um die Verwaltung der Abdeckung und der Kosten zu vereinfachen.',
+  'step4_3_desc': 'Weisen Sie einem Vertrag Prüfmittel zu, um die Verwaltung zu vereinfachen.',
 
 
   // Dialogs
@@ -611,6 +615,7 @@ export const en: I18n = {
   sendForService: 'Send for Service',
   returnFromServiceTitle: 'Return "{gaugeName}" From Service',
   returnFromServiceDescription: 'How do you want to return this gauge to an active status?',
+  returnFromServiceCalibrationDesc: 'Add the new calibration record to return the gauge to an active status.',
   returnWithNewCalibration: 'Return with New Calibration',
   returnWithNewCalibrationDescription: 'Log a new external calibration record and upload the certificate.',
   cancelServiceStatus: 'Cancel Service Status',
@@ -629,7 +634,9 @@ export const en: I18n = {
   cancelInServiceStatusTitle: `Cancel 'In Service' Status?`,
   cancelInServiceStatusDescription: `This will return {gaugeName} to its previous active status. This action is for correcting a mistake and does not log a new calibration. Are you sure?`,
   yesCancelService: 'Yes, Cancel Service',
-  
+  returnToService: 'Return to Service',
+  gaugeReturnedToService: '{gaugeName} has been returned to service.',
+
   // Contracts
   'addNewContract': 'Add New Contract',
   'editContract': 'Edit Contract',
@@ -662,7 +669,7 @@ export const en: I18n = {
   'expiresSoon': 'expires soon',
   'expired': 'Expired',
   'showingContracts': 'Showing {filteredCount} of {totalCount} contract(s).',
-  
+
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
   externallab: 'External Lab',
@@ -1066,5 +1073,3 @@ export const translations = {
     en,
     de,
 };
-
-
