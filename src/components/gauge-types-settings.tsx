@@ -170,7 +170,7 @@ export function GaugeTypesSettings() {
             <DialogTitle>{editingType ? i18n.editGaugeType : i18n.addNewGaugeType}</DialogTitle>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4 px-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -184,7 +184,7 @@ export function GaugeTypesSettings() {
                   </FormItem>
                 )}
               />
-              <DialogFooter>
+              <DialogFooter className="pt-2">
                 <DialogClose asChild>
                   <Button type="button" variant="outline">{i18n.cancel}</Button>
                 </DialogClose>
