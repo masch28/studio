@@ -69,7 +69,7 @@ export default function ServicePrintPage() {
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">{i18n.gaugesOutForService}</h1>
-                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'PPP', { locale }))} {i18n.foundItems.replace('{count}', String(gauges.length))}</p>
+                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(gauges.length))}</p>
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
@@ -97,9 +97,9 @@ export default function ServicePrintPage() {
                                     <div className="text-sm text-muted-foreground print:text-black">{gauge.itemNumber}</div>
                                 </TableCell>
                                 <TableCell>{gauge.serviceProvider?.name ?? 'N/A'}</TableCell>
-                                <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : 'N/A'}</TableCell>
+                                <TableCell>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'P', { locale }) : 'N/A'}</TableCell>
                                 <TableCell className={cn(isReturnDateOverdue && "font-bold")}>
-                                    {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'PPP', { locale }) : 'N/A'}
+                                    {gauge.expectedReturnDate ? format(new Date(gauge.expectedReturnDate), 'P', { locale }) : 'N/A'}
                                     {isReturnDateOverdue && (
                                         <div className="text-xs font-normal">
                                             ({differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} {i18n.daysOverdue})

@@ -44,7 +44,7 @@ export function UpcomingCalibrations({ gauges }: { gauges: Gauge[] }) {
                                 <p className="text-sm text-muted-foreground">{gauge.location}</p>
                             </div>
                             <div className="text-right flex-shrink-0 ml-4">
-                                <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</p>
+                                <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</p>
                                 <p className="text-xs text-chart-4">{daysLeft} {daysLeft !== 1 ? i18n.daysLeft : i18n.dayLeft}</p>
                             </div>
                         </div>

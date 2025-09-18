@@ -52,7 +52,7 @@ export default function ServiceProvidersPrintPage() {
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">Service Providers</h1>
-                <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}. Found {corporations.length} items.</p>
+                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(corporations.length))}</p>
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">

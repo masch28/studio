@@ -219,7 +219,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                                 !field.value && 'text-muted-foreground'
                               )}
                             >
-                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
                           </FormControl>

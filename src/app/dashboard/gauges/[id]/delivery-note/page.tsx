@@ -70,7 +70,7 @@ export default function DeliveryNotePage() {
     const datePart = format(now, 'yyyyMMdd');
     const timePart = format(now, 'HHmmss');
     setDeliveryNoteNumber(`DN-${datePart}-${timePart}`);
-    setPrintTimestamp(format(now, 'PPP p', { locale }));
+    setPrintTimestamp(format(now, 'P p', { locale }));
   }, [locale]);
 
   useEffect(() => {
@@ -254,12 +254,12 @@ export default function DeliveryNotePage() {
                             </div>
                             <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">Date Sent</span>
-                                <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'PPP', { locale }) : format(new Date(), 'PPP', { locale })}</span>
+                                <span className='font-mono'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'P', { locale }) : format(new Date(), 'P', { locale })}</span>
                             </div>
                             {gauge.expectedReturnDate && (
                                 <div className="flex justify-between">
                                     <span className="font-medium text-muted-foreground print:text-black">Expected Return Date</span>
-                                    <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</span>
+                                    <span className='font-mono'>{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</span>
                                 </div>
                             )}
                             {gauge.serviceNotes && (

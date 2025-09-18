@@ -390,7 +390,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                     !field.value && 'text-muted-foreground'
                                                 )}
                                                 >
-                                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                                {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
                                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                                 </Button>
                                             </FormControl>
@@ -505,7 +505,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                     !field.value && 'text-muted-foreground'
                                                 )}
                                                 >
-                                                {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                                                {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
                                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                                 </Button>
                                             </FormControl>
@@ -537,7 +537,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 <Alert>
                                     <Info className="h-4 w-4" />
                                     <AlertDescription>
-                                        {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'PPP', { locale })}</span>.
+                                        {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'P', { locale })}</span>.
                                     </AlertDescription>
                                 </Alert>
                             )}

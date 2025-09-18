@@ -90,7 +90,7 @@ export default function CalibrationRecordReportPage() {
         <section className='not-prose grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
             <div className="flex justify-between border-b pb-2">
               <span className="font-medium text-muted-foreground">Calibration Date</span>
-              <span className='font-mono'>{format(new Date(record.date), 'PPP', { locale })}</span>
+              <span className='font-mono'>{format(new Date(record.date), 'P', { locale })}</span>
             </div>
              <div className="flex justify-between border-b pb-2">
               <span className="font-medium text-muted-foreground">Technician / Corporation</span>
@@ -157,7 +157,7 @@ export default function CalibrationRecordReportPage() {
         </section>
         
         <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
-            <p>Report generated on {format(new Date(), 'PPP p', { locale })} by QontrolX</p>
+            <p>Report generated on {format(new Date(), 'P p', { locale })} by QontrolX</p>
         </footer>
 
       </div>

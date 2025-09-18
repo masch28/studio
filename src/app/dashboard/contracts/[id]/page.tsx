@@ -67,7 +67,7 @@ function HistoryDialog({ history, locale, disabled }: { history: ContractHistory
                     <TableBody>
                         {history.map(entry => (
                             <TableRow key={entry.id}>
-                                <TableCell>{format(new Date(entry.timestamp), 'Pp', { locale })}</TableCell>
+                                <TableCell>{format(new Date(entry.timestamp), 'P p', { locale })}</TableCell>
                                 <TableCell>{entry.user}</TableCell>
                                 <TableCell>{entry.action}</TableCell>
                             </TableRow>
@@ -122,10 +122,10 @@ export default function ContractDetailPage() {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
 
-        return `${format(nextRenewalDate, 'PPP', { locale })} (${i18n.autoRenews})`;
+        return `${format(nextRenewalDate, 'P', { locale })} (${i18n.autoRenews})`;
     }
     if (contract.endDate) {
-      const formattedDate = format(new Date(contract.endDate), 'PPP', { locale });
+      const formattedDate = format(new Date(contract.endDate), 'P', { locale });
       if (isExpired) {
           return `${formattedDate} (${i18n.expired})`;
       }
@@ -194,7 +194,7 @@ export default function ContractDetailPage() {
                             <Calendar className="h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">{i18n.startDate}</p>
-                                <p className="font-medium">{format(new Date(contract.startDate), 'PPP', { locale })}</p>
+                                <p className="font-medium">{format(new Date(contract.startDate), 'P', { locale })}</p>
                             </div>
                         </div>
                          <div className={cn("flex items-center gap-4 p-3 bg-muted/50 rounded-lg", 

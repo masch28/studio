@@ -166,7 +166,7 @@ export default function ReportPage() {
         <div className="p-4 border-b">
             <h2 className="text-xl font-semibold">Complete Gauge Inventory List</h2>
             <p className="text-muted-foreground">
-            Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP', { locale })}.
+            {i18n.showingGauges.replace('{filteredCount}', String(filteredGauges.length)).replace('{totalCount}', String(gauges.length))} {i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))}
             </p>
         </div>
 
@@ -192,7 +192,7 @@ export default function ReportPage() {
                   <TableCell>
                     <GaugeStatusBadge status={gauge.status} />
                   </TableCell>
-                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</TableCell>
+                  <TableCell>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</TableCell>
                 </TableRow>
               ))
             ) : (

@@ -162,8 +162,8 @@ export default function GaugeDetailPage() {
                      ? 'text-amber-700 dark:text-amber-300/80'
                      : 'text-blue-700 dark:text-blue-300/80'
                 )}>
-                    This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'PPP', { locale })}.
-                    {gauge.expectedReturnDate && ` It was expected back on ${format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}.`}
+                    This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'P', { locale })}.
+                    {gauge.expectedReturnDate && ` It was expected back on ${format(new Date(gauge.expectedReturnDate), 'P', { locale })}.`}
                     {isReturnDateOverdue && ` It is now ${differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue.`}
                     {gauge.replacementGaugeId === 'provider-replacement' && ` A replacement has been provided by the service provider.`}
                     {gauge.replacementGauge && ` It has been temporarily replaced by ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}).`}

@@ -44,7 +44,7 @@ export function OverdueCalibrations({ gauges }: { gauges: Gauge[] }) {
                                         <p className="text-sm text-muted-foreground">{gauge.location}</p>
                                     </div>
                                     <div className="text-right flex-shrink-0 ml-4">
-                                        <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</p>
+                                        <p className="text-sm font-medium">{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</p>
                                         <p className="text-xs text-destructive">{daysOverdue} {daysOverdue !== 1 ? i18n.daysOverdue : i18n.dayOverdue}</p>
                                     </div>
                                 </div>

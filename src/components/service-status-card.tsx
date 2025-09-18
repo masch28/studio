@@ -52,7 +52,7 @@ export function ServiceStatusCard({ gauges }: { gauges: Gauge[] }) {
                                         </div>
                                         {gauge.expectedReturnDate && (
                                             <div className="text-right flex-shrink-0 ml-4">
-                                                <p className="text-sm font-medium">{format(new Date(gauge.expectedReturnDate), 'PPP', { locale })}</p>
+                                                <p className="text-sm font-medium">{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</p>
                                                 {isReturnOverdue ? (
                                                      <p className="text-xs text-amber-600 flex items-center justify-end gap-1">
                                                         <AlertTriangle className="h-3 w-3" />

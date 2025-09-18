@@ -40,10 +40,10 @@ export default function ContractsPrintPage() {
         while (nextRenewalDate < now) {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
-        return `${format(nextRenewalDate, 'PPP', { locale })} (${i18n.autoRenews})`;
+        return `${format(nextRenewalDate, 'P', { locale })} (${i18n.autoRenews})`;
     }
     if (contract.endDate) {
-      return format(new Date(contract.endDate), 'PPP', { locale });
+      return format(new Date(contract.endDate), 'P', { locale });
     }
     return 'N/A';
   };
@@ -69,7 +69,7 @@ export default function ContractsPrintPage() {
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">{i18n.contracts}</h1>
-                <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}. Found {contracts.length} items.</p>
+                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(contracts.length))}</p>
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
@@ -90,7 +90,7 @@ export default function ContractsPrintPage() {
                                 <TableRow key={contract.id}>
                                     <TableCell>{contract.contractId}</TableCell>
                                     <TableCell>{contract.serviceProvider?.name ?? 'N/A'}</TableCell>
-                                    <TableCell>{format(new Date(contract.startDate), 'PPP', { locale })}</TableCell>
+                                    <TableCell>{format(new Date(contract.startDate), 'P', { locale })}</TableCell>
                                     <TableCell>{getEndDateDisplay(contract)}</TableCell>
                                     <TableCell>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(contract.cost)}</TableCell>
                                     <TableCell>{contract.gauges?.length ?? 0}</TableCell>

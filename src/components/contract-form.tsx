@@ -274,7 +274,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                               variant={'outline'}
                               className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
                             >
-                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
                           </FormControl>
@@ -327,7 +327,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                               variant={'outline'}
                               className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
                             >
-                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
+                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
                           </FormControl>

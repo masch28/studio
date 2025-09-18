@@ -72,7 +72,7 @@ function ReportPrintPageContent() {
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">Inventory Report</h1>
-                <p className="text-muted-foreground">Showing {filteredGauges.length} of {gauges.length} total gauges. Report generated on {format(new Date(), 'PPP', { locale })}.</p>
+                <p className="text-muted-foreground">{i18n.showingGauges.replace('{filteredCount}', String(filteredGauges.length)).replace('{totalCount}', String(gauges.length))} {i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))}</p>
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
@@ -98,7 +98,7 @@ function ReportPrintPageContent() {
                                 <TableCell>
                                     <GaugeStatusBadge status={gauge.status} />
                                 </TableCell>
-                                <TableCell>{format(new Date(gauge.nextCalibrationDate), 'PPP', { locale })}</TableCell>
+                                <TableCell>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
