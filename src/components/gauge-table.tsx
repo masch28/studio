@@ -231,14 +231,21 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             return (
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
-                            <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
-                                <Printer className="h-4 w-4" />
-                                <span className="sr-only">Print Report</span>
-                            </Link>
-                        </Button>
-                         <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />
-                         <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
+                                  <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
+                                      <Printer className="h-4 w-4" />
+                                      <span className="sr-only">Print Report</span>
+                                  </Link>
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent><p>{i18n.printReport}</p></TooltipContent>
+                          </Tooltip>
+                          <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />
+                          <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />
+                        </TooltipProvider>
                     </div>
                 </div>
             )
@@ -296,6 +303,21 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const handleDragOver = (e: React.DragEvent<HTMLTableCellElement>) => {
     e.preventDefault();
   };
+
+  const columnDisplayNames: { [key: string]: keyof typeof i18n } = {
+    itemNumber: 'itemNumber',
+    name: 'name',
+    serialNumber: 'serialNumber',
+    supplier: 'supplier',
+    'responsible.name': 'responsible',
+    location: 'location',
+    type: 'type',
+    calibrationType: 'calibrationType',
+    status: 'status',
+    lastCalibrationDate: 'lastCalibration',
+    nextCalibrationDate: 'nextCalibration',
+  };
+
 
   return (
     <div className="w-full">
@@ -370,9 +392,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
               .getAllColumns()
               .filter((column) => column.getCanHide())
               .map((column) => {
-                const headerId = column.id.replace('.name','');
-                const i18nKey = headerId.charAt(0).toLowerCase() + headerId.slice(1);
-                const translatedHeader = i18n[i18nKey as keyof typeof i18n] || headerId;
+                const i18nKey = columnDisplayNames[column.id];
+                const translatedHeader = i18n[i18nKey] || column.id;
                 return (
                   <DropdownMenuCheckboxItem
                     key={column.id}

@@ -507,7 +507,6 @@ export const en: I18n = {
   people: 'People',
   settings: 'Settings',
   service: 'Service',
-  pageOf: 'Page {currentPage} of {pageCount}',
 
   // Sidebar
   gaugeWise: 'GaugeWise',
