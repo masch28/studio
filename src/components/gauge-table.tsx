@@ -338,7 +338,10 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {gaugeTypes.map((type) => (
+            {gaugeTypes.map((type) => {
+              const typeKey = (type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+              const translatedType = i18n[typeKey] || type.name;
+              return (
               <DropdownMenuCheckboxItem
                 key={type.id}
                 className="capitalize"
@@ -351,9 +354,9 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                   table.getColumn('type')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
+                {translatedType}
               </DropdownMenuCheckboxItem>
-            ))}
+            )})}
           </DropdownMenuContent>
         </DropdownMenu>
         <DropdownMenu>
@@ -363,7 +366,10 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {GAUGE_STATUSES.map((status) => (
+            {GAUGE_STATUSES.map((status) => {
+              const statusKey = status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n;
+              const translatedStatus = i18n[statusKey] || status;
+              return (
               <DropdownMenuCheckboxItem
                 key={status}
                 className="capitalize"
@@ -376,9 +382,9 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                     table.getColumn('status')?.setFilterValue(newFilter.length ? newFilter : undefined);
                 }}
               >
-                {i18n[status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n] || status}
+                {translatedStatus}
               </DropdownMenuCheckboxItem>
-            ))}
+            )})}
           </DropdownMenuContent>
         </DropdownMenu>
          <DropdownMenu>
