@@ -247,21 +247,27 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-          {i18n.pageOf
-            .replace('{currentPage}', String(table.getState().pagination.pageIndex + 1))
-            .replace('{pageCount}', String(table.getPageCount()))}
+            {table.getFilteredRowModel().rows.length} von{' '}
+            {table.getCoreRowModel().rows.length} Zeile(n).
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          {i18n.previous}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          {i18n.next}
-        </Button>
+        <div className="flex items-center space-x-2">
+            <p className="text-sm font-medium">
+              {i18n.pageOf
+                .replace('{currentPage}', String(table.getState().pagination.pageIndex + 1))
+                .replace('{pageCount}', String(table.getPageCount()))}
+            </p>
+            <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+            >
+            {i18n.previous}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+            {i18n.next}
+            </Button>
+        </div>
       </div>
     </div>
   );
