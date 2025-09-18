@@ -141,7 +141,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: ({ column }) => <div className="text-center w-full"><SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader></div>,
+        header: ({ column }) => <SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader>,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             const hasGauges = gauges.length > 0;
@@ -149,7 +149,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div className="text-center">{gauges.length}</div>
+                            <div>{gauges.length}</div>
                         </TooltipTrigger>
                         <TooltipContent>
                            {hasGauges ? (
