@@ -19,10 +19,9 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteTestPlanAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
-import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenuItem } from './ui/dropdown-menu';
 
-export function DeleteTestPlanButton({ testPlanId, onActionSuccess, isIcon = false, redirectOnDelete = false }: { testPlanId: string, onActionSuccess?: () => void, isIcon?: boolean, redirectOnDelete?: boolean }) {
+export function DeleteTestPlanButton({ testPlanId, onActionSuccess, asMenuItem = false, redirectOnDelete = false }: { testPlanId: string, onActionSuccess?: () => void, asMenuItem?: boolean, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -54,40 +53,43 @@ export function DeleteTestPlanButton({ testPlanId, onActionSuccess, isIcon = fal
     setIsDialogOpen(false);
   };
   
-  const buttonContent = isIcon ? (
-    <>
-      <Trash2 className="h-3.5 w-3.5" />
-      <span className="sr-only">Delete Test Plan</span>
-    </>
-  ) : (
-    <>
-      <Trash2 className="mr-2 h-4 w-4" />
-      {i18n.delete}
-    </>
-  );
-
-  const button = (
-       <Button 
-        variant="ghost" 
-        size={isIcon ? "icon" : "default"} 
-        className={cn(
-            isIcon ? "h-8 w-8" : "",
-            "text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
-        )}
-        onClick={() => setIsDialogOpen(true)}
-      >
-        {buttonContent}
-      </Button>
-  );
+   if (asMenuItem) {
+    return (
+        <>
+            <DropdownMenuItem onSelect={(e) => {e.preventDefault(); setIsDialogOpen(true)}} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>{i18n.delete}</span>
+            </DropdownMenuItem>
+             <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete this test plan.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isSubmitting}>{i18n.cancel}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
+                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {i18n.continue}
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
+    );
+  }
 
   return (
     <>
-       <TooltipProvider>
-        <Tooltip>
-            <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent><p>{i18n.delete}</p></TooltipContent>
-        </Tooltip>
-       </TooltipProvider>
+      <Button 
+        variant="destructive"
+        onClick={() => setIsDialogOpen(true)}
+      >
+        <Trash2 className="mr-2 h-4 w-4" />
+        {i18n.delete}
+      </Button>
 
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>

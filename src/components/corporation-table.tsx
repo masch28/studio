@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Pencil, Search } from 'lucide-react';
+import { ArrowUpDown, Search, MoreHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +27,8 @@ import { DeleteServiceProviderButton } from './delete-service-provider-button';
 import { EditServiceProviderButton } from './edit-service-provider-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -82,11 +84,21 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             cell: ({ row }) => {
                 const serviceProvider = row.original;
                 return (
-                    <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
-                        <div className="flex items-center justify-end gap-2">
-                            <EditServiceProviderButton serviceProvider={serviceProvider} onActionSuccess={triggerRefresh} isIcon />
-                            <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} />
-                        </div>
+                    <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <span className="sr-only">Open menu</span>
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <EditServiceProviderButton serviceProvider={serviceProvider} onActionSuccess={triggerRefresh} asMenuItem />
+                                <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} asMenuItem />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 )
             }

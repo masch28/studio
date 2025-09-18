@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -18,7 +18,6 @@ import { EmailNotificationButton } from '@/components/email-notification-button'
 import { FREQUENCY_OPTIONS, Gauge, Audit } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { EditCalibrationRecordButton } from '@/components/edit-calibration-record-button';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
@@ -28,9 +27,7 @@ import { ManageServiceButton } from '@/components/manage-service-button';
 import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 
 export default function GaugeDetailPage() {
@@ -359,7 +356,7 @@ export default function GaugeDetailPage() {
                     {gauge.calibrationHistory.map((record) => (
                         <TableRow 
                             key={record.id} 
-                            onClick={() => handleEditClick(record)} 
+                            onDoubleClick={() => handleEditClick(record)} 
                             className={cn(hasPermission('canAddCalibrationRecords') && "cursor-pointer hover:bg-accent/50")}
                         >
                         <TableCell>{format(new Date(record.date), 'P', { locale })}</TableCell>
@@ -375,7 +372,7 @@ export default function GaugeDetailPage() {
                             )}
                         </TableCell>
                         <TableCell>{record.notes ?? 'N/A'}</TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
                             {record.certificateUrl ? (
                             <Button variant="ghost" size="sm" asChild>
                                 <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
@@ -385,36 +382,39 @@ export default function GaugeDetailPage() {
                             </Button>
                             ) : i18n.none}
                         </TableCell>
-                        <TableCell className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
-                            <div className="flex items-center justify-end gap-2">
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
-                                                <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
-                                                    <Printer className="h-4 w-4" />
-                                                    <span className="sr-only">{i18n.printReport}</span>
-                                                </Link>
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>{i18n.printReport}</p></TooltipContent>
-                                    </Tooltip>
+                        <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                        <span className="sr-only">Open menu</span>
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={`/dashboard/gauges/${gauge.id}/history/${record.id}/report`}>
+                                            <Printer className="mr-2 h-4 w-4" />
+                                            <span>{i18n.printReport}</span>
+                                        </Link>
+                                    </DropdownMenuItem>
                                     {hasPermission('canAddCalibrationRecords') && (
                                         <>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" onClick={() => handleEditClick(record)}>
-                                                        <Pencil className="h-3.5 w-3.5" />
-                                                        <span className="sr-only">Edit</span>
-                                                    </Button>
-                                                </TooltipTrigger>
-                                                <TooltipContent><p>{i18n.edit}</p></TooltipContent>
-                                            </Tooltip>
-                                            <DeleteCalibrationRecordButton gaugeId={gauge.id} recordId={record.id} onRecordDelete={triggerRefresh}/>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem onSelect={() => handleEditClick(record)}>
+                                                <Pencil className="mr-2 h-4 w-4" />
+                                                <span>{i18n.edit}</span>
+                                            </DropdownMenuItem>
+                                            <DeleteCalibrationRecordButton 
+                                                gaugeId={gauge.id} 
+                                                recordId={record.id} 
+                                                onRecordDelete={triggerRefresh} 
+                                                asMenuItem
+                                            />
                                         </>
                                     )}
-                                </TooltipProvider>
-                            </div>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </TableCell>
                         </TableRow>
                     ))}

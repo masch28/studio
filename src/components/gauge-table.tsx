@@ -19,7 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, Pencil, Trash2, Printer } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, MoreHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +27,9 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -229,24 +232,26 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
         cell: ({ row }) => {
             const gauge = row.original;
             return (
-                <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
-                    <div className="flex items-center justify-end gap-2">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all">
-                                  <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
-                                      <Printer className="h-4 w-4" />
-                                      <span className="sr-only">Print Report</span>
-                                  </Link>
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent><p>{i18n.printReport}</p></TooltipContent>
-                          </Tooltip>
-                          <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} isIcon />
-                          <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} />
-                        </TooltipProvider>
-                    </div>
+                <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                             <DropdownMenuItem asChild>
+                                <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
+                                    {i18n.printReport}
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} asMenuItem />
+                            <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} asMenuItem />
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             )
         },

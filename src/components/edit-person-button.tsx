@@ -10,9 +10,9 @@ import type { Person } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenuItem } from './ui/dropdown-menu';
 
-export function EditPersonButton({ person, isIcon = false }: { person: Person, isIcon?: boolean }) {
+export function EditPersonButton({ person, asMenuItem = false }: { person: Person, asMenuItem?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
   const { triggerRefresh } = useRefresh();
@@ -22,34 +22,28 @@ export function EditPersonButton({ person, isIcon = false }: { person: Person, i
     setIsDialogOpen(false);
   };
   
-  const buttonContent = isIcon ? (
-      <>
-        <Pencil className="h-3.5 w-3.5" />
-        <span className="sr-only">{i18n.editPerson}</span>
-      </>
-  ) : (
-      <>{i18n.editPerson}</>
-  )
-  
-  const button = (
-    <Button 
-        variant="ghost" 
-        size={isIcon ? "icon" : "default"} 
-        className={cn(isIcon ? "h-8 w-8" : "", "text-muted-foreground hover:text-foreground hover:scale-110 transition-all")}
-        onClick={() => setIsDialogOpen(true)}>
-        {buttonContent}
-      </Button>
-  );
+  if (asMenuItem) {
+    return (
+        <>
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setIsDialogOpen(true); }}>
+                <Pencil className="mr-2 h-4 w-4" />
+                <span>{i18n.edit}</span>
+            </DropdownMenuItem>
+            <PersonForm person={person} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
+        </>
+    );
+  }
 
   return (
     <>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent><p>{i18n.edit}</p></TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+        onClick={() => setIsDialogOpen(true)}>
+        <Pencil className="h-4 w-4" />
+        <span className="sr-only">{i18n.editPerson}</span>
+      </Button>
       <PersonForm person={person} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>
   );

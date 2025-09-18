@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Pencil, Search, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Search, MoreHorizontal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import { DeletePersonButton } from './delete-person-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import { EditPersonButton } from './edit-person-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 
 export function PeopleTable({ people }: { people: Person[] }) {
@@ -77,11 +78,21 @@ export function PeopleTable({ people }: { people: Person[] }) {
             cell: ({ row }) => {
                 const person = row.original;
                 return (
-                     <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
-                        <div className="flex items-center justify-end gap-2">
-                             <EditPersonButton person={person} isIcon />
-                             <DeletePersonButton personId={person.id} onActionSuccess={triggerRefresh} />
-                        </div>
+                     <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <span className="sr-only">Open menu</span>
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <EditPersonButton person={person} asMenuItem />
+                                <DeletePersonButton personId={person.id} onActionSuccess={triggerRefresh} asMenuItem />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 )
             }

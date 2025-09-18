@@ -20,9 +20,9 @@ import { deleteCorporationAction } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenuItem } from './ui/dropdown-menu';
 
-export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelete = false }: { serviceProviderId: string, redirectOnDelete?: boolean }) {
+export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelete = false, asMenuItem = false }: { serviceProviderId: string, redirectOnDelete?: boolean, asMenuItem?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
@@ -50,26 +50,37 @@ export function DeleteServiceProviderButton({ serviceProviderId, redirectOnDelet
     setIsDialogOpen(false);
   };
   
-  const button = (
-      <Button 
-        variant="ghost" 
-        size="icon" 
-        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
-        onClick={() => setIsDialogOpen(true)}>
-        <Trash2 className="h-3.5 w-3.5" />
-        <span className="sr-only">{i18n.delete}</span>
-      </Button>
-  )
+  if (asMenuItem) {
+    return (
+        <>
+            <DropdownMenuItem onSelect={(e) => {e.preventDefault(); setIsDialogOpen(true)}} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>{i18n.delete}</span>
+            </DropdownMenuItem>
+             <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                    {i18n.deleteServiceProviderDescription}
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>{i18n.cancel}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>{i18n.continue}</AlertDialogAction>
+                </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
+    );
+  }
 
   return (
     <>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent><p>{i18n.delete}</p></TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-
+      <Button variant="destructive" size="icon" onClick={() => setIsDialogOpen(true)}>
+        <Trash2 className="h-4 w-4" />
+        <span className="sr-only">{i18n.delete}</span>
+      </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

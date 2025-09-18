@@ -25,6 +25,9 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { EditTestPlanButton } from './edit-test-plan-button';
 import { DeleteTestPlanButton } from './delete-test-plan-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+
 
 export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: TestPlan[], onActionSuccess?: () => void }) {
   const { i18n } = useI18n();
@@ -66,11 +69,21 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
         cell: ({ row }) => {
             const testPlan = row.original;
             return (
-                <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
-                    <div className="flex items-center justify-end gap-2">
-                        <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={onActionSuccess} isIcon/>
-                        <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={onActionSuccess} isIcon/>
-                    </div>
+                <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={onActionSuccess} asMenuItem />
+                            <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={onActionSuccess} asMenuItem />
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             )
         }

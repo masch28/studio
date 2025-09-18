@@ -9,50 +9,44 @@ import { GaugeForm } from './gauge-form';
 import type { Gauge } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenuItem } from './ui/dropdown-menu';
 
 interface EditGaugeButtonProps {
     gauge: Gauge;
     onGaugeUpdate?: () => void;
-    isIcon?: boolean;
+    asMenuItem?: boolean;
 }
 
-export function EditGaugeButton({ gauge, onGaugeUpdate, isIcon = false }: EditGaugeButtonProps) {
+export function EditGaugeButton({ gauge, onGaugeUpdate, asMenuItem = false }: EditGaugeButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { i18n } = useI18n();
-  
-  const buttonContent = isIcon ? (
-    <>
-      <Pencil className="h-3.5 w-3.5" />
-      <span className="sr-only">{i18n.editGauge}</span>
-    </>
-    ) : (
-    <>
-      <Pencil className="mr-2 h-4 w-4" />
-      {i18n.editGauge}
-    </>
-  );
 
-  const button = (
-       <Button 
-        variant={isIcon ? "ghost" : "outline"}
-        size={isIcon ? "icon" : "default"}
-        className={cn(isIcon ? "h-8 w-8 text-muted-foreground hover:text-foreground hover:scale-110 transition-all" : "")}
-        onClick={() => setIsDialogOpen(true)}
-      >
-        {buttonContent}
-      </Button>
-  )
+  const handleSuccess = () => {
+    onGaugeUpdate?.();
+    setIsDialogOpen(false);
+  }
+  
+  if (asMenuItem) {
+    return (
+        <>
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setIsDialogOpen(true); }}>
+                <Pencil className="mr-2 h-4 w-4" />
+                <span>{i18n.edit}</span>
+            </DropdownMenuItem>
+            <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
+        </>
+    );
+  }
 
   return (
     <>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent><p>{i18n.edit}</p></TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={onGaugeUpdate} />
+      <Button 
+        variant="outline"
+        onClick={() => setIsDialogOpen(true)}>
+        <Pencil className="mr-2 h-4 w-4" />
+        {i18n.editGauge}
+      </Button>
+      <GaugeForm gauge={gauge} open={isDialogOpen} onOpenChange={setIsDialogOpen} onSuccess={handleSuccess} />
     </>
   );
 }
