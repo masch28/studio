@@ -46,7 +46,7 @@ export function ReturnFromServiceDialog({ gauge, open, onOpenChange, onSuccess }
               {i18n.returnFromServiceDescription}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
             <button
               onClick={() => setIsCalibrationFormOpen(true)}
               className="flex flex-col items-center justify-center p-6 border rounded-lg text-center hover:bg-accent hover:border-primary transition-all"
