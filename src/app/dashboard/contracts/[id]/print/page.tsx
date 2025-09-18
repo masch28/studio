@@ -85,58 +85,49 @@ export default function ContractPrintPage() {
             </Button>
         </header>
 
-         <div className="prose dark:prose-invert max-w-none bg-card p-8 sm:p-12 rounded-lg shadow-sm print:shadow-none print:p-0 print:bg-transparent print:border-none">
-            <header className="not-prose text-center border-b pb-8 mb-12">
-                <FileText className="h-12 w-12 mx-auto text-primary mb-4" />
-                <h1 className="text-3xl font-bold tracking-tight text-foreground">Servicevertrag: {contract.contractId}</h1>
-                <p className="mt-2 text-lg text-muted-foreground">{contract.serviceProvider.name}</p>
-                 {companyInfo?.logoUrl && (
-                    <div className="relative h-16 w-32 mt-4 mx-auto">
-                        <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+         <div className="prose-sm dark:prose-invert max-w-none bg-card p-6 rounded-lg shadow-sm print:shadow-none print:p-0 print:bg-transparent print:border-none print:text-xs">
+            <header className="not-prose border-b pb-4 mb-4">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h1 className="text-xl font-bold tracking-tight text-foreground">Servicevertrag: {contract.contractId}</h1>
+                        <p className="text-base text-muted-foreground">{contract.serviceProvider.name}</p>
                     </div>
-                )}
+                     {companyInfo?.logoUrl && (
+                        <div className="relative h-12 w-24">
+                            <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+                        </div>
+                    )}
+                </div>
             </header>
 
-            <main className="space-y-8 not-prose">
+            <main className="space-y-4 not-prose">
                 <section>
-                    <h2 className="text-xl font-semibold border-b pb-2 mb-4">Vertragsdetails</h2>
-                    <div className="space-y-4">
-                        <div className="flex justify-between text-sm">
-                            <span className="font-medium text-muted-foreground">{i18n.serviceProvider}</span>
-                            <span className='font-mono'>{contract.serviceProvider.name}</span>
-                        </div>
-                         <div className="flex justify-between text-sm">
-                            <span className="font-medium text-muted-foreground">{i18n.startDate}</span>
-                            <span className='font-mono'>{format(new Date(contract.startDate), 'P', { locale })}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                            <span className="font-medium text-muted-foreground">{i18n.endDate}</span>
-                            <span className='font-mono'>{getEndDateDisplay(contract)}</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                            <span className="font-medium text-muted-foreground">{i18n.cost}</span>
-                            <span className='font-mono'>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(contract.cost)}</span>
-                        </div>
+                    <h2 className="text-base font-semibold border-b pb-1 mb-2">Vertragsdetails</h2>
+                    <div className="space-y-1">
+                        <div className="flex justify-between"><span className="font-medium text-muted-foreground">{i18n.serviceProvider}</span><span>{contract.serviceProvider.name}</span></div>
+                         <div className="flex justify-between"><span className="font-medium text-muted-foreground">{i18n.startDate}</span><span>{format(new Date(contract.startDate), 'P', { locale })}</span></div>
+                        <div className="flex justify-between"><span className="font-medium text-muted-foreground">{i18n.endDate}</span><span>{getEndDateDisplay(contract)}</span></div>
+                        <div className="flex justify-between"><span className="font-medium text-muted-foreground">{i18n.cost}</span><span>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(contract.cost)}</span></div>
                     </div>
                 </section>
                 
                 {contract.notes && (
                     <section>
-                        <h2 className="text-xl font-semibold border-b pb-2 mb-2">Notizen</h2>
-                        <p className="text-sm p-3 bg-muted/50 rounded-lg border">{contract.notes}</p>
+                        <h2 className="text-base font-semibold border-b pb-1 mb-2">Notizen</h2>
+                        <p className="p-2 bg-muted/50 rounded-md border">{contract.notes}</p>
                     </section>
                 )}
                 
                 <section>
-                    <h2 className="text-xl font-semibold border-b pb-2 mb-4">Abgedeckte Prüfmittel ({contract.gauges?.length ?? 0})</h2>
-                     <ul className="space-y-3">
+                    <h2 className="text-base font-semibold border-b pb-1 mb-2">Abgedeckte Prüfmittel ({contract.gauges?.length ?? 0})</h2>
+                     <ul className="space-y-1">
                         {contract.gauges?.map(gauge => (
-                            <li key={gauge.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                                <div className='flex items-center gap-3'>
-                                    <HardHat className='h-5 w-5 text-muted-foreground' />
+                            <li key={gauge.id} className="flex items-center justify-between p-1.5 bg-muted/50 rounded-md">
+                                <div className='flex items-center gap-2'>
+                                    <HardHat className='h-4 w-4 text-muted-foreground' />
                                     <div>
-                                        <p className="font-medium text-sm">{gauge.name}</p>
-                                        <p className="text-xs text-muted-foreground">{gauge.itemNumber}</p>
+                                        <p className="font-medium">{gauge.name}</p>
+                                        <p className="text-muted-foreground">{gauge.itemNumber}</p>
                                     </div>
                                 </div>
                             </li>
@@ -149,14 +140,14 @@ export default function ContractPrintPage() {
 
                 {contract.documents && contract.documents.length > 0 && (
                     <section>
-                        <h2 className="text-xl font-semibold border-b pb-2 mb-4">Dokumente</h2>
-                        <ul className="space-y-3">
+                        <h2 className="text-base font-semibold border-b pb-1 mb-2">Dokumente</h2>
+                        <ul className="space-y-1">
                             {contract.documents.map((doc) => (
-                                <li key={doc.url} className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
-                                    <FileArchive className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                <li key={doc.url} className="flex items-start gap-2 p-1.5 bg-muted/50 rounded-md">
+                                    <FileArchive className="h-4 w-4 text-muted-foreground mt-0.5" />
                                     <div>
-                                        <span className="text-sm font-medium">{doc.name}</span>
-                                        <p className="text-xs text-muted-foreground">
+                                        <span className="font-medium">{doc.name}</span>
+                                        <p className="text-muted-foreground text-[10px]">
                                             Hochgeladen von {doc.uploadedBy} am {format(new Date(doc.uploadedAt), 'P', { locale })}
                                         </p>
                                     </div>
@@ -167,7 +158,7 @@ export default function ContractPrintPage() {
                 )}
             </main>
             
-            <footer className="not-prose text-center text-xs text-gray-500 pt-8 mt-12 border-t">
+            <footer className="not-prose text-center text-[10px] text-gray-500 pt-4 mt-6 border-t">
                 Service Contract {contract.contractId} - Generated by QontrolX on {format(new Date(), 'P p', { locale })}
             </footer>
          </div>
