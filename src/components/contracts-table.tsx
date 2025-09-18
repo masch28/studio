@@ -136,7 +136,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             style: 'currency',
             currency: 'EUR',
         }).format(amount)
-        return <div className="font-medium">{formatted}</div>
+        return <div className="text-right font-medium">{formatted}</div>
        }
     },
     {
