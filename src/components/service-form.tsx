@@ -117,8 +117,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
 
     if (result.success) {
       toast({
-        title: "Gauge Sent for Service",
-        description: `${gauge.name} has been marked as out for service.`,
+        title: i18n.gaugeSentForService,
+        description: i18n.gaugeSentForServiceDesc.replace('{gaugeName}', gauge.name),
       });
       onSuccess?.();
       onOpenChange(false);
@@ -137,9 +137,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Send Gauge for Service</DialogTitle>
+          <DialogTitle>{i18n.sendForServiceTitle}</DialogTitle>
           <DialogDescription>
-            Log the details for sending "{gauge.name}" for external service or calibration. This will take it out of service.
+            {i18n.sendForServiceDesc.replace('{gaugeName}', gauge.name)}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -150,11 +150,11 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 name="serviceProviderId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Service Provider *</FormLabel>
+                    <FormLabel>{i18n.serviceProvider} *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a service provider" />
+                          <SelectValue placeholder={i18n.selectServiceProvider} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -173,7 +173,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   name="sentForServiceDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
-                      <FormLabel>Date Sent *</FormLabel>
+                      <FormLabel>{i18n.sentDate} *</FormLabel>
                       <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -215,7 +215,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   name="expectedReturnDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
-                      <FormLabel>Expected Return Date</FormLabel>
+                      <FormLabel>{i18n.expectedReturn}</FormLabel>
                       <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -226,7 +226,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 !field.value && 'text-muted-foreground'
                               )}
                             >
-                              {field.value ? format(field.value, 'P', { locale }) : <span>Pick a date (Optional)</span>}
+                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADateOptional}</span>}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
                           </FormControl>
@@ -259,25 +259,25 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 name="replacementGaugeId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Replacement Gauge (Optional)</FormLabel>
+                    <FormLabel>{i18n.replacementGaugeOptional}</FormLabel>
                     <Select
                       onValueChange={(value) => field.onChange(value === "none" ? undefined : value)}
                       value={field.value ?? "none"}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a temporary replacement" />
+                          <SelectValue placeholder={i18n.selectReplacement} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="none">None</SelectItem>
-                        <SelectItem value="provider-replacement">Replacement by Provider</SelectItem>
+                        <SelectItem value="none">{i18n.none}</SelectItem>
+                        <SelectItem value="provider-replacement">{i18n.providedByProvider}</SelectItem>
                         {availableGauges.map(g => (
                           <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>Select a gauge from the inventory to use as a temporary replacement.</FormDescription>
+                    <FormDescription>{i18n.selectReplacementDesc}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -288,11 +288,11 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 name="serviceNotes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Service Notes (Optional)</FormLabel>
+                    <FormLabel>{i18n.serviceNotesOptional}</FormLabel>
                     <FormControl>
                       <Textarea
                         maxLength={1000}
-                        placeholder="e.g., Requested 3-point calibration, check for damages..."
+                        placeholder={i18n.serviceNotesPlaceholder}
                         className="resize-none"
                         {...field}
                       />
@@ -313,7 +313,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 </DialogClose>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Confirm and Send
+                  {i18n.confirmAndSend}
                 </Button>
               </DialogFooter>
             </form>

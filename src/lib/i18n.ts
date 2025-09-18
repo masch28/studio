@@ -82,6 +82,17 @@ export const de = {
   returnWithNewCalibrationDescription: 'Protokollieren Sie einen neuen externen Kalibrierdatensatz und laden Sie das Zertifikat hoch.',
   cancelServiceStatus: 'Servicestatus abbrechen',
   cancelServiceStatusDescription: 'Korrigieren Sie einen Fehler. Setzen Sie das Prüfmittel ohne neuen Datensatz in den aktiven Status zurück.',
+  sendForServiceTitle: 'Prüfmittel zum Service senden',
+  sendForServiceDesc: 'Protokollieren Sie die Details für den Versand von "{gaugeName}" zu externem Service oder Kalibrierung. Dies wird es außer Betrieb nehmen.',
+  pickADateOptional: 'Datum auswählen (Optional)',
+  replacementGaugeOptional: 'Ersatz-Prüfmittel (Optional)',
+  selectReplacement: 'Wählen Sie einen temporären Ersatz',
+  selectReplacementDesc: 'Wählen Sie ein Prüfmittel aus dem Inventar, um es als temporären Ersatz zu verwenden.',
+  serviceNotesOptional: 'Service-Notizen (Optional)',
+  serviceNotesPlaceholder: 'z.B. 3-Punkt-Kalibrierung angefordert, auf Beschädigungen prüfen...',
+  confirmAndSend: 'Bestätigen und Senden',
+  gaugeSentForService: 'Prüfmittel zum Service gesendet',
+  gaugeSentForServiceDesc: '{gaugeName} wurde als außer Betrieb für Service markiert.',
   
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
@@ -588,7 +599,7 @@ export const en: I18n = {
   gaugesOutForService: 'Gauges Out for Service',
   serviceOverview: 'Service Overview',
   serviceOverviewDescription: 'This table shows all gauges that are currently out for external service or calibration.',
-  sentDate: 'Sent Date',
+  sentDate: 'Date Sent',
   expectedReturn: 'Expected Return',
   replacementGauge: 'Replacement Gauge',
   providedByProvider: 'Provided by service provider',
@@ -601,6 +612,17 @@ export const en: I18n = {
   returnWithNewCalibrationDescription: 'Log a new external calibration record and upload the certificate.',
   cancelServiceStatus: 'Cancel Service Status',
   cancelServiceStatusDescription: 'Correct a mistake. Return the gauge to active status without a new record.',
+  sendForServiceTitle: 'Send Gauge for Service',
+  sendForServiceDesc: 'Log the details for sending "{gaugeName}" for external service or calibration. This will take it out of service.',
+  pickADateOptional: 'Pick a date (Optional)',
+  replacementGaugeOptional: 'Replacement Gauge (Optional)',
+  selectReplacement: 'Select a temporary replacement',
+  selectReplacementDesc: 'Select a gauge from the inventory to use as a temporary replacement.',
+  serviceNotesOptional: 'Service Notes (Optional)',
+  serviceNotesPlaceholder: 'e.g., Requested 3-point calibration, check for damages...',
+  confirmAndSend: 'Confirm and Send',
+  gaugeSentForService: 'Gauge Sent for Service',
+  gaugeSentForServiceDesc: '{gaugeName} has been marked as out for service.',
   
   // Contracts
   'addNewContract': 'Add New Contract',
@@ -726,10 +748,12 @@ export const en: I18n = {
 
 
   // Gauge Detail Page
+  back: 'Back',
   gaugeImage: 'Gauge Image',
   details: 'Details',
   generalInformation: 'General information about the gauge.',
   calibrationFrequency: 'Calibration Frequency',
+  calibrationType: 'Calibration Type',
   notificationsSent: 'Notifications Sent',
   none: 'None',
   emailReminderTo: 'Email Reminder to',
@@ -765,7 +789,6 @@ export const en: I18n = {
   reasonForBlocking: 'Reason for Blocking (Optional)',
   reasonForBlockingPlaceholder: 'e.g., Sent for maintenance, screen broken...',
   continue: 'Continue',
-  back: 'Back',
   
   // Gauge Form
   addNewGauge: 'Add New Gauge',
@@ -789,7 +812,6 @@ export const en: I18n = {
   pickADate: 'Pick a date',
   nextCalibrationDueOn: 'Next calibration will be due on',
   basedOnYourSelections: 'Based on your selections,',
-  calibrationType: 'Calibration Type',
   internal: 'Internal',
   external: 'External',
   standardCalibrationMethod: 'Standard Calibration Method',
