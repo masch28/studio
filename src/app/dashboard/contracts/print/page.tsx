@@ -6,12 +6,12 @@ import { useEffect, useState } from 'react';
 import { getAllServiceContracts } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, Loader2 } from 'lucide-react';
-import { format, addYears, isBefore } from 'date-fns';
+import { Printer, Loader2, HardHat, FileText, Calendar } from 'lucide-react';
+import { format, addYears, isBefore, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { ServiceContract } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function ContractsPrintPage() {
   const [contracts, setContracts] = useState<ServiceContract[]>([]);
@@ -34,13 +34,7 @@ export default function ContractsPrintPage() {
 
   const getEndDateDisplay = (contract: ServiceContract) => {
     if (contract.autoRenews) {
-        const now = new Date();
-        const startDate = new Date(contract.startDate);
-        let nextRenewalDate = new Date(startDate);
-        while (isBefore(nextRenewalDate, now)) {
-          nextRenewalDate = addYears(nextRenewalDate, 1);
-        }
-        return `${format(nextRenewalDate, 'P', { locale })} (${i18n.autoRenews})`;
+        return i18n.autoRenews;
     }
     if (contract.endDate) {
       return format(new Date(contract.endDate), 'P', { locale });
@@ -57,6 +51,14 @@ export default function ContractsPrintPage() {
     );
   }
 
+  const totalAnnualCost = contracts.reduce((sum, contract) => {
+      const isAnnual = contract.autoRenews || !contract.endDate || (!isPast(new Date(contract.startDate)) && !isPast(new Date(contract.endDate ?? '')));
+      if (isAnnual) {
+          return sum + contract.cost;
+      }
+      return sum;
+  }, 0);
+
   return (
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
@@ -68,45 +70,54 @@ export default function ContractsPrintPage() {
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">{i18n.contracts}</h1>
+                <h1 className="text-2xl font-bold">Vertragsübersicht</h1>
                 <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(contracts.length))}</p>
             </div>
-            <Card className="shadow-none border">
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{i18n.contractId}</TableHead>
-                                <TableHead>{i18n.serviceProvider}</TableHead>
-                                <TableHead>{i18n.startDate}</TableHead>
-                                <TableHead>{i18n.endDate}</TableHead>
-                                <TableHead>{i18n.cost}</TableHead>
-                                <TableHead>{i18n.associatedGauges}</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {contracts.length > 0 ? (
-                            contracts.map((contract) => (
-                                <TableRow key={contract.id}>
-                                    <TableCell>{contract.contractId}</TableCell>
-                                    <TableCell>{contract.serviceProvider?.name ?? 'N/A'}</TableCell>
-                                    <TableCell>{format(new Date(contract.startDate), 'P', { locale })}</TableCell>
-                                    <TableCell>{getEndDateDisplay(contract)}</TableCell>
-                                    <TableCell>{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(contract.cost)}</TableCell>
-                                    <TableCell>{contract.gauges?.length ?? 0}</TableCell>
-                                </TableRow>
-                            ))
-                            ) : (
-                            <TableRow>
-                                <TableCell colSpan={6} className="text-center h-24">
-                                No contracts found.
-                                </TableCell>
-                            </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+            <div className="space-y-6">
+                {contracts.length > 0 ? (
+                contracts.map((contract) => (
+                    <Card key={contract.id} className="shadow-none border">
+                        <CardHeader>
+                            <CardTitle className="text-base">{contract.contractId} - {contract.serviceProvider?.name ?? 'N/A'}</CardTitle>
+                            <CardDescription className="text-xs">
+                                <span className="flex items-center gap-2">
+                                    <Calendar className="h-3 w-3"/>
+                                    {format(new Date(contract.startDate), 'P', { locale })} - {getEndDateDisplay(contract)}
+                                </span>
+                                <span className="font-bold mt-1 block">
+                                    {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(contract.cost)}
+                                </span>
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <h4 className="font-semibold text-sm mb-2">Abgedeckte Prüfmittel</h4>
+                             {contract.gauges && contract.gauges.length > 0 ? (
+                                <ul className="list-disc pl-5 space-y-1 text-sm">
+                                    {contract.gauges.map(gauge => (
+                                        <li key={gauge.id}>
+                                            <span className="font-medium">{gauge.name}</span> <span className="text-muted-foreground">({gauge.itemNumber})</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                             ) : (
+                                <p className="text-sm text-muted-foreground">Keine Prüfmittel zugeordnet.</p>
+                             )}
+                        </CardContent>
+                    </Card>
+                ))
+                ) : (
+                    <p className="text-center text-muted-foreground py-12">Keine Verträge gefunden.</p>
+                )}
+
+                 <div className="pt-8 mt-8 border-t-2">
+                    <div className="flex justify-end items-center text-lg font-bold">
+                        <span>Gesamtkosten pro Jahr:</span>
+                        <span className="ml-4 text-xl">
+                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(totalAnnualCost)}
+                        </span>
+                    </div>
+                 </div>
+            </div>
         </div>
     </div>
   );

@@ -19,5 +19,19 @@
         "uploadedBy": "Admin"
       }
     ]
+  },
+  "contract-a27ef7fa-d7c3-47de-b3b3-749ac9c58db3": {
+    "contractId": "SC-2024-02",
+    "serviceProviderId": "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf",
+    "startDate": "2025-09-18T07:25:07.731Z",
+    "autoRenews": true,
+    "endDate": null,
+    "cost": 550,
+    "notes": "TEST",
+    "gaugeIds": [
+      "gauge-11"
+    ],
+    "documents": [],
+    "id": "contract-a27ef7fa-d7c3-47de-b3b3-749ac9c58db3"
   }
 }
