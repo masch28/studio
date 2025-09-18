@@ -78,7 +78,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     {
         accessorKey: 'startDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.startDate}</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.startDate), 'P', { locale })
+        cell: ({ row }) => <div>{format(new Date(row.original.startDate), 'P', { locale })}</div>
     },
     {
         accessorKey: 'endDate',
