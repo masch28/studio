@@ -141,7 +141,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: ({ column }) => <SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader>,
+        header: ({ column }) => <div className="flex justify-center w-full"><SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader></div>,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             const hasGauges = gauges.length > 0;
