@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -49,7 +50,7 @@ import { ScrollArea } from './ui/scroll-area';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
-  serialNumber: z.string().min(1, 'Serial number is required.'),
+  serialNumber: z.string().optional(),
   itemNumber: z.string().min(1, 'Item number is required.'),
   supplier: z.string().min(1, 'Supplier is required.'),
   type: z.string({ required_error: 'Please select a gauge type.' }),
@@ -304,7 +305,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     name="serialNumber"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>{i18n.serialNumber} *</FormLabel>
+                                        <FormLabel>{i18n.serialNumber}</FormLabel>
                                         <FormControl>
                                             <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
                                         </FormControl>
@@ -725,3 +726,4 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
+

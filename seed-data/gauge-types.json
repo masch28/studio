@@ -34,5 +34,9 @@
   {
     "id": "type-2d969ff6-7b48-4254-9fce-b88695fc1302",
     "name": "EAN"
+  },
+  {
+    "id": "type-aef44e8d-00af-4916-a422-d41caccce4d3",
+    "name": "Physikalisch"
   }
 ]
