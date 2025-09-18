@@ -475,13 +475,14 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       </div>
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-          {table.getFilteredRowModel().rows.length} of{' '}
-          {table.getCoreRowModel().rows.length} row(s) selected.
+          {table.getFilteredRowModel().rows.length} von{' '}
+          {table.getCoreRowModel().rows.length} Zeile(n) ausgewählt.
         </div>
         <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">
-                Seite {table.getState().pagination.pageIndex + 1} von{' '}
-                {table.getPageCount()}
+              {i18n.pageOf
+                .replace('{currentPage}', String(table.getState().pagination.pageIndex + 1))
+                .replace('{pageCount}', String(table.getPageCount()))}
             </p>
             <Button
             variant="outline"
