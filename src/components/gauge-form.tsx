@@ -135,7 +135,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
           const initialValues = {
             name: gauge?.name ?? '',
             serialNumber: gauge?.serialNumber ?? '',
-            itemNumber: gauge?.itemNumber ?? '',
+            itemNumber: gauge?.itemNumber ?? 'PM-',
             supplier: gauge?.supplier ?? '',
             type: gauge?.type ?? undefined,
             location: gauge?.location ?? '',
@@ -324,7 +324,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <FormItem>
                                         <FormLabel>{i18n.itemNumber} *</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="PM-" {...field} />
+                                            <Input {...field} />
                                         </FormControl>
                                         <FormMessage />
                                         </FormItem>
@@ -726,5 +726,3 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
-
-
