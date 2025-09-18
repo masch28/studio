@@ -126,7 +126,7 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
           {!isBlocked && (
             <div className="space-y-4">
                 <div className="grid gap-2">
-                    <Label htmlFor="blocked-date">Sperrdatum</Label>
+                    <Label htmlFor="blocked-date">{i18n.blockedDate}</Label>
                     <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                             <Input

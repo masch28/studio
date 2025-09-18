@@ -1,4 +1,5 @@
 
+
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -64,6 +65,7 @@ export const de = {
   loadingPrintView: 'Druckansicht wird geladen',
   printPreview: 'Druckvorschau',
   ok: 'OK',
+  blockedDate: 'Sperrdatum',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -882,5 +884,3 @@ export const translations = {
     en,
     de,
 };
-
-    

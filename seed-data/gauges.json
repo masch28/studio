@@ -45,16 +45,16 @@
     "calibrationFrequency": "Semi-annually",
     "lastCalibrationDate": "2025-02-21T10:07:02.133Z",
     "notificationsSent": 0,
-    "isBlocked": false,
+    "isBlocked": true,
     "calibrationType": "Internal",
     "calibrationMethod": "SOP-CAL-003",
     "approvedMeasurements": "±0.025 mm",
     "imageUrl": "/uploads/1758204012443-default2.png",
-    "blockReason": null,
+    "blockReason": "Defekt / Ersatz fraglich",
     "releaseStatus": "",
     "purchaseDate": "1996-12-31T23:00:00.000Z",
     "acquisitionCost": null,
-    "blockedDate": null
+    "blockedDate": "2019-01-02T23:00:00.000Z"
   },
   "gauge-10": {
     "name": "Digital Height Gauge",
