@@ -78,12 +78,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     {
         accessorKey: 'startDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.startDate}</SortableHeader>,
-        cell: ({ row }) => (
-            <div>
-                {format(new Date(row.original.startDate), 'P', { locale })}
-                <div className="text-xs text-muted-foreground invisible">Spacer</div>
-            </div>
-        )
+        cell: ({ row }) => format(new Date(row.original.startDate), 'P', { locale })
     },
     {
         accessorKey: 'endDate',
@@ -240,7 +235,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                           )}
                         >
                           {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                            <TableCell key={cell.id} className="align-top">{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                           ))}
                         </TableRow>
                       </TooltipTrigger>
