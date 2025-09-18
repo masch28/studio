@@ -67,16 +67,31 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'serviceProvider.name',
-      header: i18n.serviceProvider,
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+          {i18n.serviceProvider}
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
     },
     {
         accessorKey: 'startDate',
-        header: i18n.startDate,
+        header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+                {i18n.startDate}
+                <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+        ),
         cell: ({ row }) => format(new Date(row.original.startDate), 'PPP', { locale })
     },
     {
         accessorKey: 'endDate',
-        header: i18n.endDate,
+        header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+                {i18n.endDate}
+                <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+        ),
         cell: ({ row }) => {
             const contract = row.original;
             if (contract.autoRenews) {
@@ -120,7 +135,12 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'cost',
-      header: i18n.cost,
+      header: ({ column }) => (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+            {i18n.cost}
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
         const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
@@ -132,11 +152,21 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: i18n.associatedGauges,
+        header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+                {i18n.associatedGauges}
+                <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+        ),
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             return gauges.length;
-        }
+        },
+        sortingFn: (rowA, rowB, columnId) => {
+            const numA = rowA.original.gauges?.length ?? 0;
+            const numB = rowB.original.gauges?.length ?? 0;
+            return numA - numB;
+        },
     },
   ];
   if (hasPermission('canManageContracts')) {
