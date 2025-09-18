@@ -93,7 +93,10 @@ export const de = {
   confirmAndSend: 'Bestätigen und Senden',
   gaugeSentForService: 'Prüfmittel zum Service gesendet',
   gaugeSentForServiceDesc: '{gaugeName} wurde als außer Betrieb für Service markiert.',
-  
+  cancelInServiceStatusTitle: 'Servicestatus "Im Service" abbrechen?',
+  cancelInServiceStatusDescription: 'Diese Aktion setzt {gaugeName} in den vorherigen aktiven Status zurück. Sie dient der Korrektur eines Fehlers und protokolliert keine neue Kalibrierung. Sind Sie sicher?',
+  yesCancelService: 'Ja, Service abbrechen',
+
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
   'editContract': 'Vertrag bearbeiten',
@@ -338,11 +341,11 @@ export const de = {
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
   streetAddress: 'Straße',
-  streetAddressPlaceholder: 'z.B. 123 Measurement Ave',
+  streetAddressPlaceholder: 'z.B. Straße der Messtechnik 123',
   city: 'Stadt',
-  cityPlaceholder: 'z.B. Metropolis',
+  cityPlaceholder: 'z.B. Berlin',
   zip: 'PLZ',
-  zipPlaceholder: 'z.B. 90210',
+  zipPlaceholder: 'z.B. 10115',
   
   // People Page
   addPerson: 'Person hinzufügen',
@@ -363,8 +366,8 @@ export const de = {
   deletePersonTooltip: 'Person löschen',
   fillInPersonDetails: 'Füllen Sie die Details für die neue Person oder den Kontakt aus.',
   makeChangesToPerson: 'Nehmen Sie Änderungen an den Personendaten unten vor.',
-  personNamePlaceholder: 'z.B. John Doe',
-  personEmailPlaceholder: 'z.B. john.doe@example.com',
+  personNamePlaceholder: 'z.B. Max Mustermann',
+  personEmailPlaceholder: 'z.B. max.mustermann@example.com',
   selectRole: 'Wählen Sie eine Rolle',
   createPerson: 'Person erstellen',
 
@@ -470,7 +473,7 @@ export const de = {
   'step3_2_1_desc': 'Wenn ein Prüfmittel defekt oder ungeeignet ist, kann es mit einem Grund "Gesperrt" werden, um seine Verwendung zu verhindern.',
   'step4_title': 'Dienstleister & Verträge',
   'step4_1_title': 'Dienstleister anlegen',
-  'step4_1_desc': 'Erfassen Sie externe Firmen als "Dienstleister", inklusive Kontaktdaten.',
+  'step4_1_desc': 'Externe Firmen können als "Dienstleister" für Kalibrierung oder Reparatur angelegt werden.',
   'step4_2_title': 'Wartungsvertrag erstellen',
   'step4_2_desc': 'Erstellen Sie detaillierte Wartungsverträge mit Dienstleistern, inklusive Laufzeiten und Kosten.',
   'step4_3_title': 'Prüfmittel zuweisen',
@@ -623,6 +626,9 @@ export const en: I18n = {
   confirmAndSend: 'Confirm and Send',
   gaugeSentForService: 'Gauge Sent for Service',
   gaugeSentForServiceDesc: '{gaugeName} has been marked as out for service.',
+  cancelInServiceStatusTitle: `Cancel 'In Service' Status?`,
+  cancelInServiceStatusDescription: `This will return {gaugeName} to its previous active status. This action is for correcting a mistake and does not log a new calibration. Are you sure?`,
+  yesCancelService: 'Yes, Cancel Service',
   
   // Contracts
   'addNewContract': 'Add New Contract',
@@ -1060,4 +1066,5 @@ export const translations = {
     en,
     de,
 };
+
 

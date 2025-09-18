@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cancelServiceAction } from '@/lib/actions';
 import type { Gauge } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
 
 interface CancelServiceDialogProps {
   gauge: Gauge;
@@ -28,6 +29,7 @@ interface CancelServiceDialogProps {
 export function CancelServiceDialog({ gauge, open, onOpenChange, onSuccess }: CancelServiceDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { i18n } = useI18n();
 
   const handleCancelService = async () => {
     setIsSubmitting(true);
@@ -53,16 +55,16 @@ export function CancelServiceDialog({ gauge, open, onOpenChange, onSuccess }: Ca
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel "In Service" Status?</AlertDialogTitle>
+          <AlertDialogTitle>{i18n.cancelInServiceStatusTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will return "{gauge.name}" to its previous active status. This action is for correcting a mistake and does not log a new calibration. Are you sure?
+            {i18n.cancelInServiceStatusDescription.replace('{gaugeName}', `"${gauge.name}"`)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isSubmitting}>Back</AlertDialogCancel>
+          <AlertDialogCancel disabled={isSubmitting}>{i18n.back}</AlertDialogCancel>
           <AlertDialogAction onClick={handleCancelService} disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Yes, Cancel Service
+            {i18n.yesCancelService}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
