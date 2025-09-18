@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -88,6 +86,11 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [costDisplayValue, setCostDisplayValue] = useState('');
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
+
+  const [startDatePickerOpen, setStartDatePickerOpen] = useState(false);
+  const [endDatePickerOpen, setEndDatePickerOpen] = useState(false);
+  const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>(undefined);
+  const [selectedEndDate, setSelectedEndDate] = useState<Date | null | undefined>(undefined);
   
 
   const form = useForm<ContractFormValues>({
@@ -130,6 +133,8 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
         documents: contract?.documents ?? [],
       };
       form.reset(initialValues);
+      setSelectedStartDate(initialValues.startDate);
+      setSelectedEndDate(initialValues.endDate);
       setCostDisplayValue(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -260,7 +265,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.startDate} *</FormLabel>
-                      <Popover>
+                       <Popover open={startDatePickerOpen} onOpenChange={setStartDatePickerOpen}>
                         <div className="relative">
                            <FormControl>
                             <Input
@@ -270,6 +275,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedStartDate(parsedDate);
                                   }
                                 } catch (error) {}
                               }}
@@ -277,6 +283,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
+                                  setSelectedStartDate(parsedDate);
                                 } else {
                                   form.setError('startDate', { type: 'manual', message: 'Invalid date format' });
                                 }
@@ -292,7 +299,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0 bg-input" align="start">
-                          <Calendar mode="single" selected={field.value} onSelect={(date) => {if(date) field.onChange(date)}} initialFocus locale={locale} />
+                          <Calendar mode="single" selected={selectedStartDate} onSelect={setSelectedStartDate} initialFocus locale={locale} />
+                           <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setStartDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              if (selectedStartDate) field.onChange(selectedStartDate);
+                              setStartDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -326,7 +342,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>{i18n.endDate} *</FormLabel>
-                      <Popover>
+                       <Popover open={endDatePickerOpen} onOpenChange={setEndDatePickerOpen}>
                         <div className="relative">
                           <FormControl>
                             <Input
@@ -336,12 +352,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedEndDate(parsedDate);
                                   }
                                 } catch (error) {}
                               }}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : null);
+                                setSelectedEndDate(!isNaN(parsedDate.getTime()) ? parsedDate : null);
                               }}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
@@ -354,7 +372,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={field.value} onSelect={(date) => field.onChange(date)} initialFocus locale={locale} />
+                          <Calendar mode="single" selected={selectedEndDate || undefined} onSelect={setSelectedEndDate} initialFocus locale={locale} />
+                           <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setEndDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              if (selectedEndDate) field.onChange(selectedEndDate);
+                              setEndDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

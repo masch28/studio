@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -82,6 +80,9 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  
 
   const form = useForm<AuditFormValues>({
     resolver: zodResolver(auditFormSchema),
@@ -113,8 +114,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   useEffect(() => {
     if (open) {
       fetchInitialData();
+      const initialDate = audit?.dueDate ? new Date(audit.dueDate) : new Date();
+      setSelectedDate(initialDate);
     }
-  }, [open, fetchInitialData]);
+  }, [open, audit, fetchInitialData]);
 
   const onSubmit = async (values: AuditFormValues) => {
     // const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
@@ -246,7 +249,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.dueDate} *</FormLabel>
-                      <Popover>
+                       <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                            <FormControl>
                             <Input
@@ -256,6 +259,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedDate(parsedDate);
                                   }
                                 } catch (error) {}
                               }}
@@ -263,6 +267,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
+                                  setSelectedDate(parsedDate);
                                 } else {
                                   form.setError('dueDate', { type: 'manual', message: 'Invalid date format' });
                                 }
@@ -278,7 +283,16 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={field.value} onSelect={(date) => {if(date) field.onChange(date)}} initialFocus />
+                          <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} initialFocus />
+                          <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              if (selectedDate) field.onChange(selectedDate);
+                              setDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

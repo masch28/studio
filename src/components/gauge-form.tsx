@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -99,6 +97,11 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
+  const [lastCalPickerOpen, setLastCalPickerOpen] = useState(false);
+  const [purchaseDatePickerOpen, setPurchaseDatePickerOpen] = useState(false);
+  const [selectedLastCalDate, setSelectedLastCalDate] = useState<Date | undefined>(undefined);
+  const [selectedPurchaseDate, setSelectedPurchaseDate] = useState<Date | null | undefined>(undefined);
+
   const fetchInitialData = useCallback(async () => {
     const [corpData, peopleData, gaugeTypeData] = await Promise.all([
       getAllCorporations(),
@@ -123,6 +126,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   
   useEffect(() => {
       if (open) {
+          const initialLastCalDate = gauge ? new Date(gauge.lastCalibrationDate) : new Date();
+          const initialPurchaseDate = gauge?.purchaseDate ? new Date(gauge.purchaseDate) : undefined;
           const initialValues = {
             name: gauge?.name ?? '',
             serialNumber: gauge?.serialNumber ?? '',
@@ -132,16 +137,18 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             location: gauge?.location ?? '',
             responsibleId: gauge?.responsible?.id ?? '',
             calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
-            lastCalibrationDate: gauge ? new Date(gauge.lastCalibrationDate) : new Date(),
+            lastCalibrationDate: initialLastCalDate,
             imageUrl: gauge?.imageUrl ?? '',
             calibrationType: gauge?.calibrationType ?? 'Internal',
             calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
-            purchaseDate: gauge?.purchaseDate ? new Date(gauge.purchaseDate) : undefined,
+            purchaseDate: initialPurchaseDate,
             acquisitionCost: gauge?.acquisitionCost ?? undefined,
           };
           form.reset(initialValues);
+          setSelectedLastCalDate(initialLastCalDate);
+          setSelectedPurchaseDate(initialPurchaseDate);
           if (initialValues.acquisitionCost) {
             setCostDisplayValue(new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(initialValues.acquisitionCost));
           } else {
@@ -375,7 +382,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                   render={({ field }) => (
                                     <FormItem className="flex flex-col justify-end">
                                       <FormLabel>{i18n.dateOfPurchase}</FormLabel>
-                                      <Popover>
+                                      <Popover open={purchaseDatePickerOpen} onOpenChange={setPurchaseDatePickerOpen}>
                                         <div className="relative">
                                           <FormControl>
                                             <Input
@@ -385,12 +392,14 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                   if (!isNaN(parsedDate.getTime())) {
                                                     field.onChange(parsedDate);
+                                                    setSelectedPurchaseDate(parsedDate);
                                                   }
                                                 } catch (error) {}
                                               }}
                                               onBlur={(e) => {
                                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                 field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : null);
+                                                setSelectedPurchaseDate(!isNaN(parsedDate.getTime()) ? parsedDate : null);
                                               }}
                                               placeholder={dateFormat}
                                               className="bg-input pr-10"
@@ -403,7 +412,16 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                           </PopoverTrigger>
                                         </div>
                                         <PopoverContent className="w-auto p-0" align="start">
-                                          <Calendar mode="single" selected={field.value} onSelect={(date) => field.onChange(date)} disabled={(date) => date > new Date()} initialFocus />
+                                          <Calendar mode="single" selected={selectedPurchaseDate || undefined} onSelect={setSelectedPurchaseDate} disabled={(date) => date > new Date()} initialFocus />
+                                           <div className="flex justify-end gap-2 p-2 border-t">
+                                            <Button variant="ghost" size="sm" onClick={() => setPurchaseDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                            <Button size="sm" onClick={() => {
+                                              field.onChange(selectedPurchaseDate);
+                                              setPurchaseDatePickerOpen(false);
+                                            }}>
+                                              {i18n.ok}
+                                            </Button>
+                                          </div>
                                         </PopoverContent>
                                       </Popover>
                                       <FormMessage />
@@ -489,7 +507,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                   render={({ field }) => (
                                     <FormItem className="flex flex-col justify-end">
                                       <FormLabel>{i18n.lastCalibrationDate} *</FormLabel>
-                                      <Popover>
+                                       <Popover open={lastCalPickerOpen} onOpenChange={setLastCalPickerOpen}>
                                         <div className="relative">
                                           <FormControl>
                                             <Input
@@ -499,6 +517,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                   if (!isNaN(parsedDate.getTime())) {
                                                     field.onChange(parsedDate);
+                                                    setSelectedLastCalDate(parsedDate);
                                                   }
                                                 } catch (error) {}
                                               }}
@@ -506,6 +525,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                 if (!isNaN(parsedDate.getTime())) {
                                                   field.onChange(parsedDate);
+                                                  setSelectedLastCalDate(parsedDate);
                                                 } else {
                                                   form.setError('lastCalibrationDate', { type: 'manual', message: 'Invalid date format' });
                                                 }
@@ -523,11 +543,20 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <PopoverContent className="w-auto p-0" align="start">
                                           <Calendar
                                             mode="single"
-                                            selected={field.value}
-                                            onSelect={(date) => { if(date) field.onChange(date)}}
+                                            selected={selectedLastCalDate}
+                                            onSelect={setSelectedLastCalDate}
                                             disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
                                             initialFocus
                                           />
+                                           <div className="flex justify-end gap-2 p-2 border-t">
+                                            <Button variant="ghost" size="sm" onClick={() => setLastCalPickerOpen(false)}>{i18n.cancel}</Button>
+                                            <Button size="sm" onClick={() => {
+                                              if (selectedLastCalDate) field.onChange(selectedLastCalDate);
+                                              setLastCalPickerOpen(false);
+                                            }}>
+                                              {i18n.ok}
+                                            </Button>
+                                          </div>
                                         </PopoverContent>
                                       </Popover>
                                       <FormMessage />

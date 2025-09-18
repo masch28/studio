@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -69,6 +67,10 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
   
+  const [sentDatePickerOpen, setSentDatePickerOpen] = useState(false);
+  const [returnDatePickerOpen, setReturnDatePickerOpen] = useState(false);
+  const [selectedSentDate, setSelectedSentDate] = useState<Date | undefined>(undefined);
+  const [selectedReturnDate, setSelectedReturnDate] = useState<Date | undefined>(undefined);
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, gaugeData] = await Promise.all([
@@ -103,6 +105,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             expectedReturnDate: undefined,
           };
           form.reset(initialValues);
+          setSelectedSentDate(initialValues.sentForServiceDate);
+          setSelectedReturnDate(initialValues.expectedReturnDate);
       }
   }, [gauge, open, form]);
 
@@ -168,7 +172,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.sentDate} *</FormLabel>
-                       <Popover>
+                       <Popover open={sentDatePickerOpen} onOpenChange={setSentDatePickerOpen}>
                         <div className="relative">
                           <FormControl>
                             <Input
@@ -178,6 +182,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedSentDate(parsedDate);
                                   }
                                 } catch (error) {}
                               }}
@@ -185,6 +190,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
+                                  setSelectedSentDate(parsedDate);
                                 } else {
                                   form.setError('sentForServiceDate', { type: 'manual', message: 'Invalid date format' });
                                 }
@@ -202,11 +208,20 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={field.value}
-                            onSelect={(date) => { if(date) field.onChange(date)}}
+                            selected={selectedSentDate}
+                            onSelect={setSelectedSentDate}
                             disabled={(date) => date < new Date('1900-01-01')}
                             initialFocus
                           />
+                          <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setSentDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              if (selectedSentDate) field.onChange(selectedSentDate);
+                              setSentDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -219,7 +234,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.expectedReturn}</FormLabel>
-                      <Popover>
+                      <Popover open={returnDatePickerOpen} onOpenChange={setReturnDatePickerOpen}>
                         <div className="relative">
                            <FormControl>
                             <Input
@@ -229,12 +244,14 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedReturnDate(parsedDate);
                                   }
                                 } catch (error) {}
                               }}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : undefined);
+                                setSelectedReturnDate(!isNaN(parsedDate.getTime()) ? parsedDate : undefined);
                               }}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
@@ -247,7 +264,16 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={field.value} onSelect={(date) => field.onChange(date)} disabled={(date) => date < new Date()} initialFocus />
+                          <Calendar mode="single" selected={selectedReturnDate} onSelect={setSelectedReturnDate} disabled={(date) => date < new Date()} initialFocus />
+                          <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setReturnDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              field.onChange(selectedReturnDate);
+                              setReturnDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

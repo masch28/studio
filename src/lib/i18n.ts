@@ -1,5 +1,3 @@
-
-
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -64,6 +62,7 @@ export const de = {
   foundItems: '{count} Einträge gefunden.',
   loadingPrintView: 'Druckansicht wird geladen',
   printPreview: 'Druckvorschau',
+  ok: 'OK',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -601,7 +600,8 @@ export const en: I18n = {
   foundItems: 'Found {count} items.',
   loadingPrintView: 'Loading print view',
   printPreview: 'Print Preview',
-  
+  ok: 'OK',
+
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
   serviceOverview: 'Service Overview',

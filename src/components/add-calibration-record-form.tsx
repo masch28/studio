@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -87,6 +85,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const locale = language === 'de' ? de : enUS;
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
     defaultValues: isEditMode && record ? {
@@ -115,21 +116,22 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   
    useEffect(() => {
     if (open) {
+      const initialDate = record?.date ? new Date(record.date) : new Date();
       const defaultValues = isEditMode && record ? {
         ...record,
-        date: new Date(record.date),
+        date: initialDate,
         asFound: record.asFound ?? undefined,
         asLeft: record.asLeft ?? undefined,
         isOOT: record.isOOT ?? false,
       } : (calibrationType === 'External' ? {
         type: 'External',
-        date: new Date(),
+        date: initialDate,
         technician: gauge.serviceProvider?.name || gauge.calibratingCorporation?.name || '',
         notes: '',
         certificateUrl: '',
       } : {
         type: 'Internal',
-        date: new Date(),
+        date: initialDate,
         technician: '',
         notes: '',
         asFound: undefined,
@@ -138,6 +140,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         calibrationMethod: gauge.calibrationMethod || '',
       });
       form.reset(defaultValues as any);
+      setSelectedDate(initialDate);
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
 
@@ -206,7 +209,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                        <FormLabel>{i18n.calibrationDate} *</FormLabel>
-                       <Popover>
+                       <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                           <FormControl>
                             <Input
@@ -216,6 +219,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                                   const parsedDate = parse(e.target.value, dateFormat, new Date());
                                   if (!isNaN(parsedDate.getTime())) {
                                     field.onChange(parsedDate);
+                                    setSelectedDate(parsedDate);
                                   }
                                 } catch (error) {
                                   // Ignore invalid date formats during typing
@@ -225,6 +229,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
+                                  setSelectedDate(parsedDate);
                                 } else {
                                     // Reset or show error if date is invalid on blur
                                     form.setError('date', { type: 'manual', message: 'Invalid date format' });
@@ -247,15 +252,22 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={field.value}
-                            onSelect={(date) => {
-                              if(date) field.onChange(date)
-                            }}
+                            selected={selectedDate}
+                            onSelect={setSelectedDate}
                             disabled={(date) =>
                               date > new Date() || date < new Date('1900-01-01')
                             }
                             initialFocus
                           />
+                          <div className="flex justify-end gap-2 p-2 border-t">
+                            <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
+                            <Button size="sm" onClick={() => {
+                              if (selectedDate) field.onChange(selectedDate);
+                              setDatePickerOpen(false);
+                            }}>
+                              {i18n.ok}
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
