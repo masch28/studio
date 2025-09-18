@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
@@ -75,14 +75,13 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const isEditMode = !!audit;
+  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
   
   const [gauges, setGauges] = useState<Gauge[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   
-  const [isDueDateOpen, setIsDueDateOpen] = useState(false);
-  const [tempDueDate, setTempDueDate] = useState<Date | undefined>();
 
   const form = useForm<AuditFormValues>({
     resolver: zodResolver(auditFormSchema),
@@ -247,26 +246,39 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.dueDate} *</FormLabel>
-                      <Popover open={isDueDateOpen} onOpenChange={setIsDueDateOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={'outline'}
-                              className={cn('w-full pl-3 text-left font-normal bg-input', !field.value && 'text-muted-foreground')}
-                            >
-                              {field.value ? format(field.value, 'PPP', { locale }) : <span>{i18n.pickADate}</span>}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                      <Popover>
+                        <div className="relative">
+                           <FormControl>
+                            <Input
+                              value={field.value ? format(field.value, dateFormat) : ''}
+                              onChange={(e) => {
+                                try {
+                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                  if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                  }
+                                } catch (error) {}
+                              }}
+                              onBlur={(e) => {
+                                const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                if (!isNaN(parsedDate.getTime())) {
+                                  field.onChange(parsedDate);
+                                } else {
+                                  form.setError('dueDate', { type: 'manual', message: 'Invalid date format' });
+                                }
+                              }}
+                              placeholder={dateFormat}
+                              className="bg-input pr-10"
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-input" align="start">
-                          <Calendar mode="single" selected={tempDueDate} onSelect={setTempDueDate} initialFocus locale={locale} />
-                          <div className="p-2 border-t flex justify-end">
-                            <Button size="sm" onClick={() => {
-                              if (tempDueDate) field.onChange(tempDueDate);
-                              setIsDueDateOpen(false);
-                            }}>OK</Button>
-                          </div>
+                           <PopoverTrigger asChild>
+                             <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </PopoverTrigger>
+                        </div>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar mode="single" selected={field.value} onSelect={(date) => {if(date) field.onChange(date)}} initialFocus />
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

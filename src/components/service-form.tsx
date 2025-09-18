@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -40,6 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
 import { Label } from './ui/label';
+import { Input } from './ui/input';
 
 
 const serviceFormSchema = z.object({
@@ -64,15 +65,10 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
   
-  const [isSentCalOpen, setIsSentCalOpen] = useState(false);
-  const [tempSentDate, setTempSentDate] = useState<Date | undefined>(new Date());
-  
-  const [isReturnCalOpen, setIsReturnCalOpen] = useState(false);
-  const [tempReturnDate, setTempReturnDate] = useState<Date | undefined>();
-
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, gaugeData] = await Promise.all([
@@ -107,8 +103,6 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             expectedReturnDate: undefined,
           };
           form.reset(initialValues);
-          setTempSentDate(initialValues.sentForServiceDate);
-          setTempReturnDate(initialValues.expectedReturnDate);
       }
   }, [gauge, open, form]);
 
@@ -174,36 +168,45 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.sentDate} *</FormLabel>
-                      <Popover open={isSentCalOpen} onOpenChange={setIsSentCalOpen}>
-                        <PopoverTrigger asChild>
+                       <Popover>
+                        <div className="relative">
                           <FormControl>
-                            <Button
-                              variant={'outline'}
-                              className={cn(
-                                'w-full pl-3 text-left font-normal bg-input',
-                                !field.value && 'text-muted-foreground'
-                              )}
-                            >
-                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                            <Input
+                              value={field.value ? format(field.value, dateFormat) : ''}
+                              onChange={(e) => {
+                                try {
+                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                  if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                  }
+                                } catch (error) {}
+                              }}
+                               onBlur={(e) => {
+                                const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                if (!isNaN(parsedDate.getTime())) {
+                                  field.onChange(parsedDate);
+                                } else {
+                                  form.setError('sentForServiceDate', { type: 'manual', message: 'Invalid date format' });
+                                }
+                              }}
+                              placeholder={dateFormat}
+                              className="bg-input pr-10"
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <PopoverTrigger asChild>
+                            <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </PopoverTrigger>
+                        </div>
+                        <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={tempSentDate}
-                            onSelect={setTempSentDate}
+                            selected={field.value}
+                            onSelect={(date) => { if(date) field.onChange(date)}}
                             disabled={(date) => date < new Date('1900-01-01')}
                             initialFocus
-                            locale={locale}
                           />
-                          <div className="p-2 border-t flex justify-end">
-                            <Button size="sm" onClick={() => {
-                              if (tempSentDate) field.onChange(tempSentDate);
-                              setIsSentCalOpen(false);
-                            }}>OK</Button>
-                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -216,36 +219,35 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
                       <FormLabel>{i18n.expectedReturn}</FormLabel>
-                      <Popover open={isReturnCalOpen} onOpenChange={setIsReturnCalOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={'outline'}
-                              className={cn(
-                                'w-full pl-3 text-left font-normal bg-input',
-                                !field.value && 'text-muted-foreground'
-                              )}
-                            >
-                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADateOptional}</span>}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                      <Popover>
+                        <div className="relative">
+                           <FormControl>
+                            <Input
+                              value={field.value ? format(field.value, dateFormat) : ''}
+                              onChange={(e) => {
+                                try {
+                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                  if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                  }
+                                } catch (error) {}
+                              }}
+                              onBlur={(e) => {
+                                const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                field.onChange(!isNaN(parsedDate.getTime()) ? parsedDate : undefined);
+                              }}
+                              placeholder={dateFormat}
+                              className="bg-input pr-10"
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-input" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={tempReturnDate}
-                            onSelect={setTempReturnDate}
-                            disabled={(date) => date < new Date()}
-                            initialFocus
-                            locale={locale}
-                          />
-                          <div className="p-2 border-t flex justify-end">
-                            <Button size="sm" onClick={() => {
-                              field.onChange(tempReturnDate);
-                              setIsReturnCalOpen(false);
-                            }}>OK</Button>
-                          </div>
+                          <PopoverTrigger asChild>
+                             <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </PopoverTrigger>
+                        </div>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar mode="single" selected={field.value} onSelect={(date) => field.onChange(date)} disabled={(date) => date < new Date()} initialFocus />
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -85,9 +85,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const isEditMode = !!record;
   const calibrationType = record?.type ?? gauge.calibrationType;
   const locale = language === 'de' ? de : enUS;
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [tempDate, setTempDate] = useState<Date | undefined>(new Date());
-
+  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
@@ -140,7 +138,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         calibrationMethod: gauge.calibrationMethod || '',
       });
       form.reset(defaultValues as any);
-      setTempDate(isEditMode && record ? new Date(record.date) : new Date());
     }
   }, [open, isEditMode, record, form, gauge, calibrationType]);
 
@@ -203,42 +200,62 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <FormField
+                 <FormField
                   control={form.control}
                   name="date"
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
-                      <FormLabel>{i18n.calibrationDate} *</FormLabel>
-                      <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-                        <PopoverTrigger asChild>
+                       <FormLabel>{i18n.calibrationDate} *</FormLabel>
+                       <Popover>
+                        <div className="relative">
                           <FormControl>
-                            <Button
-                              variant={'outline'}
-                              className={cn(
-                                'w-full pl-3 text-left font-normal bg-input',
-                                !field.value && 'text-muted-foreground'
-                              )}
-                            >
-                              {field.value ? format(field.value, 'P', { locale }) : <span>{i18n.pickADate}</span>}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                            <Input
+                              value={field.value ? format(field.value, dateFormat) : ''}
+                              onChange={(e) => {
+                                try {
+                                  const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                  if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                  }
+                                } catch (error) {
+                                  // Ignore invalid date formats during typing
+                                }
+                              }}
+                               onBlur={(e) => {
+                                const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                if (!isNaN(parsedDate.getTime())) {
+                                  field.onChange(parsedDate);
+                                } else {
+                                    // Reset or show error if date is invalid on blur
+                                    form.setError('date', { type: 'manual', message: 'Invalid date format' });
+                                }
+                            }}
+                              placeholder={dateFormat}
+                              className="bg-input pr-10"
+                            />
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-input" align="start">
+                          <PopoverTrigger asChild>
+                             <Button
+                              variant="ghost"
+                              className="absolute right-0 top-0 h-full px-3"
+                              aria-label="Open calendar"
+                            >
+                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </PopoverTrigger>
+                        </div>
+                        <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={tempDate}
-                            onSelect={setTempDate}
-                            disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                            selected={field.value}
+                            onSelect={(date) => {
+                              if(date) field.onChange(date)
+                            }}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date('1900-01-01')
+                            }
                             initialFocus
-                            locale={locale}
                           />
-                          <div className="p-2 border-t flex justify-end">
-                            <Button size="sm" onClick={() => {
-                              if (tempDate) field.onChange(tempDate);
-                              setIsCalendarOpen(false);
-                            }}>OK</Button>
-                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
