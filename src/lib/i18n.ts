@@ -60,6 +60,7 @@ export const de = {
   dateOfPurchase: 'Kaufdatum',
   acquisitionCost: 'Anschaffungskosten',
   serviceContract: 'Servicevertrag',
+  pageOf: 'Seite {currentPage} von {pageCount}',
 
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
@@ -506,9 +507,10 @@ export const en: I18n = {
   people: 'People',
   settings: 'Settings',
   service: 'Service',
+  pageOf: 'Page {currentPage} of {pageCount}',
 
   // Sidebar
-  gaugeWise: 'QontrolX',
+  gaugeWise: 'GaugeWise',
   user: 'User',
   admin: 'Admin',
   contact: 'Contact',
