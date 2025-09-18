@@ -129,7 +129,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
       accessorKey: 'cost',
-      header: ({ column }) => <div className="text-right w-full pr-4"><SortableHeader column={column}>{i18n.cost}</SortableHeader></div>,
+      header: ({ column }) => <div className="text-right w-full"><SortableHeader column={column}>{i18n.cost}</SortableHeader></div>,
        cell: ({ row }) => {
         const amount = parseFloat(row.getValue('cost'))
         const formatted = new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
@@ -141,7 +141,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     },
     {
         accessorKey: 'gauges',
-        header: ({ column }) => <div className="flex justify-center w-full"><SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader></div>,
+        header: ({ column }) => <SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader>,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
             const hasGauges = gauges.length > 0;
@@ -149,7 +149,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div className='text-center w-full'>{gauges.length}</div>
+                            <div>{gauges.length}</div>
                         </TooltipTrigger>
                         <TooltipContent>
                            {hasGauges ? (
@@ -307,3 +307,5 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     </div>
   );
 }
+
+    
