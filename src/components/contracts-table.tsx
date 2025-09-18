@@ -149,7 +149,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 <div className="text-right" onClick={(e) => e.stopPropagation()} onMouseEnter={(e) => e.currentTarget.closest('tr')?.classList.remove('hover:bg-accent/50')} onMouseLeave={(e) => e.currentTarget.closest('tr')?.classList.add('hover:bg-accent/50')}>
                     <div className="flex items-center justify-end gap-2">
                          <EditContractButton contract={contract} onContractUpdate={onActionSuccess} isIcon />
-                         <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} />
+                         <DeleteContractButton contractId={contract.id} onActionSuccess={onActionSuccess} isIcon />
                     </div>
                 </div>
             )
@@ -247,8 +247,8 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-            {table.getFilteredRowModel().rows.length} von{' '}
-            {table.getCoreRowModel().rows.length} Zeile(n).
+          {table.getFilteredRowModel().rows.length} von{' '}
+          {table.getCoreRowModel().rows.length} Zeile(n).
         </div>
         <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">

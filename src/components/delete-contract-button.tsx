@@ -22,7 +22,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
-export function DeleteContractButton({ contractId, onActionSuccess, isIcon = false }: { contractId: string, onActionSuccess?: () => void, isIcon?: boolean }) {
+export function DeleteContractButton({ contractId, onActionSuccess, isIcon = false, redirectOnDelete = false }: { contractId: string, onActionSuccess?: () => void, isIcon?: boolean, redirectOnDelete?: boolean }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -39,7 +39,8 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
       });
       if (onActionSuccess) {
         onActionSuccess();
-      } else {
+      }
+      if (redirectOnDelete) {
         router.push('/dashboard/contracts');
       }
     } else {
@@ -67,7 +68,11 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
   
   const button = (
        <Button 
-        variant="destructive"
+        variant={isIcon ? "ghost" : "destructive"}
+        size={isIcon ? "icon" : "default"}
+        className={cn(
+            isIcon && "h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
+        )}
         onClick={(e) => {
             e.stopPropagation();
             setIsDialogOpen(true);
