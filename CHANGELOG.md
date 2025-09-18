@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.4] - 2024-09-13
+
+This release focused on improving user experience and data consistency, adding more flexible configuration options, and enhancing the visual polish of the application.
+
+### Added
+- **Persistent Column Order**: The column order in the main inventory table is now saved in the browser's local storage, so custom layouts are remembered between sessions.
+- **Default Gauge Image**: Added a new section in "Settings" -> "Company" to upload a default image that will be used for any gauge that does not have its own specific image.
+
+### Changed
+- **Visual Polish**: Updated all cards and tables with a more pronounced drop shadow (`shadow-md`) to create a subtle 3D effect and improve visual depth.
+- **Improved Data Entry**:
+    - The "Item Number" field in the gauge form now comes pre-filled with "PM-" to ensure consistent formatting.
+    - The "Serial Number" field is no longer a mandatory requirement when creating or editing a gauge.
+- **Clearer Calibration Status**: Both internal and external calibration records now explicitly show a green checkmark icon for "OK" status (`isOOT: false`) for immediate visual confirmation.
+
+### Fixed
+- **UI Layout**: Corrected a layout issue in all table views where the search input field text could be cut off. The search field is now fully responsive.
+- **Default Image Upload**: Fixed a bug where the newly uploaded default gauge image was not being saved correctly.
+- **Form UI Glitch**: Resolved a minor visual issue in the "Gauge Types" settings dialog where the input field was too close to the dialog edges.
+- **Runtime Error**: Fixed a crash in the Settings page caused by a missing `FormDescription` component import.
+
 ## [0.3.3] - 2024-09-12
 
 This release focused on unifying the application's look and feel by migrating all main table views to a consistent card-based layout. It also introduces the foundation for "Special Audits" and resolves several visual glitches and layout inconsistencies.
