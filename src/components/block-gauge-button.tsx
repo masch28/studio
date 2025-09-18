@@ -137,6 +137,12 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
                                 if (!isNaN(parsedDate.getTime())) {
                                   setBlockedDate(parsedDate);
                                   setSelectedDate(parsedDate);
+                                } else {
+                                  // Reset to a known good state if input is invalid
+                                  const today = new Date();
+                                  setBlockedDate(today);
+                                  setSelectedDate(today);
+                                  setDateInputValue(format(today, dateFormat));
                                 }
                               }}
                               placeholder={dateFormat}
