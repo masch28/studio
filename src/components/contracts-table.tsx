@@ -139,39 +139,6 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
         return <div className="text-right font-medium">{formatted}</div>
        }
     },
-    {
-        accessorKey: 'gauges',
-        header: ({ column }) => <div className="text-right w-full"><SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader></div>,
-        cell: ({ row }) => {
-            const gauges = row.original.gauges || [];
-            const hasGauges = gauges.length > 0;
-            return (
-                 <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger>
-                            <div className="text-right">{gauges.length}</div>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                           {hasGauges ? (
-                                <ul className="list-disc pl-4 space-y-1">
-                                    {gauges.map(g => (
-                                        <li key={g.id}>{g.name}</li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <p>No gauges associated.</p>
-                            )}
-                        </TooltipContent>
-                    </Tooltip>
-                 </TooltipProvider>
-            )
-        },
-        sortingFn: (rowA, rowB, columnId) => {
-            const numA = rowA.original.gauges?.length ?? 0;
-            const numB = rowB.original.gauges?.length ?? 0;
-            return numA - numB;
-        },
-    },
   ];
   if (hasPermission('canManageContracts')) {
       cols.push({
@@ -307,5 +274,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     </div>
   );
 }
+
+    
 
     
