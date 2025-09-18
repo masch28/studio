@@ -78,7 +78,10 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     {
         accessorKey: 'startDate',
         header: ({ column }) => <SortableHeader column={column}>{i18n.startDate}</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.startDate), 'P', { locale })
+        cell: ({ row }) => {
+            const date = row.original.startDate ? format(new Date(row.original.startDate), 'P', { locale }) : 'N/A';
+            return <div>{date}</div>
+        }
     },
     {
         accessorKey: 'endDate',
@@ -121,7 +124,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                     </div>
                 );
             }
-            return 'N/A';
+            return <div>N/A</div>;
         }
     },
     {
@@ -141,7 +144,27 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
         header: ({ column }) => <SortableHeader column={column}>{i18n.associatedGauges}</SortableHeader>,
         cell: ({ row }) => {
             const gauges = row.original.gauges || [];
-            return gauges.length;
+            const hasGauges = gauges.length > 0;
+            return (
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger>
+                            <div className='text-center w-full'>{gauges.length}</div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                           {hasGauges ? (
+                                <ul className="list-disc pl-4 space-y-1">
+                                    {gauges.map(g => (
+                                        <li key={g.id}>{g.name}</li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p>No gauges associated.</p>
+                            )}
+                        </TooltipContent>
+                    </Tooltip>
+                 </TooltipProvider>
+            )
         },
         sortingFn: (rowA, rowB, columnId) => {
             const numA = rowA.original.gauges?.length ?? 0;
@@ -258,8 +281,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-          {table.getFilteredRowModel().rows.length} von{' '}
-          {table.getCoreRowModel().rows.length} Zeile(n).
+          {i18n.showingGauges.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
         </div>
         <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">
