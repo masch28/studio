@@ -385,7 +385,7 @@ export async function resetAllDataAction() {
     });
 }
 
-export async function updateCompanyInfoAction(formData: CompanyInfo) {
+export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
     try {
         await updateCompanyInfoData(formData);
         return { success: true };

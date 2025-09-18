@@ -677,7 +677,7 @@ export async function getCompanyInfo(): Promise<CompanyInfo> {
     return companyInfo;
 }
 
-export async function updateCompanyInfo(data: CompanyInfo) {
+export async function updateCompanyInfo(data: Partial<CompanyInfo>) {
     companyInfo = { ...companyInfo, ...data };
     await writeData('company-info.json', companyInfo);
 }
