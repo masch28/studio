@@ -86,6 +86,42 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
     setBlockedDate(new Date());
   };
 
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value.replace(/[^0-9]/g, '');
+    if (value.length > 8) {
+      value = value.slice(0, 8);
+    }
+    let formattedValue = value;
+    if (value.length > 2) {
+      formattedValue = `${value.slice(0, 2)}.${value.slice(2)}`;
+    }
+    if (value.length > 4) {
+      formattedValue = `${formattedValue.slice(0, 5)}.${value.slice(5)}`;
+    }
+    setDateInputValue(formattedValue);
+
+    if (value.length === 8) {
+      const parsedDate = parse(formattedValue, dateFormat, new Date());
+      if (!isNaN(parsedDate.getTime())) {
+        setBlockedDate(parsedDate);
+        setSelectedDate(parsedDate);
+      }
+    }
+  };
+
+  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const parsedDate = parse(e.target.value, dateFormat, new Date());
+    if (isNaN(parsedDate.getTime())) {
+      setBlockedDate(undefined);
+      setSelectedDate(undefined);
+      setDateInputValue('');
+    } else {
+      setBlockedDate(parsedDate);
+      setSelectedDate(parsedDate);
+      setDateInputValue(format(parsedDate, dateFormat));
+    }
+  };
+
   return (
     <>
       <TooltipProvider>
@@ -130,22 +166,12 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
                     <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                             <Input
+                              id="blocked-date"
                               value={dateInputValue}
-                              onChange={(e) => setDateInputValue(e.target.value)}
-                              onBlur={(e) => {
-                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (!isNaN(parsedDate.getTime())) {
-                                  setBlockedDate(parsedDate);
-                                  setSelectedDate(parsedDate);
-                                } else {
-                                  // Reset to a known good state if input is invalid
-                                  const today = new Date();
-                                  setBlockedDate(today);
-                                  setSelectedDate(today);
-                                  setDateInputValue(format(today, dateFormat));
-                                }
-                              }}
+                              onChange={handleDateInputChange}
+                              onBlur={handleDateInputBlur}
                               placeholder={dateFormat}
+                              maxLength={10}
                               className="bg-input pr-10"
                             />
                             <PopoverTrigger asChild>
