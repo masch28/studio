@@ -123,14 +123,14 @@ export function PeopleTable({ people }: { people: Person[] }) {
   return (
     <>
       <div className="w-full">
-          <div className="flex items-center py-4">
-              <div className="relative flex-initial max-w-sm">
+          <div className="flex items-center py-4 gap-4">
+              <div className="relative flex-initial max-w-lg border rounded-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                   placeholder={i18n.searchPeople}
                   value={globalFilter}
                   onChange={(event) => setGlobalFilter(event.target.value)}
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 border-none h-9"
               />
                 {globalFilter && (
                     <Button 
@@ -143,6 +143,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
                     </Button>
                 )}
               </div>
+              <div className="flex-grow" />
         </div>
         <div className="rounded-md border">
           <Table>
