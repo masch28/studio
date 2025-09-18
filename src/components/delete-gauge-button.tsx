@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { deleteGaugeAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 export function DeleteGaugeButton({ gaugeId, onActionSuccess }: { gaugeId: string, onActionSuccess?: () => void }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -53,10 +55,9 @@ export function DeleteGaugeButton({ gaugeId, onActionSuccess }: { gaugeId: strin
   };
   
   const isIcon = !onActionSuccess;
-
-  return (
-    <>
-      <Button 
+  
+  const button = (
+       <Button 
         variant={isIcon ? "destructive" : "ghost"}
         size={isIcon ? "default" : "icon"}
         className={cn(
@@ -76,6 +77,17 @@ export function DeleteGaugeButton({ gaugeId, onActionSuccess }: { gaugeId: strin
             </>
         )}
       </Button>
+  );
+
+  return (
+    <>
+       <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.delete}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -18,6 +18,8 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { deleteCalibrationRecordAction } from '@/lib/actions';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/hooks/use-i18n';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface DeleteCalibrationRecordButtonProps {
     gaugeId: string;
@@ -29,6 +31,19 @@ export function DeleteCalibrationRecordButton({ gaugeId, recordId, onRecordDelet
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { i18n } = useI18n();
+  
+  const button = (
+       <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
+        onClick={() => setIsDialogOpen(true)}
+        >
+        <Trash2 className="h-3.5 w-3.5" />
+        <span className="sr-only">Delete Record</span>
+      </Button>
+  );
 
   const handleDelete = async () => {
     setIsSubmitting(true);
@@ -52,15 +67,13 @@ export function DeleteCalibrationRecordButton({ gaugeId, recordId, onRecordDelet
 
   return (
     <>
-      <Button 
-        variant="ghost" 
-        size="icon" 
-        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all" 
-        onClick={() => setIsDialogOpen(true)}
-        >
-        <Trash2 className="h-3.5 w-3.5" />
-        <span className="sr-only">Delete Record</span>
-      </Button>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent><p>{i18n.delete}</p></TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
