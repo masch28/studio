@@ -7,7 +7,7 @@ import { getAllServiceContracts } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Printer, Loader2 } from 'lucide-react';
-import { format, addYears } from 'date-fns';
+import { format, addYears, isBefore } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { ServiceContract } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -37,7 +37,7 @@ export default function ContractsPrintPage() {
         const now = new Date();
         const startDate = new Date(contract.startDate);
         let nextRenewalDate = new Date(startDate);
-        while (nextRenewalDate < now) {
+        while (isBefore(nextRenewalDate, now)) {
           nextRenewalDate = addYears(nextRenewalDate, 1);
         }
         return `${format(nextRenewalDate, 'P', { locale })} (${i18n.autoRenews})`;
