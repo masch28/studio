@@ -113,6 +113,18 @@
       "timestamp": "2025-09-18T06:53:49.437Z",
       "user": "Admin",
       "action": "Contract saved with no changes."
+    },
+    "ch-814e918b-9f1b-420f-aa04-ce29ee4cba59": {
+      "id": "ch-814e918b-9f1b-420f-aa04-ce29ee4cba59",
+      "timestamp": "2025-09-18T07:03:04.381Z",
+      "user": "Admin",
+      "action": "Added gauge: Digital Caliper 6\""
+    },
+    "ch-b2818df4-2c6a-462a-8be2-914c7db5e8c5": {
+      "id": "ch-b2818df4-2c6a-462a-8be2-914c7db5e8c5",
+      "timestamp": "2025-09-18T07:03:22.719Z",
+      "user": "Admin",
+      "action": "Removed gauge: Digital Caliper 6\""
     }
   }
 }

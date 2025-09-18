@@ -28,10 +28,13 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 function HistoryDialog({ history, locale, disabled }: { history: ContractHistoryEntry[], locale: Locale, disabled: boolean }) {
     const { i18n } = useI18n();
+    const recentHistory = history.slice(0, 10);
+
     return (
         <Dialog>
             <TooltipProvider>
@@ -56,24 +59,31 @@ function HistoryDialog({ history, locale, disabled }: { history: ContractHistory
                 <DialogHeader>
                     <DialogTitle>{i18n.contractChangeHistory}</DialogTitle>
                 </DialogHeader>
-                 <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>{i18n.date}</TableHead>
-                            <TableHead>{i18n.user}</TableHead>
-                            <TableHead>{i18n.action}</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {history.map(entry => (
-                            <TableRow key={entry.id}>
-                                <TableCell>{format(new Date(entry.timestamp), 'P p', { locale })}</TableCell>
-                                <TableCell>{entry.user}</TableCell>
-                                <TableCell>{entry.action}</TableCell>
+                 <ScrollArea className="h-96">
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{i18n.date}</TableHead>
+                                <TableHead>{i18n.user}</TableHead>
+                                <TableHead>{i18n.action}</TableHead>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {recentHistory.map(entry => (
+                                <TableRow key={entry.id}>
+                                    <TableCell>{format(new Date(entry.timestamp), 'P p', { locale })}</TableCell>
+                                    <TableCell>{entry.user}</TableCell>
+                                    <TableCell>{entry.action}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                 </ScrollArea>
+                  {history.length > 10 && (
+                    <p className="text-xs text-center text-muted-foreground pt-2">
+                        Showing the last 10 of {history.length} total entries.
+                    </p>
+                )}
             </DialogContent>
         </Dialog>
     )
