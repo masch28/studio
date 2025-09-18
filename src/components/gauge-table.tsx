@@ -34,7 +34,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
-import type { Gauge, GaugeStatus, GaugeType, CalibrationType, GaugeTypeObject } from '@/lib/types';
+import type { Gauge, GaugeStatus, GaugeType, CalibrationType, GaugeTypeObject, FrequencyOption } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -76,6 +76,7 @@ const defaultColumnOrder = [
     'itemNumber',
     'name',
     'nextCalibrationDate',
+    'calibrationFrequency',
     'type',
     'calibrationType',
     'status',
@@ -223,6 +224,16 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
         cell: ({ row }) => format(new Date(row.getValue('nextCalibrationDate')), 'P', { locale }),
         enableReordering: true,
       },
+      {
+        accessorKey: 'calibrationFrequency',
+        header: ({ column }) => <SortableHeader column={column}>{i18n.calibrationFrequency}</SortableHeader>,
+        cell: ({ row }) => {
+            const frequency = row.getValue('calibrationFrequency') as FrequencyOption;
+            const freqKey = frequency.toLowerCase().replace('-', '') as keyof typeof i18n;
+            return i18n[freqKey] || frequency;
+        },
+        enableReordering: true,
+      },
   ];
 
   if (hasPermission('canCreateEditGauges') || hasPermission('canDeleteGauges')) {
@@ -321,6 +332,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     status: 'status',
     lastCalibrationDate: 'lastCalibration',
     nextCalibrationDate: 'nextCalibration',
+    calibrationFrequency: 'calibrationFrequency',
   };
 
 
