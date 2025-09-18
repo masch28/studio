@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { format, addYears, differenceInDays, isBefore, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -85,6 +85,7 @@ function HistoryDialog({ history, locale, disabled }: { history: ContractHistory
 
 export default function ContractDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [contract, setContract] = useState<ServiceContract | null>(null);
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
@@ -147,11 +148,9 @@ export default function ContractDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" asChild>
-                <Link href="/dashboard/contracts">
-                    <ArrowLeft className="h-4 w-4" />
-                    <span className="sr-only">Back to Contracts</span>
-                </Link>
+            <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Back</span>
             </Button>
             <div>
                 <h1 className="text-xl font-semibold tracking-tight">{i18n.contractPageTitle.replace('{contractId}', contract.contractId)}</h1>
