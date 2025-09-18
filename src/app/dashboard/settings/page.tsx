@@ -30,7 +30,7 @@ import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ImageDropzone } from '@/components/image-dropzone';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { Separator } from '@/components/ui/separator';
