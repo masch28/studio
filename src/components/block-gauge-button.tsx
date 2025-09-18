@@ -87,38 +87,36 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
   };
 
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/[^0-9]/g, '');
-    if (value.length > 8) {
-      value = value.slice(0, 8);
-    }
-    let formattedValue = value;
-    if (value.length > 2) {
-      formattedValue = `${value.slice(0, 2)}.${value.slice(2)}`;
-    }
-    if (value.length > 4) {
-      formattedValue = `${formattedValue.slice(0, 5)}.${value.slice(5)}`;
-    }
-    setDateInputValue(formattedValue);
-
-    if (value.length === 8) {
-      const parsedDate = parse(formattedValue, dateFormat, new Date());
-      if (!isNaN(parsedDate.getTime())) {
-        setBlockedDate(parsedDate);
-        setSelectedDate(parsedDate);
-      }
-    }
+    const value = e.target.value;
+    // Allow only numbers and dots, and limit length
+    const sanitizedValue = value.replace(/[^0-9.]/g, '').slice(0, 10);
+    setDateInputValue(sanitizedValue);
   };
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const parsedDate = parse(e.target.value, dateFormat, new Date());
-    if (isNaN(parsedDate.getTime())) {
-      setBlockedDate(undefined);
-      setSelectedDate(undefined);
-      setDateInputValue('');
-    } else {
+    const value = e.target.value;
+    const parsedDate = parse(value, dateFormat, new Date());
+    
+    if (!isNaN(parsedDate.getTime())) {
       setBlockedDate(parsedDate);
       setSelectedDate(parsedDate);
       setDateInputValue(format(parsedDate, dateFormat));
+    } else {
+      // Attempt to parse just numbers e.g. 12012025
+      const justNumbers = value.replace(/[^0-9]/g, '');
+      if (justNumbers.length === 8) {
+          const dateFromNumbers = parse(justNumbers, 'ddMMyyyy', new Date());
+          if (!isNaN(dateFromNumbers.getTime())) {
+              setBlockedDate(dateFromNumbers);
+              setSelectedDate(dateFromNumbers);
+              setDateInputValue(format(dateFromNumbers, dateFormat));
+              return;
+          }
+      }
+      // If still invalid, reset
+      setBlockedDate(undefined);
+      setSelectedDate(undefined);
+      setDateInputValue('');
     }
   };
 
