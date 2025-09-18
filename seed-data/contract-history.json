@@ -133,6 +133,12 @@
       "timestamp": "2025-09-18T07:25:46.039Z",
       "user": "Admin",
       "action": "Contract created"
+    },
+    "ch-eb653e38-ba22-4047-8749-aa3a687d826e": {
+      "id": "ch-eb653e38-ba22-4047-8749-aa3a687d826e",
+      "timestamp": "2025-09-18T08:06:03.403Z",
+      "user": "Admin",
+      "action": "Updated cost."
     }
   }
 }
