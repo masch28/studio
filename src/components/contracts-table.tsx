@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Pencil, Search, ArrowUp, ArrowDown, MoreHorizontal } from 'lucide-react';
+import { ArrowUpDown, Pencil, Search, ArrowUp, ArrowDown, MoreHorizontal, X } from 'lucide-react';
 import { format, addYears, differenceInDays, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -200,8 +200,18 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
             placeholder={i18n.searchAllColumns}
             value={globalFilter}
             onChange={(event) => setGlobalFilter(event.target.value)}
-            className="pl-10"
+            className="pl-10 pr-10"
           />
+           {globalFilter && (
+                <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                    onClick={() => setGlobalFilter('')}
+                >
+                    <X className="h-4 w-4" />
+                </Button>
+            )}
         </div>
       </div>
       <div className="rounded-md border">
