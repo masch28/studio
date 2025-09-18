@@ -66,6 +66,7 @@ export const de = {
   printPreview: 'Druckvorschau',
   ok: 'OK',
   blockedDate: 'Sperrdatum',
+  since: 'seit',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -266,7 +267,7 @@ export const de = {
   areYouSureUnblock: 'Möchten Sie dieses Prüfmittel wirklich entsperren?',
   blockGaugeDialogDescription: 'Das Sperren dieses Prüfmittels nimmt es außer Betrieb. Sie können keine Kalibrierdatensätze hinzufügen, bis es entsperrt ist.',
   unblockGaugeDialogDescription: 'Das Entsperren dieses Prüfmittels wird es wieder in Betrieb nehmen. Sein Kalibrierstatus wird neu berechnet.',
-  reasonForBlocking: 'Grund für die Sperrung (Optional)',
+  reasonForBlocking: 'Grund für die Sperrung',
   reasonForBlockingPlaceholder: 'z.B. Zur Wartung geschickt, Bildschirm kaputt...',
   continue: 'Fortfahren',
   back: 'Zurück',
@@ -568,6 +569,7 @@ export const en: I18n = {
   people: 'People',
   settings: 'Settings',
   service: 'Service',
+  since: 'since',
 
   // Sidebar
   gaugeWise: 'GaugeWise',

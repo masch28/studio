@@ -50,11 +50,11 @@
     "calibrationMethod": "SOP-CAL-003",
     "approvedMeasurements": "±0.025 mm",
     "imageUrl": "/uploads/1758204012443-default2.png",
-    "blockReason": "Defekt / Ersatz fraglich",
+    "blockReason": "DEFEKT",
     "releaseStatus": "",
     "purchaseDate": "1996-12-31T23:00:00.000Z",
     "acquisitionCost": null,
-    "blockedDate": "2019-01-02T23:00:00.000Z"
+    "blockedDate": "2025-08-31T22:00:00.000Z"
   },
   "gauge-10": {
     "name": "Digital Height Gauge",

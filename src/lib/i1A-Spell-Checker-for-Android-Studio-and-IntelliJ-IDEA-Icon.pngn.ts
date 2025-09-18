@@ -339,6 +339,7 @@ export const de = {
   deleteCorporationError: 'Fehler beim Löschen der Firma.',
 };
 
+
 export type I18n = typeof de;
 
 export const en: I18n = {
@@ -686,5 +687,3 @@ export const translations = {
     en,
     de,
 };
-
-    
