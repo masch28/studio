@@ -371,7 +371,8 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
               .filter((column) => column.getCanHide())
               .map((column) => {
                 const headerId = column.id.replace('.name','');
-                const translatedHeader = i18n[headerId as keyof typeof i18n] || headerId;
+                const i18nKey = headerId.charAt(0).toLowerCase() + headerId.slice(1);
+                const translatedHeader = i18n[i18nKey as keyof typeof i18n] || headerId;
                 return (
                   <DropdownMenuCheckboxItem
                     key={column.id}
