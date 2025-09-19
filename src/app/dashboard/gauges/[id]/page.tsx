@@ -186,8 +186,8 @@ export default function GaugeDetailPage() {
             </Alert>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-             <div className="lg:col-span-1 md:col-span-2 space-y-6">
+        <div className="grid gap-6 lg:grid-cols-4">
+             <div className="lg:col-span-1 space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>{i18n.gaugeImage}</CardTitle>
@@ -228,141 +228,143 @@ export default function GaugeDetailPage() {
                     </CardFooter>
                 </Card>
             </div>
-            <Card>
-            <CardHeader>
-                <CardTitle>{i18n.details}</CardTitle>
-                <CardDescription>{i18n.generalInformation}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 text-sm">
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.itemNumber}</span>
-                    <span>{gauge.itemNumber}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.supplier}</span>
-                    <span>{gauge.supplier}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.type}</span>
-                    <span>{translatedType}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.location}</span>
-                    <span>{gauge.location}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.responsible}</span>
-                    <span>{gauge.responsible?.name || 'N/A'}</span>
-                </div>
-                 {gauge.releaseStatus && (
-                    <div className="flex justify-between items-center border-t pt-4">
-                        <span className="text-muted-foreground flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Freigabestatus</span>
-                        <span className="font-semibold">{gauge.releaseStatus}</span>
+            <div className="lg:col-span-3 grid gap-6 md:grid-cols-2">
+                <Card>
+                <CardHeader>
+                    <CardTitle>{i18n.details}</CardTitle>
+                    <CardDescription>{i18n.generalInformation}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 text-sm">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.itemNumber}</span>
+                        <span>{gauge.itemNumber}</span>
                     </div>
-                )}
-                {gauge.purchaseDate && (
-                    <div className="flex justify-between items-center border-t pt-4">
-                        <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
-                        <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.supplier}</span>
+                        <span>{gauge.supplier}</span>
                     </div>
-                )}
-                {gauge.acquisitionCost && (
-                     <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> {i18n.acquisitionCost}</span>
-                        <span>
-                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
-                                style: 'currency',
-                                currency: 'EUR',
-                            }).format(gauge.acquisitionCost)}
-                        </span>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.type}</span>
+                        <span>{translatedType}</span>
                     </div>
-                )}
-                 {gauge.serviceContract && (
-                    <>
-                        <Separator className="my-2" />
-                        <div className="space-y-2">
-                            <span className="text-muted-foreground">{i18n.serviceContract}</span>
-                            <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <FileText className="h-5 w-5 text-muted-foreground" />
-                                        <div>
-                                            <p className="font-medium">{gauge.serviceContract.contractId}</p>
-                                            {gauge.serviceContract.serviceProvider && (
-                                                <p className="text-xs text-muted-foreground">{gauge.serviceContract.serviceProvider.name}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                                </div>
-                            </Link>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.location}</span>
+                        <span>{gauge.location}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.responsible}</span>
+                        <span>{gauge.responsible?.name || 'N/A'}</span>
+                    </div>
+                    {gauge.releaseStatus && (
+                        <div className="flex justify-between items-center border-t pt-4">
+                            <span className="text-muted-foreground flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Freigabestatus</span>
+                            <span className="font-semibold">{gauge.releaseStatus}</span>
                         </div>
-                    </>
-                )}
-            </CardContent>
-            </Card>
-            <Card className="flex flex-col">
-            <CardHeader>
-                <CardTitle>{i18n.calibrationStatus}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 text-sm flex-grow">
-                <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">{i18n.status}</span>
-                <GaugeStatusBadge status={gauge.status} />
-                </div>
-                <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.lastCalibration}</span>
-                <span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span>
-                </div>
-                <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.nextCalibration}</span>
-                <span>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</span>
-                </div>
-                <div className="flex justify-between">
-                <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
-                <span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground">{i18n.calibrationType}</span>
-                    <span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span>
-                </div>
-                {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
-                    <div className="flex justify-between items-start">
-                        <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.serviceProvider}</span>
-                        <span className="text-right">{gauge.calibratingCorporation.name}</span>
-                    </div>
-                )}
-                {gauge.calibrationMethod && (
-                    <div className="flex justify-between items-start">
-                        <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> {i18n.method}</span>
-                        <span className="text-right">{gauge.calibrationMethod}</span>
-                    </div>
-                )}
-                {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
-                <div className="flex justify-between items-center border-t pt-4 mt-2">
-                    <span className="text-muted-foreground">{i18n.notificationsSent}</span>
-                    <span className='flex items-center gap-2'>
-                    {gauge.notificationsSent > 0 ? (
+                    )}
+                    {gauge.purchaseDate && (
+                        <div className="flex justify-between items-center border-t pt-4">
+                            <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
+                            <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
+                        </div>
+                    )}
+                    {gauge.acquisitionCost && (
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> {i18n.acquisitionCost}</span>
+                            <span>
+                                {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                                    style: 'currency',
+                                    currency: 'EUR',
+                                }).format(gauge.acquisitionCost)}
+                            </span>
+                        </div>
+                    )}
+                    {gauge.serviceContract && (
                         <>
-                        <Bell className="h-5 w-5 text-chart-2" />
-                        <span>{gauge.notificationsSent}</span>
-                        </>
-                    ) : (
-                        <>
-                        <BellOff className="h-5 w-5 text-destructive" />
-                        <span>{i18n.none}</span>
+                            <Separator className="my-2" />
+                            <div className="space-y-2">
+                                <span className="text-muted-foreground">{i18n.serviceContract}</span>
+                                <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <FileText className="h-5 w-5 text-muted-foreground" />
+                                            <div>
+                                                <p className="font-medium">{gauge.serviceContract.contractId}</p>
+                                                {gauge.serviceContract.serviceProvider && (
+                                                    <p className="text-xs text-muted-foreground">{gauge.serviceContract.serviceProvider.name}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                                    </div>
+                                </Link>
+                            </div>
                         </>
                     )}
-                    </span>
-                </div>
+                </CardContent>
+                </Card>
+                <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle>{i18n.calibrationStatus}</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-4 text-sm flex-grow">
+                    <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">{i18n.status}</span>
+                    <GaugeStatusBadge status={gauge.status} />
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.lastCalibration}</span>
+                    <span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.nextCalibration}</span>
+                    <span>{format(new Date(gauge.nextCalibrationDate), 'P', { locale })}</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
+                    <span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">{i18n.calibrationType}</span>
+                        <span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span>
+                    </div>
+                    {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
+                        <div className="flex justify-between items-start">
+                            <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.serviceProvider}</span>
+                            <span className="text-right">{gauge.calibratingCorporation.name}</span>
+                        </div>
+                    )}
+                    {gauge.calibrationMethod && (
+                        <div className="flex justify-between items-start">
+                            <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> {i18n.method}</span>
+                            <span className="text-right">{gauge.calibrationMethod}</span>
+                        </div>
+                    )}
+                    {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
+                    <div className="flex justify-between items-center border-t pt-4 mt-2">
+                        <span className="text-muted-foreground">{i18n.notificationsSent}</span>
+                        <span className='flex items-center gap-2'>
+                        {gauge.notificationsSent > 0 ? (
+                            <>
+                            <Bell className="h-5 w-5 text-chart-2" />
+                            <span>{gauge.notificationsSent}</span>
+                            </>
+                        ) : (
+                            <>
+                            <BellOff className="h-5 w-5 text-destructive" />
+                            <span>{i18n.none}</span>
+                            </>
+                        )}
+                        </span>
+                    </div>
+                    )}
+                </CardContent>
+                {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
+                    <CardFooter>
+                        <EmailNotificationButton gauge={gauge} onActionSuccess={triggerRefresh} />
+                    </CardFooter>
                 )}
-            </CardContent>
-            {(gauge.status === 'Overdue' || gauge.status === 'Due Soon') && !gauge.isBlocked && (
-                <CardFooter>
-                    <EmailNotificationButton gauge={gauge} onActionSuccess={triggerRefresh} />
-                </CardFooter>
-            )}
-            </Card>
+                </Card>
+            </div>
 
         </div>
 
