@@ -112,7 +112,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     serialNumber: false,
     supplier: false,
     lastCalibrationDate: true,
-    'responsible.name': true,
+    'responsible.name': false,
     calibrationFrequency: true,
   });
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -461,9 +461,9 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop(header)}
                       className={cn(
-                        (header.column.columnDef.enableReordering ?? true) && 'cursor-grab',
+                        (header.column.columnDef.enableReordering ?? true) && 'cursor-grab group',
                         draggedColumn === header.id && 'opacity-50',
-                        'bg-muted'
+                        'hover:bg-muted'
                       )}
                     >
                     <div className="flex items-center">
@@ -536,4 +536,3 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
-
