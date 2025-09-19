@@ -112,6 +112,7 @@ export type Person = {
   name: string;
   email: string;
   role: UserRole;
+  password?: string;
 }
 
 export type LogEntry = {
@@ -220,6 +221,8 @@ export type ServiceFormData = {
   replacementGaugeId?: string;
   serviceNotes?: string;
 }
+
+export type PersonFormData = Omit<Person, 'id'>;
 
 export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate' | 'history'> & {
     startDate: Date;

@@ -2,6 +2,7 @@
 
 'use server';
 
+import { redirect } from 'next/navigation';
 import { 
     getAllGauges as getAllGaugesFromData,
     getGaugeById as getGaugeByIdFromData,
@@ -37,10 +38,36 @@ import {
     addTestPlan,
     updateTestPlan as updateTestPlanData,
     deleteTestPlan as deleteTestPlanData,
+    authenticateUser,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
+
+
+// --- AUTH ACTIONS ---
+
+export async function loginAction(
+  currentState: { error: string } | undefined,
+  formData: FormData
+) {
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+
+    if (!email || !password) {
+        return { error: 'E-Mail und Passwort sind erforderlich.' };
+    }
+
+    try {
+        const user = await authenticateUser(email, password);
+        // Here you would typically create a session, e.g., with a JWT or session cookie
+        // For this demo, we'll just redirect
+        redirect('/dashboard/overview');
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
+        return { error: message };
+    }
+}
 
 
 // --- DATA FETCHING ACTIONS ---
@@ -506,4 +533,3 @@ export async function deleteGaugeType(id: string) {
 }
 
     
-

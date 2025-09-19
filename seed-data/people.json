@@ -2,7 +2,8 @@
   "person-1": {
     "name": "Markus Schmidt",
     "email": "markus.schmidt@ellerhold.de",
-    "role": "Admin"
+    "role": "Admin",
+    "password": "$2b$10$f/9S.8uLgS.iV.GZfH.y.uL0/yqJd3/cE5eJz/a9b8C6qB/eW2jW."
   },
   "person-2": {
     "name": "Jane Smith",

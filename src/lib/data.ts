@@ -7,6 +7,7 @@ import { add as dateAdd, differenceInDays, isBefore } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
 import path from 'path';
+import bcrypt from 'bcrypt';
 
 import type {
   Gauge,
@@ -219,6 +220,25 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
 }
 
 // --- DATA ACCESS FUNCTIONS (PUBLIC API) ---
+
+export async function authenticateUser(email: string, password: string): Promise<Person> {
+    await initData();
+    const user = Object.values(allPeople).find((p: any) => p.email === email);
+
+    if (!user || !user.password) {
+        throw new Error('Ungültige Anmeldeinformationen.');
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+        throw new Error('Ungültige Anmeldeinformationen.');
+    }
+
+    // Return user object without password
+    const { password: _, ...userWithoutPassword } = user;
+    return userWithoutPassword as Person;
+}
 
 export async function getAllGauges(): Promise<Gauge[]> {
   await initData();
@@ -714,4 +734,3 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
-
