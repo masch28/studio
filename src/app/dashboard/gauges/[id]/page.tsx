@@ -219,7 +219,7 @@ export default function GaugeDetailPage() {
                         )}
                     </CardContent>
                     <CardFooter>
-                         <Button variant="secondary" className="w-full" asChild>
+                         <Button variant="outline" className="w-full" asChild>
                             <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
                                 <QrCode className="mr-2 h-4 w-4" />
                                 {i18n.printLabel}
@@ -480,4 +480,3 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
-
