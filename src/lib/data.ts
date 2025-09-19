@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -399,9 +398,23 @@ export async function getPersonById(id: string): Promise<Person | undefined> {
 }
 
 export async function addPerson(data: PersonFormData) {
+    const emailExists = Object.values(allPeople).some(p => p.email === data.email);
+    if (emailExists) {
+        throw new Error('Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.');
+    }
+
     const newId = `person-${uuidv4()}`;
-    allPeople[newId] = { ...data };
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(data.password, saltRounds);
+
+    allPeople[newId] = { 
+        name: data.name,
+        email: data.email,
+        password: hashedPassword,
+        role: data.role || 'User',
+     };
     await writeData('people.json', allPeople);
+    await createLogEntry({ user: 'System', action: 'User Registered', details: `User ${data.name} (${data.email}) registered.` });
 }
 
 export async function updatePerson(id: string, data: PersonFormData) {

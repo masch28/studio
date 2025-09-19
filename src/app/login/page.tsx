@@ -80,7 +80,7 @@ export default function LoginPage() {
               <SubmitButton />
                <div className="text-center text-sm">
                   Noch kein Konto?{" "}
-                  <Link href="#" className="underline hover:text-primary">
+                  <Link href="/register" className="underline hover:text-primary">
                     Registrieren
                   </Link>
                 </div>
