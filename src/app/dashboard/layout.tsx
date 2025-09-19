@@ -68,7 +68,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     
     return (
         <SidebarProvider>
-            <Sidebar>
+            <Sidebar className='print:hidden'>
                 <SidebarHeader className="p-4">
                 <div className="flex items-center gap-3">
                     <QontrolXLogo />
