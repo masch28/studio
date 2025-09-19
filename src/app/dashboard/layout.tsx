@@ -27,6 +27,8 @@ import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
 import { RefreshProvider } from '@/components/refresh-provider';
+import type { Person } from '@/lib/types';
+import { getPersonById } from '@/lib/actions';
 
 function QontrolXLogo() {
     return (
@@ -61,10 +63,27 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { hasPermission } = usePermissions();
     const [isClient, setIsClient] = React.useState(false);
     const pathname = usePathname();
+    const [currentUser, setCurrentUser] = React.useState<Person | null>(null);
     
     React.useEffect(() => {
         setIsClient(true);
+        // This is a mock implementation of fetching the current user.
+        // In a real app, you'd get the user ID from a session.
+        async function fetchUser() {
+            const user = await getPersonById('person-1'); // Mocking user 'Markus Schmidt'
+            setCurrentUser(user);
+        }
+        fetchUser();
     }, []);
+    
+    const getInitials = (name: string) => {
+        if (!name) return '';
+        const names = name.split(' ');
+        if (names.length > 1) {
+            return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+        }
+        return name.substring(0, 2).toUpperCase();
+    }
     
     return (
         <SidebarProvider>
@@ -187,9 +206,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent">
                             <Avatar className="h-8 w-8">
                             <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
-                            <AvatarFallback>JD</AvatarFallback>
+                            <AvatarFallback>{currentUser ? getInitials(currentUser.name) : '...'}</AvatarFallback>
                             </Avatar>
-                            <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
+                            <span className="text-sm font-medium text-sidebar-foreground">{currentUser ? currentUser.name : 'Loading...'}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <LanguageToggle />
