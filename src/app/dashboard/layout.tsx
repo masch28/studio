@@ -113,7 +113,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service')}>
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'}>
                         <Link href="/dashboard/service">
                         <Wrench />
                         <span>{i18n.service}</span>
