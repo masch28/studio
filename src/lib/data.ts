@@ -33,6 +33,7 @@ import type {
   TestPlanFormData,
   GaugeTypeObject,
   ContractHistoryEntry,
+  PasswordResetToken,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -49,6 +50,7 @@ let allContractHistory = {};
 let allAudits = {};
 let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
+let allPasswordResetTokens: PasswordResetToken[] = [];
 let companyInfo: CompanyInfo;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
@@ -60,10 +62,10 @@ async function readData<T>(filename: string): Promise<T> {
   } catch (error) {
     // If file doesn't exist, return empty object/array
     if (error.code === 'ENOENT') {
-      return filename.endsWith('s.json') ? {} : [];
+      return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
     }
     console.error(`Error reading ${filename}:`, error);
-    return filename.endsWith('s.json') ? {} : [];
+    return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
   }
 }
 
@@ -86,6 +88,7 @@ async function initData() {
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
     companyInfo = await readData('company-info.json');
+    allPasswordResetTokens = await readData('password-reset-tokens.json');
     // These are still in-memory as they are not user-modifiable in the same way
     rolePermissions = {
         'Admin': [...PERMISSIONS],
@@ -221,7 +224,12 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
 
 export async function authenticateUser(email: string, password: string): Promise<Person> {
     await initData();
-    const user = Object.values(allPeople).find((p: any) => p.email === email);
+    const userEntry = Object.entries(allPeople).find(([id, p]: [string, any]) => p.email === email);
+
+    if (!userEntry) {
+        throw new Error('Ungültige Anmeldeinformationen.');
+    }
+    const user = userEntry[1];
 
     if (!user || !user.password) {
         throw new Error('Ungültige Anmeldeinformationen.');
@@ -235,8 +243,62 @@ export async function authenticateUser(email: string, password: string): Promise
 
     // Return user object without password
     const { password: _, ...userWithoutPassword } = user;
-    return userWithoutPassword as Person;
+    return { id: userEntry[0], ...userWithoutPassword } as Person;
 }
+
+export async function createPasswordResetToken(email: string): Promise<string> {
+    await initData();
+    const userEntry = Object.entries(allPeople).find(([id, p]: [string, any]) => p.email === email);
+    if (!userEntry) {
+        throw new Error("User not found."); // Should not be exposed to user
+    }
+    const userId = userEntry[0];
+
+    const token = uuidv4();
+    const expires = new Date();
+    expires.setHours(expires.getHours() + 1); // Token expires in 1 hour
+
+    const resetToken: PasswordResetToken = { userId, token, expires: expires.toISOString() };
+    allPasswordResetTokens.push(resetToken);
+    await writeData('password-reset-tokens.json', allPasswordResetTokens);
+    
+    // In a real app, you wouldn't send the base URL like this.
+    // This is for demonstration purposes.
+    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://your-app-url.com' : 'http://localhost:9002';
+    return `${baseUrl}/reset-password/${token}`;
+}
+
+export async function getResetTokenByToken(token: string): Promise<PasswordResetToken | undefined> {
+    await initData();
+    return allPasswordResetTokens.find(t => t.token === token);
+}
+
+export async function deleteResetToken(token: string) {
+    allPasswordResetTokens = allPasswordResetTokens.filter(t => t.token !== token);
+    await writeData('password-reset-tokens.json', allPasswordResetTokens);
+}
+
+export async function updateUserPassword(token: string, newPassword: string): Promise<void> {
+    const tokenData = await getResetTokenByToken(token);
+    if (!tokenData || new Date(tokenData.expires) < new Date()) {
+        throw new Error('Invalid or expired password reset token.');
+    }
+
+    const user = allPeople[tokenData.userId];
+    if (!user) {
+        throw new Error('User associated with token not found.');
+    }
+    
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+    user.password = hashedPassword;
+    allPeople[tokenData.userId] = user;
+
+    await writeData('people.json', allPeople);
+    await deleteResetToken(token);
+    await createLogEntry({ user: 'System', action: 'Password Reset', details: `Password was reset for user ${user.email}.` });
+}
+
 
 export async function getAllGauges(): Promise<Gauge[]> {
   await initData();

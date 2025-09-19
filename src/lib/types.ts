@@ -114,6 +114,12 @@ export type Person = {
   password?: string;
 }
 
+export type PasswordResetToken = {
+    userId: string;
+    token: string;
+    expires: string; // ISO String
+}
+
 export type LogEntry = {
     id: string;
     timestamp: string; // ISO string

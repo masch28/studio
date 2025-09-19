@@ -37,6 +37,10 @@ import {
     updateTestPlan as updateTestPlanData,
     deleteTestPlan as deleteTestPlanData,
     authenticateUser,
+    createPasswordResetToken as createPasswordResetTokenFromData,
+    getResetTokenByToken as getResetTokenByTokenFromData,
+    deleteResetToken as deleteResetTokenFromData,
+    updateUserPassword as updateUserPasswordFromData,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -63,6 +67,52 @@ export async function loginAction(
         redirect('/dashboard/overview');
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
+        return { error: message };
+    }
+}
+
+export async function requestPasswordResetAction(currentState: { success?: boolean, error?: string, message?: string } | undefined, formData: FormData) {
+    const email = formData.get('email') as string;
+    if (!email) {
+        return { error: 'E-Mail ist erforderlich.' };
+    }
+    
+    try {
+        const resetUrl = await createPasswordResetTokenFromData(email);
+        
+        // In a real app, you would send an email here.
+        // For this demo, we'll log it to the server console.
+        console.log(`Password reset link for ${email}: ${resetUrl}`);
+        
+        return { success: true, message: 'Wenn ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.' };
+
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
+         // In production, you wouldn't reveal if an email exists or not for security.
+        return { success: true, message: 'Wenn ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.' };
+    }
+}
+
+export async function resetPasswordAction(currentState: { success?: boolean, error?: string, message?: string } | undefined, formData: FormData) {
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('confirmPassword') as string;
+    const token = formData.get('token') as string;
+
+    if (!password || !confirmPassword || !token) {
+        return { error: 'Alle Felder sind erforderlich.' };
+    }
+    if (password.length < 8) {
+        return { error: 'Das Passwort muss mindestens 8 Zeichen lang sein.' };
+    }
+    if (password !== confirmPassword) {
+        return { error: 'Die Passwörter stimmen nicht überein.' };
+    }
+
+    try {
+        await updateUserPasswordFromData(token, password);
+        return { success: true, message: 'Ihr Passwort wurde erfolgreich zurückgesetzt. Sie können sich jetzt anmelden.' };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
         return { error: message };
     }
 }
@@ -117,6 +167,9 @@ export async function getTestPlanById(id: string) {
 }
 export async function getAllGaugeTypes() {
     return getAllGaugeTypesFromData();
+}
+export async function getResetTokenByToken(token: string) {
+    return getResetTokenByTokenFromData(token);
 }
 
 
