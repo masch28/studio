@@ -108,9 +108,9 @@ export default function GaugeLabelPage() {
     <div className="bg-muted min-h-screen p-8 print:bg-white">
         <div className="max-w-md mx-auto text-center print:m-0 print:p-0">
             <div className="print:hidden mb-8">
-              <h1 className="text-2xl font-bold tracking-tight mb-2">Print Gauge Label</h1>
+              <h1 className="text-2xl font-bold tracking-tight mb-2">{i18n.printGaugeLabelTitle}</h1>
               <p className="text-muted-foreground">
-                  Use the button below to print this label. You can then attach it to the physical gauge for easy identification and tracking.
+                  {i18n.printGaugeLabelDescription}
               </p>
             </div>
             <div 
@@ -147,7 +147,7 @@ export default function GaugeLabelPage() {
 
             <Button onClick={handlePrint} className="mt-8 print:hidden">
                 <Printer className="mr-2 h-4 w-4" />
-                Print Label
+                {i18n.printLabelButton}
             </Button>
         </div>
     </div>

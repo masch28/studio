@@ -336,7 +336,7 @@ export const de = {
   analyzeCertificate: 'Zertifikat mit KI analysieren',
 
   // Corporation Page
-  addServiceProvider: 'Firma hinzufügen',
+  addServiceProvider: 'Dienstleister hinzufügen',
   serviceProvidersList: 'Liste der Dienstleister',
   serviceProvidersDescription: 'Eine Liste aller externen Dienstleister und Kalibrierungslabore.',
   contactPerson: 'Ansprechpartner',
@@ -547,6 +547,12 @@ export const de = {
   deleteCorporationError: 'Fehler beim Löschen der Firma.',
   deleteServiceProviderError: 'Fehler beim Löschen des Dienstleisters.',
   deleteServiceProviderDescription: 'Diese Aktion kann nicht rückgängig gemacht werden. Dies wird den Dienstleister dauerhaft löschen.',
+
+  // Print Label Page
+  printGaugeLabelTitle: 'Prüfmitteletikett drucken',
+  printGaugeLabelDescription: 'Verwenden Sie die Schaltfläche unten, um dieses Etikett zu drucken. Sie können es dann zur einfachen Identifizierung und Nachverfolgung am physischen Prüfmittel anbringen.',
+  printLabelButton: 'Etikett drucken',
+  nextCalibration: 'Nächste Kal.',
 
 };
 
@@ -801,7 +807,7 @@ export const en: I18n = {
   emailReminderTo: 'Email Reminder to',
   sendReminderTo: 'Send Reminder to',
   aiPoweredAnalysis: 'AI-Powered Analysis',
-  aiAnalysisDescription: 'Get a quick summary of this gauge\'s calibration history and identify potential issues.',
+  aiAnalysisDescription: "Get a quick summary of this gauge's calibration history and identify potential issues.",
   analyzeHistory: 'Analyze History',
   generatingSummary: 'Generating summary...',
   clearSummary: 'Clear Summary',
@@ -876,7 +882,7 @@ export const en: I18n = {
   asLeftPlaceholder: 'e.g., 0.0008',
   calibrationMethodDescription: 'The standard operating procedure used for calibration.',
   outOfTolerance: 'Out of Tolerance (OOT)',
-  ootDescription: 'Check this box if the \'As Found\' measurement was out of tolerance.',
+  ootDescription: "Check this box if the 'As Found' measurement was out of tolerance.",
   calibrationCertificate: 'Calibration Certificate (PDF)',
   pdfDragAndDrop: 'Drag and drop a PDF file here, or click to select a file.',
   notesPlaceholder: 'Enter any notes about the calibration...',
@@ -887,7 +893,7 @@ export const en: I18n = {
   analyzeCertificate: 'Analyze Certificate with AI',
 
   // Corporation Page
-  addServiceProvider: 'Add Corporation',
+  addServiceProvider: 'Add Service Provider',
   serviceProvidersList: 'Service Providers List',
   serviceProvidersDescription: 'A list of all external service providers and calibration labs.',
   contactPerson: 'Contact Person',
@@ -942,7 +948,7 @@ export const en: I18n = {
   createPerson: 'Create Person',
 
   // Calendar Page
-  calibrationCalendar: 'Calendar',
+  calibrationCalendar: 'Calibration Calendar',
   
   // Report Page
   fullInventoryReport: 'Full Inventory Report',
@@ -1098,6 +1104,12 @@ export const en: I18n = {
   deleteCorporationError: 'Failed to delete corporation.',
   deleteServiceProviderError: 'Failed to delete service provider.',
   deleteServiceProviderDescription: 'This action cannot be undone. This will permanently delete this service provider.',
+
+  // Print Label Page
+  printGaugeLabelTitle: 'Print Gauge Label',
+  printGaugeLabelDescription: 'Use the button below to print this label. You can then attach it to the physical gauge for easy identification and tracking.',
+  printLabelButton: 'Print Label',
+  nextCalibration: 'Next Cal.',
 
 };
 
