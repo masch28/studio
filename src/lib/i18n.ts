@@ -347,7 +347,7 @@ export const de = {
   contactPersonPlaceholder: 'z.B. Dr. Evelyn Reed',
   phonePlaceholder: 'z.B. 555-0101',
   emailPlaceholder: 'z.B. contact@example.com',
-  streetAddress: 'Straße',
+  streetAddress: 'Straße und Hausnummer',
   streetAddressPlaceholder: 'z.B. Straße der Messtechnik 123',
   city: 'Stadt',
   cityPlaceholder: 'z.B. Berlin',
@@ -569,7 +569,7 @@ export const en: I18n = {
   people: 'People',
   settings: 'Settings',
   service: 'Service',
-  since: 'since',
+  pageOf: 'Page {currentPage} of {pageCount}',
 
   // Sidebar
   gaugeWise: 'GaugeWise',

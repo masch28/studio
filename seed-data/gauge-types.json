@@ -1,29 +1,5 @@
 [
   {
-    "id": "type-1",
-    "name": "Caliper"
-  },
-  {
-    "id": "type-2",
-    "name": "Micrometer"
-  },
-  {
-    "id": "type-3",
-    "name": "Pressure Gauge"
-  },
-  {
-    "id": "type-4",
-    "name": "Torque Wrench"
-  },
-  {
-    "id": "type-5",
-    "name": "Height Gauge"
-  },
-  {
-    "id": "type-6",
-    "name": "Depth Gauge"
-  },
-  {
     "id": "type-7",
     "name": "Temperatur Gauge"
   },
@@ -46,5 +22,17 @@
   {
     "id": "type-9e30fb03-dd25-47e8-abc8-221f2043ba43",
     "name": "Dickenmessgerät"
+  },
+  {
+    "id": "type-2afe01ac-3f65-4b5b-a5bf-7c1a7aaf7ea1",
+    "name": "Scheuerprüfer"
+  },
+  {
+    "id": "type-8e55e87e-b80e-4efa-9ee5-f27e3d5756ef",
+    "name": "Saugfähigkeitstester"
+  },
+  {
+    "id": "type-389b5e6e-cbcc-463d-8c70-92f15da0b85e",
+    "name": "Magnetrührer"
   }
 ]
