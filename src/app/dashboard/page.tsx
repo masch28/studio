@@ -40,7 +40,7 @@ export default function DashboardPage() {
           <Button variant="outline" asChild>
             <Link href="/dashboard/report/print" target='_blank'>
               <Printer className="mr-2 h-4 w-4" />
-              {i18n.print} List
+              {i18n.printList}
             </Link>
           </Button>
           <Button variant="outline" asChild>
