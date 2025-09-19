@@ -305,7 +305,7 @@ export default function GaugeDetailPage() {
                 )}
                 {gauge.calibrationMethod && (
                     <div className="flex justify-between items-start">
-                        <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
+                        <span className="text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> {i18n.method}</span>
                         <span className="text-right">{gauge.calibrationMethod}</span>
                     </div>
                 )}
