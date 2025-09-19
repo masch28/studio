@@ -12,10 +12,6 @@
     "name": "EAN"
   },
   {
-    "id": "type-aef44e8d-00af-4916-a422-d41caccce4d3",
-    "name": "Physikalisch"
-  },
-  {
     "id": "type-e67cc2ea-b8e9-4b18-9150-b648776d6a66",
     "name": "Kraft- und Druckmessmittel"
   },
@@ -46,5 +42,9 @@
   {
     "id": "type-1d078b73-609d-48a9-aa0a-d382697afd57",
     "name": "Glanzmessgerät"
+  },
+  {
+    "id": "type-73484bfd-0413-435c-95eb-e7ccf5823f61",
+    "name": "Längenmaßstab"
   }
 ]

@@ -144,6 +144,27 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   
   const category = form.watch('category');
   const notesWatch = form.watch('notes');
+  
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+      }
+      setDateInputValue(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              field.onChange(parsedDate);
+              setSelectedDate(parsedDate);
+              setDateInputValue(format(parsedDate, dateFormat));
+          }
+      }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -256,14 +277,16 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => setDateInputValue(e.target.value)}
+                              onChange={(e) => handleDateInputChange(e, field)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedDate(parsedDate);
-                                } else {
-                                  form.setError('dueDate', { type: 'manual', message: 'Invalid date format' });
+                                  setDateInputValue(format(parsedDate, dateFormat));
+                                } else if (!e.target.value) {
+                                  field.onChange(undefined);
+                                  setSelectedDate(undefined);
                                 }
                               }}
                               placeholder={dateFormat}

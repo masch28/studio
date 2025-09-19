@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -87,10 +85,24 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
   };
 
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    // Allow only numbers and dots, and limit length
-    const sanitizedValue = value.replace(/[^0-9.]/g, '').slice(0, 10);
-    setDateInputValue(sanitizedValue);
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+      }
+      setDateInputValue(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              setBlockedDate(parsedDate);
+              setSelectedDate(parsedDate);
+              setDateInputValue(format(parsedDate, dateFormat));
+          }
+      }
   };
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -102,17 +114,6 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
       setSelectedDate(parsedDate);
       setDateInputValue(format(parsedDate, dateFormat));
     } else {
-      // Attempt to parse just numbers e.g. 12012025
-      const justNumbers = value.replace(/[^0-9]/g, '');
-      if (justNumbers.length === 8) {
-          const dateFromNumbers = parse(justNumbers, 'ddMMyyyy', new Date());
-          if (!isNaN(dateFromNumbers.getTime())) {
-              setBlockedDate(dateFromNumbers);
-              setSelectedDate(dateFromNumbers);
-              setDateInputValue(format(dateFromNumbers, dateFormat));
-              return;
-          }
-      }
       // If still invalid, reset
       setBlockedDate(undefined);
       setSelectedDate(undefined);

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { z } from 'zod';
@@ -244,6 +243,27 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             setCostDisplayValue(numericValue.toFixed(2).replace('.', language === 'de' ? ',' : '.'));
         }
     }
+    
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = value;
+        if (value.length > 2) {
+            formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+        }
+        if (value.length > 4) {
+            formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+        }
+        setInputState(formattedValue.slice(0, 10));
+
+        if (value.length === 8) {
+            const parsedDate = parse(value, 'ddMMyyyy', new Date());
+            if (!isNaN(parsedDate.getTime())) {
+                field.onChange(parsedDate);
+                setPickerDate(parsedDate);
+                setInputState(format(parsedDate, dateFormat));
+            }
+        }
+    };
 
 
   return (
@@ -394,13 +414,14 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                           <FormControl>
                                             <Input
                                               value={purchaseDateInputValue}
-                                              onChange={(e) => setPurchaseDateInputValue(e.target.value)}
+                                              onChange={(e) => handleDateInputChange(e, field, setPurchaseDateInputValue, setSelectedPurchaseDate)}
                                               onBlur={(e) => {
                                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                 if (!isNaN(parsedDate.getTime())) {
                                                     field.onChange(parsedDate);
                                                     setSelectedPurchaseDate(parsedDate);
-                                                } else {
+                                                    setPurchaseDateInputValue(format(parsedDate, dateFormat));
+                                                } else if (!e.target.value) {
                                                     field.onChange(null);
                                                     setSelectedPurchaseDate(null);
                                                     setPurchaseDateInputValue('');
@@ -421,9 +442,12 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                            <div className="flex justify-end gap-2 p-2 border-t">
                                             <Button variant="ghost" size="sm" onClick={() => setPurchaseDatePickerOpen(false)}>{i18n.cancel}</Button>
                                             <Button size="sm" onClick={() => {
-                                              field.onChange(selectedPurchaseDate);
                                               if (selectedPurchaseDate) {
+                                                field.onChange(selectedPurchaseDate);
                                                 setPurchaseDateInputValue(format(selectedPurchaseDate, dateFormat));
+                                              } else {
+                                                field.onChange(null);
+                                                setPurchaseDateInputValue('');
                                               }
                                               setPurchaseDatePickerOpen(false);
                                             }}>
@@ -520,14 +544,16 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                           <FormControl>
                                             <Input
                                               value={lastCalDateInputValue}
-                                              onChange={(e) => setLastCalDateInputValue(e.target.value)}
+                                              onChange={(e) => handleDateInputChange(e, field, setLastCalDateInputValue, setSelectedLastCalDate)}
                                               onBlur={(e) => {
                                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                                 if (!isNaN(parsedDate.getTime())) {
                                                   field.onChange(parsedDate);
                                                   setSelectedLastCalDate(parsedDate);
-                                                } else {
-                                                  form.setError('lastCalibrationDate', { type: 'manual', message: 'Invalid date format' });
+                                                  setLastCalDateInputValue(format(parsedDate, dateFormat));
+                                                } else if (!e.target.value) {
+                                                  field.onChange(undefined);
+                                                  setSelectedLastCalDate(undefined);
                                                 }
                                               }}
                                               placeholder={dateFormat}

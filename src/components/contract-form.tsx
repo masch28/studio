@@ -212,6 +212,27 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
   const notesWatch = form.watch('notes');
 
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+      }
+      setInputState(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              field.onChange(parsedDate);
+              setPickerDate(parsedDate);
+              setInputState(format(parsedDate, dateFormat));
+          }
+      }
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -274,14 +295,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                            <FormControl>
                             <Input
                               value={startDateInputValue}
-                              onChange={(e) => setStartDateInputValue(e.target.value)}
+                              onChange={(e) => handleDateInputChange(e, field, setStartDateInputValue, setSelectedStartDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedStartDate(parsedDate);
-                                } else {
-                                  form.setError('startDate', { type: 'manual', message: 'Invalid date format' });
+                                  setStartDateInputValue(format(parsedDate, dateFormat));
+                                } else if (!e.target.value) {
+                                  field.onChange(undefined);
+                                  setSelectedStartDate(undefined);
                                 }
                               }}
                               placeholder={dateFormat}
@@ -346,13 +369,14 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                           <FormControl>
                             <Input
                               value={endDateInputValue}
-                              onChange={(e) => setEndDateInputValue(e.target.value)}
+                              onChange={(e) => handleDateInputChange(e, field, setEndDateInputValue, setSelectedEndDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedEndDate(parsedDate);
-                                } else {
+                                  setEndDateInputValue(format(parsedDate, dateFormat));
+                                } else if (!e.target.value) {
                                   field.onChange(null);
                                   setSelectedEndDate(null);
                                   setEndDateInputValue('');
@@ -376,6 +400,9 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                               if (selectedEndDate) {
                                 field.onChange(selectedEndDate);
                                 setEndDateInputValue(format(selectedEndDate, dateFormat));
+                              } else {
+                                field.onChange(null);
+                                setEndDateInputValue('');
                               }
                               setEndDatePickerOpen(false);
                             }}>

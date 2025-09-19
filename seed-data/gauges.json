@@ -194,5 +194,25 @@
     "id": "gauge-aac4e439-70d9-4164-8719-d304fa0e3027",
     "isBlocked": false,
     "notificationsSent": 0
+  },
+  "gauge-6abb4e44-df78-4f6a-beae-1451c4709a7c": {
+    "name": "Digitaler Längenmaßstab",
+    "serialNumber": "0515-048-54R",
+    "itemNumber": "PM-110",
+    "supplier": "PT",
+    "type": "Längenmaßstab",
+    "location": "Labor",
+    "responsibleId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+    "calibrationFrequency": "Annually",
+    "lastCalibrationDate": "2025-01-19T23:00:00.000Z",
+    "imageUrl": "",
+    "calibrationType": "Internal",
+    "calibrationMethod": "",
+    "approvedMeasurements": "",
+    "releaseStatus": "",
+    "acquisitionCost": null,
+    "id": "gauge-6abb4e44-df78-4f6a-beae-1451c4709a7c",
+    "isBlocked": false,
+    "notificationsSent": 0
   }
 }

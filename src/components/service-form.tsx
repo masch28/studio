@@ -134,6 +134,27 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   };
   
   const notesWatch = form.watch('serviceNotes');
+  
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+      }
+      setInputState(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              field.onChange(parsedDate);
+              setPickerDate(parsedDate);
+              setInputState(format(parsedDate, dateFormat));
+          }
+      }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -181,14 +202,16 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                           <FormControl>
                             <Input
                               value={sentDateInputValue}
-                              onChange={(e) => setSentDateInputValue(e.target.value)}
+                              onChange={(e) => handleDateInputChange(e, field, setSentDateInputValue, setSelectedSentDate)}
                                onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedSentDate(parsedDate);
-                                } else {
-                                  form.setError('sentForServiceDate', { type: 'manual', message: 'Invalid date format' });
+                                  setSentDateInputValue(format(parsedDate, dateFormat));
+                                } else if (!e.target.value) {
+                                  field.onChange(undefined);
+                                  setSelectedSentDate(undefined);
                                 }
                               }}
                               placeholder={dateFormat}
@@ -238,16 +261,17 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                            <FormControl>
                             <Input
                               value={returnDateInputValue}
-                              onChange={(e) => setReturnDateInputValue(e.target.value)}
+                              onChange={(e) => handleDateInputChange(e, field, setReturnDateInputValue, setSelectedReturnDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
                                   field.onChange(parsedDate);
                                   setSelectedReturnDate(parsedDate);
-                                } else {
-                                    field.onChange(undefined);
-                                    setSelectedReturnDate(undefined);
-                                    setReturnDateInputValue('');
+                                  setReturnDateInputValue(format(parsedDate, dateFormat));
+                                } else if (!e.target.value) {
+                                  field.onChange(undefined);
+                                  setSelectedReturnDate(undefined);
+                                  setReturnDateInputValue('');
                                 }
                               }}
                               placeholder={dateFormat}
@@ -268,6 +292,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                               if (selectedReturnDate) {
                                 field.onChange(selectedReturnDate);
                                 setReturnDateInputValue(format(selectedReturnDate, dateFormat));
+                              } else {
+                                field.onChange(undefined);
+                                setReturnDateInputValue('');
                               }
                               setReturnDatePickerOpen(false);
                             }}>
