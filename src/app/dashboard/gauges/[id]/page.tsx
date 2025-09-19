@@ -289,7 +289,7 @@ export default function GaugeDetailPage() {
                                         <div>
                                             <p className="font-medium">{gauge.serviceContract.contractId}</p>
                                             {gauge.serviceContract.serviceProvider && (
-                                                <p className="text-xs text-muted-foreground">by {gauge.serviceContract.serviceProvider.name}</p>
+                                                <p className="text-xs text-muted-foreground">{gauge.serviceContract.serviceProvider.name}</p>
                                             )}
                                         </div>
                                     </div>
