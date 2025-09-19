@@ -31,6 +31,7 @@ export default function CalendarPage() {
 
   useEffect(() => {
     async function fetchData() {
+      setLoading(true);
       const data = await getAllGauges();
       setGauges(data);
       setLoading(false);

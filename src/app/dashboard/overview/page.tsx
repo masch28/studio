@@ -24,6 +24,7 @@ export default function OverviewPage() {
 
   useEffect(() => {
     async function fetchData() {
+      setLoading(true);
       const gaugesData = await getAllGauges();
       setGauges(gaugesData);
       setLoading(false);
