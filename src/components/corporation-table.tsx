@@ -130,14 +130,14 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
   return (
     <>
       <div className="w-full">
-        <div className="flex items-center py-4 gap-4">
-          <div className="relative flex-grow border rounded-md">
+        <div className="flex items-center py-4">
+          <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={i18n.searchAllColumns}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
-              className="pl-10 pr-10 border-none h-9"
+              className="pl-10 pr-10"
             />
             {globalFilter && (
                 <Button 

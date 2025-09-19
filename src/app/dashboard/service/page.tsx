@@ -72,7 +72,7 @@ export default function ServicePage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-         <Card>
+         <Card className="overflow-auto">
             <CardHeader>
                 <CardTitle>{i18n.serviceOverview}</CardTitle>
                 <CardDescription>{i18n.serviceOverviewDescription}</CardDescription>

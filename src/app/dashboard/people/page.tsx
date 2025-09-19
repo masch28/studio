@@ -54,7 +54,7 @@ export default function PeoplePage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Card>
+            <Card className="overflow-auto">
                 <CardHeader>
                     <CardTitle>{i18n.peopleAndRoles}</CardTitle>
                     <CardDescription>{i18n.peopleDescription}</CardDescription>

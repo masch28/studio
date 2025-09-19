@@ -58,7 +58,7 @@ export default function DashboardPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Card>
+            <Card className="overflow-auto">
                 <CardHeader>
                     <CardTitle>{i18n.gaugeInventory}</CardTitle>
                     <CardDescription>{i18n.gaugeInventoryDescription}</CardDescription>

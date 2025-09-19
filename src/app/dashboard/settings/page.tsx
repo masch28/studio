@@ -539,7 +539,7 @@ export default function SettingsPage() {
                          <UserAccessSettings />
                     </TabsContent>
                     <TabsContent value="activity-log" className='max-w-4xl'>
-                         <Card>
+                         <Card className="overflow-auto">
                             <CardHeader>
                                 <CardTitle>{i18n.activityLogTitle}</CardTitle>
                                 <CardDescription>{i18n.activityLogDescription}</CardDescription>
