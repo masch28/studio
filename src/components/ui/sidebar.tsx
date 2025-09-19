@@ -200,8 +200,10 @@ const Sidebar = React.forwardRef<
     }
 
     if (!isClient) {
-      return null;
+        // Return a placeholder or null on the server to avoid hydration mismatch
+        return <div className="hidden md:block w-[--sidebar-width] h-svh" style={{'--sidebar-width': SIDEBAR_WIDTH} as React.CSSProperties}></div>;
     }
+
 
     if (isMobile) {
       return (
@@ -327,10 +329,10 @@ SidebarRail.displayName = "SidebarRail"
 
 const SidebarInset = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"main">
+  React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
   return (
-    <main
+    <div
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background",
