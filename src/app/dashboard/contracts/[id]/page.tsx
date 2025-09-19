@@ -108,7 +108,7 @@ export default function ContractDetailPage() {
 
   if (loading || !contract) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
+      <div className="flex h-full w-full items-center justify-center p-8">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
