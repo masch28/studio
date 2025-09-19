@@ -28,6 +28,7 @@ import { BlockGaugeButton } from '@/components/block-gauge-button';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import QRCode from 'react-qr-code';
 
 
 export default function GaugeDetailPage() {
@@ -41,6 +42,7 @@ export default function GaugeDetailPage() {
   const { hasPermission } = usePermissions();
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
+  const [qrUrl, setQrUrl] = useState('');
 
   const fetchGaugeData = useCallback(async () => {
     setLoading(true);
@@ -64,6 +66,14 @@ export default function GaugeDetailPage() {
   useEffect(() => {
     fetchGaugeData();
   }, [params.id, refreshKey, fetchGaugeData]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        const url = window.location.origin + `/dashboard/gauges/${params.id}`;
+        setQrUrl(url);
+    }
+  }, [params.id]);
+
 
   const handleEditClick = (record: any) => {
     if (hasPermission('canAddCalibrationRecords')) {
@@ -118,12 +128,6 @@ export default function GaugeDetailPage() {
                 <Link href={`/dashboard/gauges/${gauge.id}/report`} target="_blank">
                     <Printer className="mr-2 h-4 w-4" />
                     {i18n.printReport}
-                </Link>
-            </Button>
-            <Button variant="outline" asChild>
-                <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
-                    <QrCode className="mr-2 h-4 w-4" />
-                    {i18n.printLabel}
                 </Link>
             </Button>
             {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} onActionSuccess={triggerRefresh} />}
@@ -183,22 +187,47 @@ export default function GaugeDetailPage() {
         )}
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="lg:col-span-1 md:col-span-2">
-                <CardHeader>
-                    <CardTitle>{i18n.gaugeImage}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="aspect-video relative">
-                        <Image 
-                            src={imageUrl}
-                            alt={gauge.name} 
-                            fill
-                            className="rounded-md object-contain"
-                            data-ai-hint="gauge instrument"
-                        />
-                    </div>
-                </CardContent>
-            </Card>
+             <div className="lg:col-span-1 md:col-span-2 space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{i18n.gaugeImage}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="aspect-video relative">
+                            <Image 
+                                src={imageUrl}
+                                alt={gauge.name} 
+                                fill
+                                className="rounded-md object-contain"
+                                data-ai-hint="gauge instrument"
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>QR Code</CardTitle>
+                        <CardDescription>Scannen, um diese Seite zu öffnen.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex justify-center items-center p-4">
+                        {qrUrl ? (
+                            <div className="bg-white p-2 rounded-md">
+                                <QRCode value={qrUrl} size={128} />
+                            </div>
+                        ) : (
+                            <div className="w-32 h-32 bg-muted rounded-md animate-pulse" />
+                        )}
+                    </CardContent>
+                    <CardFooter>
+                         <Button variant="secondary" className="w-full" asChild>
+                            <Link href={`/dashboard/gauges/${gauge.id}/label`} target="_blank">
+                                <QrCode className="mr-2 h-4 w-4" />
+                                {i18n.printLabel}
+                            </Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div>
             <Card>
             <CardHeader>
                 <CardTitle>{i18n.details}</CardTitle>
@@ -451,3 +480,4 @@ export default function GaugeDetailPage() {
     </div>
   );
 }
+

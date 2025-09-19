@@ -213,6 +213,7 @@
     "acquisitionCost": null,
     "id": "gauge-6abb4e44-df78-4f6a-beae-1451c4709a7c",
     "isBlocked": false,
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "purchaseDate": "2015-06-04T22:00:00.000Z"
   }
 }
