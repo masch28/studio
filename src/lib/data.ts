@@ -1,4 +1,3 @@
-
 'use server';
 // @ts-nocheck
 
@@ -403,6 +402,10 @@ export async function addPerson(data: PersonFormData) {
         throw new Error('Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.');
     }
 
+    if (!data.password) {
+        throw new Error('Password is required for new users.');
+    }
+
     const newId = `person-${uuidv4()}`;
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(data.password, saltRounds);
@@ -418,7 +421,21 @@ export async function addPerson(data: PersonFormData) {
 }
 
 export async function updatePerson(id: string, data: PersonFormData) {
-    allPeople[id] = { ...allPeople[id], ...data };
+    const personToUpdate = allPeople[id];
+    if (!personToUpdate) {
+        throw new Error('User not found.');
+    }
+
+    personToUpdate.name = data.name;
+    personToUpdate.email = data.email;
+    personToUpdate.role = data.role;
+
+    if (data.password) {
+        const saltRounds = 10;
+        personToUpdate.password = await bcrypt.hash(data.password, saltRounds);
+    }
+    
+    allPeople[id] = personToUpdate;
     await writeData('people.json', allPeople);
 }
 

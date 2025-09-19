@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -29,7 +27,7 @@ import {
   DialogBody,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { Person } from '@/lib/types';
+import type { Person, PersonFormData } from '@/lib/types';
 import { USER_ROLES } from '@/lib/types';
 import { createPersonAction, updatePersonAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -39,9 +37,12 @@ const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
+  password: z.string().optional(),
 });
 
-type PersonFormValues = z.infer<typeof personFormSchema>;
+const newPersonFormSchema = personFormSchema.extend({
+    password: z.string().min(8, 'Password must be at least 8 characters.'),
+});
 
 interface PersonFormProps {
   person?: Person;
@@ -55,12 +56,13 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
   const { i18n } = useI18n();
   const isEditMode = !!person;
 
-  const form = useForm<PersonFormValues>({
-    resolver: zodResolver(personFormSchema),
+  const form = useForm<PersonFormData>({
+    resolver: zodResolver(isEditMode ? personFormSchema : newPersonFormSchema),
     defaultValues: {
       name: '',
       email: '',
       role: 'Contact',
+      password: '',
     },
   });
 
@@ -70,12 +72,13 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
         name: person?.name ?? '',
         email: person?.email ?? '',
         role: person?.role ?? 'Contact',
+        password: '',
       });
     }
   }, [open, person, form]);
 
 
-  const onSubmit = async (values: PersonFormValues) => {
+  const onSubmit = async (values: PersonFormData) => {
     const action = isEditMode ? updatePersonAction.bind(null, person!.id) : createPersonAction;
     const result = await action(values);
 
@@ -127,6 +130,22 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
                     <FormLabel>{i18n.emailAddress} *</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder={i18n.personEmailPlaceholder} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                        {isEditMode ? 'Neues Passwort' : 'Passwort'}
+                        {!isEditMode && ' *'}
+                    </FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

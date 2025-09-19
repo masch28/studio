@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useActionState } from 'react';
@@ -78,12 +77,6 @@ export default function LoginPage() {
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
               <SubmitButton />
-               <div className="text-center text-sm">
-                  Noch kein Konto?{" "}
-                  <Link href="/register" className="underline hover:text-primary">
-                    Registrieren
-                  </Link>
-                </div>
             </CardFooter>
         </form>
       </Card>
