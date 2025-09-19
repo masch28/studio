@@ -52,14 +52,6 @@ export default function ServicePage() {
     return i18n.none;
   }
   
-  if (loading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -75,6 +67,11 @@ export default function ServicePage() {
         </Button>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
+        {loading ? (
+             <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        ) : (
          <Card>
             <CardHeader>
                 <CardTitle>{i18n.serviceOverview}</CardTitle>
@@ -135,6 +132,7 @@ export default function ServicePage() {
                 </Table>
             </CardContent>
          </Card>
+        )}
       </main>
     </div>
   );
