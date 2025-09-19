@@ -40,7 +40,7 @@ export default function CorporationsPage() {
             <Button variant="outline" asChild>
                 <Link href="/dashboard/service-providers/print" target="_blank">
                     <Printer className="mr-2 h-4 w-4" />
-                    Print List
+                    {i18n.printList}
                 </Link>
             </Button>
             {hasPermission('canManageServiceProviders') && (
@@ -56,8 +56,8 @@ export default function CorporationsPage() {
         ) : (
             <Card>
                 <CardHeader>
-                    <CardTitle>Service Providers</CardTitle>
-                    <CardDescription>A list of all external service providers and calibration labs.</CardDescription>
+                    <CardTitle>{i18n.serviceProvidersList}</CardTitle>
+                    <CardDescription>{i18n.serviceProvidersDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CorporationTable corporations={corporations} />
