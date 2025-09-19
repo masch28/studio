@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.5] - 2024-09-13
+
+This release introduces significant UI enhancements, focusing on a more dynamic and responsive user experience, while also fixing critical rendering and print layout bugs.
+
+### Added
+- **Dynamic Inventory Table**: The main inventory table now supports drag-and-drop column reordering. The user's custom column layout is automatically saved to the browser's local storage and restored on subsequent visits.
+- **QR Code on Detail Page**: A QR code that links directly to the gauge's detail page is now prominently displayed on the page, simplifying access from mobile devices and bridging the gap with the printable label.
+
+### Changed
+- **Improved UI Responsiveness**: All data tables (Inventory, People, Contracts, etc.) are now fully responsive. On smaller screens, they will horizontally scroll within their card container, preventing page layout distortion.
+- **Optimized Gauge Detail View**: The layout of the gauge detail page has been made more compact, moving the image and QR code to a narrower sidebar. This makes key information visible with less scrolling, especially on laptop screens.
+- **Consistent Button Styling**: The "Print Label" button on the gauge detail page now uses the standard "outline" style to match the application's design language.
+- **Improved Loading Feedback**: The loading indicator is now more reliably displayed when navigating between main sections of the application, providing clearer feedback to the user.
+
+### Fixed
+- **Print Layout**:
+    - Resolved an issue where the sidebar and its trigger icon were incorrectly included in the print view. All navigation elements are now correctly hidden when printing.
+- **Critical Hydration Errors**:
+    - Fixed a series of React hydration errors originating from the `Sidebar` component (`useIsMobile` hook) that caused a mismatch between server-rendered and client-rendered HTML. The component now renders a placeholder until the client has mounted, ensuring consistency.
+- **German Translations**: Corrected several minor translation issues, including inconsistent button labels and superfluous text on detail pages.
+
 ## [0.3.4] - 2024-09-13
 
 This release focused on improving user experience and data consistency, adding more flexible configuration options, and enhancing the visual polish of the application.
