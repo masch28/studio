@@ -34,5 +34,17 @@
   {
     "id": "type-389b5e6e-cbcc-463d-8c70-92f15da0b85e",
     "name": "Magnetrührer"
+  },
+  {
+    "id": "type-3dd72b84-9a28-40d2-8830-1fc147fd1646",
+    "name": "Waage"
+  },
+  {
+    "id": "type-9e4d7011-2c0f-458c-94c2-5efd102fa38b",
+    "name": "Zugprüfgerät"
+  },
+  {
+    "id": "type-1d078b73-609d-48a9-aa0a-d382697afd57",
+    "name": "Glanzmessgerät"
   }
 ]

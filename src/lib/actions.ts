@@ -129,6 +129,7 @@ export async function uploadFileAction(formData: FormData): Promise<{ success: b
 export async function createGaugeAction(rawFormData: GaugeFormData) {
   try {
     await addGauge(rawFormData);
+    return { success: true };
   } catch (error) {
     console.error("Failed to create gauge:", error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
@@ -137,13 +138,13 @@ export async function createGaugeAction(rawFormData: GaugeFormData) {
       message: `Database Error: Failed to Create Gauge. Reason: ${errorMessage}`,
     };
   }
-  return { success: true };
 }
 
 
 export async function updateGaugeAction(id: string, formData: GaugeFormData) {
   try {
     await updateGauge(id, formData);
+    return { success: true };
   } catch (error) {
      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
@@ -151,7 +152,6 @@ export async function updateGaugeAction(id: string, formData: GaugeFormData) {
       message: `Database Error: Failed to Update Gauge. ${errorMessage}`,
     };
   }
-  return { success: true };
 }
 
 
@@ -506,3 +506,4 @@ export async function deleteGaugeType(id: string) {
 }
 
     
+

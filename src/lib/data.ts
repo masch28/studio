@@ -232,6 +232,12 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
 }
 
 export async function addGauge(gaugeData: GaugeFormData) {
+  const itemNumberExists = Object.values(allGauges).some(
+    (gauge: any) => gauge.itemNumber === gaugeData.itemNumber
+  );
+  if (itemNumberExists) {
+    throw new Error(`Die Prüfmittel-Nummer "${gaugeData.itemNumber}" existiert bereits.`);
+  }
   const newId = `gauge-${uuidv4()}`;
   allGauges[newId] = {
     ...gaugeData,
@@ -247,6 +253,14 @@ export async function addGauge(gaugeData: GaugeFormData) {
 }
 
 export async function updateGauge(id: string, gaugeData: GaugeFormData) {
+    const itemNumberExists = Object.entries(allGauges).some(
+        ([gaugeId, gauge]: [string, any]) =>
+        gaugeId !== id && gauge.itemNumber === gaugeData.itemNumber
+    );
+    if (itemNumberExists) {
+        throw new Error(`Die Prüfmittel-Nummer "${gaugeData.itemNumber}" existiert bereits.`);
+    }
+
     const oldGauge = allGauges[id];
     if (oldGauge.serviceContractId && oldGauge.serviceContractId !== gaugeData.serviceContractId) {
         const oldContract = allServiceContracts[oldGauge.serviceContractId];
@@ -700,3 +714,4 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
+
