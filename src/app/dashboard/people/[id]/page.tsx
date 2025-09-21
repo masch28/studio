@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getPersonById } from '@/lib/actions';
@@ -7,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, User, ShieldCheck, Loader2, SidebarTrigger } from 'lucide-react';
+import { ArrowLeft, Mail, User, ShieldCheck, Loader2 } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +15,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useState, useEffect } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function PersonDetailPage() {
     const { i18n } = useI18n();

@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getAllCorporations } from '@/lib/actions';
 import { CorporationTable } from '@/components/corporation-table';

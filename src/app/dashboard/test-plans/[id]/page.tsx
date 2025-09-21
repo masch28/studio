@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -7,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, SidebarTrigger } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2 } from 'lucide-react';
 import type { TestPlan } from '@/lib/types';
 import { getTestPlanById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -16,6 +15,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Badge } from '@/components/ui/badge';
 import { DeleteTestPlanButton } from '@/components/delete-test-plan-button';
 import { EditTestPlanButton } from '@/components/edit-test-plan-button';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 export default function TestPlanDetailPage() {

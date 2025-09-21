@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getAllPeople } from '@/lib/actions';
 import { PeopleTable } from '@/components/people-table';

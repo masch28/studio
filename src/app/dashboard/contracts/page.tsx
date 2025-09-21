@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getAllServiceContracts } from '@/lib/actions';
 import { ContractsTable } from '@/components/contracts-table';

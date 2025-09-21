@@ -1,12 +1,11 @@
 
-
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, SidebarTrigger } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2 } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation } from '@/lib/types';
@@ -14,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 export default function ServiceProviderDetailPage() {
