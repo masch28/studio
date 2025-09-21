@@ -187,8 +187,8 @@ export default function GaugeDetailPage() {
             </Alert>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-4">
-             <div className="lg:col-span-1 space-y-6">
+        <div className="grid gap-6 lg:grid-cols-5">
+             <div className="lg:col-span-2 space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>{i18n.gaugeImage}</CardTitle>
