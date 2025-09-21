@@ -87,11 +87,11 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     
     return (
         <SidebarProvider>
-            <Sidebar className='print:hidden'>
+            <Sidebar className='print:hidden' collapsible="icon">
                 <SidebarHeader className="p-4">
                 <div className="flex items-center gap-3">
                     <QontrolXLogo />
-                    <div>
+                    <div className="group-data-[collapsible=icon]:hidden">
                         <span className="font-headline text-xl font-semibold tracking-tight">QontrolX</span>
                         <p className="text-xs font-light text-muted-foreground tracking-wider">QUALITYSOFT</p>
                     </div>
@@ -203,27 +203,27 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarContent>
                 <SidebarFooter className="flex flex-col gap-2 p-2">
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent">
+                        <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent group-data-[collapsible=icon]:p-1">
                             <Avatar className="h-8 w-8">
                             <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
                             <AvatarFallback>{currentUser ? getInitials(currentUser.name) : '...'}</AvatarFallback>
                             </Avatar>
-                            <span className="text-sm font-medium text-sidebar-foreground">{currentUser ? currentUser.name : 'Loading...'}</span>
+                            <span className="text-sm font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden">{currentUser ? currentUser.name : 'Loading...'}</span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
                             <LanguageToggle />
                             <ThemeToggle />
                         </div>
                     </div>
-                     <div className="text-center text-xs text-muted-foreground">
+                     <div className="text-center text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                         <div>Version {process.env.NEXT_PUBLIC_APP_VERSION} Prototype</div>
                         <div className='text-[10px]'>(c) M.Schmidt</div>
                     </div>
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
-                <div className="flex h-14 items-center border-b bg-background px-4 md:hidden print:hidden">
-                <SidebarTrigger />
+                <div className="flex h-14 items-center border-b bg-background px-4 print:hidden">
+                    <SidebarTrigger />
                 </div>
                 <main className="flex-1">{children}</main>
             </SidebarInset>
