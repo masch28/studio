@@ -222,10 +222,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
-                <div className="flex h-14 items-center border-b bg-background px-4 print:hidden">
-                    <SidebarTrigger />
-                </div>
-                <main className="flex-1">{children}</main>
+                {children}
             </SidebarInset>
         </SidebarProvider>
     )

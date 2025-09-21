@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer, SidebarTrigger } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -32,7 +33,10 @@ export default function WorkflowPage() {
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print:hidden">
-                <h1 className="text-xl font-semibold">{i18n.workflow}</h1>
+                <div className="flex items-center gap-4">
+                    <SidebarTrigger className="md:hidden" />
+                    <h1 className="text-xl font-semibold">{i18n.workflow}</h1>
+                </div>
                 <Button variant="outline" asChild>
                     <Link href="/dashboard/workflow/print" target="_blank">
                         <Printer className="mr-2 h-4 w-4" />

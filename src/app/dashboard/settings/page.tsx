@@ -34,6 +34,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { ImageDropzone } from '@/components/image-dropzone';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { Separator } from '@/components/ui/separator';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 interface PermissionRowProps {
@@ -484,7 +485,10 @@ export default function SettingsPage() {
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-                <h1 className="text-xl font-semibold">{i18n.settings}</h1>
+                <div className="flex items-center gap-4">
+                    <SidebarTrigger className="md:hidden" />
+                    <h1 className="text-xl font-semibold">{i18n.settings}</h1>
+                </div>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
                 <Tabs defaultValue="profile" className="w-full">

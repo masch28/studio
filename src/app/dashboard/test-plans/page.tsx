@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useI18n } from '@/hooks/use-i18n';
@@ -11,6 +12,7 @@ import { TestPlansTable } from '@/components/test-plans-table';
 import type { TestPlan } from '@/lib/types';
 import { getAllTestPlans } from '@/lib/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function TestPlansPage() {
   const { i18n } = useI18n();
@@ -35,7 +37,10 @@ export default function TestPlansPage() {
     <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.testplans}</h1>
+        <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="text-xl font-semibold">{i18n.testplans}</h1>
+        </div>
         <div className="flex items-center gap-2">
           {hasPermission('canCreateEditGauges') && (
             <Button onClick={() => setIsFormOpen(true)}>

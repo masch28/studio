@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -20,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 export default function CalendarPage() {
@@ -65,6 +67,7 @@ export default function CalendarPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
             <h1 className="text-xl font-semibold hidden md:block">{i18n.calibrationCalendar}</h1>
             <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={handlePrev}>

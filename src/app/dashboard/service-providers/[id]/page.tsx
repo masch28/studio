@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, SidebarTrigger } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation } from '@/lib/types';
@@ -50,6 +50,7 @@ export default function ServiceProviderDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/service-providers">
                     <ArrowLeft className="h-4 w-4" />

@@ -7,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2 } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, SidebarTrigger } from 'lucide-react';
 import type { TestPlan } from '@/lib/types';
 import { getTestPlanById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -51,6 +51,7 @@ export default function TestPlanDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/test-plans">
                     <ArrowLeft className="h-4 w-4" />

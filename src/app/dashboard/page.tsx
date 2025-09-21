@@ -13,6 +13,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function DashboardPage() {
   const { i18n } = useI18n();
@@ -35,7 +36,10 @@ export default function DashboardPage() {
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.inventory}</h1>
+        <div className='flex items-center gap-4'>
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="text-xl font-semibold">{i18n.inventory}</h1>
+        </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
             <Link href="/dashboard/report/print" target='_blank'>

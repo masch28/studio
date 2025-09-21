@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getPersonById } from '@/lib/actions';
@@ -6,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, User, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, User, ShieldCheck, Loader2, SidebarTrigger } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +55,7 @@ export default function PersonDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/people">
                     <ArrowLeft className="h-4 w-4" />

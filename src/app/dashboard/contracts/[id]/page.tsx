@@ -9,7 +9,7 @@ import { format, addYears, differenceInDays, isBefore, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Paperclip, FileArchive, Printer } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, FileText, Banknote, HardHat, ChevronRight, History, Paperclip, FileArchive, Printer, SidebarTrigger } from 'lucide-react';
 import type { ServiceContract, ContractHistoryEntry } from '@/lib/types';
 import { getServiceContractById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -148,6 +148,7 @@ export default function ContractDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
             <Button variant="outline" size="icon" onClick={() => router.back()}>
                 <ArrowLeft className="h-4 w-4" />
                 <span className="sr-only">Back</span>

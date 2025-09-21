@@ -1,4 +1,5 @@
 
+
 'use client';
 import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
@@ -15,6 +16,7 @@ import { UpcomingCalibrations } from '@/components/upcoming-calibrations';
 import { CalibrationHeatmap } from '@/components/calibration-heatmap';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 export default function OverviewPage() {
@@ -63,7 +65,10 @@ export default function OverviewPage() {
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.dashboardOverview}</h1>
+        <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="text-xl font-semibold">{i18n.dashboardOverview}</h1>
+        </div>
          <Button asChild>
           <Link href="/dashboard/audit-report" target="_blank">
             <FileCheck2 className="mr-2 h-4 w-4" />

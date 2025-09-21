@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Printer, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 
 export default function CorporationsPage() {
@@ -35,7 +36,10 @@ export default function CorporationsPage() {
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
-        <h1 className="text-xl font-semibold">{i18n.serviceProviders}</h1>
+        <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="text-xl font-semibold">{i18n.serviceProviders}</h1>
+        </div>
         <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
                 <Link href="/dashboard/service-providers/print" target="_blank">
