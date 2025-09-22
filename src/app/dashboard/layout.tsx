@@ -100,7 +100,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'}>
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'} tooltip={i18n.overview}>
                         <Link href="/dashboard/overview">
                         <LayoutDashboard />
                         <span>{i18n.overview}</span>
@@ -108,7 +108,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory}>
                         <Link href="/dashboard">
                         <SlidersHorizontal />
                         <span>{i18n.inventory}</span>
@@ -116,7 +116,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans}>
                             <Link href="/dashboard/test-plans">
                                 <ClipboardCheck />
                                 <span>{i18n.testplans}</span>
@@ -124,7 +124,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={i18n.specialaudits}>
                             <Link href="/dashboard/audits">
                                 <ClipboardCheck />
                                 <span>{i18n.specialaudits}</span>
@@ -132,7 +132,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'}>
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'} tooltip={i18n.service}>
                         <Link href="/dashboard/service">
                         <Wrench />
                         <span>{i18n.service}</span>
@@ -140,7 +140,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')}>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')} tooltip={i18n.calendar}>
                         <Link href="/dashboard/calendar">
                         <Calendar />
                         <span>{i18n.calendar}</span>
@@ -151,7 +151,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <>
                             {hasPermission('canManageContracts') && (
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/contracts')}>
+                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/contracts')} tooltip={i18n.contracts}>
                                         <Link href="/dashboard/contracts">
                                         <FileText />
                                         <span>{i18n.contracts}</span>
@@ -160,7 +160,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuItem>
                             )}
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow}>
                                     <Link href="/dashboard/workflow">
                                         <Workflow />
                                         <span>{i18n.workflow}</span>
@@ -169,7 +169,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </SidebarMenuItem>
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service-providers')}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service-providers')} tooltip={i18n.serviceProviders}>
                                     <Link href="/dashboard/service-providers">
                                     <Building />
                                     <span>{i18n.serviceProviders}</span>
@@ -179,7 +179,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             )}
                             {hasPermission('canManagePeople') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/people')}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/people')} tooltip={i18n.people}>
                                     <Link href="/dashboard/people">
                                     <Users />
                                     <span>{i18n.people}</span>
@@ -189,7 +189,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             )}
                             {hasPermission('canAccessSettings') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings')}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings')} tooltip={i18n.settings}>
                                     <Link href="/dashboard/settings">
                                     <Settings />
                                     <span>{i18n.settings}</span>
@@ -237,5 +237,3 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </PermissionsProvider>
     )
 }
-
-    
