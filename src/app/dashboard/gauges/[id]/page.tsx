@@ -165,22 +165,22 @@ export default function GaugeDetailPage() {
                      ? 'text-amber-800 dark:text-amber-300'
                      : 'text-blue-800 dark:text-blue-300'
                 )}>
-                    {isReturnDateOverdue ? 'Return Overdue' : 'Out for Service'}
+                    {isReturnDateOverdue ? 'Rückgabe überfällig' : 'Im Service'}
                 </AlertTitle>
                 <AlertDescription className={cn(
                      isReturnDateOverdue 
                      ? 'text-amber-700 dark:text-amber-300/80'
                      : 'text-blue-700 dark:text-blue-300/80'
                 )}>
-                    This gauge was sent to <span className="font-semibold">{gauge.serviceProvider.name}</span> on {format(new Date(gauge.sentForServiceDate!), 'P', { locale })}.
-                    {gauge.expectedReturnDate && ` It was expected back on ${format(new Date(gauge.expectedReturnDate), 'P', { locale })}.`}
-                    {isReturnDateOverdue && ` It is now ${differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} days overdue.`}
-                    {gauge.replacementGaugeId === 'provider-replacement' && ` A replacement has been provided by the service provider.`}
-                    {gauge.replacementGauge && ` It has been temporarily replaced by ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}).`}
+                    Dieses Prüfmittel wurde am {format(new Date(gauge.sentForServiceDate!), 'P', { locale })} an <span className="font-semibold">{gauge.serviceProvider.name}</span> gesendet.
+                    {gauge.expectedReturnDate && ` Die Rückgabe wurde für den ${format(new Date(gauge.expectedReturnDate), 'P', { locale })} erwartet.`}
+                    {isReturnDateOverdue && ` Es ist jetzt ${differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} Tage überfällig.`}
+                    {gauge.replacementGaugeId === 'provider-replacement' && ` Ein Ersatzgerät wurde vom Dienstleister gestellt.`}
+                    {gauge.replacementGauge && ` Es wurde vorübergehend durch ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}) ersetzt.`}
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
                         <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
                             <Printer className="mr-2 h-3 w-3" />
-                            Print Delivery Note
+                            Lieferschein drucken
                         </Link>
                     </Button>
                 </AlertDescription>
@@ -194,7 +194,7 @@ export default function GaugeDetailPage() {
                         <CardTitle>{i18n.gaugeImage}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="aspect-video relative">
+                        <div className="aspect-[4/3] relative w-full max-w-[250px] mx-auto">
                             <Image 
                                 src={imageUrl}
                                 alt={gauge.name} 
@@ -213,10 +213,10 @@ export default function GaugeDetailPage() {
                     <CardContent className="flex justify-center items-center p-4">
                         {qrUrl ? (
                             <div className="bg-white p-2 rounded-md">
-                                <QRCode value={qrUrl} size={128} />
+                                <QRCode value={qrUrl} size={100} />
                             </div>
                         ) : (
-                            <div className="w-32 h-32 bg-muted rounded-md animate-pulse" />
+                            <div className="w-24 h-24 bg-muted rounded-md animate-pulse" />
                         )}
                     </CardContent>
                     <CardFooter>
