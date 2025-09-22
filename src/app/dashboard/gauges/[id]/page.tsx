@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck, Ship } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck, Ship, Truck } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -283,6 +283,12 @@ export default function GaugeDetailPage() {
                             <div className="space-y-2 border-t pt-4">
                                 <span className="text-muted-foreground flex items-center gap-2"><Ship className="h-4 w-4" /> Transportvorschriften</span>
                                 <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.transportRegulations}</p>
+                            </div>
+                        )}
+                         {gauge.preferredCarrier && (
+                            <div className="space-y-2 border-t pt-4">
+                                <span className="text-muted-foreground flex items-center gap-2"><Truck className="h-4 w-4" /> {i18n.preferredCarrier}</span>
+                                <p className="text-sm font-semibold">{gauge.preferredCarrier.name}</p>
                             </div>
                         )}
                         {gauge.serviceContract && (

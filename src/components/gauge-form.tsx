@@ -63,6 +63,7 @@ const gaugeFormSchema = z.object({
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
   transportRegulations: z.string().optional(),
+  preferredCarrierId: z.string().optional().nullable(),
   releaseStatus: z.string().optional(),
   purchaseDate: z.date().optional().nullable(),
   acquisitionCost: z.coerce.number().optional().nullable(),
@@ -148,6 +149,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
             transportRegulations: gauge?.transportRegulations ?? '',
+            preferredCarrierId: gauge?.preferredCarrierId ?? undefined,
             releaseStatus: gauge?.releaseStatus ?? '',
             purchaseDate: initialPurchaseDate,
             acquisitionCost: gauge?.acquisitionCost ?? undefined,
@@ -191,6 +193,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     if (formData.calibratingCorporationId === '') formData.calibratingCorporationId = null;
     if (formData.purchaseDate === '') formData.purchaseDate = null;
     if (formData.acquisitionCost === '' || isNaN(formData.acquisitionCost)) formData.acquisitionCost = null;
+    if (formData.preferredCarrierId === '') formData.preferredCarrierId = null;
 
 
     const result = isEditMode
@@ -742,6 +745,30 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     </FormItem>
                                 )}
                             />
+                             <FormField
+                                control={form.control}
+                                name="preferredCarrierId"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>{i18n.preferredCarrier}</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder={i18n.selectCarrier} />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        <SelectItem value="">{i18n.none}</SelectItem>
+                                        {serviceProviders.map((corp) => (
+                                          <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormDescription>{i18n.preferredCarrierDescription}</FormDescription>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
                         </TabsContent>
                         </ScrollArea>
                     </div>

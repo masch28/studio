@@ -176,6 +176,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
+        preferredCarrier: allCorporations[gaugeData.preferredCarrierId] ? { id: gaugeData.preferredCarrierId, ...allCorporations[gaugeData.preferredCarrierId] } : null,
         calibrationHistory: history.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
     };
