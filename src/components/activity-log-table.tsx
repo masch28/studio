@@ -104,7 +104,7 @@ export function ActivityLogTable({ logs }: { logs: LogEntry[] }) {
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-           {i18n.showingGauges.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
+           {i18n.showingLogs.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
         </div>
         <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">

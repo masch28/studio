@@ -435,6 +435,7 @@ export const de = {
   filterByStatus: 'Nach Status filtern...',
   allStatuses: 'Alle Status',
   exportCSV: 'CSV exportieren',
+  showingGauges: 'Zeige {filteredCount} von {totalCount} Prüfmitteln.',
   reportGeneratedOn: 'Bericht erstellt am {date}.',
   completeGaugeInventoryList: 'Vollständige Inventarliste der Prüfmittel',
   noGaugesMatchFilters: 'Keine Prüfmittel entsprechen den aktuellen Filtern.',
@@ -477,6 +478,7 @@ export const de = {
   companyInfoUpdatedMessage: 'Ihre Firmeninformationen wurden gespeichert.',
   profileUpdated: 'Profil aktualisiert',
   profileUpdatedMessage: 'Ihre Profilinformationen wurden gespeichert.',
+  showingLogs: '{filteredCount} von {totalCount} Protokolleinträgen angezeigt.',
 
 
   // Permissions
@@ -1052,7 +1054,6 @@ export const en: I18n = {
   activityLogTitle: 'Activity Log',
   activityLogDescription: 'A chronological record of all actions performed in the system.',
   timestamp: 'Timestamp',
-  action: 'Action',
   noLogEntries: 'No log entries found.',
   applicationSettings: 'Application Settings',
   manageGeneralPreferences: 'Manage general application preferences.',
@@ -1069,6 +1070,7 @@ export const en: I18n = {
   companyInfoUpdatedMessage: 'Your company information has been saved.',
   profileUpdated: 'Profile Updated',
   profileUpdatedMessage: 'Your profile information has been saved.',
+  showingLogs: 'Showing {filteredCount} of {totalCount} log entries.',
 
 
   // Permissions
