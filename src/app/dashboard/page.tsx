@@ -36,7 +36,7 @@ export default function DashboardPage() {
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className='flex items-center gap-4'>
-            <SidebarTrigger className="md:hidden" />
+            <SidebarTrigger />
             <h1 className="text-xl font-semibold">{i18n.inventory}</h1>
         </div>
         <div className="flex items-center gap-2">

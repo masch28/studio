@@ -51,7 +51,7 @@ export default function TestPlanDetailPage() {
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
-            <SidebarTrigger className="md:hidden" />
+            <SidebarTrigger />
             <Button variant="outline" size="icon" asChild>
                 <Link href="/dashboard/test-plans">
                     <ArrowLeft className="h-4 w-4" />
