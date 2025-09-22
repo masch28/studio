@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -123,7 +124,7 @@ export async function resetPasswordAction(currentState: { success?: boolean, err
 }
 
 export async function findGaugeByItemNumberAction(
-  currentState: { error?: string },
+  currentState: { error?: string; success?: boolean; gaugeId?: string; },
   formData: FormData
 ) {
   let itemNumber = formData.get('itemNumber') as string;
@@ -135,18 +136,16 @@ export async function findGaugeByItemNumberAction(
     itemNumber = 'PM-' + itemNumber;
   }
 
-  let gauge: Gauge | undefined;
   try {
-    gauge = await findGaugeByItemNumberFromData(itemNumber);
+    const gauge = await findGaugeByItemNumberFromData(itemNumber);
+     if (gauge) {
+      return { success: true, gaugeId: gauge.id };
+    } else {
+        return { error: `Kein Prüfmittel mit der Nummer "${itemNumber}" gefunden.` };
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
     return { error: message };
-  }
-  
-  if (gauge) {
-      redirect(`/dashboard/gauges/${gauge.id}`);
-  } else {
-      return { error: `Kein Prüfmittel mit der Nummer "${itemNumber}" gefunden.` };
   }
 }
 

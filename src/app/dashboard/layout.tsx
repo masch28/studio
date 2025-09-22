@@ -4,7 +4,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +29,7 @@ import { PermissionsProvider } from '@/components/permissions-provider';
 import { RefreshProvider } from '@/components/refresh-provider';
 import type { Person } from '@/lib/types';
 import { getPersonById, findGaugeByItemNumberAction } from '@/lib/actions';
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
@@ -67,6 +67,13 @@ function SidebarQuickSearch() {
   const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
   const { pending } = useFormStatus();
   const [inputValue, setInputValue] = useState('');
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state?.success && state.gaugeId) {
+      router.push(`/dashboard/gauges/${state.gaugeId}`);
+    }
+  }, [state, router]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
