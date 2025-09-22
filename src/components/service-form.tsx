@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge, Corporation } from '@/lib/types';
 import { sendGaugeForServiceAction, getAllCorporations, getAllGauges } from '@/lib/actions';
@@ -122,16 +122,16 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   }, [gauge, open, form, dateFormat]);
   
   useEffect(() => {
-    const carrier = gauge.preferredCarrier;
-    const gaugeCost = gauge.acquisitionCost || 0;
-    const insuranceAmount = carrier?.standardInsuranceAmount || 0;
+    const selectedProviderId = form.watch('serviceProviderId');
+    const selectedProvider = corporations.find(c => c.id === selectedProviderId);
     
-    if (carrier && gaugeCost > 0 && insuranceAmount > 0 && gaugeCost > insuranceAmount) {
+    if (selectedProvider?.type === 'Spedition' && gauge.acquisitionCost && selectedProvider.standardInsuranceAmount && gauge.acquisitionCost > selectedProvider.standardInsuranceAmount) {
         setShowInsuranceWarning(true);
     } else {
         setShowInsuranceWarning(false);
     }
-}, [gauge]);
+}, [form.watch('serviceProviderId'), corporations, gauge.acquisitionCost]);
+
 
   const onSubmit = async (values: ServiceFormValues) => {
     const result = await sendGaugeForServiceAction(gauge.id, values);
@@ -203,9 +203,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {corporations
-                          .filter(corp => corp.type !== 'Spedition')
-                          .map(corp => (
+                        {corporations.map(corp => (
                           <SelectItem key={corp.id} value={corp.id}>{corp.name} <span className='text-muted-foreground ml-2'>({i18n[corp.type?.toLowerCase() as keyof typeof i18n] || corp.type})</span></SelectItem>
                         ))}
                       </SelectContent>
@@ -215,14 +213,14 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                 )}
               />
 
-              {showInsuranceWarning && gauge.preferredCarrier && (
+              {showInsuranceWarning && (
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
                     <AlertTitle>{i18n.insuranceWarningTitle}</AlertTitle>
                     <AlertDescription>
                         {i18n.insuranceWarningDescription
-                        .replace('{carrier}', gauge.preferredCarrier.name)
-                        .replace('{amount}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(gauge.preferredCarrier.standardInsuranceAmount!))
+                        .replace('{carrier}', corporations.find(c => c.id === form.getValues('serviceProviderId'))?.name || 'this provider')
+                        .replace('{amount}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(corporations.find(c => c.id === form.getValues('serviceProviderId'))?.standardInsuranceAmount || 0))
                         .replace('{cost}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(gauge.acquisitionCost!))}
                     </AlertDescription>
                 </Alert>
@@ -441,5 +439,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
+
+    
 
     
