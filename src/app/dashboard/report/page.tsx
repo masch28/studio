@@ -96,7 +96,7 @@ export default function ReportPage() {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4 text-lg">Loading Report...</span>
+        <span className="ml-4 text-lg">{i18n.loadingPrintView}...</span>
       </div>
     );
   }
@@ -108,20 +108,20 @@ export default function ReportPage() {
           <Button variant="outline" size="icon" asChild>
             <Link href="/dashboard">
               <ArrowLeft className="h-4 w-4" />
-              <span className="sr-only">Back to Dashboard</span>
+              <span className="sr-only">{i18n.back}</span>
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Full Inventory Report</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{i18n.fullInventoryReport}</h1>
         </div>
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={handleExportCsv} disabled={filteredGauges.length === 0}>
               <FileDown className="mr-2 h-4 w-4" />
-              Export CSV
+              {i18n.exportCSV}
             </Button>
              <Button asChild>
                 <Link href={printUrl} target="_blank">
                     <Printer className="mr-2 h-4 w-4" />
-                    Print
+                    {i18n.print}
                 </Link>
             </Button>
         </div>
@@ -129,10 +129,10 @@ export default function ReportPage() {
        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <Select value={selectedLocation} onValueChange={setSelectedLocation}>
                 <SelectTrigger>
-                    <SelectValue placeholder="Filter by Location..." />
+                    <SelectValue placeholder={i18n.filterByLocation} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Locations</SelectItem>
+                    <SelectItem value="all">{i18n.allLocations}</SelectItem>
                     {locations.map(loc => (
                         <SelectItem key={loc} value={loc}>{loc}</SelectItem>
                     ))}
@@ -140,10 +140,10 @@ export default function ReportPage() {
             </Select>
             <Select value={selectedResponsible} onValueChange={setSelectedResponsible}>
                 <SelectTrigger>
-                    <SelectValue placeholder="Filter by Responsible..." />
+                    <SelectValue placeholder={i18n.filterByResponsible} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Responsible</SelectItem>
+                    <SelectItem value="all">{i18n.allResponsible}</SelectItem>
                     {responsiblePeople.map(person => (
                         <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
                     ))}
@@ -151,10 +151,10 @@ export default function ReportPage() {
             </Select>
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
                 <SelectTrigger>
-                    <SelectValue placeholder="Filter by Status..." />
+                    <SelectValue placeholder={i18n.filterByStatus} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="all">{i18n.allStatuses}</SelectItem>
                     {GAUGE_STATUSES.map(status => (
                         <SelectItem key={status} value={status}>{i18n[status.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n] || status}</SelectItem>
                     ))}
@@ -164,7 +164,7 @@ export default function ReportPage() {
       
       <div className="border rounded-lg">
         <div className="p-4 border-b">
-            <h2 className="text-xl font-semibold">Complete Gauge Inventory List</h2>
+            <h2 className="text-xl font-semibold">{i18n.completeGaugeInventoryList}</h2>
             <p className="text-muted-foreground">
             {i18n.showingGauges.replace('{filteredCount}', String(filteredGauges.length)).replace('{totalCount}', String(gauges.length))} {i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))}
             </p>
@@ -173,12 +173,12 @@ export default function ReportPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Item Number</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Responsible</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Next Calibration</TableHead>
+              <TableHead>{i18n.name}</TableHead>
+              <TableHead>{i18n.itemNumber}</TableHead>
+              <TableHead>{i18n.location}</TableHead>
+              <TableHead>{i18n.responsible}</TableHead>
+              <TableHead>{i18n.status}</TableHead>
+              <TableHead>{i18n.nextCalibration}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -198,7 +198,7 @@ export default function ReportPage() {
             ) : (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center h-24">
-                    No gauges match the current filters.
+                    {i18n.noGaugesMatchFilters}
                     </TableCell>
                 </TableRow>
             )}
