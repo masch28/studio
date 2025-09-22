@@ -62,11 +62,34 @@ function QontrolXLogo() {
     )
 }
 
+function SearchForm() {
+    const { pending } = useFormStatus();
+    const [inputValue, setInputValue] = useState('');
+
+    useEffect(() => {
+        if (!pending) {
+            setInputValue('');
+        }
+    }, [pending]);
+    
+    return (
+        <div className="relative">
+            <Input
+                name="itemNumber"
+                placeholder="PM-Nummer..."
+                className="h-8"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                autoComplete="off"
+            />
+            {pending && <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
+        </div>
+    );
+}
+
 function SidebarQuickSearch() {
   'use client';
   const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
-  const { pending } = useFormStatus();
-  const [inputValue, setInputValue] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -74,13 +97,6 @@ function SidebarQuickSearch() {
       router.push(`/dashboard/gauges/${state.gaugeId}`);
     }
   }, [state, router]);
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    formAction(formData);
-    setInputValue(''); // Clear input after submission
-  };
 
   return (
     <Collapsible>
@@ -91,17 +107,8 @@ function SidebarQuickSearch() {
         </SidebarMenuButton>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <form onSubmit={handleSubmit} className="px-3 pt-1 pb-2 space-y-2">
-            <div className="relative">
-                 <Input
-                    name="itemNumber"
-                    placeholder="PM-Nummer..."
-                    className="h-8"
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                />
-                {pending && <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
-            </div>
+        <form action={formAction} className="px-3 pt-1 pb-2 space-y-2">
+            <SearchForm />
             {state?.error && <p className="text-xs text-destructive px-1">{state.error}</p>}
         </form>
       </CollapsibleContent>
