@@ -34,7 +34,7 @@
     "imageUrl": "/uploads/1757947786175-Bildschirmfoto-2025-09-15-um-16.49.42.png",
     "calibrationType": "External",
     "calibrationMethod": "",
-    "approvedMeasurements": "Messungen des DPG-Logos auf Konformität.",
+    "approvedMeasurements": "Messungen des DPG-Logos, EAN/QR-Code auf Konformität.",
     "acquisitionCost": 22699,
     "id": "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5",
     "isBlocked": false,
@@ -48,7 +48,8 @@
     "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
     "purchaseDate": "2024-08-21T22:00:00.000Z",
     "releaseStatus": "",
-    "transportRegulations": "Prüfmittel darf nur mit dem Transportkoffer versendet werden. Zugriff muss durch das Zahlenschloss gesichert sein."
+    "transportRegulations": "Prüfmittel darf nur mit dem Transportkoffer versendet werden. Zugriff muss durch das Zahlenschloss gesichert sein.",
+    "preferredCarrierId": "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe"
   },
   "gauge-71fe898d-52b0-4af8-b74e-95ae92cb28ac": {
     "name": "Cobb",

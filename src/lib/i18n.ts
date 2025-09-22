@@ -80,7 +80,7 @@ export const de = {
   spedition: 'Spedition',
   standardInsuranceAmount: 'Standard-Versicherungssumme',
   insuranceWarningTitle: 'Versicherungsunterdeckung möglich',
-  insuranceWarningDescription: 'Die Standardversicherungssumme von {amount} des Spediteurs ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
+  insuranceWarningDescription: 'Die Standardversicherung des bevorzugten Spediteurs {carrier} von {amount} ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -181,8 +181,6 @@ export const de = {
   noGaugesBlocked: 'Keine Prüfmittel sind derzeit gesperrt.',
   daysLeft: 'Tage übrig',
   dayLeft: 'Tag übrig',
-  daysOverdue: 'Tage überfällig',
-  dayOverdue: 'Tag überfällig',
   calibrationStatus: 'Kalibrierstatus',
   distributionByStatus: 'Verteilung der Prüfmittel nach Kalibrierstatus.',
   totalGauges: 'Prüfmittel gesamt',
@@ -201,7 +199,6 @@ export const de = {
   // Gauge Status
   'ok': 'OK',
   'duesoon': 'Bald fällig',
-  'overdue': 'Überfällig',
   'blocked': 'Gesperrt',
   'inservice': 'Im Service',
 
@@ -282,7 +279,6 @@ export const de = {
   calibrationHistoryDescription: 'Ein vollständiges Protokoll aller Kalibrierereignisse für dieses Prüfmittel.',
   addRecord: 'Eintrag hinzufügen',
   date: 'Datum',
-  technician: 'Techniker',
   asFound: 'Wie gefunden',
   asLeft: 'Wie belassen',
   oot: 'Außerhalb der Toleranz',
@@ -328,7 +324,6 @@ export const de = {
   pickADate: 'Wählen Sie ein Datum',
   nextCalibrationDueOn: 'Die nächste Kalibrierung ist fällig am',
   basedOnYourSelections: 'Basierend auf Ihrer Auswahl,',
-  calibrationType: 'Kalibrierart',
   internal: 'Intern',
   external: 'Extern',
   standardCalibrationMethod: 'Standard-Kalibriermethode',
@@ -426,7 +421,6 @@ export const de = {
   filterByStatus: 'Nach Status filtern...',
   allStatuses: 'Alle Status',
   exportCSV: 'CSV exportieren',
-  showingGauges: '{filteredCount} von {totalCount} Prüfmittel(n) angezeigt.',
   reportGeneratedOn: 'Bericht erstellt am {date}.',
   completeGaugeInventoryList: 'Vollständige Inventarliste der Prüfmittel',
   noGaugesMatchFilters: 'Keine Prüfmittel entsprechen den aktuellen Filtern.',
@@ -929,3 +923,5 @@ export const translations = {
     en,
     de,
 };
+
+    
