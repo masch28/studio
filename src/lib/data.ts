@@ -1,3 +1,4 @@
+
 'use server';
 // @ts-nocheck
 
@@ -34,6 +35,7 @@ import type {
   GaugeTypeObject,
   ContractHistoryEntry,
   PasswordResetToken,
+  ServiceHistoryEntry,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -45,6 +47,7 @@ let allGauges = {};
 let allPeople = {};
 let allCorporations = {};
 let allGaugeHistory = {};
+let allServiceHistory = {};
 let allServiceContracts = {};
 let allContractHistory = {};
 let allAudits = {};
@@ -82,6 +85,7 @@ async function initData() {
     allPeople = await readData('people.json');
     allCorporations = await readData('corporations.json');
     allGaugeHistory = await readData('gauge-history.json');
+    allServiceHistory = await readData('service-history.json');
     allServiceContracts = await readData('serviceContracts.json');
     allContractHistory = await readData('contract-history.json');
     allAudits = await readData('audits.json');
@@ -109,6 +113,20 @@ const createLogEntry = async (data: Omit<LogEntry, 'id' | 'timestamp'>) => {
     };
     activityLogs.push(newLog);
 }
+
+const createServiceHistoryEntry = async (gaugeId: string, data: Omit<ServiceHistoryEntry, 'id' | 'timestamp'>) => {
+    if (!allServiceHistory[gaugeId]) {
+        allServiceHistory[gaugeId] = {};
+    }
+    const newId = `sh-${uuidv4()}`;
+    const newEntry: ServiceHistoryEntry = {
+        id: newId,
+        timestamp: new Date().toISOString(),
+        ...data,
+    };
+    allServiceHistory[gaugeId][newId] = newEntry;
+    await writeData('service-history.json', allServiceHistory);
+};
 
 const createContractHistoryEntry = async (contractId: string, data: Omit<ContractHistoryEntry, 'id' | 'timestamp'>) => {
     if (!allContractHistory[contractId]) {
@@ -164,10 +182,13 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
     const nextCalibrationDate = dateAdd(lastCalibrationDate, { days: frequencyInDays });
 
-    const history = Object.entries(allGaugeHistory[gaugeId] || {}).map(([id, record]: [string, any]) => ({
+    const calibrationHistory = Object.entries(allGaugeHistory[gaugeId] || {}).map(([id, record]: [string, any]) => ({
         id,
         ...record,
     }));
+    
+    const serviceHistory = Object.values(allServiceHistory[gaugeId] || {}) as ServiceHistoryEntry[];
+    serviceHistory.sort((a, b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
     
     let enriched: any = {
         ...gaugeData,
@@ -177,7 +198,8 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
         preferredCarrier: allCorporations[gaugeData.preferredCarrierId] ? { id: gaugeData.preferredCarrierId, ...allCorporations[gaugeData.preferredCarrierId] } : null,
-        calibrationHistory: history.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
+        calibrationHistory: calibrationHistory.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
+        serviceHistory: serviceHistory,
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
     };
 
@@ -364,8 +386,10 @@ export async function deleteGauge(id: string) {
   const gaugeName = allGauges[id]?.name;
   delete allGauges[id];
   delete allGaugeHistory[id];
+  delete allServiceHistory[id];
   await writeData('gauges.json', allGauges);
   await writeData('gauge-history.json', allGaugeHistory);
+  await writeData('service-history.json', allServiceHistory);
   await createLogEntry({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ${gaugeName} (${id})` });
 }
 
@@ -667,6 +691,7 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
                 serviceNotes: serviceData.serviceNotes || null,
             };
         }
+        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `Sent to service at ${allCorporations[serviceData.serviceProviderId].name}` });
         await writeData('gauges.json', allGauges);
         return { success: true };
     } catch (error) {
@@ -675,9 +700,21 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
     }
 }
 
+export async function addTrackingNumberToGauge(gaugeId: string, trackingNumber: string) {
+    const gauge = allGauges[gaugeId];
+    if (gauge) {
+        gauge.trackingNumber = trackingNumber;
+        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `Tracking number added: ${trackingNumber}` });
+        await writeData('gauges.json', allGauges);
+    } else {
+        throw new Error("Gauge not found.");
+    }
+}
+
 export async function returnGaugeFromService(gaugeId: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
+        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: 'Returned from service' });
         gauge.serviceProviderId = null;
         gauge.sentForServiceDate = null;
         gauge.expectedReturnDate = null;
@@ -691,6 +728,7 @@ export async function returnGaugeFromService(gaugeId: string) {
 export async function cancelService(gaugeId: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
+        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: 'Service status canceled' });
         gauge.serviceProviderId = null;
         gauge.sentForServiceDate = null;
         gauge.expectedReturnDate = null;

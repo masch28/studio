@@ -82,7 +82,13 @@ export const de = {
   insuranceWarningTitle: 'Versicherungsunterdeckung möglich',
   insuranceWarningDescription: 'Die Standardversicherung des bevorzugten Spediteurs {carrier} von {amount} ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
   trackingNumber: 'Trackingnummer',
+  addTrackingNumber: 'Trackingnr. hinzufügen',
   trackingNumberPlaceholder: 'z.B. 1Z9999999999999999',
+  addTrackingNumberFor: 'Trackingnummer für {gaugeName} hinzufügen',
+  addTrackingNumberDescription: 'Geben Sie die Trackingnummer für den Serviceversand ein.',
+  trackingNumberAdded: 'Trackingnummer hinzugefügt',
+  trackingNumberAddedDescription: 'Die Trackingnummer wurde für {gaugeName} gespeichert.',
+  failedToAddTrackingNumber: 'Fehler beim Hinzufügen der Trackingnummer.',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',

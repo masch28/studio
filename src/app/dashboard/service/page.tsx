@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { AddTrackingNumberForm } from '@/components/add-tracking-number-form';
+import { useRefresh } from '@/hooks/use-refresh';
 
 export default function ServicePage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -23,6 +25,8 @@ export default function ServicePage() {
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const router = useRouter();
+  const { refreshKey, triggerRefresh } = useRefresh();
+  const [selectedGauge, setSelectedGauge] = useState<Gauge | null>(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -33,7 +37,7 @@ export default function ServicePage() {
         setLoading(false);
     }
     fetchData();
-  }, []);
+  }, [refreshKey]);
   
   const handleRowClick = (id: string) => {
     router.push(`/dashboard/gauges/${id}`);
@@ -55,6 +59,7 @@ export default function ServicePage() {
   }
   
   return (
+    <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-3">
@@ -88,7 +93,9 @@ export default function ServicePage() {
                     <TableHead>{i18n.serviceProvider}</TableHead>
                     <TableHead>{i18n.sentDate}</TableHead>
                     <TableHead>{i18n.expectedReturn}</TableHead>
+                    <TableHead>{i18n.trackingNumber}</TableHead>
                     <TableHead>{i18n.replacementGauge}</TableHead>
+                    <TableHead className="text-right">{i18n.actions}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -118,15 +125,30 @@ export default function ServicePage() {
                                     </div>
                                 )}
                             </TableCell>
+                            <TableCell>{gauge.trackingNumber || 'N/A'}</TableCell>
                             <TableCell>
                             {getReplacementInfo(gauge)}
+                            </TableCell>
+                             <TableCell className="text-right">
+                                {!gauge.trackingNumber && (
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedGauge(gauge);
+                                        }}
+                                    >
+                                        {i18n.addTrackingNumber}
+                                    </Button>
+                                )}
                             </TableCell>
                             </TableRow>
                         )
                     })
                     ) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={7} className="h-24 text-center">
                         {i18n.noGaugesInService}
                         </TableCell>
                     </TableRow>
@@ -138,5 +160,16 @@ export default function ServicePage() {
         )}
       </main>
     </div>
+    {selectedGauge && (
+        <AddTrackingNumberForm 
+            gauge={selectedGauge}
+            open={!!selectedGauge}
+            onOpenChange={(isOpen) => {
+                if(!isOpen) setSelectedGauge(null);
+            }}
+            onSuccess={triggerRefresh}
+        />
+    )}
+    </>
   );
 }

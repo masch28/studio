@@ -43,6 +43,7 @@ import {
     getResetTokenByToken as getResetTokenByTokenFromData,
     deleteResetToken as deleteResetTokenFromData,
     updateUserPassword as updateUserPasswordFromData,
+    addTrackingNumberToGauge,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -533,6 +534,16 @@ Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
             success: false,
             message: errorMessage
         };
+    }
+}
+
+export async function addTrackingNumberToAction(gaugeId: string, trackingNumber: string) {
+    try {
+        await addTrackingNumberToGauge(gaugeId, trackingNumber);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to add tracking number.';
+        return { success: false, message: errorMessage };
     }
 }
 
