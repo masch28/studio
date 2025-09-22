@@ -8,7 +8,7 @@
     "city": "Bielefeld",
     "zip": "33619",
     "status": "Active",
-    "notes": "Primärer Dienstleister für DPG-Kalibrierungen."
+    "notes": "Primärer Dienstleister für DPG QS Einheiten."
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",
@@ -18,7 +18,7 @@
     "address": "Brombeerweg 53",
     "city": "Rastede",
     "zip": "26180",
-    "status": "Pending",
+    "status": "Active",
     "notes": ""
   }
 }

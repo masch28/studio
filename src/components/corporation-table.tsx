@@ -214,8 +214,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
         </div>
         <div className="flex items-center justify-end space-x-2 py-4">
             <div className="flex-1 text-sm text-muted-foreground">
-                {table.getFilteredRowModel().rows.length} von{' '}
-                {table.getCoreRowModel().rows.length} Zeile(n).
+              {i18n.showingServiceProviders.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
             </div>
             <div className="flex items-center space-x-2">
                 <p className="text-sm font-medium">
