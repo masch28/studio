@@ -79,6 +79,8 @@ export const de = {
   reparaturdienstleister: 'Reparaturdienstleister',
   spedition: 'Spedition',
   standardInsuranceAmount: 'Standard-Versicherungssumme',
+  insuranceWarningTitle: 'Versicherungsunterdeckung möglich',
+  insuranceWarningDescription: 'Die Standardversicherungssumme von {amount} des Spediteurs ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',

@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, Mail } from 'lucide-react';
+import { CalendarIcon, Loader2, Mail, AlertTriangle } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Checkbox } from './ui/checkbox';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 
 const serviceFormSchema = z.object({
@@ -75,6 +76,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const [selectedReturnDate, setSelectedReturnDate] = useState<Date | undefined>(undefined);
   const [sentDateInputValue, setSentDateInputValue] = useState('');
   const [returnDateInputValue, setReturnDateInputValue] = useState('');
+  const [showInsuranceWarning, setShowInsuranceWarning] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState<Corporation | null>(null);
 
   const fetchInitialData = useCallback(async () => {
     const [corpData, gaugeData] = await Promise.all([
@@ -104,7 +107,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
       if (open) {
           const initialValues = {
             sentForServiceDate: new Date(),
-            serviceProviderId: gauge.calibratingCorporation?.id,
+            serviceProviderId: gauge.preferredCarrierId || gauge.calibratingCorporation?.id,
             replacementGaugeId: undefined,
             serviceNotes: '',
             expectedReturnDate: undefined,
@@ -117,6 +120,28 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
           setReturnDateInputValue('');
       }
   }, [gauge, open, form, dateFormat]);
+  
+  const selectedProviderId = form.watch('serviceProviderId');
+  
+  useEffect(() => {
+    if (selectedProviderId) {
+        const provider = corporations.find(c => c.id === selectedProviderId);
+        if (provider) {
+            setSelectedProvider(provider);
+            const gaugeCost = gauge.acquisitionCost || 0;
+            const insuranceAmount = provider.standardInsuranceAmount || 0;
+            if (provider.type === 'Spedition' && gaugeCost > 0 && insuranceAmount > 0 && gaugeCost > insuranceAmount) {
+                setShowInsuranceWarning(true);
+            } else {
+                setShowInsuranceWarning(false);
+            }
+        } else {
+            setShowInsuranceWarning(false);
+        }
+    } else {
+        setShowInsuranceWarning(false);
+    }
+  }, [selectedProviderId, corporations, gauge.acquisitionCost]);
 
   const onSubmit = async (values: ServiceFormValues) => {
     const result = await sendGaugeForServiceAction(gauge.id, values);
@@ -189,7 +214,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                       </FormControl>
                       <SelectContent>
                         {corporations.map(corp => (
-                          <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                          <SelectItem key={corp.id} value={corp.id}>{corp.name} <span className='text-muted-foreground ml-2'>({i18n[corp.type?.toLowerCase() as keyof typeof i18n] || corp.type})</span></SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -197,6 +222,19 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   </FormItem>
                 )}
               />
+
+              {showInsuranceWarning && selectedProvider && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>{i18n.insuranceWarningTitle}</AlertTitle>
+                    <AlertDescription>
+                        {i18n.insuranceWarningDescription
+                        .replace('{amount}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(selectedProvider.standardInsuranceAmount!))
+                        .replace('{cost}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(gauge.acquisitionCost!))}
+                    </AlertDescription>
+                </Alert>
+              )}
+
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
