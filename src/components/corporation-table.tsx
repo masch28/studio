@@ -76,8 +76,19 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           header: i18n.contactInfo,
           cell: ({ row }) => (
             <div>
-              <div>{row.original.email}</div>
-              <div className="text-xs text-muted-foreground">{row.original.phone}</div>
+              {row.original.email && <div>{row.original.email}</div>}
+              {row.original.phone && <div className="text-xs text-muted-foreground">{row.original.phone}</div>}
+               {row.original.website && (
+                <a 
+                    href={row.original.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-xs text-primary hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    {row.original.website}
+                </a>
+              )}
             </div>
           ),
         },
@@ -112,7 +123,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                                 <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <EditServiceProviderButton serviceProvider={serviceProvider} onActionSuccess={triggerRefresh} asMenuItem />
-                                <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} asMenuItem />
+                                <DeleteServiceProviderButton serviceProviderId={serviceProvider.id} onActionSuccess={triggerRefresh} asMenuItem />
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
