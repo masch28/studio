@@ -231,6 +231,7 @@ export type ServiceFormData = {
   expectedReturnDate?: Date;
   replacementGaugeId?: string;
   serviceNotes?: string;
+  sendEmailNotification?: boolean;
 }
 
 export type PersonFormData = Omit<Person, 'id'>;

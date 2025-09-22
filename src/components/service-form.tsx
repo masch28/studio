@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2 } from 'lucide-react';
+import { CalendarIcon, Loader2, Mail } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
+import { Checkbox } from './ui/checkbox';
 
 
 const serviceFormSchema = z.object({
@@ -47,6 +48,7 @@ const serviceFormSchema = z.object({
   expectedReturnDate: z.date().optional(),
   replacementGaugeId: z.string().optional(),
   serviceNotes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
+  sendEmailNotification: z.boolean().default(false),
 });
 
 
@@ -94,6 +96,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     defaultValues: {
       sentForServiceDate: new Date(),
       serviceProviderId: gauge.calibratingCorporation?.id,
+      sendEmailNotification: false,
     },
   });
   
@@ -105,6 +108,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             replacementGaugeId: undefined,
             serviceNotes: '',
             expectedReturnDate: undefined,
+            sendEmailNotification: false,
           };
           form.reset(initialValues);
           setSelectedSentDate(initialValues.sentForServiceDate);
@@ -122,6 +126,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
         title: i18n.gaugeSentForService,
         description: i18n.gaugeSentForServiceDesc.replace('{gaugeName}', gauge.name),
       });
+      if (result.mailtoLink) {
+        window.location.href = result.mailtoLink;
+      }
       onSuccess?.();
       onOpenChange(false);
     } else {
@@ -359,6 +366,31 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   </FormItem>
                 )}
               />
+              
+              <FormField
+                control={form.control}
+                name="sendEmailNotification"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel className="flex items-center gap-2">
+                        <Mail className="h-4 w-4" />
+                        {i18n.sendEmailNotificationToProvider}
+                      </FormLabel>
+                      <FormDescription>
+                        {i18n.sendEmailNotificationToProviderDesc}
+                      </FormDescription>
+                    </div>
+                  </FormItem>
+                )}
+              />
+
 
               <DialogFooter>
                 <DialogClose asChild>

@@ -69,6 +69,7 @@ export const de = {
   since: 'seit',
   method: 'Methode',
   notesPlaceholder: 'Fügen Sie eine Bemerkung hinzu...',
+  transportRegulations: 'Transportvorschriften',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -110,7 +111,8 @@ export const de = {
   daysOverdueMsg: '{days} Tage überfällig.',
   replacementProvidedByProvider: 'Ein Ersatzgerät wird vom Dienstleister gestellt.',
   temporarilyReplacedBy: 'Temporär ersetzt durch {name} ({itemNumber}).',
-
+  sendEmailNotificationToProvider: 'E-Mail-Benachrichtigung an Dienstleister senden',
+  sendEmailNotificationToProviderDesc: 'Generiert eine E-Mail mit den Service-Details, die Sie an den Dienstleister senden können.',
 
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
@@ -642,6 +644,7 @@ export const en: I18n = {
   since: 'since',
   method: 'Method',
   notesPlaceholder: 'Add a note...',
+  transportRegulations: 'Transport Regulations',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
@@ -683,6 +686,9 @@ export const en: I18n = {
   daysOverdueMsg: '{days} days overdue.',
   replacementProvidedByProvider: 'A replacement is being provided by the service provider.',
   temporarilyReplacedBy: 'Temporarily replaced by {name} ({itemNumber}).',
+  sendEmailNotificationToProvider: 'Send email notification to service provider',
+  sendEmailNotificationToProviderDesc: 'Generates an email with the service details for you to send to the provider.',
+
 
   // Contracts
   'addNewContract': 'Add New Contract',
@@ -716,6 +722,7 @@ export const en: I18n = {
   'expiresSoon': 'Expires Soon',
   'expired': 'Expired',
   'showingContracts': 'Showing {filteredCount} of {totalCount} contract(s).',
+
 
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',

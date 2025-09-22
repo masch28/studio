@@ -47,7 +47,8 @@
     "serviceNotes": null,
     "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
     "purchaseDate": "2024-08-21T22:00:00.000Z",
-    "releaseStatus": ""
+    "releaseStatus": "",
+    "transportRegulations": "Prüfmittel darf nur mit dem Transportkoffer versendet werden. Zugriff muss durch das Zahlenschloss gesichert sein."
   },
   "gauge-71fe898d-52b0-4af8-b74e-95ae92cb28ac": {
     "name": "Cobb",

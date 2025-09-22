@@ -46,6 +46,8 @@ import {
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 
 // --- AUTH ACTIONS ---
@@ -480,8 +482,56 @@ export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
 
 export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
      try {
+        const [gauge, serviceProvider, companyInfo] = await Promise.all([
+            getGaugeById(gaugeId),
+            getCorporationById(formData.serviceProviderId),
+            getCompanyInfo(),
+        ]);
+        
+        if (!gauge || !serviceProvider) {
+            throw new Error('Gauge or Service Provider not found');
+        }
+
         await sendGaugeForService(gaugeId, formData);
-        return { success: true };
+        
+        let mailtoLink: string | undefined = undefined;
+
+        if (formData.sendEmailNotification && serviceProvider.email) {
+            const subject = `Service-Ankündigung für Prüfmittel: ${gauge.name} (${gauge.itemNumber})`;
+            const body = `
+Sehr geehrte Damen und Herren,
+
+hiermit kündigen wir die Zusendung des folgenden Prüfmittels zur Kalibrierung/Service an:
+
+- Prüfmittel: ${gauge.name}
+- Prüfmittel-Nr.: ${gauge.itemNumber}
+- Seriennummer: ${gauge.serialNumber || 'N/A'}
+- Hersteller: ${gauge.supplier}
+
+Versanddatum: ${format(formData.sentForServiceDate, 'P', { locale: de })}
+Voraussichtliche Rücksendung: ${formData.expectedReturnDate ? format(formData.expectedReturnDate, 'P', { locale: de }) : 'Unbekannt'}
+
+Anmerkungen:
+${formData.serviceNotes || 'Keine'}
+
+Rücksendeadresse:
+${companyInfo?.name}
+z.H. ${gauge.responsible?.name || ''}
+${companyInfo?.address}
+${companyInfo?.city}
+
+Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
+
+Mit freundlichen Grüßen,
+
+${gauge.responsible?.name}
+${companyInfo?.name}
+            `.trim().replace(/^\s+/gm, '');
+
+            mailtoLink = `mailto:${serviceProvider.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+        
+        return { success: true, mailtoLink };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to send gauge for service.';
         return {
