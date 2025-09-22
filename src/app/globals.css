@@ -104,13 +104,6 @@
       size: A4 landscape;
       margin: 1cm;
     }
-    
-    .delivery-note-page, .audit-report-page, .gauge-report-page {
-        @page {
-            size: A4 portrait;
-            margin: 1.5cm;
-        }
-    }
 
     body {
       background: white !important;
@@ -243,5 +236,7 @@
     }
   }
 }
+
+    
 
     

@@ -104,7 +104,16 @@ export default function AuditReportPage() {
   const okGauges = gauges.filter(g => g.status === 'OK');
 
   return (
-    <div className="bg-background audit-report-page">
+    <>
+     <style jsx global>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 1.5cm;
+          }
+        }
+      `}</style>
+    <div className="bg-background">
       <div className="p-4 md:p-8 print:p-0 max-w-5xl mx-auto">
         <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
             <div className='flex items-center gap-4'>
@@ -326,5 +335,8 @@ export default function AuditReportPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
+
+    
