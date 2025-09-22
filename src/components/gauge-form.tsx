@@ -224,8 +224,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
 
         return parseFloat(
         stringNumber
-            .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
-            .replace(new RegExp(`\\${decimalSeparator}`), '.')
+            .replace(new RegExp(`\\${'thousandSeparator'}`, 'g'), '')
+            .replace(new RegExp(`\\${'decimalSeparator'}`), '.')
         );
     };
 
