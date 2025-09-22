@@ -261,9 +261,8 @@ export default function GaugeDetailPage() {
                     </CardFooter>
                 </Card>
             </div>
-            <div className="md:col-span-2">
-                 <div className="grid gap-6 md:grid-cols-2">
-                    <Card>
+            <div className="md:col-span-2 space-y-6">
+                 <Card>
                     <CardHeader>
                         <CardTitle>{i18n.details}</CardTitle>
                         <CardDescription>{i18n.generalInformation}</CardDescription>
@@ -347,8 +346,8 @@ export default function GaugeDetailPage() {
                             </>
                         )}
                     </CardContent>
-                    </Card>
-                    <Card className="flex flex-col">
+                </Card>
+                <Card className="flex flex-col">
                     <CardHeader>
                         <CardTitle>{i18n.calibrationStatus}</CardTitle>
                     </CardHeader>
@@ -409,10 +408,8 @@ export default function GaugeDetailPage() {
                             <EmailNotificationButton gauge={gauge} onActionSuccess={triggerRefresh} />
                         </CardFooter>
                     )}
-                    </Card>
-                </div>
+                </Card>
             </div>
-
         </div>
         
         <Card>
