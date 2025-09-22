@@ -45,7 +45,7 @@ import {
     addTrackingNumberToGauge,
     findGaugeByItemNumber as findGaugeByItemNumberFromData,
 } from './data';
-import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -131,16 +131,18 @@ export async function findGaugeByItemNumberAction(
     return { error: 'Bitte geben Sie eine Prüfmittelnummer ein.' };
   }
 
+  let gauge: Gauge | undefined;
   try {
-    const gauge = await findGaugeByItemNumberFromData(itemNumber);
-    if (gauge) {
-      redirect(`/dashboard/gauges/${gauge.id}`);
-    } else {
-      return { error: `Kein Prüfmittel mit der Nummer "${itemNumber}" gefunden.` };
-    }
+    gauge = await findGaugeByItemNumberFromData(itemNumber);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
     return { error: message };
+  }
+  
+  if (gauge) {
+      redirect(`/dashboard/gauges/${gauge.id}`);
+  } else {
+      return { error: `Kein Prüfmittel mit der Nummer "${itemNumber}" gefunden.` };
   }
 }
 
