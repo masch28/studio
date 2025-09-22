@@ -494,7 +494,6 @@ export default function SettingsPage() {
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="company">{i18n.company}</TabsTrigger>
-                        <TabsTrigger value="gauge-types">{i18n.gaugeTypes}</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
                         <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
@@ -505,9 +504,6 @@ export default function SettingsPage() {
                     </TabsContent>
                     <TabsContent value="company" className='max-w-md'>
                         <CompanySettings />
-                    </TabsContent>
-                    <TabsContent value="gauge-types" className="max-w-md">
-                        <GaugeTypesSettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>
@@ -560,3 +556,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    
