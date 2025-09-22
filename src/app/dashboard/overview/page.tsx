@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
 import { GaugeStatusChart } from '@/components/gauge-status-chart';
-import { GaugeTypeChart } from '@/components/gauge-type-chart';
 import { OverdueCalibrations } from '@/components/overdue-calibrations';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
@@ -97,13 +96,8 @@ export default function OverviewPage() {
             <ServiceStatusCard gauges={inServiceGauges} />
             <BlockedGaugesCard gauges={blockedGauges} />
         </div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <GaugeStatusChart gauges={gauges} />
-          </div>
-          <div className="lg:col-span-2">
-            <GaugeTypeChart gauges={gauges} />
-          </div>
+        <div className="grid gap-6">
+          <GaugeStatusChart gauges={gauges} />
         </div>
         <div className="grid gap-6">
           <CalibrationHeatmap gauges={gauges} />
