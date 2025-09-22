@@ -1,3 +1,4 @@
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -61,14 +62,14 @@ export async function loginAction(
     }
 
     try {
-        const user = await authenticateUser(email, password);
-        // Here you would typically create a session, e.g., with a JWT or session cookie
-        // For this demo, we'll just redirect
-        redirect('/dashboard/overview');
+        await authenticateUser(email, password);
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
         return { error: message };
     }
+    
+    // Redirect must be outside of the try...catch block
+    redirect('/dashboard/overview');
 }
 
 export async function requestPasswordResetAction(currentState: { success?: boolean, error?: string, message?: string } | undefined, formData: FormData) {
