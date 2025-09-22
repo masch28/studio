@@ -68,9 +68,6 @@ export default function QuickSearchPage() {
                                 required 
                                 className="text-center text-lg h-12"
                             />
-                             <p className="text-sm text-muted-foreground text-center text-xs">
-                                Die Eingabe von "PM-" ist optional.
-                            </p>
                         </div>
                          <SubmitButton />
                     </CardContent>
