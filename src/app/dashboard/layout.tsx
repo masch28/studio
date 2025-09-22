@@ -63,6 +63,7 @@ function QontrolXLogo() {
 }
 
 function SidebarQuickSearch() {
+  'use client';
   const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
   const { pending } = useFormStatus();
   const [inputValue, setInputValue] = useState('');
