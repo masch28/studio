@@ -47,6 +47,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useI18n } from '@/hooks/use-i18n';
 import { Switch } from './ui/switch';
 import { ScrollArea } from './ui/scroll-area';
+import { Label } from './ui/label';
 
 const gaugeFormSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -609,7 +610,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 </Alert>
                             )}
                             
-                           <FormField
+                            <FormField
                                 control={form.control}
                                 name="calibrationType"
                                 render={({ field }) => (
