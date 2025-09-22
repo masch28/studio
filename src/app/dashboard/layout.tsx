@@ -91,6 +91,9 @@ function SidebarQuickSearch() {
   'use client';
   const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
   const router = useRouter();
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = React.useState(false);
+
 
   useEffect(() => {
     if (state?.success && state.gaugeId) {
@@ -98,8 +101,13 @@ function SidebarQuickSearch() {
     }
   }, [state, router]);
 
+  // Close the collapsible on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
   return (
-    <Collapsible>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <SidebarMenuButton tooltip="Schnellsuche">
             <Search />
