@@ -107,7 +107,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
       if (open) {
           const initialValues = {
             sentForServiceDate: new Date(),
-            serviceProviderId: gauge.preferredCarrierId || gauge.calibratingCorporation?.id,
+            serviceProviderId: gauge.calibratingCorporation?.id,
             replacementGaugeId: undefined,
             serviceNotes: '',
             expectedReturnDate: undefined,
