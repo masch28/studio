@@ -498,8 +498,7 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
 
         if (formData.sendEmailNotification && serviceProvider.email) {
             const subject = `Service-Ankündigung für Prüfmittel: ${gauge.name} (${gauge.itemNumber})`;
-            const body = `
-Sehr geehrte Damen und Herren,
+            const body = `Sehr geehrte Damen und Herren,
 
 hiermit kündigen wir die Zusendung des folgenden Prüfmittels zur Kalibrierung/Service an:
 
@@ -519,7 +518,9 @@ ${companyInfo?.name}
 z.H. ${gauge.responsible?.name || ''}
 ${companyInfo?.address}
 ${companyInfo?.city}
-            `.trim().replace(/^\s+/gm, '');
+
+Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
+            `.trim();
 
             mailtoLink = `mailto:${serviceProvider.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         }
