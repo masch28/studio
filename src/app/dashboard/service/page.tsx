@@ -18,6 +18,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { AddTrackingNumberForm } from '@/components/add-tracking-number-form';
 import { useRefresh } from '@/hooks/use-refresh';
 import { TrackingInfoDialog } from '@/components/tracking-info-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function ServicePage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -145,17 +146,40 @@ export default function ServicePage() {
                             {getReplacementInfo(gauge)}
                             </TableCell>
                              <TableCell className="text-right">
-                                <Button 
-                                    variant="outline" 
-                                    size="sm"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedGauge(gauge);
-                                    }}
-                                >
-                                    {gauge.trackingNumber ? <Pencil className="mr-2 h-3 w-3" /> : null}
-                                    {gauge.trackingNumber ? i18n.edit : i18n.addTrackingNumber}
-                                </Button>
+                                {gauge.trackingNumber ? (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setSelectedGauge(gauge);
+                                                    }}
+                                                >
+                                                    <Pencil className="h-4 w-4" />
+                                                    <span className="sr-only">Bearbeiten</span>
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>Bearbeiten</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                ) : (
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedGauge(gauge);
+                                        }}
+                                    >
+                                        {i18n.addTrackingNumber}
+                                    </Button>
+                                )}
                             </TableCell>
                             </TableRow>
                         )
