@@ -227,33 +227,6 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                 />
               </div>
 
-                {serviceProviderType === 'Spedition' && (
-                    <FormField
-                    control={form.control}
-                    name="standardInsuranceAmount"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>{i18n.standardInsuranceAmount} *</FormLabel>
-                        <FormControl>
-                            <div className="relative">
-                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
-                                <Input
-                                    type="text"
-                                    placeholder="z.B. 50000,00"
-                                    value={costDisplayValue}
-                                    onChange={(e) => setCostDisplayValue(e.target.value)}
-                                    onBlur={handleCostBlur}
-                                    onFocus={handleCostFocus}
-                                    className="pl-7"
-                                />
-                            </div>
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                )}
-
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -351,6 +324,34 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
+
+               {serviceProviderType === 'Spedition' && (
+                    <FormField
+                    control={form.control}
+                    name="standardInsuranceAmount"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.standardInsuranceAmount} *</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                                <Input
+                                    type="text"
+                                    placeholder="z.B. 50000,00"
+                                    value={costDisplayValue}
+                                    onChange={(e) => setCostDisplayValue(e.target.value)}
+                                    onBlur={handleCostBlur}
+                                    onFocus={handleCostFocus}
+                                    className="pl-7"
+                                />
+                            </div>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                )}
+
               <FormField
                   control={form.control}
                   name="status"
