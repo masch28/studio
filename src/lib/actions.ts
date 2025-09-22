@@ -126,9 +126,13 @@ export async function findGaugeByItemNumberAction(
   currentState: { error?: string },
   formData: FormData
 ) {
-  const itemNumber = formData.get('itemNumber') as string;
+  let itemNumber = formData.get('itemNumber') as string;
   if (!itemNumber) {
     return { error: 'Bitte geben Sie eine Prüfmittelnummer ein.' };
+  }
+  
+  if (!itemNumber.toLowerCase().startsWith('pm-')) {
+    itemNumber = 'PM-' + itemNumber;
   }
 
   let gauge: Gauge | undefined;
