@@ -43,9 +43,16 @@ function ReportPrintPageContent() {
 
   const filteredGauges = useMemo(() => {
     return gauges.filter(gauge => {
-        const searchMatch = globalFilter ? Object.values(gauge).some(val => 
-            String(val).toLowerCase().includes(globalFilter.toLowerCase())
-        ) : true;
+        const searchMatch = globalFilter ? Object.values(gauge).some(val => {
+            if (val === null || val === undefined) return false;
+            // Handle nested objects like 'responsible'
+            if (typeof val === 'object') {
+                return Object.values(val).some(nestedVal => 
+                    String(nestedVal).toLowerCase().includes(globalFilter.toLowerCase())
+                );
+            }
+            return String(val).toLowerCase().includes(globalFilter.toLowerCase());
+        }) : true;
 
         const statusMatch = statusFilter.length > 0 ? statusFilter.includes(gauge.status) : true;
         const typeMatch = typeFilter.length > 0 ? typeFilter.includes(gauge.type) : true;
