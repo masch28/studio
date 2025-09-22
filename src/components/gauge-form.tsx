@@ -630,15 +630,15 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                             >
                                             <FormItem className="flex items-center space-x-2 space-y-0">
                                                 <FormControl>
-                                                <RadioGroupItem value="Internal" />
+                                                <RadioGroupItem value="Internal" id="type-internal"/>
                                                 </FormControl>
-                                                <FormLabel className="font-normal">{i18n.internal}</FormLabel>
+                                                <Label htmlFor="type-internal" className="font-normal">{i18n.internal}</Label>
                                             </FormItem>
                                             <FormItem className="flex items-center space-x-2 space-y-0">
                                                 <FormControl>
-                                                <RadioGroupItem value="External" />
+                                                <RadioGroupItem value="External" id="type-external" />
                                                 </FormControl>
-                                                <FormLabel className="font-normal">{i18n.external}</FormLabel>
+                                                <Label htmlFor="type-external" className="font-normal">{i18n.external}</Label>
                                             </FormItem>
                                             </RadioGroup>
                                         </FormControl>
@@ -646,7 +646,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     </FormItem>
                                 )}
                             />
-
 
                                 {calibrationType === 'Internal' && (
                                     <FormField
