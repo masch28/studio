@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, add, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck, Ship } from 'lucide-react';
+import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck, Ship, AlertTriangle } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -758,7 +758,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent>
-                                        <SelectItem value="">{i18n.none}</SelectItem>
+                                        <SelectItem value="none">{i18n.none}</SelectItem>
                                         {serviceProviders.map((corp) => (
                                           <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
                                         ))}
