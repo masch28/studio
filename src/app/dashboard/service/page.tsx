@@ -42,7 +42,7 @@ export default function ServicePage() {
   }, [refreshKey]);
   
   const handleRowClick = (id: string) => {
-    router.push(`/dashboard/gauges/${''id}`);
+    router.push(`/dashboard/gauges/${id}`);
   };
 
   const getReplacementInfo = (gauge: Gauge) => {
