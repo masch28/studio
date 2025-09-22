@@ -703,8 +703,9 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
 export async function addTrackingNumberToGauge(gaugeId: string, trackingNumber: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
+        const action = gauge.trackingNumber ? 'Tracking number updated' : 'Tracking number added';
         gauge.trackingNumber = trackingNumber;
-        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `Tracking number added: ${trackingNumber}` });
+        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `${action}: ${trackingNumber}` });
         await writeData('gauges.json', allGauges);
     } else {
         throw new Error("Gauge not found.");

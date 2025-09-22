@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge } from '@/lib/types';
 import { addTrackingNumberToAction } from '@/lib/actions';
+import { useEffect } from 'react';
 
 const trackingFormSchema = z.object({
   trackingNumber: z.string().min(1, 'Tracking number is required.'),
@@ -46,6 +47,7 @@ interface AddTrackingNumberFormProps {
 export function AddTrackingNumberForm({ gauge, open, onOpenChange, onSuccess }: AddTrackingNumberFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
+  const isEditMode = !!gauge.trackingNumber;
 
   const form = useForm<TrackingFormValues>({
     resolver: zodResolver(trackingFormSchema),
@@ -53,14 +55,24 @@ export function AddTrackingNumberForm({ gauge, open, onOpenChange, onSuccess }: 
       trackingNumber: '',
     },
   });
+  
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        trackingNumber: gauge.trackingNumber || '',
+      });
+    }
+  }, [open, gauge, form]);
 
   const onSubmit = async (values: TrackingFormValues) => {
     const result = await addTrackingNumberToAction(gauge.id, values.trackingNumber);
 
     if (result.success) {
       toast({
-        title: i18n.trackingNumberAdded,
-        description: i18n.trackingNumberAddedDescription.replace('{gaugeName}', gauge.name),
+        title: isEditMode ? 'Trackingnummer aktualisiert' : i18n.trackingNumberAdded,
+        description: isEditMode 
+            ? `Die Trackingnummer für ${gauge.name} wurde aktualisiert.`
+            : i18n.trackingNumberAddedDescription.replace('{gaugeName}', gauge.name),
       });
       onSuccess?.();
       onOpenChange(false);
@@ -77,9 +89,9 @@ export function AddTrackingNumberForm({ gauge, open, onOpenChange, onSuccess }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{i18n.addTrackingNumberFor.replace('{gaugeName}', gauge.name)}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Trackingnummer bearbeiten' : i18n.addTrackingNumberFor.replace('{gaugeName}', gauge.name)}</DialogTitle>
           <DialogDescription>
-            {i18n.addTrackingNumberDescription}
+            {isEditMode ? 'Bearbeiten Sie die Trackingnummer für dieses Prüfmittel.' : i18n.addTrackingNumberDescription}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>

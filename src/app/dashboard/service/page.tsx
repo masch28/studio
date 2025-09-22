@@ -1,12 +1,11 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
 import { getAllGauges } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wrench, Loader2, Printer, Truck } from 'lucide-react';
+import { Wrench, Loader2, Printer, Truck, Pencil } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Gauge } from '@/lib/types';
@@ -146,18 +145,17 @@ export default function ServicePage() {
                             {getReplacementInfo(gauge)}
                             </TableCell>
                              <TableCell className="text-right">
-                                {!gauge.trackingNumber && (
-                                    <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedGauge(gauge);
-                                        }}
-                                    >
-                                        {i18n.addTrackingNumber}
-                                    </Button>
-                                )}
+                                <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedGauge(gauge);
+                                    }}
+                                >
+                                    {gauge.trackingNumber ? <Pencil className="mr-2 h-3 w-3" /> : null}
+                                    {gauge.trackingNumber ? i18n.edit : i18n.addTrackingNumber}
+                                </Button>
                             </TableCell>
                             </TableRow>
                         )
