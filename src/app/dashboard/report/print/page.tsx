@@ -3,35 +3,39 @@
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { getAllGauges } from '@/lib/actions';
+import { getAllGauges, getAllGaugeTypes } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Printer, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, GaugeTypeObject } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 
 function ReportPrintPageContent() {
   const searchParams = useSearchParams();
   const [gauges, setGauges] = useState<Gauge[]>([]);
+  const [gaugeTypes, setGaugeTypes] = useState<GaugeTypeObject[]>([]);
   const [loading, setLoading] = useState(true);
   
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
 
-  const selectedLocation = searchParams.get('location') || 'all';
-  const selectedResponsible = searchParams.get('responsible') || 'all';
-  const selectedStatus = searchParams.get('status') || 'all';
+  const globalFilter = searchParams.get('search') || '';
+  const statusFilter = searchParams.get('status')?.split(',') || [];
+  const typeFilter = searchParams.get('type')?.split(',') || [];
 
 
   useEffect(() => {
     async function fetchData() {
-        const gaugeData = await getAllGauges();
-        gaugeData.sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+        const [gaugeData, typeData] = await Promise.all([
+          getAllGauges(),
+          getAllGaugeTypes(),
+        ]);
         setGauges(gaugeData);
+        setGaugeTypes(typeData);
         setLoading(false);
     }
     fetchData();
@@ -39,12 +43,16 @@ function ReportPrintPageContent() {
 
   const filteredGauges = useMemo(() => {
     return gauges.filter(gauge => {
-        const locationMatch = selectedLocation === 'all' || gauge.location === selectedLocation;
-        const responsibleMatch = selectedResponsible === 'all' || gauge.responsible.id === selectedResponsible;
-        const statusMatch = selectedStatus === 'all' || gauge.status === selectedStatus;
-        return locationMatch && responsibleMatch && statusMatch;
-    });
-  }, [gauges, selectedLocation, selectedResponsible, selectedStatus]);
+        const searchMatch = globalFilter ? Object.values(gauge).some(val => 
+            String(val).toLowerCase().includes(globalFilter.toLowerCase())
+        ) : true;
+
+        const statusMatch = statusFilter.length > 0 ? statusFilter.includes(gauge.status) : true;
+        const typeMatch = typeFilter.length > 0 ? typeFilter.includes(gauge.type) : true;
+
+        return searchMatch && statusMatch && typeMatch;
+    }).sort((a, b) => a.itemNumber.localeCompare(b.itemNumber));
+  }, [gauges, globalFilter, statusFilter, typeFilter]);
 
 
   const handlePrint = () => {
@@ -60,6 +68,22 @@ function ReportPrintPageContent() {
     );
   }
   
+  const getTranslatedTypeName = (typeName: string) => {
+    const typeKey = (typeName.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+    return i18n[typeKey] || typeName;
+  }
+
+  const getTranslatedStatusName = (statusName: string) => {
+    const statusKey = statusName.toLowerCase().replace(/\s+/g, '') as keyof typeof i18n;
+    return i18n[statusKey] || statusName;
+  }
+
+  const filterDescription = [
+    globalFilter && `Suche: "${globalFilter}"`,
+    typeFilter.length > 0 && `Typ: ${typeFilter.map(getTranslatedTypeName).join(', ')}`,
+    statusFilter.length > 0 && `Status: ${statusFilter.map(getTranslatedStatusName).join(', ')}`
+  ].filter(Boolean).join(' | ');
+
   return (
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
@@ -73,14 +97,15 @@ function ReportPrintPageContent() {
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">Inventory Report</h1>
                 <p className="text-muted-foreground">{i18n.showingGauges.replace('{filteredCount}', String(filteredGauges.length)).replace('{totalCount}', String(gauges.length))} {i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))}</p>
+                {filterDescription && <p className="text-sm text-muted-foreground"><b>Filter:</b> {filterDescription}</p>}
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                            <TableHead>Name</TableHead>
                             <TableHead>Item Number</TableHead>
+                            <TableHead>Name</TableHead>
                             <TableHead>Location</TableHead>
                             <TableHead>Responsible</TableHead>
                             <TableHead>Status</TableHead>
@@ -91,8 +116,8 @@ function ReportPrintPageContent() {
                             {filteredGauges.length > 0 ? (
                             filteredGauges.map((gauge) => (
                                 <TableRow key={gauge.id}>
-                                <TableCell>{gauge.name}</TableCell>
                                 <TableCell>{gauge.itemNumber}</TableCell>
+                                <TableCell>{gauge.name}</TableCell>
                                 <TableCell>{gauge.location}</TableCell>
                                 <TableCell>{gauge.responsible.name}</TableCell>
                                 <TableCell>

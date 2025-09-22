@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const { refreshKey, triggerRefresh } = useRefresh();
+  const [printUrl, setPrintUrl] = useState('/dashboard/report/print');
 
   useEffect(() => {
     async function fetchData() {
@@ -41,7 +42,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link href="/dashboard/report/print" target='_blank'>
+            <Link href={printUrl} target='_blank'>
               <Printer className="mr-2 h-4 w-4" />
               {i18n.printList}
             </Link>
@@ -67,7 +68,7 @@ export default function DashboardPage() {
                     <CardDescription>{i18n.gaugeInventoryDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <GaugeTable gauges={gauges} />
+                    <GaugeTable gauges={gauges} onFilterChange={setPrintUrl} />
                 </CardContent>
             </Card>
         )}

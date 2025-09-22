@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -90,7 +89,7 @@ const defaultColumnOrder = [
 const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
 const GAUGE_TABLE_COLUMN_ORDER_KEY = 'gauge-table-column-order-v1';
 
-export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
+export function GaugeTable({ gauges, onFilterChange }: { gauges: Gauge[], onFilterChange?: (url: string) => void }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -144,6 +143,25 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   React.useEffect(() => {
     window.localStorage.setItem(GAUGE_TABLE_COLUMN_ORDER_KEY, JSON.stringify(columnOrder));
   }, [columnOrder]);
+
+  React.useEffect(() => {
+    if (onFilterChange) {
+      const params = new URLSearchParams();
+      if (globalFilter) {
+        params.set('search', globalFilter);
+      }
+      const statusFilter = columnFilters.find(f => f.id === 'status')?.value as string[] | undefined;
+      if (statusFilter && statusFilter.length > 0) {
+        params.set('status', statusFilter.join(','));
+      }
+      const typeFilter = columnFilters.find(f => f.id === 'type')?.value as string[] | undefined;
+      if (typeFilter && typeFilter.length > 0) {
+        params.set('type', typeFilter.join(','));
+      }
+      onFilterChange(`/dashboard/report/print?${params.toString()}`);
+    }
+  }, [globalFilter, columnFilters, onFilterChange]);
+
 
   const columns: ColumnDef<Gauge>[] = React.useMemo(() => {
     const baseColumns: ColumnDef<Gauge>[] = [
@@ -448,67 +466,69 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
         </div>
       </div>
       <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead 
-                      key={header.id}
-                      draggable={header.column.columnDef.enableReordering ?? true}
-                      onDragStart={() => handleDragStart(header)}
-                      onDragOver={handleDragOver}
-                      onDrop={() => handleDrop(header)}
-                      className={cn(
-                        (header.column.columnDef.enableReordering ?? true) && 'cursor-grab group',
-                        draggedColumn === header.id && 'opacity-50',
-                        'hover:bg-muted'
-                      )}
-                    >
-                    <div className="flex items-center">
-                      {(header.column.columnDef.enableReordering ?? true) && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
-                      {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
-                    </div>
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TooltipProvider key={row.id}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <TableRow
-                        data-state={row.getIsSelected() && 'selected'}
-                        onClick={() => handleRowClick(row.original.id)}
-                        className={cn("cursor-pointer hover:bg-accent/50", {
-                            "text-destructive": row.original.status === 'Blocked'
-                        })}
+        <div className="overflow-auto">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <TableHead 
+                        key={header.id}
+                        draggable={header.column.columnDef.enableReordering ?? true}
+                        onDragStart={() => handleDragStart(header)}
+                        onDragOver={handleDragOver}
+                        onDrop={() => handleDrop(header)}
+                        className={cn(
+                          (header.column.columnDef.enableReordering ?? true) && 'cursor-grab group',
+                          draggedColumn === header.id && 'opacity-50',
+                          'hover:bg-muted'
+                        )}
                       >
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                        ))}
-                      </TableRow>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Details</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  {i18n.noResults}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+                      <div className="flex items-center">
+                        {(header.column.columnDef.enableReordering ?? true) && <GripVertical className="h-4 w-4 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
+                        {!header.isPlaceholder && flexRender(header.column.columnDef.header, header.getContext())}
+                      </div>
+                      </TableHead>
+                    )
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TooltipProvider key={row.id}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <TableRow
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => handleRowClick(row.original.id)}
+                          className={cn("cursor-pointer hover:bg-accent/50", {
+                              "text-destructive": row.original.status === 'Blocked'
+                          })}
+                        >
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                          ))}
+                        </TableRow>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Details</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    {i18n.noResults}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
