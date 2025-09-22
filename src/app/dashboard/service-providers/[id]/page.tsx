@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus } from '@/lib/types';
@@ -51,6 +51,7 @@ export default function ServiceProviderDetailPage() {
   const status = corporation.status as CorporationStatus;
   const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
+  const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
 
   return (
     <div className="flex h-full flex-col">
@@ -85,6 +86,15 @@ export default function ServiceProviderDetailPage() {
             <CardDescription>{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+             {corporation.type && translatedType && (
+                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Type className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.serviceProviderType}</p>
+                        <p className="font-medium">{translatedType}</p>
+                    </div>
+                </div>
+             )}
             {corporation.contactPerson && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                     <User className="h-5 w-5 text-muted-foreground" />

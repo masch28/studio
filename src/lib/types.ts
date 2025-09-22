@@ -26,6 +26,9 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;
 export type CorporationStatus = (typeof CORPORATION_STATUSES)[number];
 
+export const SERVICE_PROVIDER_TYPES = ['Kalibrierdienstleister', 'Reparaturdienstleister', 'Spedition'] as const;
+export type ServiceProviderType = (typeof SERVICE_PROVIDER_TYPES)[number];
+
 export const PERMISSIONS = [
     'canCreateEditGauges',
     'canDeleteGauges',
@@ -108,6 +111,7 @@ export type Corporation = {
   city: string;
   zip: string;
   status: CorporationStatus;
+  type?: ServiceProviderType;
   notes?: string;
   website?: string;
 }

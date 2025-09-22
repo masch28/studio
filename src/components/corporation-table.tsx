@@ -53,6 +53,21 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           ),
         },
         {
+          accessorKey: 'type',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              {i18n.type}
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+           cell: ({ row }) => {
+            const type = row.original.type;
+            if (!type) return 'N/A';
+            const translatedType = i18n[type.toLowerCase() as keyof typeof i18n] || type;
+            return <Badge variant="outline">{translatedType}</Badge>;
+          }
+        },
+        {
           accessorKey: 'status',
           header: ({ column }) => (
             <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>

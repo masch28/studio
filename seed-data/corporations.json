@@ -9,7 +9,8 @@
     "zip": "33619",
     "status": "Active",
     "notes": "Primärer Dienstleister für DPG QS Einheiten.",
-    "website": "https://www.insensiv.de/"
+    "website": "https://www.insensiv.de/",
+    "type": "Kalibrierdienstleister"
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",
@@ -21,7 +22,8 @@
     "zip": "26180",
     "status": "Active",
     "notes": "",
-    "website": ""
+    "website": "",
+    "type": "Kalibrierdienstleister"
   },
   "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe": {
     "name": "FedEx Express Deutschland GmbH",
@@ -33,6 +35,7 @@
     "zip": "53842",
     "status": "Active",
     "notes": "",
-    "website": "https://www.fedex.com/"
+    "website": "https://www.fedex.com/de-de/",
+    "type": "Spedition"
   }
 }

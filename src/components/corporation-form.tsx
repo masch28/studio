@@ -28,7 +28,7 @@ import {
   DialogBody,
 } from '@/components/ui/dialog';
 import type { Corporation, CorporationFormData } from '@/lib/types';
-import { CORPORATION_STATUSES } from '@/lib/types';
+import { CORPORATION_STATUSES, SERVICE_PROVIDER_TYPES } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
@@ -46,6 +46,7 @@ const corporationFormSchema = z.object({
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
+  type: z.enum(SERVICE_PROVIDER_TYPES, { required_error: 'A type is required.' }),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
 });
 
@@ -75,6 +76,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       city: '',
       zip: '',
       status: 'Active',
+      type: 'Kalibrierdienstleister',
       notes: '',
     },
   });
@@ -91,6 +93,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         city: corporation?.city ?? '',
         zip: corporation?.zip ?? '',
         status: corporation?.status ?? 'Active',
+        type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
       });
     }
@@ -143,21 +146,21 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
-                  name="status"
+                  name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.status} *</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormLabel>{i18n.serviceProviderType} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Dienstleistertyp auswählen" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {CORPORATION_STATUSES.map(status => (
-                            <SelectItem key={status} value={status}>{i18n[status.toLowerCase() as keyof typeof i18n]}</SelectItem>
+                          {SERVICE_PROVIDER_TYPES.map(type => (
+                            <SelectItem key={type} value={type}>{i18n[type.toLowerCase() as keyof typeof i18n] || type}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -167,7 +170,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="contactPerson"
@@ -236,7 +239,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
                   name="zip"
@@ -254,7 +257,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   control={form.control}
                   name="city"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="md:col-span-2">
                       <FormLabel>{i18n.city} *</FormLabel>
                       <FormControl>
                         <Input placeholder={i18n.cityPlaceholder} {...field} />
@@ -264,6 +267,28 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
+              <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.status} *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a status" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {CORPORATION_STATUSES.map(status => (
+                            <SelectItem key={status} value={status}>{i18n[status.toLowerCase() as keyof typeof i18n]}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               <FormField
                 control={form.control}
                 name="notes"
