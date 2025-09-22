@@ -23,6 +23,9 @@ export const GAUGE_FREQUENCIES = Object.keys(FREQUENCY_OPTIONS) as FrequencyOpti
 export const USER_ROLES = ['Admin', 'User', 'Contact'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;
+export type CorporationStatus = (typeof CORPORATION_STATUSES)[number];
+
 export const PERMISSIONS = [
     'canCreateEditGauges',
     'canDeleteGauges',
@@ -104,6 +107,8 @@ export type Corporation = {
   address: string;
   city: string;
   zip: string;
+  status: CorporationStatus;
+  notes?: string;
 }
 
 export type Person = {

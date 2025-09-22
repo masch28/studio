@@ -18,7 +18,7 @@ import { ArrowUpDown, Search, MoreHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { Corporation } from '@/lib/types';
+import type { Corporation, CorporationStatus } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
@@ -28,6 +28,7 @@ import { EditServiceProviderButton } from './edit-service-provider-button';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { Badge } from './ui/badge';
 
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
@@ -50,6 +51,21 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           ),
+        },
+        {
+          accessorKey: 'status',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              {i18n.status}
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+          cell: ({ row }) => {
+            const status = row.original.status;
+            const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
+            const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
+            return <Badge variant={variant as any}>{translatedStatus}</Badge>;
+          }
         },
         {
           accessorKey: 'contactPerson',
@@ -173,7 +189,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                         <TableRow
                           data-state={row.getIsSelected() && 'selected'}
                           onClick={() => handleRowClick(row.original.id)}
-                          className={cn("cursor-pointer hover:bg-accent/50")}
+                          className={cn("cursor-pointer hover:bg-accent/50", row.original.status !== 'Active' && 'text-muted-foreground bg-muted/20')}
                         >
                           {row.getVisibleCells().map((cell) => (
                             <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>

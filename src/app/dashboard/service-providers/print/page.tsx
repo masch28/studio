@@ -11,6 +11,7 @@ import { de, enUS } from 'date-fns/locale';
 import type { Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function ServiceProvidersPrintPage() {
   const [corporations, setCorporations] = useState<Corporation[]>([]);
@@ -60,6 +61,7 @@ export default function ServiceProvidersPrintPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{i18n.name}</TableHead>
+                                <TableHead>{i18n.status}</TableHead>
                                 <TableHead>{i18n.contactPerson}</TableHead>
                                 <TableHead>{i18n.contactInfo}</TableHead>
                                 <TableHead>{i18n.address}</TableHead>
@@ -70,6 +72,11 @@ export default function ServiceProvidersPrintPage() {
                             corporations.map((corp) => (
                                 <TableRow key={corp.id}>
                                     <TableCell>{corp.name}</TableCell>
+                                    <TableCell>
+                                      <Badge variant={corp.status === 'Active' ? 'secondary' : 'outline'}>
+                                        {i18n[corp.status.toLowerCase() as keyof typeof i18n] || corp.status}
+                                      </Badge>
+                                    </TableCell>
                                     <TableCell>{corp.contactPerson}</TableCell>
                                     <TableCell>
                                         <div>{corp.email}</div>
@@ -83,7 +90,7 @@ export default function ServiceProvidersPrintPage() {
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={4} className="text-center h-24">
+                                <TableCell colSpan={5} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>

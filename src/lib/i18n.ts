@@ -68,6 +68,7 @@ export const de = {
   blockedDate: 'Sperrdatum',
   since: 'seit',
   method: 'Methode',
+  notesPlaceholder: 'Fügen Sie eine Bemerkung hinzu...',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -184,6 +185,11 @@ export const de = {
   'overdue': 'Überfällig',
   'blocked': 'Gesperrt',
   'inservice': 'Im Service',
+
+  // Corporation Status
+  'active': 'Aktiv',
+  'inactive': 'Inaktiv',
+  'pending': 'In Prüfung',
 
   // Gauge Types
   'caliper': 'Messschieber',
@@ -526,7 +532,10 @@ export const de = {
   serviceProviderDeleted: 'Dienstleister gelöscht',
   serviceProviderSaved: 'Die Dienstleisterdaten wurden gespeichert.',
   serviceProviderDeletedMessage: 'Der Dienstleister wurde erfolgreich entfernt.',
+  corporationCreated: 'Firma erstellt',
+  corporationUpdated: 'Firma aktualisiert',
   corporationDeleted: 'Firma gelöscht',
+  corporationSaved: 'Die Firmendaten wurden gespeichert.',
   corporationDeletedMessage: 'Die Firma wurde erfolgreich entfernt.',
   personCreated: 'Person erstellt',
   personUpdated: 'Person aktualisiert',
@@ -626,6 +635,7 @@ export const en: I18n = {
   blockedDate: 'Blocked Date',
   since: 'since',
   method: 'Method',
+  notesPlaceholder: 'Add a note...',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
@@ -742,6 +752,11 @@ export const en: I18n = {
   'blocked': 'Blocked',
   'inservice': 'In Service',
 
+  // Corporation Status
+  'active': 'Active',
+  'inactive': 'Inactive',
+  'pending': 'Pending',
+  
   // Gauge Types
   'caliper': 'Caliper',
   'micrometer': 'Micrometer',
@@ -1083,7 +1098,10 @@ export const en: I18n = {
   serviceProviderDeleted: 'Service Provider Deleted',
   serviceProviderSaved: 'The service provider data has been saved.',
   serviceProviderDeletedMessage: 'The service provider has been successfully removed.',
+  corporationCreated: 'Corporation Created',
+  corporationUpdated: 'Corporation Updated',
   corporationDeleted: 'Corporation Deleted',
+  corporationSaved: 'The corporation data has been saved.',
   corporationDeletedMessage: 'The corporation has been successfully removed.',
   personCreated: 'Person Created',
   personUpdated: 'Person Updated',

@@ -27,11 +27,14 @@ import {
   DialogClose,
   DialogBody,
 } from '@/components/ui/dialog';
-import type { Corporation } from '@/lib/types';
+import type { Corporation, CorporationFormData } from '@/lib/types';
+import { CORPORATION_STATUSES } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Textarea } from './ui/textarea';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
@@ -41,6 +44,8 @@ const corporationFormSchema = z.object({
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
+  status: z.enum(CORPORATION_STATUSES),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
 });
 
 type CorporationFormValues = z.infer<typeof corporationFormSchema>;
@@ -67,6 +72,8 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       address: '',
       city: '',
       zip: '',
+      status: 'Active',
+      notes: '',
     },
   });
   
@@ -80,6 +87,8 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         address: corporation?.address ?? '',
         city: corporation?.city ?? '',
         zip: corporation?.zip ?? '',
+        status: corporation?.status ?? 'Active',
+        notes: corporation?.notes ?? '',
       });
     }
   }, [open, corporation, form]);
@@ -117,19 +126,44 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         <DialogBody>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{i18n.corporationName} *</FormLabel>
-                    <FormControl>
-                      <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.corporationName} *</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.status}</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a status" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {CORPORATION_STATUSES.map(status => (
+                            <SelectItem key={status} value={status}>{i18n[status.toLowerCase() as keyof typeof i18n]}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -212,7 +246,19 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
-
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.notes}</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder={i18n.notesPlaceholder} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <DialogFooter className="pt-4">
                 <DialogClose asChild>

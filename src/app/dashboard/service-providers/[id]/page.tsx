@@ -5,15 +5,16 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation } from '@/lib/types';
+import type { Corporation, CorporationStatus } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Badge } from '@/components/ui/badge';
 
 
 export default function ServiceProviderDetailPage() {
@@ -46,6 +47,10 @@ export default function ServiceProviderDetailPage() {
     );
   }
   
+  const status = corporation.status as CorporationStatus;
+  const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
+  const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
+
   return (
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -58,7 +63,10 @@ export default function ServiceProviderDetailPage() {
                 </Link>
             </Button>
             <div>
-                <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
+                <div className="flex items-center gap-3">
+                    <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
+                    <Badge variant={variant}>{translatedStatus}</Badge>
+                </div>
                 <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
         </div>
@@ -113,6 +121,15 @@ export default function ServiceProviderDetailPage() {
                     <p className="font-medium text-muted-foreground">{corporation.address}</p>
                 </div>
             </div>
+             {corporation.notes && (
+                <div className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Info className="h-5 w-5 text-muted-foreground mt-1" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.notes}</p>
+                        <p className="font-medium whitespace-pre-wrap">{corporation.notes}</p>
+                    </div>
+                </div>
+            )}
           </CardContent>
         </Card>
       </main>
