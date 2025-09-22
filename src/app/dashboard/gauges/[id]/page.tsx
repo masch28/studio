@@ -219,14 +219,14 @@ export default function GaugeDetailPage() {
             </Alert>
         )}
 
-        <div className="grid gap-6 md:grid-cols-3">
-             <div className="md:col-span-1 space-y-6">
+        <div className="grid gap-6 lg:grid-cols-[250px_1fr_300px]">
+             <div className="space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>{i18n.gaugeImage}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="aspect-[4/3] relative w-full max-w-[200px] mx-auto">
+                        <div className="aspect-[4/3] relative w-full">
                             <Image 
                                 src={imageUrl}
                                 alt={gauge.name} 
@@ -261,7 +261,8 @@ export default function GaugeDetailPage() {
                     </CardFooter>
                 </Card>
             </div>
-            <div className="md:col-span-2 space-y-6">
+            
+            <div className="space-y-6">
                  <Card>
                     <CardHeader>
                         <CardTitle>{i18n.details}</CardTitle>
@@ -347,6 +348,9 @@ export default function GaugeDetailPage() {
                         )}
                     </CardContent>
                 </Card>
+            </div>
+            
+            <div className="space-y-6">
                 <Card className="flex flex-col">
                     <CardHeader>
                         <CardTitle>{i18n.calibrationStatus}</CardTitle>
