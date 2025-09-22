@@ -1,4 +1,3 @@
-
 'use client';
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -8,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck, Ship } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -165,18 +164,18 @@ export default function GaugeDetailPage() {
                      ? 'text-amber-800 dark:text-amber-300'
                      : 'text-blue-800 dark:text-blue-300'
                 )}>
-                    {isReturnDateOverdue ? 'Rückgabe überfällig' : 'Im Service'}
+                    {isReturnDateOverdue ? i18n.returnOverdue : i18n.inservice}
                 </AlertTitle>
                 <AlertDescription className={cn(
                      isReturnDateOverdue 
                      ? 'text-amber-700 dark:text-amber-300/80'
                      : 'text-blue-700 dark:text-blue-300/80'
                 )}>
-                    Dieses Prüfmittel wurde am {format(new Date(gauge.sentForServiceDate!), 'P', { locale })} an <span className="font-semibold">{gauge.serviceProvider.name}</span> gesendet.
-                    {gauge.expectedReturnDate && ` Die Rückgabe wurde für den ${format(new Date(gauge.expectedReturnDate), 'P', { locale })} erwartet.`}
-                    {isReturnDateOverdue && ` Es ist jetzt ${differenceInDays(new Date(), new Date(gauge.expectedReturnDate!))} Tage überfällig.`}
-                    {gauge.replacementGaugeId === 'provider-replacement' && ` Ein Ersatzgerät wurde vom Dienstleister gestellt.`}
-                    {gauge.replacementGauge && ` Es wurde vorübergehend durch ${gauge.replacementGauge.name} (${gauge.replacementGauge.itemNumber}) ersetzt.`}
+                    {i18n.gaugeSentTo.replace('{date}', format(new Date(gauge.sentForServiceDate!), 'P', { locale })).replace('{provider}', gauge.serviceProvider.name)}
+                    {gauge.expectedReturnDate && ` ${i18n.returnExpectedOn.replace('{date}', format(new Date(gauge.expectedReturnDate), 'P', { locale }))}`}
+                    {isReturnDateOverdue && ` ${i18n.daysOverdueMsg.replace('{days}', differenceInDays(new Date(), new Date(gauge.expectedReturnDate!)).toString())}`}
+                    {gauge.replacementGaugeId === 'provider-replacement' && ` ${i18n.replacementProvidedByProvider}`}
+                    {gauge.replacementGauge && ` ${i18n.temporarilyReplacedBy.replace('{name}', gauge.replacementGauge.name).replace('{itemNumber}', gauge.replacementGauge.itemNumber)}`}
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
                         <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
                             <Printer className="mr-2 h-3 w-3" />
@@ -194,7 +193,7 @@ export default function GaugeDetailPage() {
                         <CardTitle>{i18n.gaugeImage}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="aspect-[4/3] relative w-full max-w-[250px] mx-auto">
+                        <div className="aspect-[4/3] relative w-full max-w-[200px] mx-auto">
                             <Image 
                                 src={imageUrl}
                                 alt={gauge.name} 
@@ -212,8 +211,8 @@ export default function GaugeDetailPage() {
                     </CardHeader>
                     <CardContent className="flex justify-center items-center p-4">
                         {qrUrl ? (
-                            <div className="bg-white p-2 rounded-md">
-                                <QRCode value={qrUrl} size={100} />
+                            <div className="bg-white p-2 rounded-md max-w-[100px]">
+                                <QRCode value={qrUrl} size={128} style={{ height: "auto", maxWidth: "100%", width: "100%" }} />
                             </div>
                         ) : (
                             <div className="w-24 h-24 bg-muted rounded-md animate-pulse" />
@@ -278,6 +277,12 @@ export default function GaugeDetailPage() {
                                         currency: 'EUR',
                                     }).format(gauge.acquisitionCost)}
                                 </span>
+                            </div>
+                        )}
+                        {gauge.transportRegulations && (
+                            <div className="space-y-2 border-t pt-4">
+                                <span className="text-muted-foreground flex items-center gap-2"><Ship className="h-4 w-4" /> Transportvorschriften</span>
+                                <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.transportRegulations}</p>
                             </div>
                         )}
                         {gauge.serviceContract && (

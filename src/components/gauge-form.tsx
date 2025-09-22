@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, add, parse } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck } from 'lucide-react';
+import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck, Ship } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -62,6 +62,7 @@ const gaugeFormSchema = z.object({
   calibratingCorporationId: z.string().optional().nullable(),
   calibrationMethod: z.string().optional(),
   approvedMeasurements: z.string().optional(),
+  transportRegulations: z.string().optional(),
   releaseStatus: z.string().optional(),
   purchaseDate: z.date().optional().nullable(),
   acquisitionCost: z.coerce.number().optional().nullable(),
@@ -146,6 +147,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
             calibrationMethod: gauge?.calibrationMethod ?? '',
             approvedMeasurements: gauge?.approvedMeasurements ?? '',
+            transportRegulations: gauge?.transportRegulations ?? '',
             releaseStatus: gauge?.releaseStatus ?? '',
             purchaseDate: initialPurchaseDate,
             acquisitionCost: gauge?.acquisitionCost ?? undefined,
@@ -715,6 +717,24 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     <FormControl>
                                         <Input
                                             placeholder="z.B. Freigegeben, Bedingt freigegeben"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="transportRegulations"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Transportvorschriften</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                            placeholder="Geben Sie spezielle Anweisungen für den Transport dieses Prüfmittels an, z.B. 'Nur in Originalverpackung versenden'."
+                                            className="resize-none"
+                                            rows={3}
                                             {...field}
                                         />
                                     </FormControl>

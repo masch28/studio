@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
@@ -10,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, ClipboardCheck, Ship } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Gauge, FrequencyOption, CompanyInfo } from '@/lib/types';
@@ -163,6 +161,9 @@ export default function GaugeReportPage() {
                             {gauge.approvedMeasurements && (
                                 <div className="space-y-1 text-sm print:text-xs"><h4 className='font-medium text-muted-foreground'>Acceptance Criteria</h4><p className='p-2 bg-muted/50 rounded-md text-xs font-mono print:p-1'>{gauge.approvedMeasurements}</p></div>
                             )}
+                            {gauge.transportRegulations && (
+                                <div className="space-y-1 text-sm print:text-xs"><h4 className='font-medium text-muted-foreground'>Transport Regulations</h4><p className='p-2 bg-muted/50 rounded-md text-xs font-mono print:p-1'>{gauge.transportRegulations}</p></div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -227,5 +228,3 @@ export default function GaugeReportPage() {
     </>
   );
 }
-
-    
