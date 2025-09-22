@@ -73,7 +73,7 @@ export default function ServiceProviderDetailPage() {
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
                 <EditServiceProviderButton serviceProvider={corporation} onActionSuccess={triggerRefresh} />
-                <DeleteServiceProviderButton serviceProviderId={corporation.id} redirectOnDelete />
+                <DeleteServiceProviderButton serviceProviderId={corporation.id} onActionSuccess={triggerRefresh} redirectOnDelete />
             </div>
         )}
       </header>
