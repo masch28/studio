@@ -89,7 +89,7 @@ const defaultColumnOrder = [
 const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
 const GAUGE_TABLE_COLUMN_ORDER_KEY = 'gauge-table-column-order-v1';
 
-export function GaugeTable({ gauges, onFilterChange }: { gauges: Gauge[], onFilterChange?: (url: string) => void }) {
+export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -143,25 +143,6 @@ export function GaugeTable({ gauges, onFilterChange }: { gauges: Gauge[], onFilt
   React.useEffect(() => {
     window.localStorage.setItem(GAUGE_TABLE_COLUMN_ORDER_KEY, JSON.stringify(columnOrder));
   }, [columnOrder]);
-
-  React.useEffect(() => {
-    if (onFilterChange) {
-      const params = new URLSearchParams();
-      if (globalFilter) {
-        params.set('search', globalFilter);
-      }
-      const statusFilter = columnFilters.find(f => f.id === 'status')?.value as string[] | undefined;
-      if (statusFilter && statusFilter.length > 0) {
-        params.set('status', statusFilter.join(','));
-      }
-      const typeFilter = columnFilters.find(f => f.id === 'type')?.value as string[] | undefined;
-      if (typeFilter && typeFilter.length > 0) {
-        params.set('type', typeFilter.join(','));
-      }
-      onFilterChange(`/dashboard/report/print?${params.toString()}`);
-    }
-  }, [globalFilter, columnFilters, onFilterChange]);
-
 
   const columns: ColumnDef<Gauge>[] = React.useMemo(() => {
     const baseColumns: ColumnDef<Gauge>[] = [
