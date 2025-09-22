@@ -254,10 +254,10 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         const value = e.target.value.replace(/[^0-9]/g, '');
         let formattedValue = value;
         if (value.length > 2) {
-            formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+            formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
         }
         if (value.length > 4) {
-            formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+            formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
         }
         setInputState(formattedValue.slice(0, 10));
 
@@ -386,7 +386,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                             </FormControl>
                                             <SelectContent>
                                             {gaugeTypes.map(type => (
-                                                <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
+                                                <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
                                             ))}
                                             </SelectContent>
                                         </Select>
