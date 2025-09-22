@@ -614,38 +614,39 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 name="calibrationType"
                                 render={({ field }) => (
                                     <FormItem className="space-y-3">
-                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
-                                    <FormControl>
-                                        <RadioGroup
-                                        onValueChange={(value) => {
-                                            field.onChange(value);
-                                            if (value === 'Internal') {
-                                                form.setValue('calibratingCorporationId', undefined);
-                                            } else {
-                                                form.setValue('calibrationMethod', '');
-                                            }
-                                        }}
-                                        value={field.value}
-                                        className="flex items-center space-x-4"
-                                        >
-                                        <FormItem className="flex items-center space-x-2 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="Internal" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{i18n.internal}</FormLabel>
-                                        </FormItem>
-                                        <FormItem className="flex items-center space-x-2 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="External" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{i18n.external}</FormLabel>
-                                        </FormItem>
-                                        </RadioGroup>
-                                    </FormControl>
-                                    <FormMessage />
+                                        <FormLabel>{i18n.calibrationType} *</FormLabel>
+                                        <FormControl>
+                                            <RadioGroup
+                                            onValueChange={(value) => {
+                                                field.onChange(value);
+                                                if (value === 'Internal') {
+                                                    form.setValue('calibratingCorporationId', undefined);
+                                                } else {
+                                                    form.setValue('calibrationMethod', '');
+                                                }
+                                            }}
+                                            value={field.value}
+                                            className="flex items-center space-x-4"
+                                            >
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl>
+                                                <RadioGroupItem value="Internal" />
+                                                </FormControl>
+                                                <FormLabel className="font-normal">{i18n.internal}</FormLabel>
+                                            </FormItem>
+                                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                                <FormControl>
+                                                <RadioGroupItem value="External" />
+                                                </FormControl>
+                                                <FormLabel className="font-normal">{i18n.external}</FormLabel>
+                                            </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
                                     </FormItem>
                                 )}
-                                />
+                            />
+
 
                                 {calibrationType === 'Internal' && (
                                     <FormField
