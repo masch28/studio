@@ -17,7 +17,6 @@ import { AlertCircle, Loader2, Search } from 'lucide-react';
 import { findGaugeByItemNumberAction } from '@/lib/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { FormDescription } from '@/components/ui/form';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -69,9 +68,9 @@ export default function QuickSearchPage() {
                                 required 
                                 className="text-center text-lg h-12"
                             />
-                             <FormDescription className="text-center text-xs">
+                             <p className="text-sm text-muted-foreground text-center text-xs">
                                 Die Eingabe von "PM-" ist optional.
-                            </FormDescription>
+                            </p>
                         </div>
                          <SubmitButton />
                     </CardContent>
