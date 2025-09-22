@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -751,7 +752,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 render={({ field }) => (
                                   <FormItem>
                                     <FormLabel>{i18n.preferredCarrier}</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                                    <Select onValueChange={field.onChange} value={field.value ?? 'none'}>
                                       <FormControl>
                                         <SelectTrigger>
                                           <SelectValue placeholder={i18n.selectCarrier} />
@@ -759,8 +760,10 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                       </FormControl>
                                       <SelectContent>
                                         <SelectItem value="none">{i18n.none}</SelectItem>
-                                        {serviceProviders.map((corp) => (
-                                          <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                        {serviceProviders
+                                            .filter(corp => corp.type === 'Spedition')
+                                            .map((corp) => (
+                                                <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
                                         ))}
                                       </SelectContent>
                                     </Select>
