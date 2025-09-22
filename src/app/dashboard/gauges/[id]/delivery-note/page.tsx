@@ -262,7 +262,11 @@ export default function DeliveryNotePage() {
                         <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                              <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">{i18n.trackingNumber}</span>
-                                <span className='font-mono'>____________________</span>
+                                {gauge.trackingNumber ? (
+                                    <span className='font-mono font-semibold'>{gauge.trackingNumber}</span>
+                                ) : (
+                                    <span className='font-mono'>____________________</span>
+                                )}
                             </div>
                             <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">Service-Art</span>
@@ -324,3 +328,5 @@ export default function DeliveryNotePage() {
     </>
   );
 }
+
+    
