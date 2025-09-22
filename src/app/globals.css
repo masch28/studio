@@ -105,7 +105,7 @@
       margin: 1cm;
     }
     
-    .audit-report-page, .gauge-report-page, .delivery-note-page {
+    .delivery-note-page, .audit-report-page, .gauge-report-page {
         @page {
             size: A4 portrait;
             margin: 1.5cm;
