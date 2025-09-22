@@ -1,3 +1,4 @@
+
 'use client';
 import { getGaugeById, getCompanyInfo, getAllCorporations, getAllGauges } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';

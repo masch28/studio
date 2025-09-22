@@ -609,7 +609,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 </Alert>
                             )}
                             
-                            <FormField
+                           <FormField
                                 control={form.control}
                                 name="calibrationType"
                                 render={({ field }) => (
