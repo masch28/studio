@@ -109,7 +109,7 @@ export default function GaugeDetailPage() {
   
   const frequencyInDays = FREQUENCY_OPTIONS[gauge.calibrationFrequency];
   
-  const gaugeTypeKey = (gauge.type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
+  const gaugeTypeKey = (gauge.type.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n;
   const translatedType = i18n[gaugeTypeKey] || gauge.type;
 
   const frequencyKey = gauge.calibrationFrequency.toLowerCase().replace('-', '') as keyof typeof i18n;
