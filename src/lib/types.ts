@@ -101,6 +101,14 @@ export type CalibrationRecord = {
   calibrationMethod?: string;
 };
 
+export type ServiceHistoryEntry = {
+    id: string;
+    timestamp: string; // ISO string
+    user: string;
+    action: string;
+    details?: string;
+}
+
 export type Corporation = {
   id: string;
   name: string;
@@ -209,6 +217,8 @@ export type Gauge = {
   replacementGaugeId?: string; // This can be a gauge ID or a special string
   replacementGauge?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>;
   serviceNotes?: string;
+  trackingNumber?: string;
+  serviceHistory?: ServiceHistoryEntry[];
 
   // Link to a contract
   serviceContractId?: string,
@@ -223,15 +233,13 @@ export type CompanyInfo = {
   defaultGaugeImageUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier' | 'serviceHistory' | 'trackingNumber'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 
 export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'> & { responsibleId: string; };
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
-
-export type CorporationFormData = Omit<Corporation, 'id'>;
 
 export type ServiceFormData = {
   serviceProviderId: string;

@@ -28,6 +28,7 @@ import { Separator } from '@/components/ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import QRCode from 'react-qr-code';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { ServiceHistoryCard } from '@/components/service-history-card';
 
 
 export default function GaugeDetailPage() {
@@ -176,6 +177,7 @@ export default function GaugeDetailPage() {
                     {isReturnDateOverdue && ` ${i18n.daysOverdueMsg.replace('{days}', differenceInDays(new Date(), new Date(gauge.expectedReturnDate!)).toString())}`}
                     {gauge.replacementGaugeId === 'provider-replacement' && ` ${i18n.replacementProvidedByProvider}`}
                     {gauge.replacementGauge && ` ${i18n.temporarilyReplacedBy.replace('{name}', gauge.replacementGauge.name).replace('{itemNumber}', gauge.replacementGauge.itemNumber)}`}
+                    {gauge.trackingNumber && <p className='mt-1'>{i18n.trackingNumber}: <strong>{gauge.trackingNumber}</strong></p>}
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
                         <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
                             <Printer className="mr-2 h-3 w-3" />
@@ -382,6 +384,10 @@ export default function GaugeDetailPage() {
 
         </div>
 
+        {gauge.serviceHistory && gauge.serviceHistory.length > 0 && (
+            <ServiceHistoryCard serviceHistory={gauge.serviceHistory} />
+        )}
+        
         <Card>
             <CardHeader className='flex-row items-center justify-between'>
                 <div>
