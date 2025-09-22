@@ -27,8 +27,8 @@ export function ServiceStatusCard({ gauges }: { gauges: Gauge[] }) {
         <div className="flex items-center gap-2">
             <Wrench className="h-6 w-6 text-blue-500" />
             <div>
-                <CardTitle>{gauges.length} In Service</CardTitle>
-                <CardDescription>Gauges currently out for external service.</CardDescription>
+                <CardTitle>{gauges.length} {i18n.inservice}</CardTitle>
+                <CardDescription>{i18n.serviceOverviewDescription}</CardDescription>
             </div>
         </div>
       </CardHeader>
@@ -56,10 +56,10 @@ export function ServiceStatusCard({ gauges }: { gauges: Gauge[] }) {
                                                 {isReturnOverdue ? (
                                                      <p className="text-xs text-amber-600 flex items-center justify-end gap-1">
                                                         <AlertTriangle className="h-3 w-3" />
-                                                        {daysOverdue} {daysOverdue !== 1 ? 'days overdue' : 'day overdue'}
+                                                        {daysOverdue} {daysOverdue !== 1 ? i18n.daysOverdue : i18n.dayOverdue}
                                                     </p>
                                                 ) : (
-                                                     <p className="text-xs text-muted-foreground">Return Expected</p>
+                                                     <p className="text-xs text-muted-foreground">{i18n.expectedReturn}</p>
                                                 )}
                                             </div>
                                         )}
@@ -72,7 +72,7 @@ export function ServiceStatusCard({ gauges }: { gauges: Gauge[] }) {
           </ScrollArea>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <p className="text-muted-foreground">No gauges are currently out for service.</p>
+            <p className="text-muted-foreground">{i18n.noGaugesInService}</p>
           </div>
         )}
       </CardContent>
