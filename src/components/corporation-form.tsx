@@ -32,7 +32,7 @@ import { CORPORATION_STATUSES, SERVICE_PROVIDER_TYPES } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 
@@ -48,7 +48,17 @@ const corporationFormSchema = z.object({
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
   type: z.enum(SERVICE_PROVIDER_TYPES, { required_error: 'A type is required.' }),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
+  standardInsuranceAmount: z.coerce.number().optional().nullable(),
+}).superRefine((data, ctx) => {
+    if (data.type === 'Spedition' && (data.standardInsuranceAmount === null || data.standardInsuranceAmount === undefined || data.standardInsuranceAmount <= 0)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['standardInsuranceAmount'],
+            message: 'Standard insurance amount is required for freight forwarders.',
+        });
+    }
 });
+
 
 type CorporationFormValues = z.infer<typeof corporationFormSchema>;
 
@@ -61,8 +71,9 @@ interface CorporationFormProps {
 
 export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: CorporationFormProps) {
   const { toast } = useToast();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const isEditMode = !!corporation;
+  const [costDisplayValue, setCostDisplayValue] = useState('');
 
   const form = useForm<CorporationFormValues>({
     resolver: zodResolver(corporationFormSchema),
@@ -78,12 +89,13 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       status: 'Active',
       type: 'Kalibrierdienstleister',
       notes: '',
+      standardInsuranceAmount: undefined,
     },
   });
   
   useEffect(() => {
     if (open) {
-      form.reset({
+      const initialValues = {
         name: corporation?.name ?? '',
         contactPerson: corporation?.contactPerson ?? '',
         email: corporation?.email ?? '',
@@ -95,9 +107,18 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         status: corporation?.status ?? 'Active',
         type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
-      });
+        standardInsuranceAmount: corporation?.standardInsuranceAmount ?? undefined,
+      };
+
+      form.reset(initialValues);
+
+      if (initialValues.standardInsuranceAmount) {
+        setCostDisplayValue(new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(initialValues.standardInsuranceAmount));
+      } else {
+        setCostDisplayValue('');
+      }
     }
-  }, [open, corporation, form]);
+  }, [open, corporation, form, language]);
 
 
   const onSubmit = async (values: CorporationFormValues) => {
@@ -119,6 +140,42 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       });
     }
   };
+  
+  const serviceProviderType = form.watch('type');
+
+  const parseLocaleNumber = (stringNumber: string) => {
+    if (!stringNumber) return NaN;
+    const thousandSeparator = (1111.1).toLocaleString(language).substring(1, 2);
+    const decimalSeparator = (1.1).toLocaleString(language).substring(1, 2);
+
+    return parseFloat(
+      stringNumber
+        .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
+        .replace(new RegExp(`\\${decimalSeparator}`), '.')
+    );
+  };
+
+  const handleCostBlur = () => {
+    const numericValue = parseLocaleNumber(costDisplayValue);
+    if (!isNaN(numericValue)) {
+      form.setValue('standardInsuranceAmount', numericValue, { shouldValidate: true });
+      setCostDisplayValue(new Intl.NumberFormat(language, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(numericValue));
+    } else {
+        form.setValue('standardInsuranceAmount', null);
+        setCostDisplayValue('');
+    }
+  };
+
+  const handleCostFocus = () => {
+    const numericValue = parseLocaleNumber(costDisplayValue);
+     if (!isNaN(numericValue)) {
+        setCostDisplayValue(numericValue.toFixed(2).replace('.', language === 'de' ? ',' : '.'));
+    }
+  }
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -169,6 +226,33 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
+
+                {serviceProviderType === 'Spedition' && (
+                    <FormField
+                    control={form.control}
+                    name="standardInsuranceAmount"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{i18n.standardInsuranceAmount} *</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                                <Input
+                                    type="text"
+                                    placeholder="z.B. 50000,00"
+                                    value={costDisplayValue}
+                                    onChange={(e) => setCostDisplayValue(e.target.value)}
+                                    onBlur={handleCostBlur}
+                                    onFocus={handleCostFocus}
+                                    className="pl-7"
+                                />
+                            </div>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                )}
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField

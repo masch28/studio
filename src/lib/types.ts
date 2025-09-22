@@ -114,6 +114,7 @@ export type Corporation = {
   type?: ServiceProviderType;
   notes?: string;
   website?: string;
+  standardInsuranceAmount?: number;
 }
 
 export type Person = {

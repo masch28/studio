@@ -78,6 +78,7 @@ export const de = {
   kalibrierdienstleister: 'Kalibrierdienstleister',
   reparaturdienstleister: 'Reparaturdienstleister',
   spedition: 'Spedition',
+  standardInsuranceAmount: 'Standard-Versicherungssumme',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -362,6 +363,7 @@ export const de = {
   contactPerson: 'Ansprechpartner',
   contactInfo: 'Kontaktinformationen',
   address: 'Adresse',
+  showingServiceProviders: '{filteredCount} von {totalCount} Dienstleister(n) angezeigt.',
 
   // Corporation Detail Page
   corporationDetails: 'Firmendetails',
@@ -423,7 +425,6 @@ export const de = {
   allStatuses: 'Alle Status',
   exportCSV: 'CSV exportieren',
   showingGauges: '{filteredCount} von {totalCount} Prüfmittel(n) angezeigt.',
-  showingServiceProviders: '{filteredCount} von {totalCount} Dienstleister(n) angezeigt.',
   reportGeneratedOn: 'Bericht erstellt am {date}.',
   completeGaugeInventoryList: 'Vollständige Inventarliste der Prüfmittel',
   noGaugesMatchFilters: 'Keine Prüfmittel entsprechen den aktuellen Filtern.',

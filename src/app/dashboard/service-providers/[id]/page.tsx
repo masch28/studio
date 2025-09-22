@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus } from '@/lib/types';
@@ -22,7 +22,7 @@ export default function ServiceProviderDetailPage() {
   const params = useParams<{ id: string }>();
   const [corporation, setCorporation] = useState<Corporation | null>(null);
   const { hasPermission } = usePermissions();
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const { refreshKey, triggerRefresh } = useRefresh();
   const [loading, setLoading] = useState(true);
 
@@ -95,6 +95,20 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
              )}
+            {corporation.type === 'Spedition' && corporation.standardInsuranceAmount && (
+                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Banknote className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">{i18n.standardInsuranceAmount}</p>
+                        <p className="font-medium">
+                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                                style: 'currency',
+                                currency: 'EUR',
+                            }).format(corporation.standardInsuranceAmount)}
+                        </p>
+                    </div>
+                </div>
+            )}
             {corporation.contactPerson && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                     <User className="h-5 w-5 text-muted-foreground" />

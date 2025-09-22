@@ -10,7 +10,8 @@
     "status": "Active",
     "notes": "Primärer Dienstleister für DPG QS Einheiten.",
     "website": "https://www.insensiv.de/",
-    "type": "Kalibrierdienstleister"
+    "type": "Kalibrierdienstleister",
+    "standardInsuranceAmount": null
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",
@@ -23,7 +24,8 @@
     "status": "Active",
     "notes": "",
     "website": "",
-    "type": "Kalibrierdienstleister"
+    "type": "Kalibrierdienstleister",
+    "standardInsuranceAmount": null
   },
   "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe": {
     "name": "FedEx Express Deutschland GmbH",
@@ -36,6 +38,7 @@
     "status": "Active",
     "notes": "",
     "website": "https://www.fedex.com/de-de/",
-    "type": "Spedition"
+    "type": "Spedition",
+    "standardInsuranceAmount": 50000
   }
 }
