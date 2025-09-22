@@ -220,7 +220,7 @@ export default function GaugeDetailPage() {
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="col-span-1 space-y-6">
+          <div className="lg:col-span-1 space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>{i18n.gaugeImage}</CardTitle>
@@ -266,7 +266,7 @@ export default function GaugeDetailPage() {
             </Card>
           </div>
 
-          <div className="col-span-1 space-y-6">
+          <div className="lg:col-span-1 space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>{i18n.details}</CardTitle>
@@ -354,7 +354,7 @@ export default function GaugeDetailPage() {
             </Card>
           </div>
 
-          <div className="col-span-1 space-y-6">
+          <div className="lg:col-span-1 space-y-6">
             <Card className="flex flex-col">
               <CardHeader>
                 <CardTitle>{i18n.calibrationStatus}</CardTitle>
