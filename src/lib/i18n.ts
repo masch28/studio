@@ -81,6 +81,8 @@ export const de = {
   standardInsuranceAmount: 'Standard-Versicherungssumme',
   insuranceWarningTitle: 'Versicherungsunterdeckung möglich',
   insuranceWarningDescription: 'Die Standardversicherung des bevorzugten Spediteurs {carrier} von {amount} ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
+  trackingNumber: 'Trackingnummer',
+  trackingNumberPlaceholder: 'z.B. 1Z9999999999999999',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',

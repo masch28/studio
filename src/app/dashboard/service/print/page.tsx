@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -80,6 +81,7 @@ export default function ServicePrintPage() {
                         <TableHead>{i18n.serviceProvider}</TableHead>
                         <TableHead>{i18n.sentDate}</TableHead>
                         <TableHead>{i18n.expectedReturn}</TableHead>
+                        <TableHead>{i18n.trackingNumber}</TableHead>
                         <TableHead>{i18n.replacementGauge}</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -106,6 +108,7 @@ export default function ServicePrintPage() {
                                         </div>
                                     )}
                                 </TableCell>
+                                <TableCell>{gauge.trackingNumber ?? 'N/A'}</TableCell>
                                 <TableCell>
                                 {getReplacementInfo(gauge)}
                                 </TableCell>
@@ -114,7 +117,7 @@ export default function ServicePrintPage() {
                         })
                         ) : (
                         <TableRow>
-                            <TableCell colSpan={5} className="text-center h-24">
+                            <TableCell colSpan={6} className="text-center h-24">
                             {i18n.noGaugesInService}
                             </TableCell>
                         </TableRow>

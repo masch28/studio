@@ -665,6 +665,7 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
                 expectedReturnDate: serviceData.expectedReturnDate?.toISOString() || null,
                 replacementGaugeId: serviceData.replacementGaugeId || null,
                 serviceNotes: serviceData.serviceNotes || null,
+                trackingNumber: serviceData.trackingNumber || null,
             };
         }
         await writeData('gauges.json', allGauges);
@@ -683,6 +684,7 @@ export async function returnGaugeFromService(gaugeId: string) {
         gauge.expectedReturnDate = null;
         gauge.replacementGaugeId = null;
         gauge.serviceNotes = null;
+        gauge.trackingNumber = null;
     }
     await writeData('gauges.json', allGauges);
 }
@@ -695,6 +697,7 @@ export async function cancelService(gaugeId: string) {
         gauge.expectedReturnDate = null;
         gauge.replacementGaugeId = null;
         gauge.serviceNotes = null;
+        gauge.trackingNumber = null;
     }
     await writeData('gauges.json', allGauges);
 }

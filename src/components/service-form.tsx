@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -50,6 +51,7 @@ const serviceFormSchema = z.object({
   expectedReturnDate: z.date().optional(),
   replacementGaugeId: z.string().optional(),
   serviceNotes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
+  trackingNumber: z.string().optional(),
   sendEmailNotification: z.boolean().default(false),
 });
 
@@ -111,6 +113,7 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
             replacementGaugeId: undefined,
             serviceNotes: '',
             expectedReturnDate: undefined,
+            trackingNumber: '',
             sendEmailNotification: false,
           };
           form.reset(initialValues);
@@ -345,6 +348,20 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                   )}
                 />
               </div>
+
+               <FormField
+                control={form.control}
+                name="trackingNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.trackingNumber}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={i18n.trackingNumberPlaceholder} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
