@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -106,6 +106,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <span>{i18n.overview}</span>
                         </Link>
                     </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/quick-search'} tooltip="Schnellsuche">
+                            <Link href="/dashboard/quick-search">
+                            <Search />
+                            <span>Schnellsuche</span>
+                            </Link>
+                        </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory}>

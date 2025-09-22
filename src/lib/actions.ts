@@ -43,6 +43,7 @@ import {
     deleteResetToken as deleteResetTokenFromData,
     updateUserPassword as updateUserPasswordFromData,
     addTrackingNumberToGauge,
+    findGaugeByItemNumber as findGaugeByItemNumberFromData,
 } from './data';
 import type { GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -119,6 +120,28 @@ export async function resetPasswordAction(currentState: { success?: boolean, err
         const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
         return { error: message };
     }
+}
+
+export async function findGaugeByItemNumberAction(
+  currentState: { error?: string },
+  formData: FormData
+) {
+  const itemNumber = formData.get('itemNumber') as string;
+  if (!itemNumber) {
+    return { error: 'Bitte geben Sie eine Prüfmittelnummer ein.' };
+  }
+
+  try {
+    const gauge = await findGaugeByItemNumberFromData(itemNumber);
+    if (gauge) {
+      redirect(`/dashboard/gauges/${gauge.id}`);
+    } else {
+      return { error: `Kein Prüfmittel mit der Nummer "${itemNumber}" gefunden.` };
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Ein unbekannter Fehler ist aufgetreten.';
+    return { error: message };
+  }
 }
 
 

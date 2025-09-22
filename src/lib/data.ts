@@ -328,6 +328,16 @@ export async function getAllGauges(): Promise<Gauge[]> {
   return Object.entries(allGauges).map(([id, gauge]) => enrichGauge(id, gauge));
 }
 
+export async function findGaugeByItemNumber(itemNumber: string): Promise<Gauge | undefined> {
+  await initData();
+  const gaugeEntry = Object.entries(allGauges).find(([id, gauge]) => gauge.itemNumber === itemNumber);
+  if (gaugeEntry) {
+    const [id, gaugeData] = gaugeEntry;
+    return enrichGauge(id, gaugeData);
+  }
+  return undefined;
+}
+
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   await initData();
   const gauge = allGauges[id];
