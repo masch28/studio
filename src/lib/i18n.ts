@@ -104,6 +104,12 @@ export const de = {
   yesCancelService: 'Ja, Service abbrechen',
   returnToService: 'In Betrieb nehmen',
   gaugeReturnedToService: '{gaugeName} wurde wieder in Betrieb genommen.',
+  returnOverdue: 'Rückgabe überfällig',
+  gaugeSentTo: 'Zum Service gesendet am {date} an {provider}.',
+  returnExpectedOn: 'Rückgabe erwartet am {date}.',
+  daysOverdueMsg: '{days} Tage überfällig.',
+  replacementProvidedByProvider: 'Ein Ersatzgerät wird vom Dienstleister gestellt.',
+  temporarilyReplacedBy: 'Temporär ersetzt durch {name} ({itemNumber}).',
 
 
   // Contracts
@@ -176,7 +182,7 @@ export const de = {
   calibrationComplianceDescription: 'Prozentsatz der aktiven Prüfmittel, die kalibrierkonform sind.',
   gaugesAreCompliant: 'aktive Prüfmittel sind konform.',
   calibrationHeatmap: 'Kalibrier-Heatmap',
-  monthlyCalibrationLoad: 'Monatliche Kalibrierlast nach Typ',
+  monthlyCalibrationLoad: 'Monatliche Kalibrierlast nach Typ.',
 
   
   // Gauge Status
@@ -334,7 +340,6 @@ export const de = {
   ootDescription: 'Aktivieren Sie dieses Kontrollkästchen, wenn die \'Wie gefunden\'-Messung außerhalb der Toleranz lag.',
   calibrationCertificate: 'Kalibrierzertifikat (PDF)',
   pdfDragAndDrop: 'Ziehen Sie eine PDF-Datei hierher oder klicken Sie, um eine Datei auszuwählen.',
-  notesPlaceholder: 'Geben Sie hier Notizen zur Kalibrierung ein...',
   recordAdded: 'Datensatz hinzugefügt',
   recordUpdated: 'Datensatz aktualisiert',
   calibrationRecordSaved: 'Der Kalibrierdatensatz wurde gespeichert.',
@@ -672,7 +677,12 @@ export const en: I18n = {
   yesCancelService: 'Yes, Cancel Service',
   returnToService: 'Return to Service',
   gaugeReturnedToService: '{gaugeName} has been returned to service.',
-
+  returnOverdue: 'Return Overdue',
+  gaugeSentTo: 'Sent for service on {date} to {provider}.',
+  returnExpectedOn: 'Return expected on {date}.',
+  daysOverdueMsg: '{days} days overdue.',
+  replacementProvidedByProvider: 'A replacement is being provided by the service provider.',
+  temporarilyReplacedBy: 'Temporarily replaced by {name} ({itemNumber}).',
 
   // Contracts
   'addNewContract': 'Add New Contract',
@@ -804,8 +814,8 @@ export const en: I18n = {
   columns: 'Columns',
   itemNumber: 'Item Number',
   serialNumber: 'Serial Number',
-  lastCalibration: 'Last Cal.',
-  nextCalibration: 'Next Cal.',
+  lastCalibration: 'Last Calibration',
+  nextCalibration: 'Next Calibration',
   noResults: 'No results.',
   previous: 'Previous',
   next: 'Next',
@@ -901,7 +911,6 @@ export const en: I18n = {
   ootDescription: "Check this box if the 'As Found' measurement was out of tolerance.",
   calibrationCertificate: 'Calibration Certificate (PDF)',
   pdfDragAndDrop: 'Drag and drop a PDF file here, or click to select a file.',
-  notesPlaceholder: 'Enter any notes about the calibration...',
   recordAdded: 'Record Added',
   recordUpdated: 'Record Updated',
   calibrationRecordSaved: 'The calibration record has been saved.',
