@@ -44,7 +44,7 @@ const corporationFormSchema = z.object({
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
-  status: z.enum(CORPORATION_STATUSES),
+  status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
 });
 
@@ -145,7 +145,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.status}</FormLabel>
+                      <FormLabel>{i18n.status} *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
