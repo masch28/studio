@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -28,7 +28,11 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
 import { RefreshProvider } from '@/components/refresh-provider';
 import type { Person } from '@/lib/types';
-import { getPersonById } from '@/lib/actions';
+import { getPersonById, findGaugeByItemNumberAction } from '@/lib/actions';
+import { useActionState, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Input } from '@/components/ui/input';
 
 function QontrolXLogo() {
     return (
@@ -56,6 +60,45 @@ function QontrolXLogo() {
             />
         </svg>
     )
+}
+
+function SidebarQuickSearch() {
+  const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
+  const { pending } = useFormStatus();
+  const [inputValue, setInputValue] = useState('');
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    formAction(formData);
+    setInputValue(''); // Clear input after submission
+  };
+
+  return (
+    <Collapsible>
+      <CollapsibleTrigger asChild>
+        <SidebarMenuButton tooltip="Schnellsuche">
+            <Search />
+            <span>Schnellsuche</span>
+        </SidebarMenuButton>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <form onSubmit={handleSubmit} className="px-3 pt-1 pb-2 space-y-2">
+            <div className="relative">
+                 <Input
+                    name="itemNumber"
+                    placeholder="PM-Nummer..."
+                    className="h-8"
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                />
+                {pending && <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
+            </div>
+            {state?.error && <p className="text-xs text-destructive px-1">{state.error}</p>}
+        </form>
+      </CollapsibleContent>
+    </Collapsible>
+  )
 }
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -108,12 +151,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/quick-search'} tooltip="Schnellsuche">
-                            <Link href="/dashboard/quick-search">
-                            <Search />
-                            <span>Schnellsuche</span>
-                            </Link>
-                        </SidebarMenuButton>
+                        <SidebarQuickSearch />
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory}>
