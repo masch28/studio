@@ -36,15 +36,15 @@ export function CancelServiceDialog({ gauge, open, onOpenChange, onSuccess }: Ca
     const result = await cancelServiceAction(gauge.id);
     if (result.success) {
       toast({
-        title: 'Service Canceled',
-        description: `${gauge.name} has been returned to active status.`,
+        title: i18n.serviceCanceled,
+        description: i18n.gaugeReturnedToActiveStatus.replace('{gaugeName}', gauge.name),
       });
       onSuccess?.();
     } else {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: result.message || 'Failed to cancel service.',
+        title: i18n.error,
+        description: result.message || i18n.failedToCancelService,
       });
     }
     setIsSubmitting(false);

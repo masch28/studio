@@ -126,6 +126,9 @@ export const de = {
   temporarilyReplacedBy: 'Temporär ersetzt durch {name} ({itemNumber}).',
   sendEmailNotificationToProvider: 'E-Mail-Benachrichtigung an Dienstleister senden',
   sendEmailNotificationToProviderDesc: 'Generiert eine E-Mail mit den Service-Details, die Sie an den Dienstleister senden können.',
+  serviceCanceled: 'Service abgebrochen',
+  gaugeReturnedToActiveStatus: '{gaugeName} wurde wieder in den aktiven Status versetzt.',
+  failedToCancelService: 'Service konnte nicht abgebrochen werden.',
 
   // Contracts
   'addNewContract': 'Neuen Vertrag erstellen',
@@ -266,7 +269,6 @@ export const de = {
 
   // Gauge Detail Page
   gaugeImage: 'Prüfmittelbild',
-  details: 'Details',
   generalInformation: 'Allgemeine Informationen über das Prüfmittel.',
   calibrationFrequency: 'Kalibrierfrequenz',
   notificationsSent: 'Benachrichtigungen gesendet',
@@ -280,7 +282,6 @@ export const de = {
   calibrationHistory: 'Kalibrierhistorie',
   calibrationHistoryDescription: 'Ein vollständiges Protokoll aller Kalibrierereignisse für dieses Prüfmittel.',
   addRecord: 'Eintrag hinzufügen',
-  date: 'Datum',
   asFound: 'Wie gefunden',
   asLeft: 'Wie belassen',
   oot: 'Außerhalb der Toleranz',
@@ -449,7 +450,6 @@ export const de = {
   activityLogTitle: 'Aktivitätsprotokoll',
   activityLogDescription: 'Eine chronologische Aufzeichnung aller im System durchgeführten Aktionen.',
   timestamp: 'Zeitstempel',
-  action: 'Aktion',
   noLogEntries: 'Keine Protokolleinträge gefunden.',
   applicationSettings: 'Anwendungseinstellungen',
   manageGeneralPreferences: 'Allgemeine Anwendungseinstellungen verwalten.',
@@ -850,7 +850,6 @@ export const en: I18n = {
   activityLogTitle: 'Activity Log',
   activityLogDescription: 'A chronological record of all actions performed in the system.',
   timestamp: 'Timestamp',
-  action: 'Action',
   noLogEntries: 'No log entries found.',
   applicationSettings: 'Application Settings',
   manageGeneralPreferences: 'Manage general application preferences.',
