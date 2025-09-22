@@ -41,6 +41,12 @@
       "timestamp": "2025-09-22T11:33:39.614Z",
       "user": "Admin",
       "action": "Tracking number added: 884181201805"
+    },
+    "sh-e92db65b-18d1-4cf0-8b46-fdb6cd0c3bf1": {
+      "id": "sh-e92db65b-18d1-4cf0-8b46-fdb6cd0c3bf1",
+      "timestamp": "2025-09-22T12:53:15.649Z",
+      "user": "Admin",
+      "action": "Service status canceled"
     }
   }
 }

@@ -5,17 +5,19 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Wrench, CheckCircle } from 'lucide-react';
-import type { Gauge } from '@/lib/types';
+import type { Gauge, Corporation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { ServiceForm } from './service-form';
 import { ReturnFromServiceDialog } from './return-from-service-dialog';
 
 interface ManageServiceButtonProps {
     gauge: Gauge;
+    corporations: Corporation[];
+    availableGauges: Gauge[];
     onActionSuccess?: () => void;
 }
 
-export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceButtonProps) {
+export function ManageServiceButton({ gauge, corporations, availableGauges, onActionSuccess }: ManageServiceButtonProps) {
   const [isServiceFormOpen, setIsServiceFormOpen] = useState(false);
   const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
   const { i18n } = useI18n();
@@ -34,6 +36,8 @@ export function ManageServiceButton({ gauge, onActionSuccess }: ManageServiceBut
 
       <ServiceForm
         gauge={gauge}
+        corporations={corporations}
+        availableGauges={availableGauges}
         open={isServiceFormOpen}
         onOpenChange={setIsServiceFormOpen}
         onSuccess={onActionSuccess}

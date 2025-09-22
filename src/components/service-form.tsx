@@ -35,7 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import type { Gauge, Corporation } from '@/lib/types';
-import { sendGaugeForServiceAction, getAllCorporations, getAllGauges } from '@/lib/actions';
+import { sendGaugeForServiceAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
@@ -59,18 +59,18 @@ type ServiceFormValues = z.infer<typeof serviceFormSchema>;
 
 interface ServiceFormProps {
   gauge: Gauge;
+  corporations: Corporation[];
+  availableGauges: Gauge[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
 }
 
-export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFormProps) {
+export function ServiceForm({ gauge, corporations, availableGauges, open, onOpenChange, onSuccess }: ServiceFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
-  const [corporations, setCorporations] = useState<Corporation[]>([]);
-  const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
   
   const [sentDatePickerOpen, setSentDatePickerOpen] = useState(false);
   const [returnDatePickerOpen, setReturnDatePickerOpen] = useState(false);
@@ -79,21 +79,6 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   const [sentDateInputValue, setSentDateInputValue] = useState('');
   const [returnDateInputValue, setReturnDateInputValue] = useState('');
   const [showInsuranceWarning, setShowInsuranceWarning] = useState(false);
-
-  const fetchInitialData = useCallback(async () => {
-    const [corpData, gaugeData] = await Promise.all([
-      getAllCorporations(),
-      getAllGauges()
-    ]);
-    setCorporations(corpData);
-    setAvailableGauges(gaugeData.filter(g => g.id !== gauge.id && g.status !== 'Blocked' && g.status !== 'In Service'));
-  }, [gauge.id]);
-
-  useEffect(() => {
-    if (open) {
-      fetchInitialData();
-    }
-  }, [open, fetchInitialData]);
 
   const form = useForm<ServiceFormValues>({
     resolver: zodResolver(serviceFormSchema),

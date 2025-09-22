@@ -1,5 +1,5 @@
 'use client';
-import { getGaugeById, getCompanyInfo } from '@/lib/actions';
+import { getGaugeById, getCompanyInfo, getAllCorporations, getAllGauges } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -13,7 +13,7 @@ import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
 import { DeleteGaugeButton } from '@/components/delete-gauge-button';
 import { EmailNotificationButton } from '@/components/email-notification-button';
-import { FREQUENCY_OPTIONS, Gauge, Audit, CompanyInfo } from '@/lib/types';
+import { FREQUENCY_OPTIONS, Gauge, Audit, CompanyInfo, Corporation } from '@/lib/types';
 import { AddCalibrationRecordButton } from '@/components/add-calibration-record-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
@@ -47,20 +47,26 @@ export default function GaugeDetailPage() {
   const [qrUrl, setQrUrl] = useState('');
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [trackingDialogData, setTrackingDialogData] = useState<{ open: boolean; trackingNumber: string; carrier: string }>({ open: false, trackingNumber: '', carrier: 'FedEx' });
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [availableGauges, setAvailableGauges] = useState<Gauge[]>([]);
 
 
   const fetchGaugeData = useCallback(async () => {
     setLoading(true);
     try {
-        const [gaugeData, companyInfoData] = await Promise.all([
+        const [gaugeData, companyInfoData, corpData, allGaugesData] = await Promise.all([
           getGaugeById(params.id),
-          getCompanyInfo()
+          getCompanyInfo(),
+          getAllCorporations(),
+          getAllGauges(),
         ]);
         if (!gaugeData) {
           notFound();
         }
         setGauge(gaugeData);
         setCompanyInfo(companyInfoData);
+        setCorporations(corpData);
+        setAvailableGauges(allGaugesData.filter(g => g.id !== gaugeData.id && g.status !== 'Blocked' && g.status !== 'In Service'));
     } catch (e) {
         notFound();
     } finally {
@@ -143,7 +149,7 @@ export default function GaugeDetailPage() {
                     <span className="sr-only">Service-Verlauf anzeigen</span>
                 </Button>
             )}
-            {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} onActionSuccess={triggerRefresh} />}
+            {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} corporations={corporations} availableGauges={availableGauges} onActionSuccess={triggerRefresh} />}
             {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} />}
             {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} onActionSuccess={triggerRefresh} />}
             {hasPermission('canDeleteGauges') && <DeleteGaugeButton gaugeId={gauge.id} />}
