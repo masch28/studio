@@ -73,6 +73,7 @@ export const de = {
   preferredCarrier: 'Bevorzugter Spediteur',
   selectCarrier: 'Spediteur auswählen',
   preferredCarrierDescription: 'Wählen Sie den bevorzugten Spediteur für dieses Prüfmittel aus.',
+  website: 'Internetseite',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -890,7 +891,7 @@ dataManagement: 'Data Management',
   gaugeUnblocked: 'Gauge Unblocked',
   gaugeSaved: 'The gauge "{gaugeName}" has been saved.',
   gaugeDeletedMessage: 'The gauge has been successfully removed.',
-  gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
+gaugeHasBeenBlocked: 'The gauge "{gaugeName}" has been successfully blocked.',
   gaugeHasBeenUnblocked: 'The gauge "{gaugeName}" has been successfully unblocked.',
   notificationLogged: 'Notification Logged',
   notificationLoggedDescription: 'The email client has been opened to send a notification.',

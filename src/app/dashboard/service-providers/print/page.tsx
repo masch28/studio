@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -81,6 +82,7 @@ export default function ServiceProvidersPrintPage() {
                                     <TableCell>
                                         <div>{corp.email}</div>
                                         <div className="text-xs text-muted-foreground print:text-black">{corp.phone}</div>
+                                        {corp.website && <div className="text-xs text-muted-foreground print:text-black">{corp.website}</div>}
                                     </TableCell>
                                     <TableCell>
                                         <div>{corp.address}</div>

@@ -1,11 +1,12 @@
 
+
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus } from '@/lib/types';
@@ -93,17 +94,30 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
             )}
-             {corporation.email && (
-                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <Mail className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
-                        <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
-                            {corporation.email}
-                        </a>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {corporation.email && (
+                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                        <Mail className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
+                            <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
+                                {corporation.email}
+                            </a>
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
+                {corporation.website && (
+                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                        <Globe className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="text-sm text-muted-foreground">{i18n.website}</p>
+                            <a href={corporation.website} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+                                {corporation.website}
+                            </a>
+                        </div>
+                    </div>
+                )}
+             </div>
              {corporation.phone && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                     <Phone className="h-5 w-5 text-muted-foreground" />

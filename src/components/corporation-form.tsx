@@ -40,6 +40,7 @@ const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
   contactPerson: z.string().optional(),
   email: z.string().email('Invalid email address.').optional().or(z.literal('')),
+  website: z.string().url('Invalid URL.').optional().or(z.literal('')),
   phone: z.string().optional(),
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
@@ -68,6 +69,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       name: '',
       contactPerson: '',
       email: '',
+      website: '',
       phone: '',
       address: '',
       city: '',
@@ -83,6 +85,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         name: corporation?.name ?? '',
         contactPerson: corporation?.contactPerson ?? '',
         email: corporation?.email ?? '',
+        website: corporation?.website ?? '',
         phone: corporation?.phone ?? '',
         address: corporation?.address ?? '',
         city: corporation?.city ?? '',
@@ -192,19 +195,34 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{i18n.emailAddress}</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder={i18n.emailPlaceholder} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.emailAddress}</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder={i18n.emailPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="website"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.website}</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://www.example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
                 name="address"

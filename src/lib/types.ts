@@ -109,6 +109,7 @@ export type Corporation = {
   zip: string;
   status: CorporationStatus;
   notes?: string;
+  website?: string;
 }
 
 export type Person = {
