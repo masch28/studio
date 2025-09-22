@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -8,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings } from 'lucide-react';
 import { getAllLogs } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
@@ -53,7 +54,7 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>;
 const companyInfoFormSchema = z.object({
     name: z.string().min(1, 'Company name is required.'),
     address: z.string().min(1, 'Address is required.'),
-    city: z.string().min(1, 'City and ZIP code are required.'),
+    city: z.string().min(1, 'City and ZIP code is required.'),
     logoUrl: z.string().optional(),
     defaultGaugeImageUrl: z.string().optional(),
 });
@@ -72,7 +73,7 @@ function ProfileSettings() {
     useEffect(() => {
         // This is a mock. In a real app, you'd fetch the current user's data.
         async function fetchUserData() {
-            // Using person-1 as the mock current user 'John Doe'
+            // Using person-1 as the mock current user 'Markus Schmidt'
             const user = await getPersonById('person-1');
             if(user) {
                 form.reset({ name: user.name, email: user.email });
@@ -357,117 +358,136 @@ function ApplicationSettings() {
 }
 
 function UserAccessSettings() {
-    const { i18n } = useI18n();
-    const [permissions, setPermissions] = useState<RolePermissions>({});
-    const [isLoading, setIsLoading] = useState(true);
-    const [isPending, startTransition] = useTransition();
-    const { toast } = useToast();
+  const { i18n } = useI18n();
+  const [permissions, setPermissions] = useState<RolePermissions>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
 
-    const PERMISSION_METADATA: { [key in Permission]: { label: keyof I18n; description: keyof I18n } } = {
-        canCreateEditGauges: { label: 'canCreateEditGauges', description: 'canCreateEditGaugesDescription' },
-        canDeleteGauges: { label: 'canDeleteGauges', description: 'canDeleteGaugesDescription' },
-        canBlockGauges: { label: 'canBlockGauges', description: 'canBlockGaugesDescription' },
-        canAddCalibrationRecords: { label: 'canAddCalibrationRecords', description: 'canAddCalibrationRecordsDescription' },
-        canManagePeople: { label: 'canManagePeople', description: 'canManagePeopleDescription' },
-        canManageServiceProviders: { label: 'canManageServiceProviders', description: 'canManageServiceProvidersDescription' },
-        canAccessSettings: { label: 'canAccessSettings', description: 'canAccessSettingsDescription' },
-        canManageContracts: { label: 'canManageContracts', description: 'canManageContractsDescription' },
-    };
+  const PERMISSION_METADATA: Record<string, { group: string; icon: React.ElementType; permissions: Permission[] }> = {
+    'Prüfmittelverwaltung': {
+      group: 'Prüfmittelverwaltung',
+      icon: SlidersHorizontal,
+      permissions: ['canCreateEditGauges', 'canDeleteGauges', 'canBlockGauges', 'canAddCalibrationRecords'],
+    },
+    'Stammdaten': {
+      group: 'Stammdaten',
+      icon: Users,
+      permissions: ['canManagePeople', 'canManageServiceProviders'],
+    },
+    'Vertragsverwaltung': {
+      group: 'Vertragsverwaltung',
+      icon: FileText,
+      permissions: ['canManageContracts'],
+    },
+    'System': {
+      group: 'System',
+      icon: Settings,
+      permissions: ['canAccessSettings'],
+    },
+  };
 
-    const fetchPermissions = async () => {
-        const data = await getRolePermissions();
-        setPermissions(data);
-        setIsLoading(false);
-    }
+  const PERMISSION_DETAILS: Record<Permission, { labelKey: keyof I18n; descriptionKey: keyof I18n }> = {
+    canCreateEditGauges: { labelKey: 'canCreateEditGauges', descriptionKey: 'canCreateEditGaugesDescription' },
+    canDeleteGauges: { labelKey: 'canDeleteGauges', descriptionKey: 'canDeleteGaugesDescription' },
+    canBlockGauges: { labelKey: 'canBlockGauges', descriptionKey: 'canBlockGaugesDescription' },
+    canAddCalibrationRecords: { labelKey: 'canAddCalibrationRecords', descriptionKey: 'canAddCalibrationRecordsDescription' },
+    canManagePeople: { labelKey: 'canManagePeople', descriptionKey: 'canManagePeopleDescription' },
+    canManageServiceProviders: { labelKey: 'canManageServiceProviders', descriptionKey: 'canManageServiceProvidersDescription' },
+    canManageContracts: { labelKey: 'canManageContracts', descriptionKey: 'canManageContractsDescription' },
+    canAccessSettings: { labelKey: 'canAccessSettings', descriptionKey: 'canAccessSettingsDescription' },
+  };
 
-    useEffect(() => {
-        fetchPermissions();
-    }, []);
+  const fetchPermissions = async () => {
+    const data = await getRolePermissions();
+    setPermissions(data);
+    setIsLoading(false);
+  };
 
-    const handlePermissionChange = (permission: Permission, enabled: boolean) => {
-        const currentUserPermissions = permissions['User'] ?? [];
-        let newUserPermissions: Permission[];
+  useEffect(() => {
+    fetchPermissions();
+  }, []);
 
-        if (enabled) {
-            newUserPermissions = [...currentUserPermissions, permission];
-        } else {
-            newUserPermissions = currentUserPermissions.filter(p => p !== permission);
-        }
-        
-        const updatedPermissions = { ...permissions, 'User': newUserPermissions };
-        setPermissions(updatedPermissions);
+  const handlePermissionChange = (permission: Permission, enabled: boolean) => {
+    const currentUserPermissions = permissions['User'] ?? [];
+    const newUserPermissions = enabled
+      ? [...currentUserPermissions, permission]
+      : currentUserPermissions.filter((p) => p !== permission);
+    
+    const updatedPermissions = { ...permissions, User: newUserPermissions };
+    setPermissions(updatedPermissions);
 
-        startTransition(async () => {
-            const result = await updateRolePermissionsAction('User', newUserPermissions);
-             if (result.success) {
-                toast({
-                    title: i18n.permissionsUpdated,
-                    description: i18n.permissionsUpdatedMessage,
-                });
-            } else {
-                toast({
-                    variant: 'destructive',
-                    title: i18n.error,
-                    description: result.message || i18n.updatePermissionError,
-                });
-                // Revert optimistic update on failure
-                const revertedData = await getRolePermissions();
-                setPermissions(revertedData);
-            }
-        });
-    };
+    startTransition(async () => {
+      const result = await updateRolePermissionsAction('User', newUserPermissions);
+      if (result.success) {
+        toast({ title: i18n.permissionsUpdated, description: i18n.permissionsUpdatedMessage });
+      } else {
+        toast({ variant: 'destructive', title: i18n.error, description: result.message || i18n.updatePermissionError });
+        const revertedData = await getRolePermissions();
+        setPermissions(revertedData);
+      }
+    });
+  };
 
-    if (isLoading) {
-        return (
-             <div className="flex h-full items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-        )
-    }
-
+  if (isLoading) {
     return (
-        <Card>
-        <CardHeader>
-            <CardTitle>{i18n.userAccessControl}</CardTitle>
-            <CardDescription>{i18n.defineRoles}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div className='space-y-4'>
-                <div className='flex items-center gap-2'>
-                    <ShieldCheck className='h-5 w-5 text-primary' />
-                    <h3 className='text-lg font-semibold'>{i18n.admin}</h3>
-                </div>
-                <div className='pl-7 space-y-4'>
-                    <PermissionRow label={i18n.fullAccess} description={i18n.fullAccessDescription} checked={true} disabled />
-                </div>
-            </div>
-            <div className='space-y-4'>
-                <div className='flex items-center gap-2'>
-                    <ShieldCheck className='h-5 w-5 text-muted-foreground' />
-                    <h3 className='text-lg font-semibold'>{i18n.user}</h3>
-                </div>
-                    <div className='pl-7 space-y-4'>
-                        {PERMISSIONS.map((key) => {
-                            const metadata = PERMISSION_METADATA[key];
-                            if (!metadata) return null;
-                            return (
-                                <PermissionRow 
-                                    key={key}
-                                    label={i18n[metadata.label]} 
-                                    description={i18n[metadata.description]} 
-                                    checked={permissions.User?.includes(key as Permission)}
-                                    onCheckedChange={(checked) => handlePermissionChange(key as Permission, checked)}
-                                    disabled={isPending}
-                                />
-                            )
-                        })}
-                    </div>
-            </div>
-
-        </CardContent>
-    </Card>
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
     );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{i18n.userAccessControl}</CardTitle>
+        <CardDescription>{i18n.defineRoles}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-8">
+        {/* Admin Role */}
+        <div className="space-y-4 rounded-lg border border-primary/20 p-4 bg-primary/5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <h3 className="text-lg font-semibold text-primary">{i18n.admin}</h3>
+          </div>
+          <p className="pl-11 text-sm text-primary/80">{i18n.fullAccessDescription}</p>
+        </div>
+
+        {/* User Role */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Users className="h-5 w-5" />
+            </div>
+            <h3 className="text-lg font-semibold">{i18n.user}</h3>
+          </div>
+          <div className="pl-11 space-y-6">
+            {Object.values(PERMISSION_METADATA).map(({ group, icon: Icon, permissions: groupPermissions }) => (
+              <div key={group} className="space-y-4">
+                <h4 className="flex items-center gap-2 text-md font-semibold text-muted-foreground"><Icon className="h-4 w-4" /> {group}</h4>
+                <div className="space-y-2">
+                  {groupPermissions.map((permission) => (
+                    <PermissionRow
+                      key={permission}
+                      label={i18n[PERMISSION_DETAILS[permission].labelKey]}
+                      description={i18n[PERMISSION_DETAILS[permission].descriptionKey]}
+                      checked={permissions.User?.includes(permission)}
+                      onCheckedChange={(checked) => handlePermissionChange(permission, checked)}
+                      disabled={isPending}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
+
 
 export default function SettingsPage() {
     const { i18n } = useI18n();
