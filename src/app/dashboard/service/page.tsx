@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { getAllGauges } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wrench, Loader2, Printer } from 'lucide-react';
+import { Wrench, Loader2, Printer, Truck } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Gauge } from '@/lib/types';
@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { AddTrackingNumberForm } from '@/components/add-tracking-number-form';
 import { useRefresh } from '@/hooks/use-refresh';
+import { TrackingInfoDialog } from '@/components/tracking-info-dialog';
 
 export default function ServicePage() {
   const [gauges, setGauges] = useState<Gauge[]>([]);
@@ -27,6 +28,7 @@ export default function ServicePage() {
   const router = useRouter();
   const { refreshKey, triggerRefresh } = useRefresh();
   const [selectedGauge, setSelectedGauge] = useState<Gauge | null>(null);
+  const [trackingDialogData, setTrackingDialogData] = useState<{ open: boolean; trackingNumber: string; carrier: string }>({ open: false, trackingNumber: '', carrier: 'FedEx' });
 
   useEffect(() => {
     async function fetchData() {
@@ -40,7 +42,7 @@ export default function ServicePage() {
   }, [refreshKey]);
   
   const handleRowClick = (id: string) => {
-    router.push(`/dashboard/gauges/${id}`);
+    router.push(`/dashboard/gauges/${''id}`);
   };
 
   const getReplacementInfo = (gauge: Gauge) => {
@@ -125,7 +127,21 @@ export default function ServicePage() {
                                     </div>
                                 )}
                             </TableCell>
-                            <TableCell>{gauge.trackingNumber || 'N/A'}</TableCell>
+                            <TableCell>
+                                {gauge.trackingNumber ? (
+                                    <Button
+                                    variant="link"
+                                    className="p-0 h-auto font-mono"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setTrackingDialogData({ open: true, trackingNumber: gauge.trackingNumber!, carrier: gauge.preferredCarrier?.name ?? 'FedEx' });
+                                    }}
+                                    >
+                                    <Truck className="mr-2 h-4 w-4" />
+                                    {gauge.trackingNumber}
+                                    </Button>
+                                ) : 'N/A'}
+                            </TableCell>
                             <TableCell>
                             {getReplacementInfo(gauge)}
                             </TableCell>
@@ -170,6 +186,12 @@ export default function ServicePage() {
             onSuccess={triggerRefresh}
         />
     )}
+     <TrackingInfoDialog
+        open={trackingDialogData.open}
+        onOpenChange={(isOpen) => setTrackingDialogData(prev => ({ ...prev, open: isOpen }))}
+        trackingNumber={trackingDialogData.trackingNumber}
+        carrier={trackingDialogData.carrier}
+      />
     </>
   );
 }

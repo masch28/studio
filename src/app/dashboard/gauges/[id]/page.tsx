@@ -30,6 +30,7 @@ import QRCode from 'react-qr-code';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { ServiceHistoryCard } from '@/components/service-history-card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { TrackingInfoDialog } from '@/components/tracking-info-dialog';
 
 
 export default function GaugeDetailPage() {
@@ -45,6 +46,8 @@ export default function GaugeDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
   const [qrUrl, setQrUrl] = useState('');
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
+  const [trackingDialogData, setTrackingDialogData] = useState<{ open: boolean; trackingNumber: string; carrier: string }>({ open: false, trackingNumber: '', carrier: 'FedEx' });
+
 
   const fetchGaugeData = useCallback(async () => {
     setLoading(true);
@@ -186,7 +189,19 @@ export default function GaugeDetailPage() {
                     {isReturnDateOverdue && ` ${i18n.daysOverdueMsg.replace('{days}', differenceInDays(new Date(), new Date(gauge.expectedReturnDate!)).toString())}`}
                     {gauge.replacementGaugeId === 'provider-replacement' && ` ${i18n.replacementProvidedByProvider}`}
                     {gauge.replacementGauge && ` ${i18n.temporarilyReplacedBy.replace('{name}', gauge.replacementGauge.name).replace('{itemNumber}', gauge.replacementGauge.itemNumber)}`}
-                    {gauge.trackingNumber && <p className='mt-1'>{i18n.trackingNumber}: <strong>{gauge.trackingNumber}</strong></p>}
+                    {gauge.trackingNumber && 
+                        <div className="mt-1 flex items-center gap-2">
+                        {i18n.trackingNumber}:
+                        <Button
+                            variant="link"
+                            className="p-0 h-auto font-mono"
+                            onClick={() => setTrackingDialogData({ open: true, trackingNumber: gauge.trackingNumber!, carrier: gauge.preferredCarrier?.name ?? 'FedEx' })}
+                        >
+                            <Truck className="mr-2 h-4 w-4" />
+                            {gauge.trackingNumber}
+                        </Button>
+                        </div>
+                    }
                      <Button variant="outline" size="sm" asChild className="ml-4 mt-2">
                         <Link href={`/dashboard/gauges/${gauge.id}/delivery-note`} target="_blank">
                             <Printer className="mr-2 h-3 w-3" />
@@ -525,6 +540,12 @@ export default function GaugeDetailPage() {
             </DialogContent>
         </Dialog>
     )}
+     <TrackingInfoDialog
+        open={trackingDialogData.open}
+        onOpenChange={(isOpen) => setTrackingDialogData(prev => ({ ...prev, open: isOpen }))}
+        trackingNumber={trackingDialogData.trackingNumber}
+        carrier={trackingDialogData.carrier}
+      />
     </>
   );
 }

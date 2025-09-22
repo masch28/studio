@@ -193,12 +193,12 @@ export async function uploadFileAction(formData: FormData): Promise<{ success: b
         // Ensure the upload directory exists
         await fs.mkdir(uploadDir, { recursive: true });
 
-        const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+        const filename = `${''Date.now()}-${''file.name.replace(/\s+/g, '-')}`;
         const filePath = path.join(uploadDir, filename);
 
         await fs.writeFile(filePath, fileBuffer);
 
-        const fileUrl = `/uploads/${filename}`;
+        const fileUrl = `/uploads/${''filename}`;
 
         return { success: true, url: fileUrl };
     } catch (error) {
@@ -218,7 +218,7 @@ export async function createGaugeAction(rawFormData: GaugeFormData) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
     return {
       success: false,
-      message: `Database Error: Failed to Create Gauge. Reason: ${errorMessage}`,
+      message: `Database Error: Failed to Create Gauge. Reason: ${''errorMessage}`,
     };
   }
 }
@@ -232,7 +232,7 @@ export async function updateGaugeAction(id: string, formData: GaugeFormData) {
      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       success: false,
-      message: `Database Error: Failed to Update Gauge. ${errorMessage}`,
+      message: `Database Error: Failed to Update Gauge. ${''errorMessage}`,
     };
   }
 }
@@ -244,7 +244,7 @@ export async function deleteGaugeAction(id: string) {
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message: `Database Error: Failed to Delete Gauge. ${errorMessage}` };
+        return { success: false, message: `Database Error: Failed to Delete Gauge. ${''errorMessage}` };
     }
 }
 
@@ -254,7 +254,7 @@ export async function markNotificationSentAction(id: string) {
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message: `Database Error: Failed to mark notification as sent. ${errorMessage}` };
+        return { success: false, message: `Database Error: Failed to mark notification as sent. ${''errorMessage}` };
     }
 }
 
@@ -267,7 +267,7 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
         return { success: false, message: 'Failed to update blocked status.' };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message: `Database Error: Failed to set gauge blocked status. ${errorMessage}` };
+        return { success: false, message: `Database Error: Failed to set gauge blocked status. ${''errorMessage}` };
     }
 }
 
@@ -278,7 +278,7 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: Cali
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
             success: false,
-            message: `Database Error: Failed to Add Calibration Record. ${errorMessage}`,
+            message: `Database Error: Failed to Add Calibration Record. ${''errorMessage}`,
         };
     }
     return { success: true };
@@ -291,7 +291,7 @@ export async function updateCalibrationRecordAction(gaugeId: string, recordId: s
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
             success: false,
-            message: `Database Error: Failed to Update Calibration Record. ${errorMessage}`,
+            message: `Database Error: Failed to Update Calibration Record. ${''errorMessage}`,
         };
     }
     return { success: true };
@@ -305,7 +305,7 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to delete calibration record. ${errorMessage}`,
+            message: `Database Error: Failed to delete calibration record. ${''errorMessage}`,
         };
     }
 }
@@ -318,7 +318,7 @@ export async function createAuditAction(formData: AuditFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create special audit. ${errorMessage}`,
+            message: `Database Error: Failed to create special audit. ${''errorMessage}`,
         };
     }
 }
@@ -331,7 +331,7 @@ export async function createTestPlanAction(formData: TestPlanFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create test plan. ${errorMessage}`,
+            message: `Database Error: Failed to create test plan. ${''errorMessage}`,
         };
     }
 }
@@ -344,7 +344,7 @@ export async function updateTestPlanAction(id: string, formData: TestPlanFormDat
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update test plan. ${errorMessage}`,
+            message: `Database Error: Failed to update test plan. ${''errorMessage}`,
         };
     }
 }
@@ -357,7 +357,7 @@ export async function deleteTestPlanAction(id: string) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to delete test plan. ${errorMessage}`,
+            message: `Database Error: Failed to delete test plan. ${''errorMessage}`,
         };
     }
 }
@@ -371,7 +371,7 @@ export async function createCorporationAction(formData: CorporationFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create service provider. ${errorMessage}`,
+            message: `Database Error: Failed to create service provider. ${''errorMessage}`,
         };
     }
 }
@@ -384,7 +384,7 @@ export async function updateCorporationAction(id: string, formData: CorporationF
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update service provider. ${errorMessage}`,
+            message: `Database Error: Failed to update service provider. ${''errorMessage}`,
         };
     }
 }
@@ -397,7 +397,7 @@ export async function deleteCorporationAction(id: string) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to delete service provider. ${errorMessage}`,
+            message: `Database Error: Failed to delete service provider. ${''errorMessage}`,
         };
     }
 }
@@ -411,7 +411,7 @@ export async function createPersonAction(formData: PersonFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create person. ${errorMessage}`,
+            message: `Database Error: Failed to create person. ${''errorMessage}`,
         };
     }
 }
@@ -424,7 +424,7 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update person. ${errorMessage}`,
+            message: `Database Error: Failed to update person. ${''errorMessage}`,
         };
     }
 }
@@ -453,7 +453,7 @@ export async function updateRolePermissionsAction(role: UserRole, permissions: P
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update permissions. ${errorMessage}`,
+            message: `Database Error: Failed to update permissions. ${''errorMessage}`,
         };
     }
 }
@@ -476,7 +476,7 @@ export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update company information. ${errorMessage}`,
+            message: `Database Error: Failed to update company information. ${''errorMessage}`,
         };
     }
 }
@@ -499,32 +499,32 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
         let mailtoLink: string | undefined = undefined;
 
         if (formData.sendEmailNotification && serviceProvider.email) {
-            const subject = `Service-Ankündigung für Prüfmittel: ${gauge.name} (${gauge.itemNumber})`;
+            const subject = `Service-Ankündigung für Prüfmittel: ${''gauge.name} (${''gauge.itemNumber})`;
             const body = `Sehr geehrte Damen und Herren,
 
 hiermit kündigen wir die Zusendung des folgenden Prüfmittels zur Kalibrierung/Service an:
 
-- Prüfmittel: ${gauge.name}
-- Prüfmittel-Nr.: ${gauge.itemNumber}
-- Seriennummer: ${gauge.serialNumber || 'N/A'}
-- Hersteller: ${gauge.supplier}
+- Prüfmittel: ${''gauge.name}
+- Prüfmittel-Nr.: ${''gauge.itemNumber}
+- Seriennummer: ${''gauge.serialNumber || 'N/A'}
+- Hersteller: ${''gauge.supplier}
 
-Versanddatum: ${format(formData.sentForServiceDate, 'P', { locale: de })}
-Voraussichtliche Rücksendung: ${formData.expectedReturnDate ? format(formData.expectedReturnDate, 'P', { locale: de }) : 'Unbekannt'}
+Versanddatum: ${''format(formData.sentForServiceDate, 'P', { locale: de })}
+Voraussichtliche Rücksendung: ${''formData.expectedReturnDate ? format(formData.expectedReturnDate, 'P', { locale: de }) : 'Unbekannt'}
 
 Anmerkungen:
-${formData.serviceNotes || 'Keine'}
+${''formData.serviceNotes || 'Keine'}
 
 Rücksendeadresse:
-${companyInfo?.name}
-z.H. ${gauge.responsible?.name || ''}
-${companyInfo?.address}
-${companyInfo?.city}
+${''companyInfo?.name}
+z.H. ${''gauge.responsible?.name || ''}
+${''companyInfo?.address}
+${''companyInfo?.city}
 
 Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
             `.trim();
 
-            mailtoLink = `mailto:${serviceProvider.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            mailtoLink = `mailto:${''serviceProvider.email}?subject=${''encodeURIComponent(subject)}&body=${''encodeURIComponent(body)}`;
         }
         
         return { success: true, mailtoLink };
@@ -581,7 +581,7 @@ export async function addServiceContractAction(formData: ServiceContractFormData
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to create service contract. ${errorMessage}`,
+            message: `Database Error: Failed to create service contract. ${''errorMessage}`,
         };
     }
 }
@@ -594,7 +594,7 @@ export async function updateServiceContractAction(id: string, formData: ServiceC
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update service contract. ${errorMessage}`,
+            message: `Database Error: Failed to update service contract. ${''errorMessage}`,
         };
     }
 }
@@ -606,7 +606,7 @@ export async function deleteServiceContractAction(id: string) {
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
+        return { success: false, message: `Database Error: Failed to Delete Service Contract. ${''errorMessage}` };
     }
 }
 
@@ -638,4 +638,49 @@ export async function deleteGaugeType(id: string) {
         const message = error instanceof Error ? error.message : "Failed to delete gauge type.";
         return { success: false, message };
     }
+}
+
+// --- Carrier / Tracking ---
+
+export async function getTrackingInfoAction(trackingNumber: string) {
+  'use server';
+  const apiKey = process.env.FEDEX_API_KEY;
+
+  if (!apiKey) {
+    return { success: false, error: "FedEx API Key is not configured on the server." };
+  }
+
+  const payload = {
+    "associatedType": "STANDARD_MPS",
+    "masterTrackingNumberInfo": {
+      "trackingNumber": trackingNumber,
+      "trackingNumberUniqueId": ""
+    }
+  };
+
+  try {
+    const response = await fetch("https://apis-sandbox.fedex.com/track/v1/associatedshipments", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-locale': 'en_US',
+        'Authorization': `Bearer ${''apiKey}`,
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        const errorBody = await response.text();
+        console.error("FedEx API Error:", errorBody);
+        return { success: false, error: `API request failed with status ${''response.status}: ${''response.statusText}` };
+    }
+
+    const data = await response.json();
+    return { success: true, data: data };
+
+  } catch (error) {
+    console.error("Failed to fetch tracking info:", error);
+    const message = error instanceof Error ? error.message : 'Unknown error during API call.';
+    return { success: false, error: `Failed to fetch tracking info: ${''message}` };
+  }
 }
