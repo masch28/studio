@@ -88,7 +88,6 @@ export default function ServicePage() {
                     <TableHead>{i18n.serviceProvider}</TableHead>
                     <TableHead>{i18n.sentDate}</TableHead>
                     <TableHead>{i18n.expectedReturn}</TableHead>
-                    <TableHead>{i18n.trackingNumber}</TableHead>
                     <TableHead>{i18n.replacementGauge}</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -119,7 +118,6 @@ export default function ServicePage() {
                                     </div>
                                 )}
                             </TableCell>
-                            <TableCell>{gauge.trackingNumber ?? 'N/A'}</TableCell>
                             <TableCell>
                             {getReplacementInfo(gauge)}
                             </TableCell>
@@ -128,7 +126,7 @@ export default function ServicePage() {
                     })
                     ) : (
                     <TableRow>
-                        <TableCell colSpan={6} className="h-24 text-center">
+                        <TableCell colSpan={5} className="h-24 text-center">
                         {i18n.noGaugesInService}
                         </TableCell>
                     </TableRow>

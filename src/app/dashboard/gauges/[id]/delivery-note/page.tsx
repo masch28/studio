@@ -66,7 +66,6 @@ export default function DeliveryNotePage() {
       attention: ''
   });
   const [printTimestamp, setPrintTimestamp] = useState('');
-  const [trackingNumberInput, setTrackingNumberInput] = useState('');
 
   useEffect(() => {
     // Generate a unique delivery note number once
@@ -91,7 +90,6 @@ export default function DeliveryNotePage() {
                 } else {
                     setGauge(gaugeResult);
                     setCompanyInfo(companyInfoResult);
-                    setTrackingNumberInput(gaugeResult.trackingNumber || '');
                     if (gaugeResult.responsible) {
                         setReturnAddress(prev => ({ ...prev, attention: gaugeResult.responsible.name }))
                     }
@@ -264,13 +262,7 @@ export default function DeliveryNotePage() {
                         <div className="border rounded-lg p-3 space-y-2 text-sm print:text-xs print:border-black">
                              <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">{i18n.trackingNumber}</span>
-                                <Input 
-                                    value={trackingNumberInput}
-                                    onChange={(e) => setTrackingNumberInput(e.target.value)}
-                                    placeholder="Trackingnummer eingeben..."
-                                    className="max-w-[200px] h-6 text-xs text-right border-dashed print:hidden"
-                                />
-                                <span className='hidden print:inline font-mono'>{trackingNumberInput || '____________________'}</span>
+                                <span className='font-mono'>____________________</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="font-medium text-muted-foreground print:text-black">Service-Art</span>
@@ -332,7 +324,3 @@ export default function DeliveryNotePage() {
     </>
   );
 }
-
-    
-
-    

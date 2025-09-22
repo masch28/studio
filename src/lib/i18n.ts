@@ -850,6 +850,7 @@ export const en: I18n = {
   activityLogTitle: 'Activity Log',
   activityLogDescription: 'A chronological record of all actions performed in the system.',
   timestamp: 'Timestamp',
+  action: 'Action',
   noLogEntries: 'No log entries found.',
   applicationSettings: 'Application Settings',
   manageGeneralPreferences: 'Manage general application preferences.',
@@ -924,5 +925,3 @@ export const translations = {
     en,
     de,
 };
-
-    

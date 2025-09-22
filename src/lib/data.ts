@@ -665,7 +665,6 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
                 expectedReturnDate: serviceData.expectedReturnDate?.toISOString() || null,
                 replacementGaugeId: serviceData.replacementGaugeId || null,
                 serviceNotes: serviceData.serviceNotes || null,
-                trackingNumber: serviceData.trackingNumber || null,
             };
         }
         await writeData('gauges.json', allGauges);

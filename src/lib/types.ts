@@ -209,7 +209,6 @@ export type Gauge = {
   replacementGaugeId?: string; // This can be a gauge ID or a special string
   replacementGauge?: Pick<Gauge, 'id' | 'name' | 'itemNumber'>;
   serviceNotes?: string;
-  trackingNumber?: string;
 
   // Link to a contract
   serviceContractId?: string,
@@ -224,7 +223,7 @@ export type CompanyInfo = {
   defaultGaugeImageUrl?: string;
 };
 
-export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier' | 'trackingNumber'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
+export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 
@@ -240,7 +239,6 @@ export type ServiceFormData = {
   expectedReturnDate?: Date;
   replacementGaugeId?: string;
   serviceNotes?: string;
-  trackingNumber?: string;
   sendEmailNotification?: boolean;
 }
 
