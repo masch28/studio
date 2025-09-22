@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -43,6 +44,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import Link from 'next/link';
 import { getAllGaugeTypes } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { AddTrackingNumberForm } from './add-tracking-number-form';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -513,7 +515,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
       </div>
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
-          {i18n.showingGauges.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
+          {i18n.showingGauges && i18n.showingGauges.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
         </div>
         <div className="flex items-center space-x-2">
             <p className="text-sm font-medium">
@@ -537,3 +539,4 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
+
