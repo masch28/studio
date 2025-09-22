@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck, Ship, Truck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Bell, BellOff, Building, PlusCircle, Paperclip, Printer, Ban, QrCode, Wrench, AlertTriangle, FileText, ChevronRight, Calendar, Banknote, Loader2, Pencil, MoreHorizontal, ClipboardCheck, Ship, Truck, History } from 'lucide-react';
 import { format, differenceInDays, isToday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { EditGaugeButton } from '@/components/edit-gauge-button';
@@ -29,6 +29,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import QRCode from 'react-qr-code';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { ServiceHistoryCard } from '@/components/service-history-card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 
 
 export default function GaugeDetailPage() {
@@ -43,6 +44,7 @@ export default function GaugeDetailPage() {
   const locale = language === 'de' ? de : enUS;
   const { refreshKey, triggerRefresh } = useRefresh();
   const [qrUrl, setQrUrl] = useState('');
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
 
   const fetchGaugeData = useCallback(async () => {
     setLoading(true);
@@ -109,6 +111,7 @@ export default function GaugeDetailPage() {
 
 
   return (
+    <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
@@ -131,6 +134,12 @@ export default function GaugeDetailPage() {
                     {i18n.printReport}
                 </Link>
             </Button>
+             {gauge.serviceHistory && gauge.serviceHistory.length > 0 && (
+                <Button variant="outline" size="icon" onClick={() => setIsHistoryDialogOpen(true)}>
+                    <History className="h-4 w-4" />
+                    <span className="sr-only">Service-Verlauf anzeigen</span>
+                </Button>
+            )}
             {hasPermission('canBlockGauges') && <ManageServiceButton gauge={gauge} onActionSuccess={triggerRefresh} />}
             {hasPermission('canCreateEditGauges') && <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} />}
             {hasPermission('canBlockGauges') && <BlockGaugeButton gauge={gauge} onActionSuccess={triggerRefresh} />}
@@ -383,10 +392,6 @@ export default function GaugeDetailPage() {
             </div>
 
         </div>
-
-        {gauge.serviceHistory && gauge.serviceHistory.length > 0 && (
-            <ServiceHistoryCard serviceHistory={gauge.serviceHistory} />
-        )}
         
         <Card>
             <CardHeader className='flex-row items-center justify-between'>
@@ -500,5 +505,26 @@ export default function GaugeDetailPage() {
             onOpenChange={closeForm}
         />
     </div>
+    {gauge.serviceHistory && gauge.serviceHistory.length > 0 && (
+        <Dialog open={isHistoryDialogOpen} onOpenChange={setIsHistoryDialogOpen}>
+            <DialogContent className="sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle>Service-Verlauf für {gauge.name}</DialogTitle>
+                    <DialogDescription>
+                        Eine chronologische Aufzeichnung aller servicebezogenen Aktivitäten.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <ServiceHistoryCard serviceHistory={gauge.serviceHistory} />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button>Schließen</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )}
+    </>
   );
 }
