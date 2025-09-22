@@ -22,7 +22,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       <Search className="mr-2 h-4 w-4" />
       Prüfmittel suchen
@@ -39,40 +39,35 @@ export default function QuickSearchPage() {
         <SidebarTrigger />
         <h1 className="text-xl font-semibold">Schnellsuche</h1>
       </header>
-       <main className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center">
-            <Card className="w-full max-w-md">
-                <form action={formAction}>
-                    <CardHeader className="text-center">
-                        <CardTitle className="text-2xl">Prüfmittel-Schnellsuche</CardTitle>
-                        <CardDescription>
-                            Geben Sie die Prüfmittelnummer ein, um direkt zur Detailseite zu gelangen.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid gap-4">
-                        {state?.error && (
-                            <Alert variant="destructive">
-                                <AlertCircle className="h-4 w-4" />
-                                <AlertTitle>Fehler</AlertTitle>
-                                <AlertDescription>
-                                    {state.error}
-                                </AlertDescription>
-                            </Alert>
-                        )}
-                        <div className="grid gap-2">
-                            <Label htmlFor="itemNumber" className="sr-only">Prüfmittelnummer</Label>
-                            <Input 
-                                id="itemNumber" 
-                                name="itemNumber" 
-                                type="text" 
-                                placeholder="Prüfmittelnummer eingeben..." 
-                                required 
-                                className="text-center text-lg h-12"
-                            />
-                        </div>
-                         <SubmitButton />
-                    </CardContent>
-                </form>
-            </Card>
+       <main className="flex-1 overflow-auto p-4 sm:p-6">
+            <form action={formAction} className="max-w-md space-y-4">
+                <p className="text-muted-foreground">
+                    Geben Sie die Prüfmittelnummer ein, um direkt zur Detailseite zu gelangen. Die Eingabe von "PM-" ist optional.
+                </p>
+                <div className="flex items-start gap-2">
+                    <div className="grid flex-1 gap-2">
+                        <Label htmlFor="itemNumber" className="sr-only">Prüfmittelnummer</Label>
+                        <Input 
+                            id="itemNumber" 
+                            name="itemNumber" 
+                            type="text" 
+                            placeholder="Prüfmittelnummer eingeben..." 
+                            required 
+                            className="text-lg h-12"
+                        />
+                    </div>
+                    <SubmitButton />
+                </div>
+                 {state?.error && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Fehler</AlertTitle>
+                        <AlertDescription>
+                            {state.error}
+                        </AlertDescription>
+                    </Alert>
+                )}
+            </form>
        </main>
     </div>
   );
