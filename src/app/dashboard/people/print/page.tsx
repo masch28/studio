@@ -36,7 +36,7 @@ export default function PeoplePrintPage() {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4">Loading print view...</span>
+        <span className="ml-4">{i18n.loadingPrintView}...</span>
       </div>
     );
   }
@@ -44,15 +44,15 @@ export default function PeoplePrintPage() {
   return (
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
-        <h1 className="text-2xl font-bold tracking-tight">Print Preview: People</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.people}</h1>
         <Button onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
-            Print List
+            {i18n.printList}
         </Button>
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">People</h1>
+                <h1 className="text-2xl font-bold">{i18n.people}</h1>
                 <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(people.length))}</p>
             </div>
             <Card className="shadow-none border">
@@ -82,7 +82,7 @@ export default function PeoplePrintPage() {
                             ) : (
                             <TableRow>
                                 <TableCell colSpan={3} className="text-center h-24">
-                                No people found.
+                                {i18n.noPeopleFound}
                                 </TableCell>
                             </TableRow>
                             )}

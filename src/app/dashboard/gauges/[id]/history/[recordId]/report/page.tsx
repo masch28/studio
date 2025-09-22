@@ -14,6 +14,7 @@ import type { Gauge, CalibrationRecord } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 
 function ReportPrintButton() {
+    const { i18n } = useI18n();
   const handlePrint = () => {
     window.print();
   };
@@ -21,7 +22,7 @@ function ReportPrintButton() {
   return (
     <Button onClick={handlePrint}>
       <Printer className="mr-2 h-4 w-4" />
-      Print
+      {i18n.print}
     </Button>
   );
 }
@@ -65,10 +66,10 @@ export default function CalibrationRecordReportPage() {
           <Button variant="outline" size="icon" asChild>
             <Link href={`/dashboard/gauges/${gauge.id}`}>
               <ArrowLeft className="h-4 w-4" />
-              <span className="sr-only">Back to Gauge</span>
+              <span className="sr-only">{i18n.back}</span>
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Calibration Report</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Kalibrierbericht</h1>
         </div>
         <ReportPrintButton />
       </header>
@@ -78,11 +79,11 @@ export default function CalibrationRecordReportPage() {
             <div className="flex justify-between items-start">
                 <div>
                     <h2 className="text-3xl font-bold text-primary">{gauge.name}</h2>
-                    <p className="text-muted-foreground">Serial Number: {gauge.serialNumber}</p>
-                    <p className="text-muted-foreground">Item Number: {gauge.itemNumber}</p>
+                    <p className="text-muted-foreground">{i18n.serialNumber}: {gauge.serialNumber}</p>
+                    <p className="text-muted-foreground">{i18n.itemNumber}: {gauge.itemNumber}</p>
                 </div>
                  <div className='text-right'>
-                    <p className="font-semibold">Calibration Record</p>
+                    <p className="font-semibold">Kalibrierdatensatz</p>
                     <p className="text-sm text-muted-foreground">ID: {record.id}</p>
                 </div>
             </div>
@@ -90,36 +91,36 @@ export default function CalibrationRecordReportPage() {
 
         <section className='not-prose grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6'>
             <div className="flex justify-between border-b pb-2">
-              <span className="font-medium text-muted-foreground">Calibration Date</span>
+              <span className="font-medium text-muted-foreground">{i18n.calibrationDate}</span>
               <span className='font-mono'>{format(new Date(record.date), 'P', { locale })}</span>
             </div>
              <div className="flex justify-between border-b pb-2">
-              <span className="font-medium text-muted-foreground">Technician / Corporation</span>
+              <span className="font-medium text-muted-foreground">{i18n.technician} / Firma</span>
               <span className='font-mono'>{record.technician}</span>
             </div>
             <div className="flex justify-between border-b pb-2">
-              <span className="font-medium text-muted-foreground">Calibration Type</span>
-              <span className='font-mono'>{record.type}</span>
+              <span className="font-medium text-muted-foreground">{i18n.calibrationType}</span>
+              <span className='font-mono'>{i18n[record.type.toLowerCase() as keyof typeof i18n]}</span>
             </div>
             {(record.type === 'Internal' || record.asFound !== null) && (
                <>
                  <div className="flex justify-between border-b pb-2">
-                    <span className="font-medium text-muted-foreground">As Found</span>
+                    <span className="font-medium text-muted-foreground">{i18n.asFound}</span>
                     <span className='font-mono'>{record.asFound !== null && record.asFound !== undefined ? record.asFound.toFixed(4) : 'N/A'}</span>
                  </div>
                  <div className="flex justify-between border-b pb-2">
-                    <span className="font-medium text-muted-foreground">As Left</span>
+                    <span className="font-medium text-muted-foreground">{i18n.asLeft}</span>
                     <span className='font-mono'>{record.asLeft !== null && record.asLeft !== undefined ? record.asLeft.toFixed(4) : 'N/A'}</span>
                  </div>
                  <div className="flex justify-between items-center border-b pb-2">
-                    <span className="font-medium text-muted-foreground">Out of Tolerance (OOT)</span>
+                    <span className="font-medium text-muted-foreground">{i18n.outOfTolerance} (OOT)</span>
                     {record.isOOT === null || record.isOOT === undefined ? 'N/A' : record.isOOT ? (
                         <span className='flex items-center gap-2 font-mono text-destructive'>
-                            <XCircle className="h-5 w-5" /> YES
+                            <XCircle className="h-5 w-5" /> JA
                         </span>
                     ) : (
                         <span className='flex items-center gap-2 font-mono text-chart-2'>
-                            <CheckCircle className="h-5 w-5" /> NO
+                            <CheckCircle className="h-5 w-5" /> NEIN
                         </span>
                     )}
                  </div>
@@ -128,29 +129,29 @@ export default function CalibrationRecordReportPage() {
 
              {record.type === 'Internal' && record.calibrationMethod && (
                 <div className="flex justify-between items-center border-b pb-2">
-                    <span className="font-medium text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> Method</span>
+                    <span className="font-medium text-muted-foreground flex items-center gap-2"><FileText className="h-4 w-4" /> {i18n.method}</span>
                     <span className='font-mono'>{record.calibrationMethod}</span>
                 </div>
             )}
              {gauge.approvedMeasurements && (
                 <div className="md:col-span-2 space-y-2 border-b pb-2">
-                    <h3 className='font-medium text-muted-foreground'>Acceptance Criteria</h3>
+                    <h3 className='font-medium text-muted-foreground'>Akzeptanzkriterien</h3>
                     <p className='p-2 bg-muted/50 rounded-md text-sm font-mono'>{gauge.approvedMeasurements}</p>
                 </div>
             )}
 
             <div className="md:col-span-2 space-y-2">
-                <h3 className='font-medium text-muted-foreground'>Notes</h3>
-                <p className='p-4 bg-muted/50 rounded-md text-sm'>{record.notes || 'No notes provided.'}</p>
+                <h3 className='font-medium text-muted-foreground'>{i18n.notes}</h3>
+                <p className='p-4 bg-muted/50 rounded-md text-sm'>{record.notes || 'Keine Notizen vorhanden.'}</p>
             </div>
             
              {record.type === 'External' && record.certificateUrl && (
                 <div className="md:col-span-2 space-y-2">
-                    <h3 className='font-medium text-muted-foreground'>Certificate</h3>
+                    <h3 className='font-medium text-muted-foreground'>{i18n.certificate}</h3>
                     <Button variant="outline" asChild>
                         <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer">
                           <Paperclip className="mr-2 h-4 w-4" />
-                           View Certificate PDF
+                           {i18n.viewPDF}
                         </a>
                       </Button>
                 </div>
@@ -158,7 +159,7 @@ export default function CalibrationRecordReportPage() {
         </section>
         
         <footer className='not-prose mt-12 pt-4 border-t text-center text-xs text-muted-foreground'>
-            <p>Report generated on {format(new Date(), 'P p', { locale })} by QontrolX</p>
+            <p>{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P p', { locale }))} von QontrolX</p>
         </footer>
 
       </div>

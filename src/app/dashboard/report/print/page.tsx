@@ -63,7 +63,7 @@ function ReportPrintPageContent() {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4 text-lg">Loading Print View...</span>
+        <span className="ml-4 text-lg">{i18n.loadingPrintView}...</span>
       </div>
     );
   }
@@ -79,23 +79,23 @@ function ReportPrintPageContent() {
   }
 
   const filterDescription = [
-    globalFilter && `Suche: "${globalFilter}"`,
-    typeFilter.length > 0 && `Typ: ${typeFilter.map(getTranslatedTypeName).join(', ')}`,
-    statusFilter.length > 0 && `Status: ${statusFilter.map(getTranslatedStatusName).join(', ')}`
+    globalFilter && `${i18n.searchAllColumns}: "${globalFilter}"`,
+    typeFilter.length > 0 && `${i18n.type}: ${typeFilter.map(getTranslatedTypeName).join(', ')}`,
+    statusFilter.length > 0 && `${i18n.status}: ${statusFilter.map(getTranslatedStatusName).join(', ')}`
   ].filter(Boolean).join(' | ');
 
   return (
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
-        <h1 className="text-2xl font-bold tracking-tight">Print Preview: Inventory Report</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.inventory}</h1>
         <Button onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
-            Print List
+            {i18n.printList}
         </Button>
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">Inventory Report</h1>
+                <h1 className="text-2xl font-bold">{i18n.inventory} {i18n.createReport}</h1>
                 <p className="text-muted-foreground">{i18n.showingGauges.replace('{filteredCount}', String(filteredGauges.length)).replace('{totalCount}', String(gauges.length))} {i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))}</p>
                 {filterDescription && <p className="text-sm text-muted-foreground"><b>Filter:</b> {filterDescription}</p>}
             </div>
@@ -104,12 +104,12 @@ function ReportPrintPageContent() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                            <TableHead>Item Number</TableHead>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Location</TableHead>
-                            <TableHead>Responsible</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Next Calibration</TableHead>
+                            <TableHead>{i18n.itemNumber}</TableHead>
+                            <TableHead>{i18n.name}</TableHead>
+                            <TableHead>{i18n.location}</TableHead>
+                            <TableHead>{i18n.responsible}</TableHead>
+                            <TableHead>{i18n.status}</TableHead>
+                            <TableHead>{i18n.nextCalibration}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -129,7 +129,7 @@ function ReportPrintPageContent() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center h-24">
-                                    No gauges match the selected filters.
+                                    {i18n.noGaugesMatchFilters}
                                     </TableCell>
                                 </TableRow>
                             )}

@@ -62,7 +62,7 @@ export default function ContractPrintPage() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-4">Loading print view...</span>
+        <span className="ml-4">{i18n.loadingPrintView}...</span>
       </div>
     );
   }
@@ -74,14 +74,14 @@ export default function ContractPrintPage() {
                 <Button variant="outline" size="icon" asChild>
                     <Link href={`/dashboard/contracts/${contract.id}`}>
                         <ArrowLeft className="h-4 w-4" />
-                        <span className="sr-only">Back</span>
+                        <span className="sr-only">{i18n.back}</span>
                     </Link>
                 </Button>
-                 <h1 className="text-2xl font-bold tracking-tight">Print Preview: Contract {contract.contractId}</h1>
+                 <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.contractId} {contract.contractId}</h1>
             </div>
             <Button onClick={handlePrint}>
                 <Printer className="mr-2 h-4 w-4" />
-                Print
+                {i18n.print}
             </Button>
         </header>
 
@@ -113,13 +113,13 @@ export default function ContractPrintPage() {
                 
                 {contract.notes && (
                     <section>
-                        <h2 className="text-base font-semibold border-b pb-1 mb-2">Notizen</h2>
+                        <h2 className="text-base font-semibold border-b pb-1 mb-2">{i18n.notes}</h2>
                         <p className="p-2 bg-muted/50 rounded-md border">{contract.notes}</p>
                     </section>
                 )}
                 
                 <section>
-                    <h2 className="text-base font-semibold border-b pb-1 mb-2">Abgedeckte Prüfmittel ({contract.gauges?.length ?? 0})</h2>
+                    <h2 className="text-base font-semibold border-b pb-1 mb-2">{i18n.coveredGaugesTitle.replace('{count}', String(contract.gauges?.length ?? 0))}</h2>
                      <ul className="space-y-1">
                         {contract.gauges?.map(gauge => (
                             <li key={gauge.id} className="flex items-center justify-between p-1.5 bg-muted/50 rounded-md">
