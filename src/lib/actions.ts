@@ -519,13 +519,6 @@ ${companyInfo?.name}
 z.H. ${gauge.responsible?.name || ''}
 ${companyInfo?.address}
 ${companyInfo?.city}
-
-Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
-
-Mit freundlichen Grüßen,
-
-${gauge.responsible?.name}
-${companyInfo?.name}
             `.trim().replace(/^\s+/gm, '');
 
             mailtoLink = `mailto:${serviceProvider.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
