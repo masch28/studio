@@ -25,6 +25,7 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 function ReportPrintButton() {
     const { i18n } = useI18n();
@@ -122,7 +123,7 @@ export default function DeliveryNotePage() {
   const serviceProvider = gauge.serviceProvider;
 
   return (
-    <div className="bg-background p-4 md:p-8 print:p-0">
+    <div className={cn("bg-background p-4 md:p-8 print:p-0", "delivery-note-page")}>
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild>
@@ -308,3 +309,5 @@ export default function DeliveryNotePage() {
     </div>
   );
 }
+
+    

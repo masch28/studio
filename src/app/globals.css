@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -104,7 +105,7 @@
       margin: 1cm;
     }
     
-    .audit-report-page, .gauge-report-page {
+    .audit-report-page, .gauge-report-page, .delivery-note-page {
         @page {
             size: A4 portrait;
             margin: 1.5cm;
@@ -242,3 +243,5 @@
     }
   }
 }
+
+    
