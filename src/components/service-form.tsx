@@ -122,15 +122,14 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
   }, [gauge, open, form, dateFormat]);
   
   useEffect(() => {
-    const selectedProviderId = form.watch('serviceProviderId');
-    const selectedProvider = corporations.find(c => c.id === selectedProviderId);
+    const carrier = gauge.preferredCarrier;
     
-    if (selectedProvider?.type === 'Spedition' && gauge.acquisitionCost && selectedProvider.standardInsuranceAmount && gauge.acquisitionCost > selectedProvider.standardInsuranceAmount) {
+    if (carrier && carrier.type === 'Spedition' && gauge.acquisitionCost && carrier.standardInsuranceAmount && gauge.acquisitionCost > carrier.standardInsuranceAmount) {
         setShowInsuranceWarning(true);
     } else {
         setShowInsuranceWarning(false);
     }
-}, [form.watch('serviceProviderId'), corporations, gauge.acquisitionCost]);
+}, [gauge.preferredCarrier, gauge.acquisitionCost]);
 
 
   const onSubmit = async (values: ServiceFormValues) => {
@@ -203,7 +202,9 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {corporations.map(corp => (
+                        {corporations
+                          .filter(c => c.type !== 'Spedition')
+                          .map(corp => (
                           <SelectItem key={corp.id} value={corp.id}>{corp.name} <span className='text-muted-foreground ml-2'>({i18n[corp.type?.toLowerCase() as keyof typeof i18n] || corp.type})</span></SelectItem>
                         ))}
                       </SelectContent>
@@ -219,8 +220,8 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
                     <AlertTitle>{i18n.insuranceWarningTitle}</AlertTitle>
                     <AlertDescription>
                         {i18n.insuranceWarningDescription
-                        .replace('{carrier}', corporations.find(c => c.id === form.getValues('serviceProviderId'))?.name || 'this provider')
-                        .replace('{amount}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(corporations.find(c => c.id === form.getValues('serviceProviderId'))?.standardInsuranceAmount || 0))
+                        .replace('{carrier}', gauge.preferredCarrier?.name || 'dem Spediteur')
+                        .replace('{amount}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(gauge.preferredCarrier?.standardInsuranceAmount || 0))
                         .replace('{cost}', new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(gauge.acquisitionCost!))}
                     </AlertDescription>
                 </Alert>
@@ -439,7 +440,3 @@ export function ServiceForm({ gauge, open, onOpenChange, onSuccess }: ServiceFor
     </Dialog>
   );
 }
-
-    
-
-    
