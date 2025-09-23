@@ -214,7 +214,7 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="text-sm space-y-1">
+                  <div className="text-xs space-y-0.5">
                         <div className="flex justify-between">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
