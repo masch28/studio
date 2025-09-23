@@ -265,94 +265,95 @@ export default function GaugeDetailPage() {
               </CardFooter>
             </Card>
           </div>
-
-          <div className="lg:col-span-1 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>{i18n.details}</CardTitle>
-                <CardDescription>{i18n.generalInformation}</CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.itemNumber}</span>
-                  <span>{gauge.itemNumber}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.supplier}</span>
-                  <span>{gauge.supplier}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.type}</span>
-                  <span>{translatedType}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.location}</span>
-                  <span>{gauge.location}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.responsible}</span>
-                  <span>{gauge.responsible?.name || 'N/A'}</span>
-                </div>
-                {gauge.releaseStatus && (
-                  <div className="flex justify-between items-center border-t pt-4">
-                    <span className="text-muted-foreground flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Freigabestatus</span>
-                    <span className="font-semibold">{gauge.releaseStatus}</span>
-                  </div>
-                )}
-                {gauge.purchaseDate && (
-                  <div className="flex justify-between items-center border-t pt-4">
-                    <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
-                    <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
-                  </div>
-                )}
-                {gauge.acquisitionCost && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> {i18n.acquisitionCost}</span>
-                    <span>
-                      {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
-                        style: 'currency',
-                        currency: 'EUR',
-                      }).format(gauge.acquisitionCost)}
-                    </span>
-                  </div>
-                )}
-                {gauge.transportRegulations && (
-                  <div className="space-y-2 border-t pt-4">
-                    <span className="text-muted-foreground flex items-center gap-2"><Ship className="h-4 w-4" /> Transportvorschriften</span>
-                    <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.transportRegulations}</p>
-                  </div>
-                )}
-                {gauge.preferredCarrier && (
-                  <div className="space-y-2 border-t pt-4">
-                    <span className="text-muted-foreground flex items-center gap-2"><Truck className="h-4 w-4" /> {i18n.preferredCarrier}</span>
-                    <p className="text-sm font-semibold">{gauge.preferredCarrier.name}</p>
-                  </div>
-                )}
-                {gauge.serviceContract && (
-                  <>
-                    <Separator className="my-2" />
-                    <div className="space-y-2">
-                      <span className="text-muted-foreground">{i18n.serviceContract}</span>
-                      <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <FileText className="h-5 w-5 text-muted-foreground" />
-                            <div>
-                              <p className="font-medium">{gauge.serviceContract.contractId}</p>
-                              {gauge.serviceContract.serviceProvider && (
-                                <p className="text-xs text-muted-foreground">{gauge.serviceContract.serviceProvider.name}</p>
-                              )}
-                            </div>
-                          </div>
-                          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                        </div>
-                      </Link>
+          
+           <div className="lg:col-span-1 space-y-6">
+             <Card>
+                <CardHeader>
+                    <CardTitle>{i18n.details}</CardTitle>
+                    <CardDescription>{i18n.generalInformation}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 text-sm">
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.itemNumber}</span>
+                    <span>{gauge.itemNumber}</span>
                     </div>
-                  </>
-                )}
-              </CardContent>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.supplier}</span>
+                    <span>{gauge.supplier}</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.type}</span>
+                    <span>{translatedType}</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.location}</span>
+                    <span>{gauge.location}</span>
+                    </div>
+                    <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.responsible}</span>
+                    <span>{gauge.responsible?.name || 'N/A'}</span>
+                    </div>
+                    {gauge.releaseStatus && (
+                    <div className="flex justify-between items-center border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Freigabestatus</span>
+                        <span className="font-semibold">{gauge.releaseStatus}</span>
+                    </div>
+                    )}
+                    {gauge.purchaseDate && (
+                    <div className="flex justify-between items-center border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><Calendar className="h-4 w-4" /> {i18n.dateOfPurchase}</span>
+                        <span>{format(new Date(gauge.purchaseDate), 'P', { locale })}</span>
+                    </div>
+                    )}
+                    {gauge.acquisitionCost && (
+                    <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground flex items-center gap-2"><Banknote className="h-4 w-4" /> {i18n.acquisitionCost}</span>
+                        <span>
+                        {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                            style: 'currency',
+                            currency: 'EUR',
+                        }).format(gauge.acquisitionCost)}
+                        </span>
+                    </div>
+                    )}
+                    {gauge.transportRegulations && (
+                    <div className="space-y-2 border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><Ship className="h-4 w-4" /> Transportvorschriften</span>
+                        <p className="text-sm p-3 bg-muted/50 rounded-lg">{gauge.transportRegulations}</p>
+                    </div>
+                    )}
+                    {gauge.preferredCarrier && (
+                    <div className="space-y-2 border-t pt-4">
+                        <span className="text-muted-foreground flex items-center gap-2"><Truck className="h-4 w-4" /> {i18n.preferredCarrier}</span>
+                        <p className="text-sm">{gauge.preferredCarrier.name}</p>
+                    </div>
+                    )}
+                    {gauge.serviceContract && (
+                    <>
+                        <Separator className="my-2" />
+                        <div className="space-y-2">
+                        <span className="text-muted-foreground">{i18n.serviceContract}</span>
+                        <Link href={`/dashboard/contracts/${gauge.serviceContract.id}`} className="block -m-3 p-3 hover:bg-accent/50 rounded-lg">
+                            <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <FileText className="h-5 w-5 text-muted-foreground" />
+                                <div>
+                                <p className="font-medium">{gauge.serviceContract.contractId}</p>
+                                {gauge.serviceContract.serviceProvider && (
+                                    <p className="text-xs text-muted-foreground">{gauge.serviceContract.serviceProvider.name}</p>
+                                )}
+                                </div>
+                            </div>
+                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                        </Link>
+                        </div>
+                    </>
+                    )}
+                </CardContent>
             </Card>
           </div>
+          
 
           <div className="lg:col-span-1 space-y-6">
             <Card className="flex flex-col">
@@ -561,3 +562,5 @@ export default function GaugeDetailPage() {
     </>
   );
 }
+
+    
