@@ -275,7 +275,7 @@ export default function GaugeDetailPage() {
                 <CardContent className="grid gap-4 text-sm">
                     <div className="flex justify-between">
                     <span className="text-muted-foreground">{i18n.itemNumber}</span>
-                    <span>{gauge.itemNumber}</span>
+                    <span className="font-semibold">{gauge.itemNumber}</span>
                     </div>
                     <div className="flex justify-between">
                     <span className="text-muted-foreground">{i18n.supplier}</span>
@@ -562,5 +562,3 @@ export default function GaugeDetailPage() {
     </>
   );
 }
-
-    
