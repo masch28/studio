@@ -232,22 +232,22 @@ export default function DeliveryNotePage() {
 
                   {/* Info Block */}
                   <div className="text-xs space-y-0.5">
-                        <div className="flex justify-between gap-4">
+                        <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
-                        <div className="flex justify-between gap-4">
+                        <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
                         {gauge.responsible && 
-                         <div className="flex justify-between gap-4">
+                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
                             <span className='font-medium print-text-black'>{gauge.responsible.name}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 
-                        <div className="flex justify-between gap-4">
+                        <div className="flex justify-between gap-2">
                            <span className='font-medium text-muted-foreground print-text-black'>Email:</span>
                            <span className='font-medium print-text-black'>{gauge.responsible.email}</span>
                         </div>
@@ -345,3 +345,5 @@ export default function DeliveryNotePage() {
     </>
   );
 }
+
+    
