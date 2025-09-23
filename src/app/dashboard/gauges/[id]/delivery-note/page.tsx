@@ -243,7 +243,7 @@ export default function DeliveryNotePage() {
              margin-bottom: 0.5rem;
            }
             .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div {
-             font-size: 8pt;
+             font-size: 9pt;
            }
            .footer-print-text {
             font-size: 6pt !important;
@@ -325,7 +325,7 @@ export default function DeliveryNotePage() {
               
               <main className='flex-grow mt-12 main-content-print'>
                   {/* Subject */}
-                  <h2 className="text-base font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
+                  <h2 className="text-sm font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
 
                   {/* Main Content Table */}
                   <section className='not-prose mt-6'>
@@ -355,7 +355,7 @@ export default function DeliveryNotePage() {
                   
                   {/* Notes Section */}
                   <section className='not-prose mt-6'>
-                      <h4 className="font-semibold mb-2 text-base print:text-sm">Anmerkungen / Service-Anweisungen</h4>
+                      <h4 className="font-semibold mb-2 text-xs print:text-xs">Anmerkungen / Service-Anweisungen</h4>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                           <div className="flex-grow">
@@ -402,5 +402,3 @@ export default function DeliveryNotePage() {
     </>
   );
 }
-
-    
