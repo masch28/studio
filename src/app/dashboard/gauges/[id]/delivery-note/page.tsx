@@ -262,7 +262,7 @@ export default function DeliveryNotePage() {
                     </div>
                 )}
               </header>
-
+              <div style={{ marginTop: '1cm' }}>
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 not-prose">
                   {/* Recipient Address Block */}
@@ -336,8 +336,8 @@ export default function DeliveryNotePage() {
                       <h3 className="font-semibold mb-2">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <div className="flex-grow">
-                             <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
-                             <div>
+                            <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
+                            <div>
                                 <div className="flex justify-between items-start">
                                     <p className="font-semibold">Rücksendeadresse:</p>
                                      <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden -mr-2 -mt-1" onClick={() => setIsAddressDialogOpen(true)}>
@@ -358,7 +358,7 @@ export default function DeliveryNotePage() {
                       )}
                   </section>
               </main>
-
+              </div>
               {/* Footer */}
               <footer className='not-prose mt-auto pt-2 border-t print-border-black'>
                    <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black">
