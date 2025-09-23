@@ -610,43 +610,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 </Alert>
                             )}
                             
-                            <FormField
-                                control={form.control}
-                                name="calibrationType"
-                                render={({ field }) => (
-                                    <FormItem className="space-y-3">
-                                        <FormLabel>{i18n.calibrationType} *</FormLabel>
-                                        <FormControl>
-                                            <RadioGroup
-                                            onValueChange={(value) => {
-                                                field.onChange(value);
-                                                if (value === 'Internal') {
-                                                    form.setValue('calibratingCorporationId', undefined);
-                                                } else {
-                                                    form.setValue('calibrationMethod', '');
-                                                }
-                                            }}
-                                            value={field.value}
-                                            className="flex items-center space-x-4"
-                                            >
-                                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                                <FormControl>
-                                                <RadioGroupItem value="Internal" id="type-internal"/>
-                                                </FormControl>
-                                                <Label htmlFor="type-internal" className="font-normal">{i18n.internal}</Label>
-                                            </FormItem>
-                                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                                <FormControl>
-                                                <RadioGroupItem value="External" id="type-external" />
-                                                </FormControl>
-                                                <Label htmlFor="type-external" className="font-normal">{i18n.external}</Label>
-                                            </FormItem>
-                                            </RadioGroup>
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                            
 
                                 {calibrationType === 'Internal' && (
                                     <FormField
