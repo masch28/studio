@@ -134,9 +134,14 @@ export default function DeliveryNotePage() {
              margin: 0;
              box-shadow: none;
              border: none;
+             display: flex;
+             flex-direction: column;
           }
           .din-5008-content {
              padding: 10mm 15mm 5mm 15mm;
+             flex-grow: 1;
+             display: flex;
+             flex-direction: column;
           }
           .print-text-black {
             color: black !important;
@@ -195,7 +200,7 @@ export default function DeliveryNotePage() {
                <section className="grid grid-cols-2 gap-x-12 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-[8pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[7pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
