@@ -129,7 +129,7 @@ export default function DeliveryNotePage() {
 
   return (
     <>
-      <style jsx global>{`
+       <style jsx global>{`
         @media print {
           @page {
             size: A4 portrait;
@@ -138,19 +138,21 @@ export default function DeliveryNotePage() {
           body {
             background: #fff;
           }
+          .din-5008-page-container {
+            padding: 0;
+            background-color: transparent;
+          }
           .din-5008-page {
              width: 210mm;
              height: 297mm;
-             margin: 0 auto;
-             padding: 0;
-             font-size: 10pt; /* Corresponds to about 13.3px */
+             margin: 0;
+             box-shadow: none;
+             border: none;
+             font-size: 10pt;
              color: black;
           }
           .din-5008-content {
-             padding: 20mm; /* Standard margin */
-             height: 100%;
-             display: flex;
-             flex-direction: column;
+             padding: 20mm 15mm;
           }
           .print-text-black {
             color: black !important;
@@ -160,7 +162,7 @@ export default function DeliveryNotePage() {
           }
         }
       `}</style>
-      <div className={cn("bg-background p-4 md:p-8 print:p-0")}>
+      <div className={cn("bg-muted p-4 md:p-8 print:p-0 din-5008-page-container")}>
         <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
           <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
@@ -174,8 +176,8 @@ export default function DeliveryNotePage() {
           <ReportPrintButton />
         </header>
 
-         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card shadow-sm print:p-0 print:shadow-none print:border-none print:bg-transparent print:h-full">
-           <div className="din-5008-content">
+         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card shadow-sm w-[210mm] h-[297mm] mx-auto">
+           <div className="din-5008-content flex flex-col h-full">
 
               {/* Header / Logo Section */}
               <header className="flex justify-end items-start not-prose mb-8">
