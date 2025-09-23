@@ -233,7 +233,7 @@ export default function DeliveryNotePage() {
             border-color: black !important;
           }
            .prose {
-             font-size: 10pt;
+             font-size: 9pt;
           }
         }
       `}</style>
@@ -262,12 +262,12 @@ export default function DeliveryNotePage() {
                     </div>
                 )}
               </header>
-              <div style={{ marginTop: '2.5cm' }}>
+              <div style={{ marginTop: '1.5cm' }}>
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-[6pt] text-muted-foreground print:text-[6pt] print:text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
@@ -380,3 +380,5 @@ export default function DeliveryNotePage() {
     </>
   );
 }
+
+    
