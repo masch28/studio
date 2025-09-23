@@ -173,7 +173,7 @@ export default function DeliveryNotePage() {
            <div className="din-5008-content">
 
               {/* Header / Logo Section */}
-              <header className="flex justify-between items-start not-prose mb-8">
+              <header className="flex justify-end items-start not-prose mb-8">
                 {companyInfo?.logoUrl && (
                     <div className="relative h-16 w-48">
                         <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
