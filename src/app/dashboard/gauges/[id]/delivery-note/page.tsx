@@ -88,8 +88,11 @@ export default function DeliveryNotePage() {
 
   if (loading) {
     return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="flex h-screen w-full items-center justify-center bg-muted">
+            <div className="flex flex-col items-center gap-4">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <span>Lade Lieferschein...</span>
+            </div>
         </div>
     );
   }
@@ -189,10 +192,10 @@ export default function DeliveryNotePage() {
               </header>
 
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-2 gap-x-8 not-prose">
+               <section className="grid grid-cols-2 gap-x-12 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-xs text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[8pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
@@ -202,23 +205,23 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="text-xs space-y-0.5">
-                        <div className="flex justify-between gap-1">
+                  <div className="text-[9pt] space-y-0.5">
+                        <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
-                        <div className="flex justify-between gap-1">
+                        <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
                         {gauge.responsible && 
-                         <div className="flex justify-between gap-1">
+                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
                             <span className='font-medium print-text-black'>{gauge.responsible.name}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 
-                        <div className="flex justify-between gap-1">
+                        <div className="flex justify-between gap-2">
                            <span className='font-medium text-muted-foreground print-text-black'>Email:</span>
                            <span className='font-medium print-text-black'>{gauge.responsible.email}</span>
                         </div>
@@ -270,7 +273,7 @@ export default function DeliveryNotePage() {
 
               {/* Footer */}
               <footer className='not-prose mt-auto pt-2 border-t print-border-black'>
-                   <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black">
+                   <div className="grid grid-cols-4 gap-x-4 text-[7pt] text-gray-600 print-text-black">
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea1}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea2}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea3}</div>
