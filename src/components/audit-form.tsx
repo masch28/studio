@@ -149,10 +149,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
       }
       setDateInputValue(formattedValue.slice(0, 10));
 
@@ -207,14 +207,17 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Prüfplan (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select 
+                      onValueChange={(value) => field.onChange(value === "none" ? undefined : value)}
+                      value={field.value ?? "none"}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Wählen Sie einen Prüfplan aus" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Kein Prüfplan</SelectItem>
+                        <SelectItem value="none">Kein Prüfplan</SelectItem>
                         {testPlans.map(plan => (
                           <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>
                         ))}

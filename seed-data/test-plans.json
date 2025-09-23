@@ -3,7 +3,7 @@
     "name": "DPG Prüfungen",
     "description": "DPG Logo auf Konformität überprüfen.",
     "interval": "on-demand",
-    "methods": "Messung produktionsbegleitend",
+    "methods": "Messung produktionsbegleitend Druck / Weiterverarbeitung",
     "requiredGaugeTypes": [
       "DPG"
     ],
