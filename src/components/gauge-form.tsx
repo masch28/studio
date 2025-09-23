@@ -797,4 +797,3 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   );
 }
 
-    
