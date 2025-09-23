@@ -517,37 +517,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                         </TabsContent>
                         
                         <TabsContent value="calibration" className="space-y-6 mt-0">
-                            <FormField
-                                control={form.control}
-                                name="calibrationType"
-                                render={({ field }) => (
-                                    <FormItem className="space-y-3">
-                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
-                                    <FormControl>
-                                        <RadioGroup
-                                        onValueChange={field.onChange}
-                                        value={field.value}
-                                        className="flex gap-4"
-                                        >
-                                        <FormItem className="flex items-center space-x-3 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="Internal" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{i18n.internal}</FormLabel>
-                                        </FormItem>
-                                        <FormItem className="flex items-center space-x-3 space-y-0">
-                                            <FormControl>
-                                            <RadioGroupItem value="External" />
-                                            </FormControl>
-                                            <FormLabel className="font-normal">{i18n.external}</FormLabel>
-                                        </FormItem>
-                                        </RadioGroup>
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
                                     control={form.control}
@@ -640,54 +609,83 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     </AlertDescription>
                                 </Alert>
                             )}
-                            
-                            
 
-                                {calibrationType === 'Internal' && (
-                                    <FormField
-                                    control={form.control}
-                                    name="calibrationMethod"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.methodPlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
+                             <FormField
+                                control={form.control}
+                                name="calibrationType"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
+                                    <FormControl>
+                                        <RadioGroup
+                                        onValueChange={field.onChange}
+                                        value={field.value}
+                                        className="flex gap-4"
+                                        >
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="Internal" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.internal}</FormLabel>
                                         </FormItem>
-                                    )}
-                                />
-                                )}
-                                {calibrationType === 'External' && (
-                                    <FormField
-                                    control={form.control}
-                                    name="calibratingCorporationId"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.calibrationServiceProvider} *</FormLabel>
-                                        <div className="flex items-center gap-2">
-                                            <Select onValueChange={field.onChange} value={field.value ?? undefined}>
-                                                <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder={i18n.selectServiceProvider} />
-                                                </SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                    {serviceProviders.map(corp => (
-                                                        <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
-                                                <PlusCircle className="h-4 w-4" />
-                                                <span className="sr-only">{i18n.addNewServiceProvider}</span>
-                                            </Button>
-                                        </div>
-                                        <FormMessage />
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="External" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.external}</FormLabel>
                                         </FormItem>
-                                    )}
-                                />
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
                                 )}
+                            />
+                            
+                            {calibrationType === 'Internal' && (
+                                <FormField
+                                control={form.control}
+                                name="calibrationMethod"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.methodPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            )}
+                            {calibrationType === 'External' && (
+                                <FormField
+                                control={form.control}
+                                name="calibratingCorporationId"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.calibrationServiceProvider} *</FormLabel>
+                                    <div className="flex items-center gap-2">
+                                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                                            <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder={i18n.selectServiceProvider} />
+                                            </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {serviceProviders.map(corp => (
+                                                    <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
+                                            <PlusCircle className="h-4 w-4" />
+                                            <span className="sr-only">{i18n.addNewServiceProvider}</span>
+                                        </Button>
+                                    </div>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            )}
                         </TabsContent>
                         <TabsContent value="criteria" className="space-y-6 mt-0">
                             <FormField
