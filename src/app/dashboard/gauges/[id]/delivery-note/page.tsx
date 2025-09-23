@@ -89,8 +89,13 @@ export default function DeliveryNotePage() {
                 } else {
                     setGauge(gaugeResult);
                     setCompanyInfo(companyInfoResult);
-                    if (gaugeResult.responsible) {
-                        setReturnAddress(prev => ({ ...prev, attention: gaugeResult.responsible.name }))
+                    if (companyInfoResult) {
+                        setReturnAddress({
+                            company: companyInfoResult.name,
+                            street: companyInfoResult.address,
+                            city: companyInfoResult.city,
+                            attention: gaugeResult.responsible?.name || ''
+                        });
                     }
                 }
             } catch (err) {
@@ -197,11 +202,22 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="space-y-1 text-xs">
-                      <div className="flex justify-between"><span>Datum:</span> <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span></div>
-                      <div className="flex justify-between"><span>Lieferschein-Nr.:</span> <span className="font-bold">{deliveryNoteNumber}</span></div>
-                      {gauge.responsible && <div className="flex justify-between"><span>Ansprechpartner:</span> <span>{gauge.responsible.name}</span></div>}
-                       {gauge.responsible?.email && <div className="flex justify-between"><span>E-Mail:</span> <span>{gauge.responsible.email}</span></div>}
+                  <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
+                        <span className='font-medium text-muted-foreground'>{i18n.date}:</span> 
+                        <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
+                      
+                        <span className='font-medium text-muted-foreground'>Lieferschein-Nr.:</span>
+                        <span className="font-bold">{deliveryNoteNumber}</span>
+
+                        {gauge.responsible && <>
+                            <span className='font-medium text-muted-foreground'>Ansprechpartner:</span>
+                            <span>{gauge.responsible.name}</span>
+                        </>}
+
+                       {gauge.responsible?.email && <>
+                           <span className='font-medium text-muted-foreground'>{i18n.email}:</span>
+                           <span>{gauge.responsible.email}</span>
+                       </>}
                   </div>
               </section>
               
@@ -249,7 +265,7 @@ export default function DeliveryNotePage() {
 
               {/* Footer */}
               <footer className='not-prose mt-12 pt-4 border-t print-border-black'>
-                   <div className="grid grid-cols-4 gap-4 text-[7pt] text-gray-600 print-text-black">
+                   <div className="grid grid-cols-4 gap-x-4 text-[7pt] text-gray-600 print-text-black">
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea1}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea2}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea3}</div>
@@ -257,7 +273,6 @@ export default function DeliveryNotePage() {
                    </div>
               </footer>
            </div>
-      </div>
       </div>
       <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
         <DialogContent>
