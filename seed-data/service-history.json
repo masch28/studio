@@ -131,6 +131,12 @@
       "timestamp": "2025-09-23T09:11:29.655Z",
       "user": "Admin",
       "action": "Service status canceled"
+    },
+    "sh-549617b9-a102-4cb7-b674-ae0a0e0c7452": {
+      "id": "sh-549617b9-a102-4cb7-b674-ae0a0e0c7452",
+      "timestamp": "2025-09-23T09:22:09.731Z",
+      "user": "Admin",
+      "action": "Sent to service at insensiv GmbH"
     }
   }
 }

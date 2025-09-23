@@ -296,16 +296,16 @@ export default function DeliveryNotePage() {
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
-                        {gauge.responsible?.phone && 
-                         <div className="flex justify-between gap-2">
-                            <span className='font-medium text-muted-foreground print-text-black'>Telefon:</span>
-                            <span className='font-medium print-text-black'>{gauge.responsible.phone}</span>
-                        </div>
-                        }
                         {gauge.responsible && 
                          <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
                             <span className='font-medium print-text-black'>{gauge.responsible.name}</span>
+                        </div>
+                        }
+                        {gauge.responsible?.phone && 
+                         <div className="flex justify-between gap-2">
+                            <span className='font-medium text-muted-foreground print-text-black'>Telefon:</span>
+                            <span className='font-medium print-text-black'>{gauge.responsible.phone}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 

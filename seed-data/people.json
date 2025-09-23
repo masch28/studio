@@ -1,4 +1,3 @@
-
 {
   "person-1": {
     "name": "Markus Schmidt",
@@ -15,9 +14,9 @@
     "password": "$2b$10$w2C8SNOi62A.C3wr4htVb.pLpZ4NizcWp7F8M/.cl2ohGgK22y2/C"
   },
   "person-d5dbf888-c321-4def-a647-5593c630f1a6": {
-    "name": "QS-Team",
-    "email": "qs-team@example.com",
+    "name": "Jochen Wellmann",
+    "email": "jochen.wellmann@ellerhold.de",
     "role": "Contact",
-    "phone": "+49 151 11223344"
+    "phone": "0441-93029-118"
   }
 }
