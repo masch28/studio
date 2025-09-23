@@ -25,7 +25,6 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Separator } from '@/components/ui/separator';
 
 function ReportPrintButton() {
     const { i18n } = useI18n();
@@ -41,13 +40,6 @@ function ReportPrintButton() {
   );
 }
 
-type Address = {
-  company: string;
-  street: string;
-  city: string;
-  attention: string;
-}
-
 export default function DeliveryNotePage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
@@ -57,13 +49,6 @@ export default function DeliveryNotePage() {
   const locale = language === 'de' ? de : enUS;
 
   const [deliveryNoteNumber, setDeliveryNoteNumber] = useState('');
-  const [isAddressDialogOpen, setIsAddressDialogOpen] = useState(false);
-  const [returnAddress, setReturnAddress] = useState<Address>({
-      company: 'Ellerhold Oldenburg GmbH',
-      street: 'Langenweg 10-14',
-      city: '26125 Oldenburg',
-      attention: ''
-  });
   const [printTimestamp, setPrintTimestamp] = useState('');
 
   useEffect(() => {
@@ -89,14 +74,6 @@ export default function DeliveryNotePage() {
                 } else {
                     setGauge(gaugeResult);
                     setCompanyInfo(companyInfoResult);
-                    if (companyInfoResult) {
-                        setReturnAddress({
-                            company: companyInfoResult.name,
-                            street: companyInfoResult.address,
-                            city: companyInfoResult.city,
-                            attention: gaugeResult.responsible?.name || ''
-                        });
-                    }
                 }
             } catch (err) {
                 notFound();
@@ -108,10 +85,6 @@ export default function DeliveryNotePage() {
     fetchData();
   }, [params.id]);
 
-  const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setReturnAddress(prev => ({...prev, [name]: value}));
-  }
 
   if (loading) {
     return (
@@ -217,30 +190,14 @@ export default function DeliveryNotePage() {
 
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 gap-x-8 not-prose">
-                  <div className="space-y-4">
-                      {/* Return Address Block */}
-                        <div className="relative group">
-                            <p className="text-xs text-muted-foreground print-text-black">Rücksendeadresse:</p>
-                             <div className="text-sm leading-snug">
-                                <p>{returnAddress.company}</p>
-                                {returnAddress.attention && <p>z.H. {returnAddress.attention}</p>}
-                                <p>{returnAddress.street}</p>
-                                <p>{returnAddress.city}</p>
-                             </div>
-                            <Button variant="outline" size="icon" className="absolute top-0 right-0 h-6 w-6 print:hidden opacity-0 group-hover:opacity-100" onClick={() => setIsAddressDialogOpen(true)}>
-                                <Pencil className="h-3 w-3" />
-                            </Button>
-                        </div>
-                        <Separator />
-                      {/* Recipient Address Block */}
-                      <div>
-                          <p className="text-xs text-muted-foreground print-text-black">Empfänger:</p>
-                          <div className="text-sm leading-snug mt-1">
-                              <p>{serviceProvider!.name}</p>
-                              {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
-                              <p>{serviceProvider!.address}</p>
-                              <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
-                          </div>
+                  {/* Recipient Address Block */}
+                  <div>
+                      <p className="text-xs text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <div className="text-sm leading-snug mt-4">
+                          <p>{serviceProvider!.name}</p>
+                          {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
+                          <p>{serviceProvider!.address}</p>
+                          <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
                       </div>
                   </div>
 
@@ -323,39 +280,6 @@ export default function DeliveryNotePage() {
            </div>
         </div>
       </div>
-      <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>Rücksendeadresse bearbeiten</DialogTitle>
-                <DialogDescription>
-                    Ändern Sie die Rücksendeadresse für diesen Lieferschein.
-                </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                    <Label htmlFor="company">Firma</Label>
-                    <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="street">{i18n.streetAddress}</Label>
-                    <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="city">Stadt & PLZ</Label>
-                    <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="attention">z.H.</Label>
-                    <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
-                </div>
-            </div>
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button>{i18n.close}</Button>
-                </DialogClose>
-            </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
