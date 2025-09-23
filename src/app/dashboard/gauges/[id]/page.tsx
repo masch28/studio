@@ -240,7 +240,6 @@ export default function GaugeDetailPage() {
             <Card>
               <CardHeader>
                 <CardTitle>QR Code</CardTitle>
-                <CardDescription>Scannen, um diese Seite zu öffnen.</CardDescription>
               </CardHeader>
               <CardContent className="flex justify-center items-center p-4">
                 {qrUrl ? (
@@ -269,7 +268,7 @@ export default function GaugeDetailPage() {
            <div className="lg:col-span-1 space-y-6">
              <Card>
                 <CardHeader>
-                  <CardTitle>Details</CardTitle>
+                    <CardTitle>Details</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4 text-sm">
                     <div className="flex justify-between">
