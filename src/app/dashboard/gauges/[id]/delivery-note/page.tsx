@@ -274,7 +274,7 @@ export default function DeliveryNotePage() {
               </header>
               <div className="din-5008-content">
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-2 not-prose">
+               <section className="grid grid-cols-[1fr_auto_1fr] not-prose">
                   {/* Recipient Address Block */}
                   <div>
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
@@ -285,6 +285,9 @@ export default function DeliveryNotePage() {
                           <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
                       </div>
                   </div>
+
+                  {/* Empty placeholder */}
+                  <div></div>
 
                   {/* Info Block */}
                   <div className="text-[8pt] space-y-0">
@@ -319,7 +322,7 @@ export default function DeliveryNotePage() {
               
               <main className='flex-grow mt-12 main-content-print'>
                   {/* Subject */}
-                  <h2 className="text-base font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
+                  <h2 className="text-sm font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
 
                   {/* Main Content Table */}
                   <section className='not-prose mt-6'>
