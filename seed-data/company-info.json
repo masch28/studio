@@ -4,5 +4,8 @@
   "city": "26125 Oldenburg",
   "logoUrl": "/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg",
   "defaultGaugeImageUrl": "/uploads/1758204012443-default2.png",
-  "printFooter": "Geschäftsführer: Stephan Ellerhold, Niels Eickhoff | HRB 215850 Amtsgericht Oldenburg | USt-IdNr.: DE335622614\nCommerzbank AG Oldenburg | IBAN: DE28 8504 0000 0800 3857 00 | SWIFT: COBADEFF"
+  "printFooterArea1": "Geschäftsführer:\nStephan Ellerhold\nNiels Eickhoff\nHRB 215850 Amtsgericht Oldenburg",
+  "printFooterArea2": "USt-IdNr.: DE335622614\nSteuernummer: 64/214/04387\nEORI-Nr.: DE684976260854214",
+  "printFooterArea3": "Telefon: 0441/ 93 029 -0\nFax: 0441/ 93 029 -291\nE-mail: info@ellerhold.de",
+  "printFooterArea4": "Commerzbank AG Oldenburg\nKontonummer: 080 038 5700\nBankleitzahl: 850 400 00\nSWIFT: COBADEFF\nIBAN: DE28 8504 0000 0800 3857 00"
 }

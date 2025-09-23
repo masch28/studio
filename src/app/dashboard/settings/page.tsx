@@ -58,7 +58,10 @@ const companyInfoFormSchema = z.object({
     city: z.string().min(1, 'City and ZIP code is required.'),
     logoUrl: z.string().optional(),
     defaultGaugeImageUrl: z.string().optional(),
-    printFooter: z.string().optional(),
+    printFooterArea1: z.string().optional(),
+    printFooterArea2: z.string().optional(),
+    printFooterArea3: z.string().optional(),
+    printFooterArea4: z.string().optional(),
 });
 type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
 
@@ -157,7 +160,10 @@ function CompanySettings() {
             city: '',
             logoUrl: '',
             defaultGaugeImageUrl: '',
-            printFooter: '',
+            printFooterArea1: '',
+            printFooterArea2: '',
+            printFooterArea3: '',
+            printFooterArea4: '',
         },
     });
 
@@ -274,27 +280,64 @@ function CompanySettings() {
                             )}
                         />
                          <Separator />
-                         <FormField
-                            control={form.control}
-                            name="printFooter"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Print Layout Footer</FormLabel>
-                                <FormControl>
-                                    <Textarea
-                                        placeholder="Geben Sie den Text ein, der in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt werden soll."
-                                        className="resize-none"
-                                        rows={4}
-                                        {...field}
-                                    />
-                                </FormControl>
-                                 <FormDescription>
-                                    Dieser Text (z.B. Geschäftsführer, Bankverbindung, Registergericht) wird auf Dokumenten wie Lieferscheinen erscheinen.
-                                </FormDescription>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                         <div>
+                            <Label>Print Layout Footer</Label>
+                            <p className="text-sm text-muted-foreground mb-4">Diese Informationen werden in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt.</p>
+                            <div className="grid grid-cols-2 gap-4">
+                               <FormField
+                                    control={form.control}
+                                    name="printFooterArea1"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 1</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                               <FormField
+                                    control={form.control}
+                                    name="printFooterArea2"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 2</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                               <FormField
+                                    control={form.control}
+                                    name="printFooterArea3"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 3</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                               <FormField
+                                    control={form.control}
+                                    name="printFooterArea4"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 4</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                         </div>
                     </CardContent>
                     <CardFooter>
                         <Button type="submit" disabled={isPending}>
@@ -547,7 +590,7 @@ export default function SettingsPage() {
                     <TabsContent value="profile" className='max-w-md'>
                         <ProfileSettings />
                     </TabsContent>
-                    <TabsContent value="company" className='max-w-md'>
+                    <TabsContent value="company" className='max-w-xl'>
                         <CompanySettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>

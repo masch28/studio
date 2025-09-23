@@ -231,7 +231,10 @@ export type CompanyInfo = {
   city: string;
   logoUrl?: string;
   defaultGaugeImageUrl?: string;
-  printFooter?: string;
+  printFooterArea1?: string;
+  printFooterArea2?: string;
+  printFooterArea3?: string;
+  printFooterArea4?: string;
 };
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier' | 'serviceHistory' | 'trackingNumber'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
