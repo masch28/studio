@@ -207,7 +207,7 @@ export default function DeliveryNotePage() {
           .din-5008-content {
              padding: 10mm 15mm 5mm 15mm;
              flex-grow: 1;
-             margin-top: 2.5cm;
+             margin-top: 1.5cm;
           }
           .print-text-black {
             color: black !important;
@@ -235,7 +235,7 @@ export default function DeliveryNotePage() {
              font-size: 9pt;
            }
            .main-content-print h2 {
-             font-size: 9pt;
+             font-size: 10pt;
            }
             .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div {
              font-size: 8pt;
@@ -285,7 +285,7 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Empty placeholder */}
-                  <div></div>
+                  <div className="w-[1cm]"></div>
 
                   {/* Info Block */}
                   <div className="text-[8pt] flex flex-col gap-0">
@@ -320,7 +320,7 @@ export default function DeliveryNotePage() {
               
               <main className='flex-grow mt-12 main-content-print'>
                   {/* Subject */}
-                  <h2 className="text-sm font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
+                  <h2 className="text-lg font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
 
                   {/* Main Content Table */}
                   <section className='not-prose mt-6'>
@@ -350,10 +350,10 @@ export default function DeliveryNotePage() {
                   
                   {/* Notes Section */}
                   <section className='not-prose mt-6'>
-                      <h3 className="font-semibold mb-2 text-sm">Anmerkungen / Service-Anweisungen</h3>
+                      <h3 className="font-semibold mb-2 text-base">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
+                          <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                           <div className="flex-grow">
-                             <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                             <div>
                                 <div className="flex justify-between items-start">
                                     <p className="font-semibold">Rücksendeadresse:</p>
