@@ -131,8 +131,13 @@ export default function DeliveryNotePage() {
     <>
       <style jsx global>{`
         @media screen {
-          .din-5008-content {
-             padding: 20mm 15mm;
+          .din-5008-page-container {
+             background-color: hsl(var(--muted));
+             padding: 2rem;
+          }
+          .din-5008-page {
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border: 1px solid hsl(var(--border));
           }
         }
         @media print {
@@ -167,7 +172,7 @@ export default function DeliveryNotePage() {
           }
         }
       `}</style>
-      <div className={cn("bg-muted p-4 md:p-8 print:p-0 din-5008-page-container")}>
+      <div className="din-5008-page-container">
         <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
           <div className="flex items-center gap-4">
             <Button variant="outline" size="icon" asChild>
@@ -181,7 +186,7 @@ export default function DeliveryNotePage() {
           <ReportPrintButton />
         </header>
 
-         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card shadow-lg w-[210mm] h-[297mm] mx-auto">
+         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card w-[210mm] h-[297mm] mx-auto">
            <div className="din-5008-content flex flex-col h-full">
 
               {/* Header / Logo Section */}
@@ -209,25 +214,25 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="text-sm space-y-2">
+                  <div className="text-sm space-y-1">
                         <div className="flex justify-between">
-                            <span className='font-medium text-muted-foreground'>{i18n.date}:</span> 
-                            <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
+                            <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
+                            <span className='print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span className='font-medium text-muted-foreground'>Lieferschein-Nr.:</span>
-                            <span className="font-semibold">{deliveryNoteNumber}</span>
+                            <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
+                            <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
                         {gauge.responsible && 
                          <div className="flex justify-between">
-                            <span className='font-medium text-muted-foreground'>Ansprechpartner:</span>
-                            <span>{gauge.responsible.name}</span>
+                            <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
+                            <span className='print-text-black'>{gauge.responsible.name}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 
                         <div className="flex justify-between">
-                           <span className='font-medium text-muted-foreground'>Email:</span>
-                           <span>{gauge.responsible.email}</span>
+                           <span className='font-medium text-muted-foreground print-text-black'>Email:</span>
+                           <span className='print-text-black'>{gauge.responsible.email}</span>
                         </div>
                        }
                   </div>
