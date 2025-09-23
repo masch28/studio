@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -484,7 +485,7 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
 
 export async function getAllPeople(): Promise<Person[]> {
     await initData();
-    return Object.entries(allPeople).map(([id, person]) => ({ id, ...person as any }));
+    return Object.entries(allPeople).map(([id, p]) => ({ id, ...(p as any) }));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
