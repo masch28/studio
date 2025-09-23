@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
@@ -139,7 +138,7 @@ export default function DeliveryNotePage() {
              height: 297mm;
              margin: 0 auto;
              padding: 0;
-             font-size: 11pt; /* Corresponds to about 14.7px */
+             font-size: 10pt; /* Corresponds to about 13.3px */
              color: black;
           }
           .din-5008-content {
@@ -198,10 +197,10 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="space-y-1 text-xs">
+                  <div className="space-y-1 text-[10px]">
                       <div className="flex justify-between"><span>Datum:</span> <span>{format(new Date(gauge.sentForServiceDate!), 'dd.MM.yyyy', { locale })}</span></div>
                       <div className="flex justify-between"><span>Lieferschein-Nr.:</span> <span className="font-bold">{deliveryNoteNumber}</span></div>
-                      {gauge.responsible && <div className="flex justify-between"><span>Ihr Ansprechpartner:</span> <span>{gauge.responsible.name}</span></div>}
+                      {gauge.responsible && <div className="flex justify-between"><span>Ansprechpartner:</span> <span>{gauge.responsible.name}</span></div>}
                        {gauge.responsible?.email && <div className="flex justify-between"><span>E-Mail:</span> <span>{gauge.responsible.email}</span></div>}
                   </div>
               </section>
