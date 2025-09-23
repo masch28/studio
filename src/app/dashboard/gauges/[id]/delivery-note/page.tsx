@@ -232,10 +232,15 @@ export default function DeliveryNotePage() {
             border-color: black !important;
           }
            .prose {
-             font-size: 9pt;
+             font-size: 10pt;
            }
            .main-content-print h2 {
              font-size: 10pt;
+           }
+           .main-content-print h4 {
+             font-size: 8pt;
+             font-weight: 600;
+             margin-bottom: 0.5rem;
            }
             .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div {
              font-size: 8pt;
@@ -272,7 +277,7 @@ export default function DeliveryNotePage() {
               </header>
               <div className="din-5008-content">
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-[1.5fr_minmax(0,_0.5fr)_1fr] not-prose">
+               <section className="grid grid-cols-[2fr_minmax(0,_1fr)_1fr] not-prose">
                   {/* Recipient Address Block */}
                   <div>
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
@@ -288,7 +293,7 @@ export default function DeliveryNotePage() {
                   <div className="w-[1cm]"></div>
 
                   {/* Info Block */}
-                  <div className="text-[8pt] flex flex-col gap-0">
+                  <div className="text-[8pt] flex flex-col">
                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
@@ -320,7 +325,7 @@ export default function DeliveryNotePage() {
               
               <main className='flex-grow mt-12 main-content-print'>
                   {/* Subject */}
-                  <h2 className="text-lg font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
+                  <h2 className="text-base font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
 
                   {/* Main Content Table */}
                   <section className='not-prose mt-6'>
@@ -350,7 +355,7 @@ export default function DeliveryNotePage() {
                   
                   {/* Notes Section */}
                   <section className='not-prose mt-6'>
-                      <h3 className="font-semibold mb-2 text-base">Anmerkungen / Service-Anweisungen</h3>
+                      <h4 className="font-semibold mb-2 text-base print:text-sm">Anmerkungen / Service-Anweisungen</h4>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                           <div className="flex-grow">
@@ -397,3 +402,5 @@ export default function DeliveryNotePage() {
     </>
   );
 }
+
+    
