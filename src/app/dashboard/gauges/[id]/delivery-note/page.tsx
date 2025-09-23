@@ -379,10 +379,6 @@ export default function DeliveryNotePage() {
                                             <p className='text-xs'>{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</p>
                                         </div>
                                     )}
-                                     <div className='text-right mt-4 hidden print:block'>
-                                        <p className="font-semibold">Datum:</p>
-                                        <p className='text-xs'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'P', { locale }) : ''}</p>
-                                    </div>
                                 </div>
                             </div>
                           </div>
