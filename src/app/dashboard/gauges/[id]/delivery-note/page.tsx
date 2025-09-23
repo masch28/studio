@@ -249,29 +249,7 @@ export default function DeliveryNotePage() {
 
               {/* Footer */}
               <footer className='not-prose mt-12 pt-6 border-t print-border-black'>
-                  <div className="grid grid-cols-4 gap-4 text-[9px]">
-                      <div>
-                          <p className="font-bold">Geschäftsführer:</p>
-                          <p>Stephan Ellerhold, Niels Eickhoff</p>
-                      </div>
-                      <div>
-                           <p className="font-bold">{returnAddress.company}</p>
-                           <p>{returnAddress.street}</p>
-                           <p>{returnAddress.city}</p>
-                      </div>
-                      <div>
-                          <p className="font-bold">Bankverbindung:</p>
-                          <p>Landesbank Baden-Württemberg</p>
-                          <p>IBAN: DE96600501010405396539</p>
-                          <p>SWIFT/BIC: SOLADEST600</p>
-                      </div>
-                      <div>
-                          <p className="font-bold">Registergericht:</p>
-                          <p>Amtsgericht Oldenburg</p>
-                          <p>HRB 215850</p>
-                          <p>USt-IdNr.: DE813134985</p>
-                      </div>
-                  </div>
+                   <p className="text-[9px] whitespace-pre-wrap">{companyInfo?.printFooter}</p>
               </footer>
            </div>
       </div>

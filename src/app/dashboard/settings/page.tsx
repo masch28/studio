@@ -35,6 +35,7 @@ import { ImageDropzone } from '@/components/image-dropzone';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Textarea } from '@/components/ui/textarea';
 
 
 interface PermissionRowProps {
@@ -57,6 +58,7 @@ const companyInfoFormSchema = z.object({
     city: z.string().min(1, 'City and ZIP code is required.'),
     logoUrl: z.string().optional(),
     defaultGaugeImageUrl: z.string().optional(),
+    printFooter: z.string().optional(),
 });
 type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
 
@@ -155,6 +157,7 @@ function CompanySettings() {
             city: '',
             logoUrl: '',
             defaultGaugeImageUrl: '',
+            printFooter: '',
         },
     });
 
@@ -265,6 +268,28 @@ function CompanySettings() {
                                 </FormControl>
                                 <FormDescription>
                                     Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
+                                </FormDescription>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <Separator />
+                         <FormField
+                            control={form.control}
+                            name="printFooter"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Print Layout Footer</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        placeholder="Geben Sie den Text ein, der in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt werden soll."
+                                        className="resize-none"
+                                        rows={4}
+                                        {...field}
+                                    />
+                                </FormControl>
+                                 <FormDescription>
+                                    Dieser Text (z.B. Geschäftsführer, Bankverbindung, Registergericht) wird auf Dokumenten wie Lieferscheinen erscheinen.
                                 </FormDescription>
                                 <FormMessage />
                                 </FormItem>
