@@ -233,8 +233,11 @@ export default function DeliveryNotePage() {
             border-color: black !important;
           }
            .prose {
-             font-size: 9pt;
+             font-size: 10pt;
           }
+           .main-content-print {
+            font-size: 8pt;
+           }
         }
       `}</style>
       <div className="din-5008-page-container">
@@ -301,12 +304,12 @@ export default function DeliveryNotePage() {
                   </div>
               </section>
               
-              <main className='flex-grow mt-12'>
+              <main className='flex-grow mt-12 main-content-print'>
                   {/* Subject */}
-                  <h2 className="text-lg font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
+                  <h2 className="text-base font-bold mb-6 not-prose">Service-Lieferschein für Prüfmittel</h2>
 
                   {/* Main Content Table */}
-                  <section className='not-prose mt-6 text-sm'>
+                  <section className='not-prose mt-6'>
                       <div className="border-t border-b print-border-black py-2">
                           <div className="grid grid-cols-[1fr_2fr_2fr_2fr] font-bold">
                               <span>Pos.</span>
@@ -332,8 +335,8 @@ export default function DeliveryNotePage() {
                   </section>
                   
                   {/* Notes Section */}
-                  <section className='not-prose mt-6 text-sm'>
-                      <h3 className="font-semibold mb-2">Anmerkungen / Service-Anweisungen</h3>
+                  <section className='not-prose mt-6'>
+                      <h3 className="font-semibold mb-2 text-sm">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <div className="flex-grow">
                             <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
