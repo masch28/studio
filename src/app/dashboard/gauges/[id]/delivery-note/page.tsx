@@ -183,13 +183,13 @@ export default function DeliveryNotePage() {
               </header>
 
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-2 gap-x-8 text-sm not-prose">
-                  <div className="space-y-4">
+               <section className="grid grid-cols-2 gap-x-8 not-prose">
+                  <div>
                       {/* Sender Line */}
                       <p className="text-xs print-text-black text-muted-foreground">{returnAddress.company} · {returnAddress.street} · {returnAddress.city}</p>
                       
                       {/* Recipient Address Block */}
-                      <div className="text-base leading-snug">
+                      <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
                           <p>{serviceProvider!.address}</p>
@@ -198,7 +198,7 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-1 text-xs">
                       <div className="flex justify-between"><span>Datum:</span> <span>{format(new Date(gauge.sentForServiceDate!), 'dd.MM.yyyy', { locale })}</span></div>
                       <div className="flex justify-between"><span>Lieferschein-Nr.:</span> <span className="font-bold">{deliveryNoteNumber}</span></div>
                       {gauge.responsible && <div className="flex justify-between"><span>Ihr Ansprechpartner:</span> <span>{gauge.responsible.name}</span></div>}
@@ -310,11 +310,6 @@ export default function DeliveryNotePage() {
               </DialogFooter>
           </DialogContent>
       </Dialog>
-      </div>
     </>
   );
 }
-
-    
-
-    
