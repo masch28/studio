@@ -517,6 +517,37 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                         </TabsContent>
                         
                         <TabsContent value="calibration" className="space-y-6 mt-0">
+                            <FormField
+                                control={form.control}
+                                name="calibrationType"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
+                                    <FormControl>
+                                        <RadioGroup
+                                        onValueChange={field.onChange}
+                                        value={field.value}
+                                        className="flex gap-4"
+                                        >
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="Internal" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.internal}</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="External" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.external}</FormLabel>
+                                        </FormItem>
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
                                     control={form.control}
