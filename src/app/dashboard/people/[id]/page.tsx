@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, User, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, Mail, User, ShieldCheck, Loader2, Phone } from 'lucide-react';
 import { EditPersonButton } from '@/components/edit-person-button';
 import { DeletePersonButton } from '@/components/delete-person-button';
 import { Badge } from '@/components/ui/badge';
@@ -97,6 +97,15 @@ export default function PersonDetailPage() {
                     </a>
                 </div>
             </div>
+            {person.phone && (
+              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                <Phone className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
+                  <p className="font-medium">{person.phone}</p>
+                </div>
+              </div>
+            )}
              <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                 <ShieldCheck className="h-5 w-5 text-muted-foreground" />
                 <div>

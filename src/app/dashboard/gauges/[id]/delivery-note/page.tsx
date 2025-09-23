@@ -209,6 +209,7 @@ export default function DeliveryNotePage() {
              flex-grow: 1;
              display: flex;
              flex-direction: column;
+             margin-top: 1.5cm;
           }
           .print-text-black {
             color: black !important;
@@ -233,10 +234,16 @@ export default function DeliveryNotePage() {
             border-color: black !important;
           }
            .prose {
-             font-size: 10pt;
+             font-size: 9pt;
           }
-           .main-content-print {
-            font-size: 8pt;
+           .main-content-print h2 {
+             font-size: 11pt;
+           }
+            .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div {
+             font-size: 8pt;
+           }
+           .footer-print-text {
+            font-size: 6pt !important;
            }
         }
       `}</style>
@@ -255,17 +262,17 @@ export default function DeliveryNotePage() {
         </header>
 
          <div className="din-5008-page prose dark:prose-invert max-w-none bg-card w-[210mm] h-[297mm] mx-auto">
-           <div className="din-5008-content flex flex-col h-full">
+           <div className="flex flex-col h-full">
 
               {/* Header / Logo Section */}
-              <header className="flex justify-end items-start not-prose mb-8">
+              <header className="flex justify-end items-start not-prose p-[10mm_15mm_0_15mm]">
                 {companyInfo?.logoUrl && (
                     <div className="relative h-16 w-48">
                         <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
                     </div>
                 )}
               </header>
-              <div style={{ marginTop: '1.5cm' }}>
+              <div className="din-5008-content">
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 not-prose">
                   {/* Recipient Address Block */}
@@ -289,6 +296,12 @@ export default function DeliveryNotePage() {
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
+                        {gauge.responsible?.phone && 
+                         <div className="flex justify-between gap-2">
+                            <span className='font-medium text-muted-foreground print-text-black'>Telefon:</span>
+                            <span className='font-medium print-text-black'>{gauge.responsible.phone}</span>
+                        </div>
+                        }
                         {gauge.responsible && 
                          <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
@@ -339,7 +352,7 @@ export default function DeliveryNotePage() {
                       <h3 className="font-semibold mb-2 text-sm">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <div className="flex-grow">
-                            <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
+                             <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                             <div>
                                 <div className="flex justify-between items-start">
                                     <p className="font-semibold">Rücksendeadresse:</p>
@@ -363,8 +376,8 @@ export default function DeliveryNotePage() {
               </main>
               </div>
               {/* Footer */}
-              <footer className='not-prose mt-auto pt-2 border-t print-border-black'>
-                   <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black">
+              <footer className='not-prose mt-auto p-[0_15mm_5mm_15mm] pt-2 border-t print-border-black'>
+                   <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black footer-print-text">
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea1}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea2}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea3}</div>
@@ -383,5 +396,3 @@ export default function DeliveryNotePage() {
     </>
   );
 }
-
-    

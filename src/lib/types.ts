@@ -1,3 +1,4 @@
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -131,6 +132,7 @@ export type Person = {
   email: string;
   role: UserRole;
   password?: string;
+  phone?: string;
 }
 
 export type PasswordResetToken = {

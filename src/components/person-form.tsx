@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -36,6 +37,7 @@ import { useI18n } from '@/hooks/use-i18n';
 const personFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Invalid email address.'),
+  phone: z.string().optional(),
   role: z.enum(USER_ROLES, { required_error: 'A role is required.'}),
   password: z.string().optional(),
 });
@@ -61,6 +63,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
       role: 'Contact',
       password: '',
     },
@@ -71,6 +74,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
       form.reset({
         name: person?.name ?? '',
         email: person?.email ?? '',
+        phone: person?.phone ?? '',
         role: person?.role ?? 'Contact',
         password: '',
       });
@@ -130,6 +134,19 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
                     <FormLabel>{i18n.emailAddress} *</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder={i18n.personEmailPlaceholder} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{i18n.phoneNumber}</FormLabel>
+                    <FormControl>
+                      <Input type="tel" placeholder={i18n.phonePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

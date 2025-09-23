@@ -113,6 +113,24 @@
       "timestamp": "2025-09-22T14:01:15.617Z",
       "user": "Admin",
       "action": "Tracking number added: 884181201805"
+    },
+    "sh-0b2ff1eb-2a32-431d-b1cf-104722c171ef": {
+      "id": "sh-0b2ff1eb-2a32-431d-b1cf-104722c171ef",
+      "timestamp": "2025-09-23T09:09:53.494Z",
+      "user": "Admin",
+      "action": "Service status canceled"
+    },
+    "sh-7829bc4d-feae-4016-bd55-3cc4468d3d8b": {
+      "id": "sh-7829bc4d-feae-4016-bd55-3cc4468d3d8b",
+      "timestamp": "2025-09-23T09:10:19.417Z",
+      "user": "Admin",
+      "action": "Sent to service at insensiv GmbH"
+    },
+    "sh-be9c063b-6a58-4e69-a609-6b343b798c87": {
+      "id": "sh-be9c063b-6a58-4e69-a609-6b343b798c87",
+      "timestamp": "2025-09-23T09:11:29.655Z",
+      "user": "Admin",
+      "action": "Service status canceled"
     }
   }
 }

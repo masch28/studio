@@ -40,17 +40,17 @@
     "isBlocked": false,
     "notificationsSent": 1,
     "calibratingCorporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
-    "serviceProviderId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
-    "sentForServiceDate": "2025-09-22T13:28:49.047Z",
-    "expectedReturnDate": "2025-09-28T22:00:00.000Z",
-    "replacementGaugeId": "provider-replacement",
+    "serviceProviderId": null,
+    "sentForServiceDate": null,
+    "expectedReturnDate": null,
+    "replacementGaugeId": null,
     "serviceNotes": null,
     "serviceContractId": "contract-0176a4ca-cba6-42a6-9f6c-4cb66c773f04",
     "purchaseDate": "2024-08-21T22:00:00.000Z",
     "releaseStatus": "",
     "transportRegulations": "Prüfmittel darf nur mit dem Transportkoffer versendet werden. Zugriff muss durch das vorhandene Zahlenschloss gesichert sein.",
     "preferredCarrierId": "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe",
-    "trackingNumber": "884181201805"
+    "trackingNumber": null
   },
   "gauge-71fe898d-52b0-4af8-b74e-95ae92cb28ac": {
     "name": "Cobb",

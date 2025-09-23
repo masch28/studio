@@ -510,6 +510,7 @@ export async function addPerson(data: PersonFormData) {
     allPeople[newId] = { 
         name: data.name,
         email: data.email,
+        phone: data.phone,
         password: hashedPassword,
         role: data.role || 'User',
      };
@@ -525,6 +526,7 @@ export async function updatePerson(id: string, data: PersonFormData) {
 
     personToUpdate.name = data.name;
     personToUpdate.email = data.email;
+    personToUpdate.phone = data.phone;
     personToUpdate.role = data.role;
 
     if (data.password) {
