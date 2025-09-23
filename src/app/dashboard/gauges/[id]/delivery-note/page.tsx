@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getGaugeById, getCompanyInfo } from '@/lib/actions';
@@ -275,7 +276,7 @@ export default function DeliveryNotePage() {
               </header>
               <div className="din-5008-content">
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-[1.5fr_minmax(0,_1cm)_1fr] not-prose">
+               <section className="grid grid-cols-[1.5fr_minmax(0,1cm)_1fr] not-prose">
                   {/* Recipient Address Block */}
                   <div>
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
@@ -352,23 +353,37 @@ export default function DeliveryNotePage() {
                   
                   {/* Notes Section */}
                   <section className='not-prose mt-6'>
-                      <h4 className="font-semibold mb-2 text-xs">Anmerkungen / Service-Anweisungen</h4>
+                      <h4 className="font-semibold mb-2 text-sm">Anmerkungen / Service-Anweisungen</h4>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
                           <div className="flex-grow">
-                            <div>
-                                <div className="flex justify-between items-start">
-                                    <p className="font-semibold">Rücksendeadresse:</p>
-                                     <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden -mr-2 -mt-1" onClick={() => setIsAddressDialogOpen(true)}>
-                                        <Pencil className="h-4 w-4" />
-                                     </Button>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div className="flex justify-between items-start">
+                                        <p className="font-semibold">Rücksendeadresse:</p>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden -mr-2 -mt-1" onClick={() => setIsAddressDialogOpen(true)}>
+                                            <Pencil className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                    <address className="not-italic text-xs">
+                                    {returnAddress.companyName}<br />
+                                    {returnAddress.contactPerson && `z.H. ${returnAddress.contactPerson}`}<br />
+                                    {returnAddress.address}<br />
+                                    {returnAddress.city}
+                                    </address>
                                 </div>
-                                <address className="not-italic text-xs">
-                                  {returnAddress.companyName}<br />
-                                  {returnAddress.contactPerson && `z.H. ${returnAddress.contactPerson}`}<br />
-                                  {returnAddress.address}<br />
-                                  {returnAddress.city}
-                                </address>
+                                <div>
+                                    {gauge.expectedReturnDate && (
+                                        <div className='text-right'>
+                                            <p className="font-semibold">{i18n.expectedReturn}:</p>
+                                            <p className='text-xs'>{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</p>
+                                        </div>
+                                    )}
+                                     <div className='text-right mt-4 hidden print:block'>
+                                        <p className="font-semibold">Datum:</p>
+                                        <p className='text-xs'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'P', { locale }) : ''}</p>
+                                    </div>
+                                </div>
                             </div>
                           </div>
                       </div>
