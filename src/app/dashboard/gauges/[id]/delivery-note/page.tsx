@@ -160,7 +160,7 @@ export default function DeliveryNotePage() {
              border: none;
           }
           .din-5008-content {
-             padding: 10mm 15mm;
+             padding: 10mm 15mm 5mm 15mm;
           }
           .print-text-black {
             color: black !important;
@@ -217,16 +217,30 @@ export default function DeliveryNotePage() {
 
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 gap-x-8 not-prose">
-                  <div>
-                      {/* Sender Line */}
-                      <p className="text-[8px] print-text-black text-muted-foreground">{returnAddress.company} · {returnAddress.street} · {returnAddress.city}</p>
-                      
+                  <div className="space-y-4">
+                      {/* Return Address Block */}
+                        <div className="relative group">
+                            <p className="text-xs text-muted-foreground print-text-black">Rücksendeadresse:</p>
+                             <div className="text-sm leading-snug">
+                                <p>{returnAddress.company}</p>
+                                {returnAddress.attention && <p>z.H. {returnAddress.attention}</p>}
+                                <p>{returnAddress.street}</p>
+                                <p>{returnAddress.city}</p>
+                             </div>
+                            <Button variant="outline" size="icon" className="absolute top-0 right-0 h-6 w-6 print:hidden opacity-0 group-hover:opacity-100" onClick={() => setIsAddressDialogOpen(true)}>
+                                <Pencil className="h-3 w-3" />
+                            </Button>
+                        </div>
+                        <Separator />
                       {/* Recipient Address Block */}
-                      <div className="text-sm leading-snug mt-4">
-                          <p>{serviceProvider!.name}</p>
-                          {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
-                          <p>{serviceProvider!.address}</p>
-                          <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
+                      <div>
+                          <p className="text-xs text-muted-foreground print-text-black">Empfänger:</p>
+                          <div className="text-sm leading-snug mt-1">
+                              <p>{serviceProvider!.name}</p>
+                              {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
+                              <p>{serviceProvider!.address}</p>
+                              <p>{serviceProvider!.zip} {serviceProvider!.city}</p>
+                          </div>
                       </div>
                   </div>
 
