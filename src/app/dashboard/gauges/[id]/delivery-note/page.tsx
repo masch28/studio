@@ -202,12 +202,12 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
+                   <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0 text-xs">
                         <span className='font-medium text-muted-foreground'>{i18n.date}:</span> 
-                        <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
+                        <span className="font-semibold">{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                       
                         <span className='font-medium text-muted-foreground'>Lieferschein-Nr.:</span>
-                        <span className="font-bold">{deliveryNoteNumber}</span>
+                        <span className="font-semibold">{deliveryNoteNumber}</span>
 
                         {gauge.responsible && <>
                             <span className='font-medium text-muted-foreground'>Ansprechpartner:</span>
@@ -273,6 +273,7 @@ export default function DeliveryNotePage() {
                    </div>
               </footer>
            </div>
+        </div>
       </div>
       <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
         <DialogContent>
