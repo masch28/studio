@@ -202,22 +202,27 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                   <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0 text-xs">
-                        <span className='font-medium text-muted-foreground'>{i18n.date}:</span> 
-                        <span className="font-semibold">{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
-                      
-                        <span className='font-medium text-muted-foreground'>Lieferschein-Nr.:</span>
-                        <span className="font-semibold">{deliveryNoteNumber}</span>
-
-                        {gauge.responsible && <>
+                  <div className="text-sm space-y-2">
+                        <div className="flex justify-between">
+                            <span className='font-medium text-muted-foreground'>Datum:</span> 
+                            <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className='font-medium text-muted-foreground'>Lieferschein-Nr.:</span>
+                            <span className="font-semibold">{deliveryNoteNumber}</span>
+                        </div>
+                        {gauge.responsible && 
+                         <div className="flex justify-between">
                             <span className='font-medium text-muted-foreground'>Ansprechpartner:</span>
                             <span>{gauge.responsible.name}</span>
-                        </>}
-
-                       {gauge.responsible?.email && <>
-                           <span className='font-medium text-muted-foreground'>{i18n.email}:</span>
+                        </div>
+                        }
+                       {gauge.responsible?.email && 
+                        <div className="flex justify-between">
+                           <span className='font-medium text-muted-foreground'>Email:</span>
                            <span>{gauge.responsible.email}</span>
-                       </>}
+                        </div>
+                       }
                   </div>
               </section>
               
