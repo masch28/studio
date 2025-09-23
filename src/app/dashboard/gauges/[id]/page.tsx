@@ -363,6 +363,12 @@ export default function GaugeDetailPage() {
                   <span className="text-muted-foreground">{i18n.status}</span>
                   <GaugeStatusBadge status={gauge.status} />
                 </div>
+                 {gauge.status === 'In Service' && gauge.expectedReturnDate && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{i18n.expectedReturn}</span>
+                    <span>{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{i18n.lastCalibration}</span>
                   <span>{format(new Date(gauge.lastCalibrationDate), 'P', { locale })}</span>
