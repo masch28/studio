@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer, SendToBack } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -106,12 +106,20 @@ export default function WorkflowPage() {
                                         description={i18n.step3_1_1_desc}
                                     />
                                      <div className="flex justify-center my-4 md:my-0 items-center">
-                                        <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90" />
+                                        <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90 md:rotate-0" />
                                      </div>
                                      <Step 
-                                        icon={<Download className="h-6 w-6" />}
+                                        icon={<Printer className="h-6 w-6" />}
                                         title={i18n.step3_1_2_title}
                                         description={i18n.step3_1_2_desc}
+                                    />
+                                     <div className="flex justify-center my-4 md:my-0 items-center">
+                                        <ArrowRight className="h-6 w-6 text-muted-foreground rotate-90 md:rotate-0" />
+                                     </div>
+                                      <Step 
+                                        icon={<SendToBack className="h-6 w-6" />}
+                                        title={i18n.step3_1_3_title}
+                                        description={i18n.step3_1_3_desc}
                                     />
                                 </div>
                                 <div className="space-y-6 p-4 border rounded-md print:border-black">
