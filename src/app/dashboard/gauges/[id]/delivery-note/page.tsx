@@ -185,7 +185,7 @@ export default function DeliveryNotePage() {
                <section className="grid grid-cols-2 gap-x-8 not-prose">
                   <div>
                       {/* Sender Line */}
-                      <p className="text-xs print-text-black text-muted-foreground">{returnAddress.company} · {returnAddress.street} · {returnAddress.city}</p>
+                      <p className="text-[8px] print-text-black text-muted-foreground">{returnAddress.company} · {returnAddress.street} · {returnAddress.city}</p>
                       
                       {/* Recipient Address Block */}
                       <div className="text-sm leading-snug mt-4">
@@ -197,8 +197,8 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="space-y-1 text-[10px]">
-                      <div className="flex justify-between"><span>Datum:</span> <span>{format(new Date(gauge.sentForServiceDate!), 'dd.MM.yyyy', { locale })}</span></div>
+                  <div className="space-y-1 text-xs">
+                      <div className="flex justify-between"><span>Datum:</span> <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span></div>
                       <div className="flex justify-between"><span>Lieferschein-Nr.:</span> <span className="font-bold">{deliveryNoteNumber}</span></div>
                       {gauge.responsible && <div className="flex justify-between"><span>Ansprechpartner:</span> <span>{gauge.responsible.name}</span></div>}
                        {gauge.responsible?.email && <div className="flex justify-between"><span>E-Mail:</span> <span>{gauge.responsible.email}</span></div>}
@@ -275,39 +275,39 @@ export default function DeliveryNotePage() {
               </footer>
            </div>
       </div>
-      
-       <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
-          <DialogContent>
-              <DialogHeader>
-                  <DialogTitle>Rücksendeadresse bearbeiten</DialogTitle>
-                  <DialogDescription>
-                      Ändern Sie die Rücksendeadresse für diesen Lieferschein.
-                  </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                      <Label htmlFor="company">Firma</Label>
-                      <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="street">{i18n.streetAddress}</Label>
-                      <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="city">Stadt & PLZ</Label>
-                      <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="attention">z.H.</Label>
-                      <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
-                  </div>
-              </div>
-              <DialogFooter>
-                  <DialogClose asChild>
-                      <Button>{i18n.close}</Button>
-                  </DialogClose>
-              </DialogFooter>
-          </DialogContent>
+      </div>
+      <Dialog open={isAddressDialogOpen} onOpenChange={setIsAddressDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Rücksendeadresse bearbeiten</DialogTitle>
+                <DialogDescription>
+                    Ändern Sie die Rücksendeadresse für diesen Lieferschein.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="company">Firma</Label>
+                    <Input id="company" name="company" value={returnAddress.company} onChange={handleAddressChange} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="street">{i18n.streetAddress}</Label>
+                    <Input id="street" name="street" value={returnAddress.street} onChange={handleAddressChange} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="city">Stadt & PLZ</Label>
+                    <Input id="city" name="city" value={returnAddress.city} onChange={handleAddressChange} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="attention">z.H.</Label>
+                    <Input id="attention" name="attention" value={returnAddress.attention} onChange={handleAddressChange} />
+                </div>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button>{i18n.close}</Button>
+                </DialogClose>
+            </DialogFooter>
+        </DialogContent>
       </Dialog>
     </>
   );
