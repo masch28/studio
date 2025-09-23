@@ -375,10 +375,6 @@ export default function GaugeDetailPage() {
                   <span className="text-muted-foreground">{i18n.calibrationFrequency}</span>
                   <span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{i18n.calibrationType}</span>
-                  <span>{i18n[gauge.calibrationType.toLowerCase() as keyof typeof i18n]}</span>
-                </div>
                 {gauge.calibrationType === 'External' && gauge.calibratingCorporation && (
                   <div className="flex justify-between items-start">
                     <span className="text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4" /> {i18n.serviceProvider}</span>
@@ -561,3 +557,5 @@ export default function GaugeDetailPage() {
   );
 }
 
+
+    
