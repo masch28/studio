@@ -1,1 +1,23 @@
-{}
+
+{
+  "person-1": {
+    "name": "Markus Schmidt",
+    "email": "markus.schmidt@example.com",
+    "phone": "+49 176 12345678",
+    "role": "Admin",
+    "password": "$2b$10$w2C8SNOi62A.C3wr4htVb.pLpZ4NizcWp7F8M/.cl2ohGgK22y2/C"
+  },
+  "person-2": {
+    "name": "Anna Meier",
+    "email": "anna.meier@example.com",
+    "phone": "+49 160 87654321",
+    "role": "User",
+    "password": "$2b$10$w2C8SNOi62A.C3wr4htVb.pLpZ4NizcWp7F8M/.cl2ohGgK22y2/C"
+  },
+  "person-d5dbf888-c321-4def-a647-5593c630f1a6": {
+    "name": "QS-Team",
+    "email": "qs-team@example.com",
+    "role": "Contact",
+    "phone": "+49 151 11223344"
+  }
+}
