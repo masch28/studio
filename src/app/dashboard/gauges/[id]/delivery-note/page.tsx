@@ -200,7 +200,7 @@ export default function DeliveryNotePage() {
                <section className="grid grid-cols-2 gap-x-12 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-[7pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[6pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
@@ -210,7 +210,7 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="text-[9pt] space-y-0.5">
+                  <div className="text-[9pt] space-y-0">
                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
@@ -267,9 +267,20 @@ export default function DeliveryNotePage() {
                   {/* Notes Section */}
                   <section className='not-prose mt-6 text-sm'>
                       <h3 className="font-semibold mb-2">Anmerkungen / Service-Anweisungen</h3>
-                      <p className="p-4 border rounded-md min-h-[80px] print-border-black">
-                          {gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}
-                      </p>
+                       <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
+                          <div className="flex-grow">
+                            {gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}
+                          </div>
+                          <div className="border-t pt-2 text-xs">
+                              <p className="font-semibold">Rücksendeadresse:</p>
+                              <address className="not-italic">
+                                {companyInfo?.name}<br />
+                                {gauge.responsible && `z.H. ${gauge.responsible.name}`}<br />
+                                {companyInfo?.address}<br />
+                                {companyInfo?.city}
+                              </address>
+                          </div>
+                      </div>
                       {gauge.trackingNumber && (
                           <p className="mt-4">Paket-Trackingnummer ({gauge.preferredCarrier?.name || 'Spediteur'}): <span className="font-semibold">{gauge.trackingNumber}</span></p>
                       )}
