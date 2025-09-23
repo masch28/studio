@@ -656,7 +656,9 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                             </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {serviceProviders.map(corp => (
+                                                {serviceProviders
+                                                    .filter(corp => corp.type !== 'Spedition')
+                                                    .map(corp => (
                                                     <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -796,4 +798,3 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     </>
   );
 }
-
