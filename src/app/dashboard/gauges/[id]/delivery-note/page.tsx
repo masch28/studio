@@ -298,7 +298,7 @@ export default function DeliveryNotePage() {
               </main>
 
               {/* Footer */}
-              <footer className='not-prose mt-auto pt-4 border-t print-border-black'>
+              <footer className='not-prose mt-auto pt-2 border-t print-border-black'>
                    <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black">
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea1}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea2}</div>
