@@ -176,7 +176,7 @@ export default function DeliveryNotePage() {
           <ReportPrintButton />
         </header>
 
-         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card shadow-sm w-[210mm] h-[297mm] mx-auto">
+         <div className="din-5008-page prose dark:prose-invert max-w-none bg-card shadow-lg w-[210mm] h-[297mm] mx-auto">
            <div className="din-5008-content flex flex-col h-full">
 
               {/* Header / Logo Section */}
