@@ -269,11 +269,7 @@ export default function GaugeDetailPage() {
            <div className="lg:col-span-1 space-y-6">
              <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <FileText className="h-5 w-5" />
-                        Details
-                    </CardTitle>
-                    <CardDescription>{i18n.generalInformation}</CardDescription>
+                  <CardTitle>Details</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4 text-sm">
                     <div className="flex justify-between">
@@ -565,3 +561,5 @@ export default function GaugeDetailPage() {
     </>
   );
 }
+
+    
