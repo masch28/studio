@@ -231,18 +231,17 @@ export default function DeliveryNotePage() {
            .print-border-black {
             border-color: black !important;
           }
-           .prose {
-             font-size: 10pt;
-           }
            .main-content-print h2 {
              font-size: 10pt;
+             font-weight: 700;
+             margin-bottom: 1.5rem;
            }
            .main-content-print h4 {
              font-size: 8pt;
              font-weight: 600;
              margin-bottom: 0.5rem;
            }
-            .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div {
+            .main-content-print, .main-content-print span, .main-content-print p, .main-content-print div, .main-content-print address {
              font-size: 9pt;
            }
            .footer-print-text {
@@ -277,7 +276,7 @@ export default function DeliveryNotePage() {
               </header>
               <div className="din-5008-content">
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-[2fr_minmax(0,_1fr)_1fr] not-prose">
+               <section className="grid grid-cols-[2fr_minmax(0,_1cm)_1.5fr] not-prose">
                   {/* Recipient Address Block */}
                   <div>
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
