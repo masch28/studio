@@ -129,7 +129,12 @@ export default function DeliveryNotePage() {
 
   return (
     <>
-       <style jsx global>{`
+      <style jsx global>{`
+        @media screen {
+          .din-5008-content {
+             padding: 20mm 15mm;
+          }
+        }
         @media print {
           @page {
             size: A4 portrait;
