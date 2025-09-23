@@ -264,10 +264,10 @@ export default function DeliveryNotePage() {
               </header>
 
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-2 gap-x-8 not-prose">
+               <section className="grid grid-cols-2 gap-x-12 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-[6pt] text-muted-foreground print-text-black print:text-[6pt]">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[6pt] text-muted-foreground print:text-[6pt] print:text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
@@ -277,23 +277,23 @@ export default function DeliveryNotePage() {
                   </div>
 
                   {/* Info Block */}
-                  <div className="text-[9pt] space-y-0.5">
-                        <div className="flex justify-between gap-2">
+                  <div className="text-[8pt] space-y-0.5">
+                        <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
-                        <div className="flex justify-between gap-2">
+                        <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
                         {gauge.responsible && 
-                         <div className="flex justify-between gap-2">
+                         <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
                             <span className='font-medium print-text-black'>{gauge.responsible.name}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 
-                        <div className="flex justify-between gap-2">
+                        <div className="flex justify-between gap-4">
                            <span className='font-medium text-muted-foreground print-text-black'>Email:</span>
                            <span className='font-medium print-text-black'>{gauge.responsible.email}</span>
                         </div>
@@ -336,7 +336,8 @@ export default function DeliveryNotePage() {
                       <h3 className="font-semibold mb-2">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <div className="flex-grow">
-                             <div className="border-b pb-2 mb-2">
+                             <p className='pb-2 mb-2 border-b'>{gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}</p>
+                             <div>
                                 <div className="flex justify-between items-start">
                                     <p className="font-semibold">Rücksendeadresse:</p>
                                      <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden -mr-2 -mt-1" onClick={() => setIsAddressDialogOpen(true)}>
@@ -350,7 +351,6 @@ export default function DeliveryNotePage() {
                                   {returnAddress.city}
                                 </address>
                             </div>
-                            {gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}
                           </div>
                       </div>
                       {gauge.trackingNumber && (
