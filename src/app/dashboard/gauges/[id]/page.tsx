@@ -222,20 +222,20 @@ export default function GaugeDetailPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-1 space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle>{i18n.gaugeImage}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="aspect-[4/3] relative w-full">
-                  <Image
-                    src={imageUrl}
-                    alt={gauge.name}
-                    fill
-                    className="rounded-md object-contain"
-                    data-ai-hint="gauge instrument"
-                  />
-                </div>
-              </CardContent>
+                <CardHeader>
+                    <CardTitle>{i18n.gaugeImage}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="aspect-[4/3] relative w-full">
+                    <Image
+                        src={imageUrl}
+                        alt={gauge.name}
+                        fill
+                        className="rounded-md object-contain"
+                        data-ai-hint="gauge instrument"
+                    />
+                    </div>
+                </CardContent>
             </Card>
             <Card>
               <CardHeader>
@@ -267,7 +267,7 @@ export default function GaugeDetailPage() {
           </div>
 
           <div className="lg:col-span-1 space-y-6">
-            <Card>
+             <Card>
               <CardHeader>
                 <CardTitle>{i18n.details}</CardTitle>
                 <CardDescription>{i18n.generalInformation}</CardDescription>
