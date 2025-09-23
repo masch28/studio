@@ -206,7 +206,7 @@ export default function DeliveryNotePage() {
                   {/* Info Block */}
                   <div className="text-sm space-y-2">
                         <div className="flex justify-between">
-                            <span className='font-medium text-muted-foreground'>Datum:</span> 
+                            <span className='font-medium text-muted-foreground'>{i18n.date}:</span> 
                             <span>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
                         <div className="flex justify-between">
@@ -272,7 +272,7 @@ export default function DeliveryNotePage() {
 
               {/* Footer */}
               <footer className='not-prose mt-12 pt-4 border-t print-border-black'>
-                   <div className="grid grid-cols-4 gap-x-4 text-[7pt] text-gray-600 print-text-black">
+                   <div className="grid grid-cols-4 gap-x-4 text-[6pt] text-gray-600 print-text-black">
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea1}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea2}</div>
                         <div className="whitespace-pre-wrap">{companyInfo?.printFooterArea3}</div>
