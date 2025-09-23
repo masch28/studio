@@ -40,6 +40,57 @@ function ReportPrintButton() {
   );
 }
 
+function ReturnAddressDialog({ open, onOpenChange, address, onSave }: { open: boolean, onOpenChange: (open: boolean) => void, address: any, onSave: (newAddress: any) => void }) {
+    const { i18n } = useI18n();
+    const [currentAddress, setCurrentAddress] = useState(address);
+
+    useEffect(() => {
+        setCurrentAddress(address);
+    }, [address, open]);
+
+    const handleSave = () => {
+        onSave(currentAddress);
+        onOpenChange(false);
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Rücksendeadresse bearbeiten</DialogTitle>
+                    <DialogDescription>
+                        Passen Sie die Rücksendeadresse für diesen Lieferschein an.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="companyName">Firma</Label>
+                        <Input id="companyName" value={currentAddress.companyName} onChange={(e) => setCurrentAddress({...currentAddress, companyName: e.target.value})} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="contactPerson">z.H.</Label>
+                        <Input id="contactPerson" value={currentAddress.contactPerson} onChange={(e) => setCurrentAddress({...currentAddress, contactPerson: e.target.value})} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="address">Straße</Label>
+                        <Input id="address" value={currentAddress.address} onChange={(e) => setCurrentAddress({...currentAddress, address: e.target.value})} />
+                    </div>
+                     <div className="grid gap-2">
+                        <Label htmlFor="city">Stadt</Label>
+                        <Input id="city" value={currentAddress.city} onChange={(e) => setCurrentAddress({...currentAddress, city: e.target.value})} />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">{i18n.cancel}</Button>
+                    </DialogClose>
+                    <Button onClick={handleSave}>{i18n.save}</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 export default function DeliveryNotePage() {
   const params = useParams<{ id: string }>();
   const [gauge, setGauge] = useState<Gauge | null>(null);
@@ -50,6 +101,14 @@ export default function DeliveryNotePage() {
 
   const [deliveryNoteNumber, setDeliveryNoteNumber] = useState('');
   const [printTimestamp, setPrintTimestamp] = useState('');
+  
+  const [returnAddress, setReturnAddress] = useState({
+      companyName: '',
+      contactPerson: '',
+      address: '',
+      city: '',
+  });
+  const [isAddressDialogOpen, setIsAddressDialogOpen] = useState(false);
 
   useEffect(() => {
     // Generate a unique delivery note number once
@@ -74,6 +133,12 @@ export default function DeliveryNotePage() {
                 } else {
                     setGauge(gaugeResult);
                     setCompanyInfo(companyInfoResult);
+                    setReturnAddress({
+                        companyName: companyInfoResult?.name || '',
+                        contactPerson: gaugeResult.responsible?.name || '',
+                        address: companyInfoResult?.address || '',
+                        city: companyInfoResult?.city || '',
+                    });
                 }
             } catch (err) {
                 notFound();
@@ -200,7 +265,7 @@ export default function DeliveryNotePage() {
                <section className="grid grid-cols-2 gap-x-12 not-prose">
                   {/* Recipient Address Block */}
                   <div>
-                      <p className="text-[6pt] text-muted-foreground print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
+                      <p className="text-[6pt] text-muted-foreground print:text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
                           {serviceProvider!.contactPerson && <p>z.H. {serviceProvider!.contactPerson}</p>}
@@ -269,16 +334,21 @@ export default function DeliveryNotePage() {
                       <h3 className="font-semibold mb-2">Anmerkungen / Service-Anweisungen</h3>
                        <div className="p-4 border rounded-md min-h-[120px] print-border-black flex flex-col gap-4">
                           <div className="flex-grow">
+                             <div className="border-b pb-2 mb-2">
+                                <div className="flex justify-between items-start">
+                                    <p className="font-semibold">Rücksendeadresse:</p>
+                                     <Button variant="ghost" size="icon" className="h-6 w-6 print:hidden -mr-2 -mt-1" onClick={() => setIsAddressDialogOpen(true)}>
+                                        <Pencil className="h-4 w-4" />
+                                     </Button>
+                                </div>
+                                <address className="not-italic text-xs">
+                                  {returnAddress.companyName}<br />
+                                  {returnAddress.contactPerson && `z.H. ${returnAddress.contactPerson}`}<br />
+                                  {returnAddress.address}<br />
+                                  {returnAddress.city}
+                                </address>
+                            </div>
                             {gauge.serviceNotes || 'Bitte führen Sie eine Standard-Kalibrierung gemäß Herstellervorgaben durch.'}
-                          </div>
-                          <div className="border-t pt-2 text-xs">
-                              <p className="font-semibold">Rücksendeadresse:</p>
-                              <address className="not-italic">
-                                {companyInfo?.name}<br />
-                                {gauge.responsible && `z.H. ${gauge.responsible.name}`}<br />
-                                {companyInfo?.address}<br />
-                                {companyInfo?.city}
-                              </address>
                           </div>
                       </div>
                       {gauge.trackingNumber && (
@@ -299,6 +369,14 @@ export default function DeliveryNotePage() {
            </div>
         </div>
       </div>
+      <ReturnAddressDialog 
+        open={isAddressDialogOpen}
+        onOpenChange={setIsAddressDialogOpen}
+        address={returnAddress}
+        onSave={setReturnAddress}
+      />
     </>
   );
 }
+
+    
