@@ -641,21 +641,6 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                 )}
                             />
                             
-                            {calibrationType === 'Internal' && (
-                                <FormField
-                                control={form.control}
-                                name="calibrationMethod"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={i18n.methodPlaceholder} {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            )}
                             {calibrationType === 'External' && (
                                 <FormField
                                 control={form.control}
@@ -681,6 +666,21 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                             <span className="sr-only">{i18n.addNewServiceProvider}</span>
                                         </Button>
                                     </div>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            )}
+                            {calibrationType === 'Internal' && (
+                                <FormField
+                                control={form.control}
+                                name="calibrationMethod"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.methodPlaceholder} {...field} />
+                                    </FormControl>
                                     <FormMessage />
                                     </FormItem>
                                 )}
