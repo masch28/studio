@@ -262,7 +262,7 @@ export default function DeliveryNotePage() {
                     </div>
                 )}
               </header>
-              <div style={{ marginTop: '1cm' }}>
+              <div style={{ marginTop: '2.5cm' }}>
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-2 not-prose">
                   {/* Recipient Address Block */}
