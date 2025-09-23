@@ -158,17 +158,34 @@ export default function DeliveryNotePage() {
              margin: 0;
              box-shadow: none;
              border: none;
-             font-size: 10pt;
-             color: black;
           }
           .din-5008-content {
-             padding: 20mm 15mm;
+             padding: 20mm 15mm 10mm 15mm;
           }
           .print-text-black {
             color: black !important;
+            --tw-prose-body: black;
+            --tw-prose-headings: black;
+            --tw-prose-lead: black;
+            --tw-prose-links: black;
+            --tw-prose-bold: black;
+            --tw-prose-counters: black;
+            --tw-prose-bullets: black;
+            --tw-prose-hr: #e5e7eb;
+            --tw-prose-quotes: black;
+            --tw-prose-quote-borders: #e5e7eb;
+            --tw-prose-captions: #6b7280;
+            --tw-prose-code: black;
+            --tw-prose-pre-code: #e5e7eb;
+            --tw-prose-pre-bg: #f3f4f6;
+            --tw-prose-th-borders: #d1d5db;
+            --tw-prose-td-borders: #e5e7eb;
           }
            .print-border-black {
             border-color: black !important;
+          }
+           .prose {
+             font-size: 10pt;
           }
         }
       `}</style>
@@ -215,24 +232,24 @@ export default function DeliveryNotePage() {
 
                   {/* Info Block */}
                   <div className="text-xs space-y-0.5">
-                        <div className="flex justify-between">
+                        <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
-                            <span className='print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
+                            <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
                         </div>
-                        <div className="flex justify-between">
+                        <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Lieferschein-Nr.:</span>
                             <span className="font-semibold print-text-black">{deliveryNoteNumber}</span>
                         </div>
                         {gauge.responsible && 
-                         <div className="flex justify-between">
+                         <div className="flex justify-between gap-4">
                             <span className='font-medium text-muted-foreground print-text-black'>Ansprechpartner:</span>
-                            <span className='print-text-black'>{gauge.responsible.name}</span>
+                            <span className='font-medium print-text-black'>{gauge.responsible.name}</span>
                         </div>
                         }
                        {gauge.responsible?.email && 
-                        <div className="flex justify-between">
+                        <div className="flex justify-between gap-4">
                            <span className='font-medium text-muted-foreground print-text-black'>Email:</span>
-                           <span className='print-text-black'>{gauge.responsible.email}</span>
+                           <span className='font-medium print-text-black'>{gauge.responsible.email}</span>
                         </div>
                        }
                   </div>
