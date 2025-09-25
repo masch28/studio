@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown, ClipboardCheck } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -195,21 +195,25 @@ export default function WorkflowPage() {
                             <CardContent className="space-y-8">
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Wareneingang</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-5 items-stretch gap-4">
                                         <WorkflowStep 
                                             icon={<PackageSearch className="h-8 w-8" />}
                                             title="Wareneingangsprüfung"
                                             testPlans={['TA 128', 'Hygienestempel']}
                                         />
-                                        <div className="flex flex-col items-center gap-2">
-                                            <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
-                                            <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
-                                            <span className='font-bold'>Rohstoffe</span>
-                                        </div>
+                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                        <WorkflowStep 
+                                            icon={<ClipboardCheck className="h-8 w-8" />}
+                                            title="QS-Prüfung: Rohstoffe & Zertifikate"
+                                            testPlans={['Abgleich Tech. Datenblatt', 'QS-Stichprobe']}
+                                        />
+                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
                                         <WorkflowStep 
                                             icon={<HardDrive className="h-8 w-8" />}
-                                            title="Einlagerung / Auslagerung"
-                                            testPlans={['Einlagerung nach Fraktionen', 'Bereitstellung Material']}
+                                            title="Einlagerung"
+                                            description='Rohstoffe werden eingelagert.'
                                         />
                                     </div>
                                 </div>
@@ -218,17 +222,12 @@ export default function WorkflowPage() {
 
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Druckvorstufe</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-4">
                                         <WorkflowStep 
                                             icon={<Layers3 className="h-8 w-8" />}
                                             title="Druckplatten- erstellung"
                                             testPlans={['FB DV 55', 'Lithoauftrag', 'Formproof', 'Visuelle Prüfung']}
                                         />
-                                        <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
-                                        <div className='flex flex-col items-center gap-2'>
-                                            <span className='font-bold'>Druckplatten</span>
-                                        </div>
                                     </div>
                                 </div>
                                 
@@ -236,7 +235,7 @@ export default function WorkflowPage() {
 
                                  <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Druck</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-4">
                                         <WorkflowStep 
                                             icon={<Printer className="h-8 w-8" />}
                                             title="Bogen-Offset / UV-Offset"
@@ -249,20 +248,27 @@ export default function WorkflowPage() {
                                 <DownArrow />
 
                                 <div className="p-4 bg-muted/50 rounded-lg">
-                                    <h3 className="font-semibold text-lg mb-4 text-center">Weiterverarbeitung</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Weiterverarbeitung & QS</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-4">
                                         <WorkflowStep 
                                             icon={<Scissors className="h-8 w-8" />}
                                             title="Rütteln, Schneiden, Stanzen"
                                             testPlans={['TA 177 Rütteln', 'TA 179 Zwischen-/Endprüfung']}
                                         />
-                                         <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
                                         <WorkflowStep 
                                             icon={<Package className="h-8 w-8" />}
                                             title="Konfektionieren & Verpacken"
-                                            description='Fertigware wird für den Versand vorbereitet.'
-                                            testPlans={['TA 176 Kennzeichnung', 'TA 190 Sammelformen', 'TA 186 Verpackungsanweisung', 'DPG-Prüfung (Fertigware)']}
+                                            testPlans={['TA 176 Kennzeichnung', 'TA 190 Sammelformen', 'TA 186 Verpackungsanweisung']}
+                                        />
+                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                        <WorkflowStep 
+                                            icon={<ClipboardCheck className="h-8 w-8" />}
+                                            title="QS-Prüfung: Fertigware"
+                                            description='Stichprobenartige Prüfung der fertigen Ware vor dem Versand.'
+                                            testPlans={['DPG-Prüfung (Fertigware)']}
                                         />
                                     </div>
                                 </div>
@@ -271,14 +277,14 @@ export default function WorkflowPage() {
 
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Versand</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-4">
                                          <WorkflowStep 
                                             icon={<Palette className="h-8 w-8" />}
                                             title="Paletten verpacken"
                                             testPlans={['Mengenprüfung']}
                                         />
-                                         <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                         <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
                                         <WorkflowStep 
                                             icon={<PackageCheck className="h-8 w-8" />}
                                             title="Warenausgang"
