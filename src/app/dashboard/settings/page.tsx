@@ -363,38 +363,26 @@ function CompanySettings() {
     );
 }
 
-function BackupRow({ fileName, i18n }: { fileName: string, i18n: any }) {
-  const handleDownload = async () => {
-    // This is a client-side only implementation. In a real app, you might
-    // have a server endpoint that serves these files.
-    try {
-      const response = await fetch(`/seed-data/${fileName}`);
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      const data = await response.json();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Failed to download file:', error);
-      alert(`Could not download ${fileName}. This feature is intended for development environments where the seed-data folder is served.`);
-    }
-  };
+function BackupRow({ fileName, onDownload }: { fileName: string, onDownload: () => Promise<void> }) {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadClick = async () => {
+    setIsDownloading(true);
+    await onDownload();
+    setIsDownloading(false);
+  }
 
   return (
     <div className="flex items-center justify-between rounded-lg border p-3">
       <div className="space-y-0.5">
         <p className="text-sm font-medium">{fileName}</p>
       </div>
-      <Button variant="outline" size="sm" onClick={handleDownload}>
-        <Download className="mr-2 h-4 w-4" />
+      <Button variant="outline" size="sm" onClick={handleDownloadClick} disabled={isDownloading}>
+        {isDownloading ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <Download className="mr-2 h-4 w-4" />
+        )}
         Herunterladen
       </Button>
     </div>
@@ -405,27 +393,63 @@ function BackupRow({ fileName, i18n }: { fileName: string, i18n: any }) {
 function ApplicationSettings() {
     const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
+    const [isDownloadingAll, setIsDownloadingAll] = useState(false);
     const { toast } = useToast();
     const { i18n } = useI18n();
-
-    const handleReset = async () => {
-        setIsResetting(true);
-        // This action is now disabled on the backend, so we show a different message.
-        // const result = await resetAllDataAction();
-        toast({
-            variant: 'destructive',
-            title: "Action Disabled",
-            description: "Data reset is not available in this environment.",
-        });
-        setIsResetting(false);
-        setIsResetDialogOpen(false);
-    }
 
     const dataFiles = [
         "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
         "gauge-history.json", "service-history.json", "contract-history.json",
     ];
+    
+    const downloadFile = async (fileName: string) => {
+        try {
+        const response = await fetch(`/seed-data/${fileName}`);
+        if (!response.ok) {
+            throw new Error(`Network response was not ok for ${fileName}`);
+        }
+        const data = await response.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        } catch (error) {
+        console.error('Failed to download file:', error);
+        toast({
+            variant: 'destructive',
+            title: `Could not download ${fileName}`,
+            description: 'This feature may only work in local development environments.',
+        });
+        }
+    };
+    
+    const handleDownloadAll = async () => {
+        setIsDownloadingAll(true);
+        for (const fileName of dataFiles) {
+            await downloadFile(fileName);
+            // Add a small delay between downloads
+            await new Promise(resolve => setTimeout(resolve, 300));
+        }
+        setIsDownloadingAll(false);
+        toast({ title: "Download gestartet", description: "Ihr Browser fordert Sie möglicherweise auf, jede Datei zu bestätigen."});
+    }
+
+    const handleReset = async () => {
+        setIsResetting(true);
+        toast({
+            variant: 'destructive',
+            title: "Aktion deaktiviert",
+            description: "Das Zurücksetzen von Daten ist in dieser Umgebung nicht verfügbar.",
+        });
+        setIsResetting(false);
+        setIsResetDialogOpen(false);
+    }
     
     return (
         <>
@@ -437,8 +461,20 @@ function ApplicationSettings() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                    {dataFiles.map(fileName => <BackupRow key={fileName} fileName={fileName} i18n={i18n} />)}
+                    {dataFiles.map(fileName => 
+                        <BackupRow key={fileName} fileName={fileName} onDownload={() => downloadFile(fileName)} />
+                    )}
                 </CardContent>
+                <CardFooter>
+                     <Button onClick={handleDownloadAll} disabled={isDownloadingAll}>
+                        {isDownloadingAll ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Download className="mr-2 h-4 w-4" />
+                        )}
+                        Alle Daten herunterladen
+                    </Button>
+                </CardFooter>
             </Card>
              <Card className="mt-6 border-destructive/50">
                 <CardHeader>
