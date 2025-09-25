@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrives, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
@@ -80,7 +80,7 @@ export default function FactoryWorkflowPrintPage() {
                                 <span className='font-bold text-xs'>Rohstoffe</span>
                             </div>
                             <WorkflowStep 
-                                icon={<HardDrives className="h-6 w-6" />}
+                                icon={<HardDrive className="h-6 w-6" />}
                                 title="Einlagerung / Auslagerung"
                                 testPlans={['Einlagerung nach Fraktionen', 'Bereitstellung Material']}
                             />

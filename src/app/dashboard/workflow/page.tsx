@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrives, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -207,7 +207,7 @@ export default function WorkflowPage() {
                                             <span className='font-bold'>Rohstoffe</span>
                                         </div>
                                         <WorkflowStep 
-                                            icon={<HardDrives className="h-8 w-8" />}
+                                            icon={<HardDrive className="h-8 w-8" />}
                                             title="Einlagerung / Auslagerung"
                                             testPlans={['Einlagerung nach Fraktionen', 'Bereitstellung Material']}
                                         />
