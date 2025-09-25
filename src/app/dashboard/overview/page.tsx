@@ -1,4 +1,5 @@
 
+
 'use client';
 import { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
@@ -106,3 +107,5 @@ export default function OverviewPage() {
     </div>
   );
 }
+
+    
