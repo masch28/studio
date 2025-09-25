@@ -276,9 +276,9 @@ export default function DeliveryNotePage() {
               </header>
               <div className="din-5008-content">
               {/* Address & Info Block Section */}
-               <section className="grid grid-cols-[1.5fr_minmax(0,1cm)_1fr] not-prose">
+               <section className="grid grid-cols-[1fr_1fr] not-prose">
                   {/* Recipient Address Block */}
-                  <div className="print:col-span-3">
+                  <div>
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
@@ -288,10 +288,8 @@ export default function DeliveryNotePage() {
                       </div>
                   </div>
 
-                  <div className="w-[1cm] print:hidden"></div>
-
                   {/* Info Block */}
-                  <div className="text-xs flex flex-col gap-0.5 print:hidden">
+                  <div className="text-xs flex flex-col gap-0.5">
                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
