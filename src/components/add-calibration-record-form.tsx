@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -296,9 +297,9 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                   name="technician"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{calibrationType === 'External' ? i18n.corporation : i18n.technician} *</FormLabel>
+                      <FormLabel>{isReturnFromServiceFlow ? 'Dienstleister' : (calibrationType === 'External' ? i18n.corporation : i18n.technician)} *</FormLabel>
                       <FormControl>
-                        <Input placeholder={calibrationType === 'External' ? "e.g., Precision Metrology" : "e.g., Jane Doe"} {...field} />
+                        <Input placeholder={calibrationType === 'External' ? "z.B. Precision Metrology" : "z.B. Jane Doe"} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
