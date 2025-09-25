@@ -52,6 +52,9 @@ export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;
 export type AuditStatus = (typeof AUDIT_STATUSES)[number];
 
+export const DEPARTMENTS = ['Druck', 'Konfektion', 'Labor', 'Wareneingang'] as const;
+export type Department = (typeof DEPARTMENTS)[number];
+
 export const TEST_PLAN_INTERVALS = ['daily', 'weekly', 'monthly', 'quarterly', 'annually', 'on-demand'] as const;
 export type TestPlanInterval = (typeof TEST_PLAN_INTERVALS)[number];
 
@@ -83,6 +86,7 @@ export type Audit = {
   gaugeId: string;
   gauge?: Gauge;
   category: AuditCategory;
+  department?: Department;
   product?: string;
   dueDate: string; // ISO String
   status: AuditStatus;

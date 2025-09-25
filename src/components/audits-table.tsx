@@ -71,6 +71,11 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
        }
     },
     {
+        accessorKey: 'department',
+        header: 'Abteilung',
+        cell: ({ row }) => row.original.department || 'N/A'
+    },
+    {
       accessorKey: 'product',
       header: 'Product',
     },

@@ -37,13 +37,14 @@ import { createAuditAction, getAllGauges, getAllPeople, getAllCorporations, getA
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge, Person, Corporation, Audit, TestPlan } from '@/lib/types';
-import { AUDIT_CATEGORIES } from '@/lib/types';
+import { AUDIT_CATEGORIES, DEPARTMENTS } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 
 const auditFormSchema = z.object({
   gaugeId: z.string().min(1, 'Gauge is required.'),
   category: z.enum(AUDIT_CATEGORIES, { required_error: 'Category is required.' }),
+  department: z.string().optional(),
   product: z.string().optional(),
   dueDate: z.date({ required_error: 'Due date is required.' }),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
@@ -90,7 +91,8 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     resolver: zodResolver(auditFormSchema),
     defaultValues: {
         gaugeId: '',
-        category: 'Internal Lab',
+        category: 'Production-accompanying',
+        department: undefined,
         product: '',
         dueDate: new Date(),
         responsibleId: '',
@@ -179,28 +181,56 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         <DialogBody>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{i18n.category} *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={i18n.selectCategory} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {AUDIT_CATEGORIES.map(cat => (
-                          <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>{i18n.category} *</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectCategory} />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {AUDIT_CATEGORIES.map(cat => (
+                            <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                  control={form.control}
+                  name="department"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Abteilung</FormLabel>
+                      <Select 
+                        onValueChange={(value) => field.onChange(value === "none" ? undefined : value)}
+                        value={field.value ?? "none"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Abteilung auswählen" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">Keine Abteilung</SelectItem>
+                          {DEPARTMENTS.map(dep => (
+                            <SelectItem key={dep} value={dep}>{dep}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}
