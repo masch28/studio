@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -192,7 +193,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                       </FormControl>
                       <SelectContent>
                         {AUDIT_CATEGORIES.map(cat => (
-                          <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
+                          <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -257,7 +258,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   name="product"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.product}</FormLabel>
+                      <FormLabel>Produkt- / Chargen-ID</FormLabel>
                       <FormControl>
                         <Input placeholder={i18n.productPlaceholder} {...field} />
                       </FormControl>

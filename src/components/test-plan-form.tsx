@@ -52,6 +52,8 @@ const testPlanFormSchema = z.object({
   ootActions: z.string().min(1, 'Out-of-tolerance actions are required.').max(1000, "Out-of-tolerance actions cannot exceed 1000 characters."),
   requiredGaugeTypes: z.array(z.string()).min(1, 'At least one gauge type must be selected.'),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
+  referencedDocuments: z.string().max(1000, "References cannot exceed 1000 characters.").optional(),
+  documentationRequirements: z.string().max(1000, "Requirements cannot exceed 1000 characters.").optional(),
 });
 
 
@@ -84,6 +86,8 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
       ootActions: '',
       requiredGaugeTypes: [],
       responsibleId: '',
+      referencedDocuments: '',
+      documentationRequirements: '',
     },
   });
   
@@ -111,6 +115,8 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
         ootActions: testPlan?.ootActions ?? '',
         requiredGaugeTypes: testPlan?.requiredGaugeTypes ?? [],
         responsibleId: testPlan?.responsibleId ?? '',
+        referencedDocuments: testPlan?.referencedDocuments ?? '',
+        documentationRequirements: testPlan?.documentationRequirements ?? '',
       });
     }
   }, [open, testPlan, form]);
@@ -339,6 +345,40 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                     </FormItem>
                     )}
                 />
+                 <FormField
+                    control={form.control}
+                    name="documentationRequirements"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Dokumentationspflicht</FormLabel>
+                        <FormControl>
+                        <Textarea
+                            maxLength={1000}
+                            placeholder="z.B. Ergebnisse sind 10 Jahre aufzubewahren. Protokoll muss vom Prüfer unterschrieben werden."
+                            rows={3}
+                            {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="referencedDocuments"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Referenzierte Dokumente/Normen</FormLabel>
+                        <FormControl>
+                        <Textarea
+                            maxLength={1000}
+                            placeholder="z.B. DPG-Richtlinie für Druckprüfung, ISO 9001:2015"
+                            rows={2}
+                            {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
                 <FormField
                     control={form.control}
                     name="requiredGaugeTypes"
@@ -372,7 +412,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                                     />
                                     </FormControl>
                                     <FormLabel className="font-normal">
-                                    {i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
+                                    {i18n[(type.name.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}
                                     </FormLabel>
                                 </FormItem>
                                 );

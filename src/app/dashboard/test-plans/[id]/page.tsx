@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, FileText, Package, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, FileText, Package, AlertCircle, BookCheck, FileArchive } from 'lucide-react';
 import type { TestPlan } from '@/lib/types';
 import { getTestPlanById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -142,10 +143,29 @@ export default function TestPlanDetailPage() {
                         <p className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Type className='h-4 w-4' /> Benötigte Prüfmitteltypen</p>
                         <div className="flex flex-wrap gap-2 pt-2">
                             {testPlan.requiredGaugeTypes.map(type => (
-                                <Badge key={type} variant="secondary">{i18n[(type.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}</Badge>
+                                <Badge key={type} variant="secondary">{i18n[(type.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type}</Badge>
                             ))}
                         </div>
                     </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Dokumentation & Referenzen</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {testPlan.documentationRequirements && (
+                        <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground flex items-center gap-2"><FileArchive className='h-4 w-4'/> Dokumentationspflicht</p>
+                            <p className="text-sm p-3 bg-background rounded-lg border whitespace-pre-wrap">{testPlan.documentationRequirements}</p>
+                        </div>
+                    )}
+                    {testPlan.referencedDocuments && (
+                        <div className="space-y-2">
+                            <p className="text-sm font-medium text-muted-foreground flex items-center gap-2"><BookCheck className='h-4 w-4'/> Referenzierte Dokumente/Normen</p>
+                            <p className="text-sm p-3 bg-background rounded-lg border whitespace-pre-wrap">{testPlan.referencedDocuments}</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
        </main>

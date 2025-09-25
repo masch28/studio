@@ -2,7 +2,7 @@
 {
   "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a": {
     "name": "DPG Konformitätsprüfung",
-    "description": "Überprüft die Konformität des DPG-Logos auf gedruckten Etiketten oder Verpackungen.",
+    "description": "Überprüft die Konformität des DPG-Logos auf gedruckten Etiketten oder Verpackungen gemäß der DPG-Systemrichtlinie.",
     "interval": "on-demand",
     "methods": "1. QSE-DPG-5 Einheit einschalten und korrekte Prüfmaske laden.\n2. Prüfmittel plan auf das DPG-Logo auflegen.\n3. Messung per Knopfdruck auslösen.\n4. Ergebnis (Bestanden/Nicht bestanden) im System dokumentieren.",
     "requiredGaugeTypes": [
@@ -11,10 +11,12 @@
     "responsibleId": "person-1",
     "id": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
     "planId": "PP-DPG-001",
-    "version": "1.1",
+    "version": "1.2",
     "status": "Active",
     "testObject": "Gedrucktes DPG-Logo auf Etiketten und Verpackungen",
     "acceptanceCriteria": "Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'Bestanden' (Grünes Licht) anzeigen. Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.",
-    "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die QS-Leitung zu informieren und die betroffene Charge zu isolieren."
+    "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die QS-Leitung zu informieren und die betroffene Charge zu isolieren.",
+    "referencedDocuments": "DPG-Richtlinie für Druckprüfung (Version 2.3)\nSOP-QS-004: Durchführung von DPG-Messungen",
+    "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer in QontrolX zu erfassen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre."
   }
 }

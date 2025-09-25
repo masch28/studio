@@ -74,6 +74,8 @@ export type TestPlan = {
     requiredGaugeTypes: GaugeType[];
     responsibleId: string;
     responsible?: Person;
+    referencedDocuments?: string;
+    documentationRequirements?: string;
 };
 
 export type Audit = {
