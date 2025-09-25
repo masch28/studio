@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, Rss } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -233,14 +233,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     <Link href="/dashboard/workflow">
                                         <Workflow />
                                         <span>{i18n.workflow}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/quality-feed')} tooltip="Quality Feed">
-                                    <Link href="/dashboard/quality-feed">
-                                        <Rss />
-                                        <span>Quality Feed</span>
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
