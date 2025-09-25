@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -27,7 +28,7 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;
 export type CorporationStatus = (typeof CORPORATION_STATUSES)[number];
 
-export const SERVICE_PROVIDER_TYPES = ['Kalibrierdienstleister', 'Reparaturdienstleister', 'Spedition'] as const;
+export const SERVICE_PROVIDER_TYPES = ['Kalibrierdienstleister', 'Reparaturdienstleister', 'Spedition', 'Kunde'] as const;
 export type ServiceProviderType = (typeof SERVICE_PROVIDER_TYPES)[number];
 
 export const PERMISSIONS = [
@@ -88,6 +89,8 @@ export type Audit = {
   category: AuditCategory;
   department?: Department;
   product?: string;
+  customerId?: string;
+  customer?: Corporation;
   dueDate: string; // ISO String
   status: AuditStatus;
   result?: 'Compliant' | 'Non-compliant';
@@ -255,7 +258,7 @@ export type CompanyInfo = {
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier' | 'serviceHistory' | 'trackingNumber'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
 
-export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate?: Date | null };
+export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan' | 'customer'> & { dueDate?: Date | null };
 
 export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
 

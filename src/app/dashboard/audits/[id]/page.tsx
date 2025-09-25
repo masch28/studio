@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +7,7 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, Package, FileText, Building, ClipboardCheck, Info } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, Package, FileText, Building, ClipboardCheck, Info, Users } from 'lucide-react';
 import type { Audit } from '@/lib/types';
 import { getAuditById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -146,6 +147,15 @@ export default function AuditDetailPage() {
                             </div>
                         )}
                     </div>
+                     {audit.customer && (
+                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                            <Users className="h-5 w-5 text-muted-foreground" />
+                            <div>
+                                <p className="text-sm text-muted-foreground">Kunde</p>
+                                <p className="font-medium">{audit.customer.name}</p>
+                            </div>
+                        </div>
+                    )}
                      {audit.testPlan && (
                         <div className="space-y-1">
                             <p className="text-sm text-muted-foreground pl-1">Prüfplan</p>

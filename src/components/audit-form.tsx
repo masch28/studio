@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -46,6 +47,7 @@ const auditFormSchema = z.object({
   category: z.enum(AUDIT_CATEGORIES, { required_error: 'Category is required.' }),
   department: z.string().optional(),
   product: z.string().optional(),
+  customerId: z.string().optional(),
   dueDate: z.date().optional().nullable(),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
@@ -102,6 +104,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         category: 'Internal Lab',
         department: undefined,
         product: '',
+        customerId: '',
         dueDate: null,
         responsibleId: '',
         serviceProviderId: undefined,
@@ -132,6 +135,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         category: audit?.category ?? 'Internal Lab',
         department: audit?.department ?? undefined,
         product: audit?.product ?? '',
+        customerId: audit?.customerId ?? '',
         dueDate: initialDate,
         responsibleId: audit?.responsibleId ?? '',
         serviceProviderId: audit?.serviceProviderId ?? undefined,
@@ -324,6 +328,30 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   )}
                 />
               </div>
+
+               <FormField
+                  control={form.control}
+                  name="customerId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Kunde (Optional)</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} value={field.value || 'none'}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Kunde auswählen" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">Kein Kunde</SelectItem>
+                          {corporations.filter(c => c.type === 'Kunde').map(c => (
+                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
