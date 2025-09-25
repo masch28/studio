@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -109,6 +108,7 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     {
       accessorKey: 'product',
       header: ({ column }) => <SortableHeader column={column}>Produkt</SortableHeader>,
+       cell: ({ row }) => row.original.product || 'N/A'
     },
     {
       accessorKey: 'status',

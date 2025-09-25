@@ -314,7 +314,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   name="product"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Produkt- / Chargen-ID</FormLabel>
+                      <FormLabel>Produkt / Charge</FormLabel>
                       <FormControl>
                         <Input placeholder={i18n.productPlaceholder} {...field} />
                       </FormControl>
@@ -337,7 +337,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
+                              onChange={(e) => handleDateInputChange(e, field)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
