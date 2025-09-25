@@ -91,7 +91,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   
   const [datePickerOpen, setDatePickerOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | null | undefined>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null | undefined>(undefined);
   const [dateInputValue, setDateInputValue] = useState('');
   
 
@@ -102,7 +102,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         category: 'Internal Lab',
         department: undefined,
         product: '',
-        dueDate: new Date(),
+        dueDate: null,
         responsibleId: '',
         serviceProviderId: undefined,
         notes: '',
@@ -126,7 +126,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialDate = audit?.dueDate ? new Date(audit.dueDate) : new Date();
+      const initialDate = audit?.dueDate ? new Date(audit.dueDate) : null;
        form.reset({
         gaugeId: audit?.gaugeId ?? '',
         category: audit?.category ?? 'Internal Lab',
@@ -292,7 +292,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{i18n.gauge}</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value || 'none'}>
+                      <Select onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} value={field.value || 'none'}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={i18n.selectGauge} />
@@ -337,7 +337,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field)}
+                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
