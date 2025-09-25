@@ -279,3 +279,5 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     startDate: Date;
     endDate?: Date | null;
 };
+
+export type CorporationFormData = Omit<Corporation, 'id'>;

@@ -44,8 +44,7 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     return (
         <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
             {children}
-            {isSorted === 'asc' && <ArrowUp className="ml-2 h-4 w-4" />}
-            {isSorted === 'desc' && <ArrowDown className="ml-2 h-4 w-4" />}
+            {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
         </Button>
     )
 }

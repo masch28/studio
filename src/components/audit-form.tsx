@@ -365,7 +365,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field)}
+                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
