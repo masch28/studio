@@ -269,7 +269,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </Avatar>
                             <div className="flex-grow truncate group-data-[collapsible=icon]:hidden">
                                 <p className="text-sm font-semibold text-sidebar-foreground truncate">{currentUser ? currentUser.name : 'Loading...'}</p>
-                                <p className="text-xs text-muted-foreground truncate">{currentUser ? currentUser.email : '...'}</p>
+                                <p className="text-[10px] text-muted-foreground truncate">{currentUser ? currentUser.email : '...'}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
