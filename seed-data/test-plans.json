@@ -17,5 +17,24 @@
     "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die Produktionsleitung zu informieren und die betroffene Charge zu isolieren und zu sperren.",
     "referencedDocuments": "DPG-Richtlinie für Druckprüfung (Version 2.3)\nSOP-QS-004: Durchführung von DPG-Messungen",
     "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer in QontrolX zu erfassen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre."
+  },
+  "testplan-a5b8c9d0-e1f2-4a3b-8c7d-6e5f4g3h2i1j": {
+    "name": "Barcodeprüfung mittels REA-PCscan",
+    "description": "Prüfung von EAN/UPC/DataMatrix Codes auf Lesbarkeit und Konformität gemäß ISO/IEC 15416 & 15415.",
+    "interval": "on-demand",
+    "methods": "1. REA-PCscan Software starten.\n2. Passenden Prüfstandard (z.B. ISO/IEC 15416) auswählen.\n3. Barcode unter dem Scanner positionieren und Messung auslösen.\n4. Ergebnis (Gesamtnote) im System dokumentieren.",
+    "requiredGaugeTypes": [
+      "EAN"
+    ],
+    "responsibleId": "person-1",
+    "id": "testplan-a5b8c9d0-e1f2-4a3b-8c7d-6e5f4g3h2i1j",
+    "planId": "PP-002",
+    "version": "1.0",
+    "status": "Draft",
+    "testObject": "Barcode auf Etiketten und Verpackungen",
+    "acceptanceCriteria": "Gesamtnote muss mindestens 'C' (2.5) oder besser sein. Der Klartext-Zahlencode des GTIN ist mit dem Etikettenstammdatenblatt auf Übereinstimmung zu prüfen.",
+    "ootActions": "Bei einer Note schlechter als 'C' (2.5) ist die Charge zu sperren. Ursachenanalyse durchführen (Druckbild, Kontrast, etc.) und ggf. den Druckprozess korrigieren. Freigabe erst nach erfolgreicher Nachprüfung.",
+    "referencedDocuments": "ISO/IEC 15416, ISO/IEC 15415",
+    "documentationRequirements": "Das Prüfprotokoll des REA-Scanners ist mit der jeweiligen Charge zu speichern. Die Gesamtnote ist im QS-System zu erfassen."
   }
 }
