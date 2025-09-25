@@ -161,7 +161,7 @@ const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
 
 const getAuditStatus = (audit: Audit): AuditStatus => {
     if (audit.status === 'Completed') return 'Completed';
-    if (isBefore(new Date(audit.dueDate), new Date())) return 'Overdue';
+    if (audit.dueDate && isBefore(new Date(audit.dueDate), new Date())) return 'Overdue';
     return audit.status;
 }
 
@@ -767,7 +767,7 @@ export async function addAudit(auditData: AuditFormData) {
         id: newId,
         status: 'Planned',
         createdAt: new Date().toISOString(),
-        dueDate: auditData.dueDate.toISOString(),
+        dueDate: auditData.dueDate?.toISOString(),
     };
     await writeData('audits.json', allAudits);
     await createLogEntry({ user: 'Admin', action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });

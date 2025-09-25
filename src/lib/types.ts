@@ -83,7 +83,7 @@ export type TestPlan = {
 
 export type Audit = {
   id: string;
-  gaugeId: string;
+  gaugeId?: string;
   gauge?: Gauge;
   category: AuditCategory;
   department?: Department;
@@ -255,7 +255,7 @@ export type CompanyInfo = {
 
 export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' | 'calibrationHistory' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate' | 'responsible' | 'calibratingCorporation' | 'serviceProvider' | 'replacementGaugeId' | 'replacementGauge' | 'sentForServiceDate' | 'expectedReturnDate' | 'serviceNotes' | 'serviceContract' | 'audits' | 'preferredCarrier' | 'serviceHistory' | 'trackingNumber'> & { responsibleId: string; calibratingCorporationId?: string | null; serviceContractId?: string | null; acquisitionCost?: number | null; purchaseDate?: Date | null; preferredCarrierId?: string | null; };
 
-export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
+export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate?: Date | null };
 
 export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
 

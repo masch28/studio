@@ -42,11 +42,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Textarea } from './ui/textarea';
 
 const auditFormSchema = z.object({
-  gaugeId: z.string().min(1, 'Gauge is required.'),
+  gaugeId: z.string().optional(),
   category: z.enum(AUDIT_CATEGORIES, { required_error: 'Category is required.' }),
   department: z.string().optional(),
   product: z.string().optional(),
-  dueDate: z.date({ required_error: 'Due date is required.' }),
+  dueDate: z.date().optional().nullable(),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
@@ -59,7 +59,15 @@ const auditFormSchema = z.object({
             message: 'A service provider is required for external lab tests.',
         });
     }
+    if (data.category !== 'Production-accompanying' && !data.dueDate) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['dueDate'],
+            message: 'Due date is required for this category.',
+        });
+    }
 });
+
 
 type AuditFormValues = z.infer<typeof auditFormSchema>;
 
@@ -83,7 +91,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const [testPlans, setTestPlans] = useState<TestPlan[]>([]);
   
   const [datePickerOpen, setDatePickerOpen] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null | undefined>(new Date());
   const [dateInputValue, setDateInputValue] = useState('');
   
 
@@ -266,7 +274,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   name="gaugeId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.gauge} *</FormLabel>
+                      <FormLabel>{i18n.gauge}</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -305,7 +313,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   name="dueDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
-                      <FormLabel>{i18n.dueDate} *</FormLabel>
+                      <FormLabel>{i18n.dueDate} {category !== 'Production-accompanying' && '*'}</FormLabel>
                        <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                            <FormControl>
@@ -319,8 +327,9 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                                   setSelectedDate(parsedDate);
                                   setDateInputValue(format(parsedDate, dateFormat));
                                 } else if (!e.target.value) {
-                                  field.onChange(undefined);
-                                  setSelectedDate(undefined);
+                                  field.onChange(null);
+                                  setSelectedDate(null);
+                                  setDateInputValue('');
                                 }
                               }}
                               placeholder={dateFormat}
@@ -334,13 +343,16 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} initialFocus />
+                          <Calendar mode="single" selected={selectedDate || undefined} onSelect={setSelectedDate} initialFocus />
                           <div className="flex justify-end gap-2 p-2 border-t">
                             <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
                             <Button size="sm" onClick={() => {
                               if (selectedDate) {
                                 field.onChange(selectedDate);
                                 setDateInputValue(format(selectedDate, dateFormat));
+                              } else {
+                                field.onChange(null);
+                                setDateInputValue('');
                               }
                               setDatePickerOpen(false);
                             }}>
