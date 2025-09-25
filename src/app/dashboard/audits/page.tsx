@@ -21,6 +21,7 @@ export default function AuditsPage() {
   const { hasPermission } = usePermissions();
   const { refreshKey, triggerRefresh } = useRefresh();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedAudit, setSelectedAudit] = useState<Audit | undefined>(undefined);
 
   useEffect(() => {
     async function fetchData() {
@@ -31,6 +32,16 @@ export default function AuditsPage() {
     }
     fetchData();
   }, [refreshKey]);
+
+  const handleEdit = (audit: Audit) => {
+    setSelectedAudit(audit);
+    setIsFormOpen(true);
+  }
+
+  const handleAdd = () => {
+    setSelectedAudit(undefined);
+    setIsFormOpen(true);
+  }
 
 
   return (
@@ -43,7 +54,7 @@ export default function AuditsPage() {
         </div>
         <div className="flex items-center gap-2">
           {hasPermission('canCreateEditGauges') && (
-            <Button onClick={() => setIsFormOpen(true)}>
+            <Button onClick={handleAdd}>
                 <PlusCircle />
                 {'Neue Prüfung'}
             </Button>
@@ -64,13 +75,14 @@ export default function AuditsPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <AuditsTable audits={audits} />
+                    <AuditsTable audits={audits} onEdit={handleEdit} />
                 </CardContent>
             </Card>
         )}
       </main>
     </div>
     <AuditForm
+        audit={selectedAudit}
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         onSuccess={triggerRefresh}

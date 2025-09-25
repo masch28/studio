@@ -760,6 +760,13 @@ export async function getAllAudits(): Promise<Audit[]> {
     return Object.entries(allAudits).map(([id, audit]) => enrichAudit(id, audit));
 }
 
+export async function getAuditById(id: string): Promise<Audit | undefined> {
+  await initData();
+  const audit = allAudits[id];
+  return audit ? enrichAudit(id, audit) : undefined;
+}
+
+
 export async function addAudit(auditData: AuditFormData) {
     const newId = `audit-${uuidv4()}`;
     allAudits[newId] = {
@@ -772,6 +779,19 @@ export async function addAudit(auditData: AuditFormData) {
     await writeData('audits.json', allAudits);
     await createLogEntry({ user: 'Admin', action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
 }
+
+export async function updateAudit(id: string, auditData: AuditFormData) {
+    allAudits[id] = { ...allAudits[id], ...auditData };
+    await writeData('audits.json', allAudits);
+    await createLogEntry({ user: 'Admin', action: 'Update Audit', details: `Updated audit ID ${id}` });
+}
+
+export async function deleteAudit(id: string) {
+    delete allAudits[id];
+    await writeData('audits.json', allAudits);
+    await createLogEntry({ user: 'Admin', action: 'Delete Audit', details: `Deleted audit ID ${id}` });
+}
+
 
 // --- TEST PLANS ---
 

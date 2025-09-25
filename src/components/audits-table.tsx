@@ -35,9 +35,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { deleteAuditAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
-export function AuditsTable({ audits }: { audits: Audit[] }) {
+export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audit: Audit) => void; }) {
   const [sorting, setSorting] = React.useState<SortingState>([
       { id: 'dueDate', desc: true }
   ]);
@@ -46,6 +49,18 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const { hasPermission } = usePermissions();
+  const { toast } = useToast();
+  const { triggerRefresh } = useRefresh();
+
+  const handleDelete = async (auditId: string) => {
+    const result = await deleteAuditAction(auditId);
+    if (result.success) {
+      toast({ title: 'Prüfung gelöscht', description: 'Die Prüfung wurde erfolgreich entfernt.' });
+      triggerRefresh();
+    } else {
+      toast({ variant: 'destructive', title: 'Fehler', description: result.message });
+    }
+  };
 
   const columns: ColumnDef<Audit>[] = React.useMemo(() => {
     const cols: ColumnDef<Audit>[] = [
@@ -126,11 +141,11 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
                         {hasPermission('canCreateEditGauges') && (
                             <>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => onEdit(audit)}>
                                     <Pencil className="mr-2 h-4 w-4" />
                                     Prüfung bearbeiten
                                 </DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive">
+                                <DropdownMenuItem className="text-destructive focus:bg-destructive/10" onSelect={() => handleDelete(audit.id)}>
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     Prüfung löschen
                                 </DropdownMenuItem>
@@ -145,7 +160,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
   ];
 
   return cols;
-}, [i18n, locale, hasPermission]);
+}, [i18n, locale, hasPermission, onEdit, handleDelete]);
 
   const table = useReactTable({
     data: audits,
@@ -163,8 +178,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
   });
   
   const handleRowClick = (id: string) => {
-    // router.push(`/dashboard/audits/${id}`);
-    console.log(`Navigating to audit ${id}`);
+    router.push(`/dashboard/audits/${id}`);
   };
 
   return (

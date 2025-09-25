@@ -14,6 +14,7 @@ import {
     getServiceContractById as getServiceContractByIdFromData,
     getCalibrationRecordById as getCalibrationRecordByIdFromData,
     getAllAudits as getAllAuditsFromData,
+    getAuditById as getAuditByIdFromData,
     getCompanyInfo as getCompanyInfoFromData,
     getRolePermissions as getRolePermissionsFromData,
     getAllLogs as getAllLogsFromData,
@@ -35,6 +36,8 @@ import {
     updateCompanyInfo as updateCompanyInfoData,
     cancelService as cancelServiceData,
     addAudit,
+    updateAudit as updateAuditData,
+    deleteAudit as deleteAuditData,
     addTestPlan,
     updateTestPlan as updateTestPlanData,
     deleteTestPlan as deleteTestPlanData,
@@ -181,6 +184,9 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
 }
 export async function getAllAudits() {
     return getAllAuditsFromData();
+}
+export async function getAuditById(id: string) {
+    return getAuditByIdFromData(id);
 }
 export async function getCompanyInfo() {
     return getCompanyInfoFromData();
@@ -349,6 +355,33 @@ export async function createAuditAction(formData: AuditFormData) {
         };
     }
 }
+
+export async function updateAuditAction(id: string, formData: AuditFormData) {
+    try {
+        await updateAuditData(id, formData);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to update audit. ${errorMessage}`,
+        };
+    }
+}
+
+export async function deleteAuditAction(id: string) {
+    try {
+        await deleteAuditData(id);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to delete audit. ${errorMessage}`,
+        };
+    }
+}
+
 
 export async function createTestPlanAction(formData: TestPlanFormData) {
     try {

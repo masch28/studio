@@ -33,7 +33,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { createAuditAction, getAllGauges, getAllPeople, getAllCorporations, getAllTestPlans } from '@/lib/actions';
+import { createAuditAction, updateAuditAction, getAllGauges, getAllPeople, getAllCorporations, getAllTestPlans } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Gauge, Person, Corporation, Audit, TestPlan } from '@/lib/types';
@@ -127,14 +127,25 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     if (open) {
       fetchInitialData();
       const initialDate = audit?.dueDate ? new Date(audit.dueDate) : new Date();
+       form.reset({
+        gaugeId: audit?.gaugeId ?? '',
+        category: audit?.category ?? 'Internal Lab',
+        department: audit?.department ?? undefined,
+        product: audit?.product ?? '',
+        dueDate: initialDate,
+        responsibleId: audit?.responsibleId ?? '',
+        serviceProviderId: audit?.serviceProviderId ?? undefined,
+        notes: audit?.notes ?? '',
+        testPlanId: audit?.testPlanId ?? undefined,
+      });
+
       setSelectedDate(initialDate);
       setDateInputValue(format(initialDate, dateFormat));
     }
-  }, [open, audit, fetchInitialData, dateFormat]);
+  }, [open, audit, fetchInitialData, dateFormat, form]);
 
   const onSubmit = async (values: AuditFormValues) => {
-    // const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
-    const action = createAuditAction; // Placeholder
+    const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
     const result = await action(values);
 
     if (result.success) {
@@ -282,6 +293,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value="">Kein spezifisches Prüfmittel</SelectItem>
                           {gauges.map(g => (
                             <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
                           ))}
