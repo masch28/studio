@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download } from 'lucide-react';
 import { getAllLogs } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
@@ -204,140 +204,152 @@ function CompanySettings() {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                     <CardContent className="space-y-6">
-                        <FormField
-                            control={form.control}
-                            name="logoUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.companyLogo}</FormLabel>
-                                <FormControl>
-                                    <ImageDropzone 
-                                        currentImageUrl={field.value}
-                                        onImageChange={field.onChange}
+                        <Tabs defaultValue="account">
+                            <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="account">Company Account</TabsTrigger>
+                                <TabsTrigger value="info">Company Information</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="account" className="mt-6 space-y-6">
+                                <FormField
+                                    control={form.control}
+                                    name="logoUrl"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>{i18n.companyLogo}</FormLabel>
+                                        <FormControl>
+                                            <ImageDropzone 
+                                                currentImageUrl={field.value}
+                                                onImageChange={field.onChange}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="name"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>{i18n.corporationName}</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <div className="grid grid-cols-2 gap-4">
+                                     <FormField
+                                        control={form.control}
+                                        name="address"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>{i18n.streetAndNumber}</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.corporationName}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="address"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.streetAndNumber}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="city"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>{i18n.cityAndZip}</FormLabel>
-                                <FormControl>
-                                    <Input placeholder={i18n.cityPlaceholder} {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <Separator />
-                        <FormField
-                            control={form.control}
-                            name="defaultGaugeImageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Standard-Prüfmittelbild</FormLabel>
-                                <FormControl>
-                                    <ImageDropzone 
-                                        currentImageUrl={field.value}
-                                        onImageChange={field.onChange}
+                                     <FormField
+                                        control={form.control}
+                                        name="city"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>{i18n.cityAndZip}</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder={i18n.cityPlaceholder} {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                </FormControl>
-                                <FormDescription>
-                                    Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
-                                </FormDescription>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <Separator />
-                         <div>
-                            <Label>Print Layout Footer</Label>
-                            <p className="text-sm text-muted-foreground mb-4">Diese Informationen werden in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt.</p>
-                            <div className="grid grid-cols-2 gap-4">
-                               <FormField
+                                </div>
+                            </TabsContent>
+                             <TabsContent value="info" className="mt-6 space-y-6">
+                                <FormField
                                     control={form.control}
-                                    name="printFooterArea1"
+                                    name="defaultGaugeImageUrl"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>Bereich 1</FormLabel>
+                                        <FormLabel>Standard-Prüfmittelbild</FormLabel>
                                         <FormControl>
-                                            <Textarea className="resize-none" rows={4} {...field} />
+                                            <ImageDropzone 
+                                                currentImageUrl={field.value}
+                                                onImageChange={field.onChange}
+                                            />
                                         </FormControl>
+                                        <FormDescription>
+                                            Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
+                                        </FormDescription>
                                         <FormMessage />
                                         </FormItem>
                                     )}
                                 />
-                               <FormField
-                                    control={form.control}
-                                    name="printFooterArea2"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>Bereich 2</FormLabel>
-                                        <FormControl>
-                                            <Textarea className="resize-none" rows={4} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                               <FormField
-                                    control={form.control}
-                                    name="printFooterArea3"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>Bereich 3</FormLabel>
-                                        <FormControl>
-                                            <Textarea className="resize-none" rows={4} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                               <FormField
-                                    control={form.control}
-                                    name="printFooterArea4"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>Bereich 4</FormLabel>
-                                        <FormControl>
-                                            <Textarea className="resize-none" rows={4} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-                         </div>
+                                <Separator />
+                                <div>
+                                    <Label>Print Layout Footer</Label>
+                                    <p className="text-sm text-muted-foreground mb-4">Diese Informationen werden in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt.</p>
+                                    <div className="grid grid-cols-2 gap-4">
+                                    <FormField
+                                            control={form.control}
+                                            name="printFooterArea1"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                <FormLabel>Bereich 1</FormLabel>
+                                                <FormControl>
+                                                    <Textarea className="resize-none" rows={4} {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    <FormField
+                                            control={form.control}
+                                            name="printFooterArea2"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                <FormLabel>Bereich 2</FormLabel>
+                                                <FormControl>
+                                                    <Textarea className="resize-none" rows={4} {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    <FormField
+                                            control={form.control}
+                                            name="printFooterArea3"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                <FormLabel>Bereich 3</FormLabel>
+                                                <FormControl>
+                                                    <Textarea className="resize-none" rows={4} {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    <FormField
+                                            control={form.control}
+                                            name="printFooterArea4"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                <FormLabel>Bereich 4</FormLabel>
+                                                <FormControl>
+                                                    <Textarea className="resize-none" rows={4} {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                            </TabsContent>
+                        </Tabs>
+
                     </CardContent>
                     <CardFooter>
                         <Button type="submit" disabled={isPending}>
@@ -351,20 +363,44 @@ function CompanySettings() {
     );
 }
 
+function BackupRow({ fileName, i18n }: { fileName: string, i18n: any }) {
+  const handleDownload = async () => {
+    // This is a client-side only implementation. In a real app, you might
+    // have a server endpoint that serves these files.
+    try {
+      const response = await fetch(`/seed-data/${fileName}`);
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const data = await response.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Failed to download file:', error);
+      alert(`Could not download ${fileName}. This feature is intended for development environments where the seed-data folder is served.`);
+    }
+  };
 
-function PermissionRow({ label, description, checked, onCheckedChange, disabled = false }: PermissionRowProps) {
-    return (
-        <div className="flex items-center justify-between rounded-lg border p-4">
-            <div className="space-y-0.5">
-                <Label htmlFor={`perm-${label}`} className="text-base">{label}</Label>
-                <p className="text-sm text-muted-foreground">
-                    {description}
-                </p>
-            </div>
-            <Switch id={`perm-${label}`} checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
-        </div>
-    )
+  return (
+    <div className="flex items-center justify-between rounded-lg border p-3">
+      <div className="space-y-0.5">
+        <p className="text-sm font-medium">{fileName}</p>
+      </div>
+      <Button variant="outline" size="sm" onClick={handleDownload}>
+        <Download className="mr-2 h-4 w-4" />
+        Herunterladen
+      </Button>
+    </div>
+  );
 }
+
 
 function ApplicationSettings() {
     const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
@@ -384,13 +420,29 @@ function ApplicationSettings() {
         setIsResetting(false);
         setIsResetDialogOpen(false);
     }
+
+    const dataFiles = [
+        "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
+        "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
+        "gauge-history.json", "service-history.json", "contract-history.json",
+    ];
     
     return (
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle>{i18n.applicationSettings}</CardTitle>
-                    <CardDescription>{i18n.manageGeneralPreferences}</CardDescription>
+                    <CardTitle>Datensicherung</CardTitle>
+                    <CardDescription>
+                        Laden Sie alle Ihre Anwendungsdaten als JSON-Dateien zur Sicherung oder Migration herunter.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                    {dataFiles.map(fileName => <BackupRow key={fileName} fileName={fileName} i18n={i18n} />)}
+                </CardContent>
+            </Card>
+             <Card className="mt-6 border-destructive/50">
+                <CardHeader>
+                    <CardTitle className="text-destructive">Gefahrenzone</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="flex items-center justify-between rounded-lg border p-4">
