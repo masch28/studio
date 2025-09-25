@@ -21,6 +21,7 @@
     "testPlanId": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
     "id": "audit-858bade9-0258-4ae3-acbd-ef6c44d637d3",
     "status": "Planned",
-    "createdAt": "2025-09-25T12:51:28.773Z"
+    "createdAt": "2025-09-25T12:51:28.773Z",
+    "dueDate": "2025-09-25T13:03:03.898Z"
   }
 }

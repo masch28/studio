@@ -12,6 +12,7 @@ import { AuditForm } from '@/components/audit-form';
 import { AuditsTable } from '@/components/audits-table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 
 export default function AuditsPage() {
@@ -43,6 +44,9 @@ export default function AuditsPage() {
     setIsFormOpen(true);
   }
 
+  const plannedAudits = audits.filter(a => a.category !== 'Production-accompanying');
+  const productionAudits = audits.filter(a => a.category === 'Production-accompanying');
+
 
   return (
     <>
@@ -67,17 +71,46 @@ export default function AuditsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Card className="overflow-auto">
-                <CardHeader>
-                    <CardTitle>{'Geplante Prüfungen'}</CardTitle>
-                    <CardDescription>
-                        {'Eine Liste aller geplanten und abgeschlossenen Prüfungen.'}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <AuditsTable audits={audits} onEdit={handleEdit} />
-                </CardContent>
-            </Card>
+            <Accordion type="multiple" defaultValue={['item-1', 'item-2']} className="w-full space-y-4">
+              <AccordionItem value="item-1" className="border-none">
+                 <Card className="overflow-hidden">
+                    <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
+                      <CardHeader className="flex-row items-center justify-between w-full">
+                          <div>
+                              <CardTitle>{'Geplante Prüfungen'}</CardTitle>
+                              <CardDescription>
+                                  {'Eine Liste aller geplanten Labor- und externen Prüfungen.'}
+                              </CardDescription>
+                          </div>
+                      </CardHeader>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <CardContent>
+                            <AuditsTable audits={plannedAudits} onEdit={handleEdit} />
+                        </CardContent>
+                    </AccordionContent>
+                 </Card>
+              </AccordionItem>
+              <AccordionItem value="item-2" className="border-none">
+                <Card className="overflow-hidden">
+                     <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
+                        <CardHeader className="flex-row items-center justify-between w-full">
+                            <div>
+                                <CardTitle>{'Produktionsbegleitende Prüfungen'}</CardTitle>
+                                <CardDescription>
+                                    {'Regelmäßige Prüfungen, die während der Produktion stattfinden.'}
+                                </CardDescription>
+                            </div>
+                        </CardHeader>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <CardContent>
+                            <AuditsTable audits={productionAudits} onEdit={handleEdit} />
+                        </CardContent>
+                    </AccordionContent>
+                </Card>
+              </AccordionItem>
+            </Accordion>
         )}
       </main>
     </div>
