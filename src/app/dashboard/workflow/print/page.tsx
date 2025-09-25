@@ -77,14 +77,15 @@ export default function FactoryWorkflowPrintPage() {
                             />
                             <ArrowRight className="h-6 w-6 text-gray-500 m-auto" />
                             <WorkflowStep 
-                                icon={<ClipboardCheck className="h-6 w-6" />}
-                                title="QS-Prüfung"
-                                testPlans={['Abgleich Tech. Datenblatt', 'QS-Stichprobe']}
+                                icon={<HardDrive className="h-6 w-6" />}
+                                title="Einlagerung"
                             />
                             <ArrowRight className="h-6 w-6 text-gray-500 m-auto" />
                             <WorkflowStep 
-                                icon={<HardDrive className="h-6 w-6" />}
-                                title="Einlagerung"
+                                icon={<ClipboardCheck className="h-6 w-6" />}
+                                title="QS-Prüfung"
+                                description="(parallel)"
+                                testPlans={['Abgleich Tech. Datenblatt', 'QS-Stichprobe']}
                             />
                         </div>
                     </div>
@@ -120,7 +121,7 @@ export default function FactoryWorkflowPrintPage() {
 
                     <div className="p-2 border border-black rounded-lg">
                         <h3 className="font-semibold text-base mb-2 text-center">Weiterverarbeitung & QS</h3>
-                        <div className="grid grid-cols-3 items-stretch gap-2">
+                        <div className="grid grid-cols-5 items-stretch gap-2">
                             <WorkflowStep 
                                 icon={<Scissors className="h-6 w-6" />}
                                 title="Rütteln, Schneiden, Stanzen"

@@ -201,19 +201,18 @@ export default function WorkflowPage() {
                                             title="Wareneingangsprüfung"
                                             testPlans={['TA 128', 'Hygienestempel']}
                                         />
-                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
-                                        <WorkflowStep 
-                                            icon={<ClipboardCheck className="h-8 w-8" />}
-                                            title="QS-Prüfung: Rohstoffe & Zertifikate"
-                                            testPlans={['Abgleich Tech. Datenblatt', 'QS-Stichprobe']}
-                                        />
-                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                        <Arrow />
                                         <WorkflowStep 
                                             icon={<HardDrive className="h-8 w-8" />}
                                             title="Einlagerung"
                                             description='Rohstoffe werden eingelagert.'
+                                        />
+                                         <Arrow />
+                                        <WorkflowStep 
+                                            icon={<ClipboardCheck className="h-8 w-8" />}
+                                            title="QS-Prüfung: Rohstoffe & Zertifikate"
+                                            description='(parallel zur Einlagerung)'
+                                            testPlans={['Abgleich Tech. Datenblatt', 'QS-Stichprobe']}
                                         />
                                     </div>
                                 </div>
@@ -249,21 +248,19 @@ export default function WorkflowPage() {
 
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Weiterverarbeitung & QS</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-5 items-stretch gap-4">
                                         <WorkflowStep 
                                             icon={<Scissors className="h-8 w-8" />}
                                             title="Rütteln, Schneiden, Stanzen"
                                             testPlans={['TA 177 Rütteln', 'TA 179 Zwischen-/Endprüfung']}
                                         />
-                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                        <Arrow />
                                         <WorkflowStep 
                                             icon={<Package className="h-8 w-8" />}
                                             title="Konfektionieren & Verpacken"
                                             testPlans={['TA 176 Kennzeichnung', 'TA 190 Sammelformen', 'TA 186 Verpackungsanweisung']}
                                         />
-                                        <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                        <Arrow />
                                         <WorkflowStep 
                                             icon={<ClipboardCheck className="h-8 w-8" />}
                                             title="QS-Prüfung: Fertigware"
@@ -283,8 +280,7 @@ export default function WorkflowPage() {
                                             title="Paletten verpacken"
                                             testPlans={['Mengenprüfung']}
                                         />
-                                         <ArrowRight className="h-8 w-8 text-muted-foreground m-auto hidden md:block" />
-                                        <ArrowDown className="h-8 w-8 text-muted-foreground m-auto md:hidden" />
+                                         <Arrow />
                                         <WorkflowStep 
                                             icon={<PackageCheck className="h-8 w-8" />}
                                             title="Warenausgang"
