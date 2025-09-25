@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, Rss } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -256,33 +256,33 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuButton>
                                 </SidebarMenuItem>
                             )}
-                            {hasPermission('canAccessSettings') && (
-                                <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings')} tooltip={i18n.settings}>
-                                    <Link href="/dashboard/settings">
-                                    <Settings />
-                                    <span>{i18n.settings}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
                         </>
                     )}
                 </SidebarMenu>
                 </SidebarContent>
                 <SidebarFooter className="flex flex-col gap-2 p-2">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 rounded-md p-2 hover:bg-sidebar-accent group-data-[collapsible=icon]:p-1">
-                            <Avatar className="h-8 w-8">
-                            <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
-                            <AvatarFallback>{currentUser ? getInitials(currentUser.name) : '...'}</AvatarFallback>
+                    <div className="flex items-center justify-between p-2 rounded-md hover:bg-sidebar-accent group-data-[collapsible=icon]:p-1">
+                        <div className="flex items-center gap-2 overflow-hidden">
+                             <Avatar className="h-8 w-8">
+                                <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="user avatar" />
+                                <AvatarFallback>{currentUser ? getInitials(currentUser.name) : '...'}</AvatarFallback>
                             </Avatar>
-                            <span className="text-sm font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden">{currentUser ? currentUser.name : 'Loading...'}</span>
+                            <div className="flex-grow truncate group-data-[collapsible=icon]:hidden">
+                                <p className="text-sm font-semibold text-sidebar-foreground truncate">{currentUser ? currentUser.name : 'Loading...'}</p>
+                                <p className="text-xs text-muted-foreground truncate">{currentUser ? currentUser.email : '...'}</p>
+                            </div>
                         </div>
                         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
-                            <LanguageToggle />
-                            <ThemeToggle />
+                            <Button variant="ghost" size="icon" asChild className="h-8 w-8 group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9">
+                                <Link href="/dashboard/settings">
+                                    <Settings className="h-4 w-4" />
+                                </Link>
+                            </Button>
                         </div>
+                    </div>
+                     <div className="flex items-center justify-between group-data-[collapsible=icon]:hidden">
+                        <LanguageToggle />
+                        <ThemeToggle />
                     </div>
                      <div className="text-center text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                         <div>Version {process.env.NEXT_PUBLIC_APP_VERSION} Prototype</div>
@@ -306,5 +306,3 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </PermissionsProvider>
     )
 }
-
-    
