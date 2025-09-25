@@ -61,7 +61,7 @@ const auditFormSchema = z.object({
             message: 'A service provider is required for external lab tests.',
         });
     }
-    if (data.category !== 'Production-accompanying' && !data.dueDate) {
+    if (data.category !== 'Production-accompanying' && data.category !== 'Sonderprüfung' && !data.dueDate) {
         ctx.addIssue({
             code: 'custom',
             path: ['dueDate'],
@@ -132,7 +132,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       const initialDate = audit?.dueDate ? new Date(audit.dueDate) : null;
        form.reset({
         gaugeId: audit?.gaugeId ?? '',
-        category: audit?.category ?? 'Internal Lab',
+        category: audit?.category ?? 'Sonderprüfung',
         department: audit?.department ?? undefined,
         product: audit?.product ?? '',
         customerId: audit?.customerId ?? '',
@@ -181,10 +181,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${'${value.slice(0,2)}.'}${'${value.slice(2)}'}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${'${value.slice(0,2)}.'}${'${value.slice(2,4)}.'}${'${value.slice(4,8)}'}`;
       }
       setDateInputValue(formattedValue.slice(0, 10));
 
@@ -361,13 +361,13 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   name="dueDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-end">
-                      <FormLabel>{i18n.dueDate} {category !== 'Production-accompanying' && '*'}</FormLabel>
+                      <FormLabel>{i18n.dueDate} {category !== 'Production-accompanying' && category !== 'Sonderprüfung' && '*'}</FormLabel>
                        <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                         <div className="relative">
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field)}
+                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
