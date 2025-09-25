@@ -1,14 +1,20 @@
+
 {
   "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a": {
-    "name": "DPG Prüfungen",
-    "description": "DPG Logo auf Konformität überprüfen.",
+    "name": "DPG Konformitätsprüfung",
+    "description": "Überprüft die Konformität des DPG-Logos auf gedruckten Etiketten oder Verpackungen.",
     "interval": "on-demand",
-    "methods": "Messung produktionsbegleitend Druck / Weiterverarbeitung",
+    "methods": "1. QSE-DPG-5 Einheit einschalten und korrekte Prüfmaske laden.\n2. Prüfmittel plan auf das DPG-Logo auflegen.\n3. Messung per Knopfdruck auslösen.\n4. Ergebnis (Bestanden/Nicht bestanden) im System dokumentieren.",
     "requiredGaugeTypes": [
       "DPG"
     ],
     "responsibleId": "person-1",
     "id": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
-    "planId": "PP001"
+    "planId": "PP-DPG-001",
+    "version": "1.1",
+    "status": "Active",
+    "testObject": "Gedrucktes DPG-Logo auf Etiketten und Verpackungen",
+    "acceptanceCriteria": "Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'Bestanden' (Grünes Licht) anzeigen. Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.",
+    "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die QS-Leitung zu informieren und die betroffene Charge zu isolieren."
   }
 }

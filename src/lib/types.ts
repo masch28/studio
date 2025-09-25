@@ -55,14 +55,22 @@ export type AuditStatus = (typeof AUDIT_STATUSES)[number];
 export const TEST_PLAN_INTERVALS = ['daily', 'weekly', 'monthly', 'quarterly', 'annually', 'on-demand'] as const;
 export type TestPlanInterval = (typeof TEST_PLAN_INTERVALS)[number];
 
+export const TEST_PLAN_STATUSES = ['Draft', 'Active', 'Archived'] as const;
+export type TestPlanStatus = (typeof TEST_PLAN_STATUSES)[number];
+
 
 export type TestPlan = {
     id: string;
     planId: string;
     name: string;
+    version: string;
+    status: TestPlanStatus;
+    testObject: string;
     description?: string;
     interval: TestPlanInterval;
     methods: string;
+    acceptanceCriteria: string;
+    ootActions: string; // Out-Of-Tolerance Actions
     requiredGaugeTypes: GaugeType[];
     responsibleId: string;
     responsible?: Person;
@@ -243,7 +251,7 @@ export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' 
 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan'> & { dueDate: Date };
 
-export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'> & { responsibleId: string; };
+export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
 
 export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
