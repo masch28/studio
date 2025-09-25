@@ -48,6 +48,7 @@ import {
     updateUserPassword as updateUserPasswordFromData,
     addTrackingNumberToGauge,
     findGaugeByItemNumber as findGaugeByItemNumberFromData,
+    readDataFile as readDataFileFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -742,5 +743,18 @@ export async function getTrackingInfoAction(trackingNumber: string) {
     console.error("Failed to fetch tracking info:", error);
     const message = error instanceof Error ? error.message : 'Unknown error during API call.';
     return { success: false, error: `Failed to fetch tracking info: ${message}` };
+  }
+}
+
+// --- BACKUP ---
+
+export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
+  try {
+    const data = await readDataFileFromData(fileName);
+    return { success: true, data };
+  } catch (error) {
+    console.error(`Failed to read backup file ${fileName}:`, error);
+    const message = error instanceof Error ? error.message : 'Unknown server error.';
+    return { success: false, message };
   }
 }

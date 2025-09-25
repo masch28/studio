@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download } from 'lucide-react';
-import { getAllLogs } from '@/lib/actions';
+import { getAllLogs, downloadBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
 import {
@@ -405,11 +405,11 @@ function ApplicationSettings() {
     
     const downloadFile = async (fileName: string) => {
         try {
-        const response = await fetch(`/seed-data/${fileName}`);
-        if (!response.ok) {
-            throw new Error(`Network response was not ok for ${fileName}`);
+        const result = await downloadBackupFileAction(fileName);
+        if (!result.success || !result.data) {
+            throw new Error(result.message || `Failed to get data for ${fileName}`);
         }
-        const data = await response.json();
+        const data = result.data;
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -424,7 +424,7 @@ function ApplicationSettings() {
         toast({
             variant: 'destructive',
             title: `Could not download ${fileName}`,
-            description: 'This feature may only work in local development environments.',
+            description: 'There was a problem fetching the file from the server.',
         });
         }
     };
@@ -433,7 +433,6 @@ function ApplicationSettings() {
         setIsDownloadingAll(true);
         for (const fileName of dataFiles) {
             await downloadFile(fileName);
-            // Add a small delay between downloads
             await new Promise(resolve => setTimeout(resolve, 300));
         }
         setIsDownloadingAll(false);

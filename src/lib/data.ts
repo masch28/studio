@@ -73,6 +73,10 @@ async function readData<T>(filename: string): Promise<T> {
   }
 }
 
+export async function readDataFile(fileName: string) {
+    return readData(fileName);
+}
+
 async function writeData(filename: string, data: any): Promise<void> {
   try {
     await fs.writeFile(path.join(dataPath, filename), JSON.stringify(data, null, 2), 'utf-8');
