@@ -44,8 +44,9 @@ export default function AuditsPage() {
     setIsFormOpen(true);
   }
 
-  const plannedAudits = audits.filter(a => a.category !== 'Production-accompanying');
+  const plannedAudits = audits.filter(a => a.category === 'Internal Lab' || a.category === 'External Lab');
   const productionAudits = audits.filter(a => a.category === 'Production-accompanying');
+  const specialAudits: Audit[] = []; // Placeholder for future special audits category
 
 
   return (
@@ -71,7 +72,7 @@ export default function AuditsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Accordion type="multiple" defaultValue={['item-1', 'item-2']} className="w-full space-y-4">
+            <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full space-y-4">
               <AccordionItem value="item-1" className="border-none">
                  <Card className="overflow-hidden">
                     <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
@@ -106,6 +107,25 @@ export default function AuditsPage() {
                     <AccordionContent>
                         <CardContent>
                             <AuditsTable audits={productionAudits} onEdit={handleEdit} />
+                        </CardContent>
+                    </AccordionContent>
+                </Card>
+              </AccordionItem>
+               <AccordionItem value="item-3" className="border-none">
+                <Card className="overflow-hidden">
+                     <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
+                        <CardHeader className="flex-row items-center justify-between w-full">
+                            <div>
+                                <CardTitle>{'Sonderprüfungen'}</CardTitle>
+                                <CardDescription>
+                                    {'Außerplanmäßige Prüfungen, die als Reaktion auf spezifische Ereignisse durchgeführt werden.'}
+                                </CardDescription>
+                            </div>
+                        </CardHeader>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <CardContent>
+                            <AuditsTable audits={specialAudits} onEdit={handleEdit} />
                         </CardContent>
                     </AccordionContent>
                 </Card>
