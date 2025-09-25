@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, X, MoreHorizontal } from 'lucide-react';
+import { ArrowUpDown, Search, X, MoreHorizontal, FileText, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -119,12 +119,21 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleRowClick(audit.id)}>Details anzeigen</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleRowClick(audit.id)}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Details anzeigen
+                        </DropdownMenuItem>
                         {hasPermission('canCreateEditGauges') && (
                             <>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem>Prüfung bearbeiten</DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive">Prüfung löschen</DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    Prüfung bearbeiten
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Prüfung löschen
+                                </DropdownMenuItem>
                             </>
                         )}
                     </DropdownMenuContent>
