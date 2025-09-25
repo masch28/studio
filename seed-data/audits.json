@@ -24,5 +24,16 @@
     "id": "audit-1fcd1145-88e6-4acf-8606-fb210d34860e",
     "status": "Planned",
     "createdAt": "2025-09-25T13:10:02.809Z"
+  },
+  "audit-de1addb7-b876-4d61-be40-e994faa73c1e": {
+    "gaugeId": "",
+    "category": "Production-accompanying",
+    "product": "",
+    "responsibleId": "person-2",
+    "notes": "",
+    "testPlanId": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
+    "id": "audit-de1addb7-b876-4d61-be40-e994faa73c1e",
+    "status": "Planned",
+    "createdAt": "2025-09-25T13:11:44.738Z"
   }
 }

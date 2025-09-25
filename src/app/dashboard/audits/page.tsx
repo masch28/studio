@@ -74,17 +74,15 @@ export default function AuditsPage() {
         ) : (
             <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full space-y-4">
               <AccordionItem value="item-1" className="border-none">
-                 <Card className="overflow-hidden">
-                    <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
-                      <CardHeader className="flex-row items-center justify-between w-full">
-                          <div>
-                              <CardTitle>{'Geplante Prüfungen'}</CardTitle>
-                              <CardDescription>
-                                  {'Eine Liste aller geplanten Labor- und externen Prüfungen.'}
-                              </CardDescription>
-                          </div>
-                      </CardHeader>
-                    </AccordionTrigger>
+                 <Card>
+                    <CardHeader>
+                        <AccordionTrigger className="p-0 hover:no-underline">
+                            <CardTitle>{'Geplante Prüfungen'}</CardTitle>
+                        </AccordionTrigger>
+                        <CardDescription className="pt-2">
+                            {'Eine Liste aller geplanten Labor- und externen Prüfungen.'}
+                        </CardDescription>
+                    </CardHeader>
                     <AccordionContent>
                         <CardContent>
                             <AuditsTable audits={plannedAudits} onEdit={handleEdit} />
@@ -93,17 +91,15 @@ export default function AuditsPage() {
                  </Card>
               </AccordionItem>
               <AccordionItem value="item-2" className="border-none">
-                <Card className="overflow-hidden">
-                     <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
-                        <CardHeader className="flex-row items-center justify-between w-full">
-                            <div>
-                                <CardTitle>{'Produktionsbegleitende Prüfungen'}</CardTitle>
-                                <CardDescription>
-                                    {'Regelmäßige Prüfungen, die während der Produktion stattfinden.'}
-                                </CardDescription>
-                            </div>
-                        </CardHeader>
-                    </AccordionTrigger>
+                <Card>
+                    <CardHeader>
+                        <AccordionTrigger className="p-0 hover:no-underline">
+                           <CardTitle>{'Produktionsbegleitende Prüfungen'}</CardTitle>
+                        </AccordionTrigger>
+                        <CardDescription className="pt-2">
+                            {'Regelmäßige Prüfungen, die während der Produktion stattfinden.'}
+                        </CardDescription>
+                    </CardHeader>
                     <AccordionContent>
                         <CardContent>
                             <AuditsTable audits={productionAudits} onEdit={handleEdit} />
@@ -112,17 +108,15 @@ export default function AuditsPage() {
                 </Card>
               </AccordionItem>
                <AccordionItem value="item-3" className="border-none">
-                <Card className="overflow-hidden">
-                     <AccordionTrigger className="w-full p-0 [&[data-state=open]>div>div>svg]:rotate-180">
-                        <CardHeader className="flex-row items-center justify-between w-full">
-                            <div>
-                                <CardTitle>{'Sonderprüfungen'}</CardTitle>
-                                <CardDescription>
-                                    {'Außerplanmäßige Prüfungen, die als Reaktion auf spezifische Ereignisse durchgeführt werden.'}
-                                </CardDescription>
-                            </div>
-                        </CardHeader>
-                    </AccordionTrigger>
+                <Card>
+                    <CardHeader>
+                         <AccordionTrigger className="p-0 hover:no-underline">
+                           <CardTitle>{'Sonderprüfungen'}</CardTitle>
+                        </AccordionTrigger>
+                        <CardDescription className="pt-2">
+                            {'Außerplanmäßige Prüfungen, die als Reaktion auf spezifische Ereignisse durchgeführt werden.'}
+                        </CardDescription>
+                    </CardHeader>
                     <AccordionContent>
                         <CardContent>
                             <AuditsTable audits={specialAudits} onEdit={handleEdit} />
