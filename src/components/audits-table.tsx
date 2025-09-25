@@ -39,6 +39,15 @@ import { deleteAuditAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRefresh } from '@/hooks/use-refresh';
 
+const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+    const isSorted = column.getIsSorted();
+    return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+            {children}
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+    )
+}
 
 export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audit: Audit) => void; }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -66,12 +75,7 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     const cols: ColumnDef<Audit>[] = [
     {
         accessorKey: 'gauge.name',
-        header: ({ column }) => (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-            Prüfmittel
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        ),
+        header: ({ column }) => <SortableHeader column={column}>Prüfmittel</SortableHeader>,
         cell: ({ row }) => (
             <div>
                 <div className="font-medium">{row.original.gauge?.name || 'N/A'}</div>
@@ -81,7 +85,7 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     },
     {
       accessorKey: 'dueDate',
-      header: 'Fälligkeitsdatum',
+      header: ({ column }) => <SortableHeader column={column}>Fälligkeitsdatum</SortableHeader>,
       cell: ({ row }) => {
         const dueDate = row.original.dueDate;
         return dueDate ? format(new Date(dueDate), 'PPP', { locale }) : 'N/A';
@@ -89,7 +93,7 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     },
     {
       accessorKey: 'category',
-      header: 'Kategorie',
+      header: ({ column }) => <SortableHeader column={column}>Kategorie</SortableHeader>,
        cell: ({ row }) => {
         const cat = row.original.category;
         const catKey = cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n;
@@ -98,16 +102,16 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     },
     {
         accessorKey: 'department',
-        header: 'Abteilung',
+        header: ({ column }) => <SortableHeader column={column}>Abteilung</SortableHeader>,
         cell: ({ row }) => row.original.department || 'N/A'
     },
     {
       accessorKey: 'product',
-      header: 'Produkt',
+      header: ({ column }) => <SortableHeader column={column}>Produkt</SortableHeader>,
     },
     {
       accessorKey: 'status',
-      header: 'Status',
+      header: ({ column }) => <SortableHeader column={column}>Status</SortableHeader>,
       cell: ({ row }) => {
         const status = row.original.status;
         const variant = status === 'Completed' ? 'secondary' : status === 'Overdue' ? 'destructive' : 'default';
@@ -116,7 +120,7 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     },
     {
       accessorKey: 'responsible.name',
-      header: 'Verantwortlicher',
+      header: ({ column }) => <SortableHeader column={column}>Verantwortlicher</SortableHeader>,
     },
     {
       id: 'actions',
