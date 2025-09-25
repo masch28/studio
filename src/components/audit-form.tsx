@@ -37,12 +37,13 @@ import { cn } from '@/lib/utils';
 import { createAuditAction, updateAuditAction, getAllGauges, getAllPeople, getAllCorporations, getAllTestPlans } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { Gauge, Person, Corporation, Audit, TestPlan } from '@/lib/types';
+import type { Gauge, Person, Corporation, Audit, TestPlan, AuditFormData } from '@/lib/types';
 import { AUDIT_CATEGORIES, DEPARTMENTS } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 
 const auditFormSchema = z.object({
+  auditId: z.string().min(1, 'Audit ID is required.'),
   gaugeId: z.string().optional(),
   category: z.enum(AUDIT_CATEGORIES, { required_error: 'Category is required.' }),
   department: z.string().optional(),
@@ -108,6 +109,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const form = useForm<AuditFormValues>({
     resolver: zodResolver(auditFormSchema),
     defaultValues: {
+        auditId: '',
         gaugeId: '',
         category: 'Sonderprüfung',
         department: undefined,
@@ -147,6 +149,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       }
       
        form.reset({
+        auditId: audit?.auditId ?? '',
         gaugeId: audit?.gaugeId ?? '',
         category: category,
         department: audit?.department ?? undefined,
@@ -168,7 +171,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const onSubmit = async (values: AuditFormValues) => {
     const action = isEditMode ? updateAuditAction.bind(null, audit!.id) : createAuditAction;
     
-    const submissionValues = {
+    const submissionValues: AuditFormData = {
         ...values,
         gaugeId: values.gaugeId === 'none' ? undefined : values.gaugeId,
     }
@@ -242,7 +245,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                         </FormControl>
                         <SelectContent>
                             {AUDIT_CATEGORIES.map(cat => (
-                            <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
+                            <SelectItem key={cat} value={cat}>{i18n[cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n] || cat}</SelectItem>
                             ))}
                         </SelectContent>
                         </Select>
@@ -250,7 +253,22 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     </FormItem>
                     )}
                 />
-                <FormField
+                 <FormField
+                    control={form.control}
+                    name="auditId"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Prüf-ID *</FormLabel>
+                        <FormControl>
+                        <Input placeholder="z.B. SP-001" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              </div>
+
+               <FormField
                   control={form.control}
                   name="department"
                   render={({ field }) => (
@@ -276,7 +294,6 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     </FormItem>
                   )}
                 />
-              </div>
 
               <FormField
                 control={form.control}

@@ -74,7 +74,7 @@ export default function AuditDetailPage() {
             </Button>
             <div>
                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-semibold tracking-tight">Prüfung: {audit.testPlan?.name || audit.category}</h1>
+                    <h1 className="text-xl font-semibold tracking-tight">Prüfung: {audit.auditId || audit.testPlan?.name}</h1>
                     <Badge variant={getStatusVariant(audit.status)}>{audit.status}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">Details zur geplanten Prüfung</p>

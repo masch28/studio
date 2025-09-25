@@ -61,5 +61,19 @@
     "id": "audit-42353ca6-0f8a-4294-8660-8036bc2b4ea8",
     "status": "Planned",
     "createdAt": "2025-09-25T13:41:08.712Z"
+  },
+  "audit-4dc74a78-fdaa-4ed4-a83a-685ad9de8caa": {
+    "gaugeId": "",
+    "category": "Sonderprüfung",
+    "department": "Labor",
+    "product": "",
+    "customerId": "",
+    "interval": "pro Charge",
+    "responsibleId": "person-2",
+    "notes": "Laugentest für Kunden CCEP",
+    "testPlanId": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
+    "id": "audit-4dc74a78-fdaa-4ed4-a83a-685ad9de8caa",
+    "status": "Planned",
+    "createdAt": "2025-09-25T13:52:25.527Z"
   }
 }

@@ -47,7 +47,7 @@ export type RolePermissions = {
   [key in UserRole]?: Permission[];
 };
 
-export const AUDIT_CATEGORIES = ['Internal Lab', 'External Lab', 'Production-accompanying', 'Sonderprüfung'] as const;
+export const AUDIT_CATEGORIES = ['Sonderprüfung', 'Internal Lab', 'External Lab', 'Production-accompanying'] as const;
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 
 export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;
@@ -84,6 +84,7 @@ export type TestPlan = {
 
 export type Audit = {
   id: string;
+  auditId: string;
   gaugeId?: string;
   gauge?: Gauge;
   category: AuditCategory;

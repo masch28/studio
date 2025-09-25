@@ -74,6 +74,11 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
   const columns: ColumnDef<Audit>[] = React.useMemo(() => {
     const cols: ColumnDef<Audit>[] = [
     {
+      accessorKey: 'auditId',
+      header: ({ column }) => <SortableHeader column={column}>Prüf-ID</SortableHeader>,
+      cell: ({ row }) => <div className="font-mono">{row.original.auditId}</div>,
+    },
+    {
         accessorKey: 'gauge.name',
         header: ({ column }) => <SortableHeader column={column}>Prüfmittel</SortableHeader>,
         cell: ({ row }) => (
