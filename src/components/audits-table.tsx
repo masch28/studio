@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, X, MoreHorizontal, FileText, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Search, X, MoreHorizontal, FileText, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -44,7 +44,8 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     return (
         <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
             {children}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            {isSorted === 'asc' && <ArrowUp className="ml-2 h-4 w-4" />}
+            {isSorted === 'desc' && <ArrowDown className="ml-2 h-4 w-4" />}
         </Button>
     )
 }
