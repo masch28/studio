@@ -31,7 +31,17 @@ const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: Reac
     </div>
 );
 
-const SoftwareWorkflowStep = ({ number, title, description }: { number: string, title: string, description: string }) => (
+const SoftwareWorkflowSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
+    <div>
+        <h3 className="text-xl font-semibold mb-4 border-b pb-2">{title}</h3>
+        <div className="space-y-6">
+            {children}
+        </div>
+    </div>
+);
+
+
+const SoftwareWorkflowStep = ({ number, title, description, children }: { number: string, title: string, description: string, children?: React.ReactNode }) => (
     <div className="flex items-start gap-4">
         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg">
             {number}
@@ -39,6 +49,7 @@ const SoftwareWorkflowStep = ({ number, title, description }: { number: string, 
         <div>
             <h4 className="font-semibold text-lg">{title}</h4>
             <p className="text-muted-foreground">{description}</p>
+            {children && <div className="mt-4 pl-6 border-l-2 border-primary/20 space-y-4">{children}</div>}
         </div>
     </div>
 );
@@ -81,26 +92,90 @@ export default function WorkflowPage() {
                                 <CardDescription>{i18n.workflowDescription}</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-8">
-                                <SoftwareWorkflowStep 
-                                    number="1"
-                                    title="Prüfmittel anlegen"
-                                    description='Ein neues Prüfmittel wird mit allen Stammdaten (Seriennummer, Typ, Verantwortlicher, Kalibrierintervall) im Inventar erfasst. Der Status ist "OK".'
-                                />
-                                <SoftwareWorkflowStep 
-                                    number="2"
-                                    title="Überwachungszyklus"
-                                    description='30 Tage vor Fälligkeit wechselt der Status zu "Bald fällig". Nach Ablauf wird es "Überfällig". Nach einer Kalibrierung wird ein neuer Datensatz erstellt und der Zyklus beginnt von vorne.'
-                                />
-                                <SoftwareWorkflowStep 
-                                    number="3"
-                                    title="Externer Service"
-                                    description='Über "Zum Service senden" wird das Prüfmittel aus dem Betrieb genommen. Nach Rückkehr wird es mit einem neuen Kalibrierdatensatz wieder aktiviert.'
-                                />
-                                <SoftwareWorkflowStep 
-                                    number="4"
-                                    title="Sperrung"
-                                    description='Ein defektes Prüfmittel kann "Gesperrt" werden, um seine Verwendung zu verhindern. Es kann jederzeit wieder entsperrt werden.'
-                                />
+                                <SoftwareWorkflowSection title={i18n.step1Title}>
+                                    <SoftwareWorkflowStep 
+                                        number="1.1"
+                                        title={i18n.step1_1_title}
+                                        description={i18n.step1_1_desc}
+                                    />
+                                    <SoftwareWorkflowStep 
+                                        number="1.2"
+                                        title={i18n.step1_2_title}
+                                        description={i18n.step1_2_desc}
+                                    />
+                                </SoftwareWorkflowSection>
+
+                                <SoftwareWorkflowSection title={i18n.step2Title}>
+                                    <SoftwareWorkflowStep 
+                                        number="2.1"
+                                        title={i18n.step2_1_title}
+                                        description={i18n.step2_1_desc}
+                                    />
+                                    <SoftwareWorkflowStep 
+                                        number="2.2"
+                                        title={i18n.step2_2_title}
+                                        description={i18n.step2_2_desc}
+                                    />
+                                     <SoftwareWorkflowStep 
+                                        number="2.3"
+                                        title={i18n.step2_3_title}
+                                        description={i18n.step2_3_desc}
+                                    />
+                                </SoftwareWorkflowSection>
+
+                                <SoftwareWorkflowSection title={i18n.step3Title}>
+                                     <SoftwareWorkflowStep 
+                                        number="3.1"
+                                        title={i18n.step3_1_title}
+                                        description="Ein Prüfmittel zur externen Kalibrierung oder Reparatur senden."
+                                    >
+                                        <SoftwareWorkflowStep 
+                                            number="1"
+                                            title={i18n.step3_1_1_title}
+                                            description={i18n.step3_1_1_desc}
+                                        />
+                                        <SoftwareWorkflowStep 
+                                            number="2"
+                                            title={i18n.step3_1_2_title}
+                                            description={i18n.step3_1_2_desc}
+                                        />
+                                         <SoftwareWorkflowStep 
+                                            number="3"
+                                            title={i18n.step3_1_3_title}
+                                            description={i18n.step3_1_3_desc}
+                                        />
+                                    </SoftwareWorkflowStep>
+                                     <SoftwareWorkflowStep 
+                                        number="3.2"
+                                        title={i18n.step3_2_title}
+                                        description="Ein Prüfmittel vorübergehend außer Betrieb nehmen."
+                                    >
+                                         <SoftwareWorkflowStep 
+                                            number="1"
+                                            title={i18n.step3_2_1_title}
+                                            description={i18n.step3_2_1_desc}
+                                        />
+                                    </SoftwareWorkflowStep>
+                                </SoftwareWorkflowSection>
+                                
+                                <SoftwareWorkflowSection title={i18n.step4_title}>
+                                     <SoftwareWorkflowStep 
+                                        number="4.1"
+                                        title={i18n.step4_1_title}
+                                        description={i18n.step4_1_desc}
+                                    />
+                                    <SoftwareWorkflowStep 
+                                        number="4.2"
+                                        title={i18n.step4_2_title}
+                                        description={i18n.step4_2_desc}
+                                    />
+                                    <SoftwareWorkflowStep 
+                                        number="4.3"
+                                        title={i18n.step4_3_title}
+                                        description={i18n.step4_3_desc}
+                                    />
+                                </SoftwareWorkflowSection>
+
                             </CardContent>
                         </Card>
                     </TabsContent>
