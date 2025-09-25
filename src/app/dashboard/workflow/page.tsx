@@ -2,23 +2,23 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrives, ScanLine, Palette, PackageSearch, Layers3, ArrowDown } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description: string, testPlans?: string[] }) => (
-    <div className="flex flex-col items-center text-center p-6 border rounded-lg h-full bg-card shadow-sm">
-        <div className="flex-shrink-0 w-14 h-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description?: string, testPlans?: string[] }) => (
+    <div className="flex flex-col items-center text-center p-4 border rounded-lg h-full bg-card shadow-sm">
+        <div className="flex-shrink-0 w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
             {icon}
         </div>
-        <h3 className="text-lg font-semibold mb-2">{title}</h3>
-        <p className="text-muted-foreground text-sm flex-grow">{description}</p>
+        <h3 className="text-md font-semibold mb-2">{title}</h3>
+        {description && <p className="text-muted-foreground text-sm flex-grow">{description}</p>}
         {testPlans.length > 0 && (
             <div className="mt-4 w-full">
-                <p className="text-xs font-semibold text-muted-foreground mb-2">Zugehörige Prüfpläne:</p>
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Zugehörige Prüfungen/TAs:</p>
                 <div className="space-y-1 text-left">
                     {testPlans.map(plan => (
                         <div key={plan} className="text-xs bg-muted/80 p-1.5 rounded-md flex items-center gap-2">
@@ -30,6 +30,7 @@ const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: Reac
         )}
     </div>
 );
+
 
 const SoftwareWorkflowSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div>
@@ -61,6 +62,12 @@ const Arrow = () => (
     </div>
 );
 
+const DownArrow = () => (
+    <div className="flex justify-center items-center my-4 md:my-0">
+        <ArrowDown className="h-8 w-8 text-muted-foreground" />
+    </div>
+)
+
 
 export default function WorkflowPage() {
     const { i18n } = useI18n();
@@ -80,7 +87,7 @@ export default function WorkflowPage() {
                 </Button>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                 <Tabs defaultValue="software" className="w-full">
+                 <Tabs defaultValue="process" className="w-full">
                     <TabsList className="grid w-full grid-cols-2">
                         <TabsTrigger value="software">Software-Workflow</TabsTrigger>
                         <TabsTrigger value="process">Produktionsprozess</TabsTrigger>
@@ -182,39 +189,102 @@ export default function WorkflowPage() {
                     <TabsContent value="process" className="mt-6">
                         <Card className="print:border-none print:shadow-none">
                             <CardHeader>
-                                <CardTitle>Visualisierung des Produktionsprozesses</CardTitle>
-                                <CardDescription>Ein Überblick über die Hauptproduktionsschritte und die dazugehörigen Qualitätsprüfungen.</CardDescription>
+                                <CardTitle>Produktionsprozess bei Ellerhold Oldenburg GmbH</CardTitle>
+                                <CardDescription>Eine Visualisierung der Hauptproduktionsschritte und der dazugehörigen Qualitätsprüfungen.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-8">
-                            
-                                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-4">
-                                    <WorkflowStep 
-                                        icon={<PackageCheck className="h-8 w-8" />}
-                                        title="Wareneingang"
-                                        description="Annahme und Überprüfung von Rohmaterialien und Verbrauchsgütern."
-                                        testPlans={['Prüfplan Wareneingang (Sichtprüfung)']}
-                                    />
-                                    <Arrow />
-                                    <WorkflowStep 
-                                        icon={<Printer className="h-8 w-8" />}
-                                        title="Druck"
-                                        description="Der Druckprozess der Etiketten und Verpackungen."
-                                        testPlans={['DPG Konformitätsprüfung']}
-                                    />
-                                    <Arrow />
-                                    <WorkflowStep 
-                                        icon={<Scissors className="h-8 w-8" />}
-                                        title="Konfektion"
-                                        description="Zuschneiden, Stanzen und finale Vorbereitung der Produkte."
-                                        testPlans={['Dimensionsprüfung (Längenmaßstab)']}
-                                    />
-                                    <Arrow />
-                                    <WorkflowStep 
-                                        icon={<Package className="h-8 w-8" />}
-                                        title="Warenausgang"
-                                        description="Finale Qualitätskontrolle, Verpackung und Versand der fertigen Produkte."
-                                        testPlans={['Endkontrolle (Sichtprüfung)']}
-                                    />
+                                <div className="p-4 bg-muted/50 rounded-lg">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Wareneingang</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                        <WorkflowStep 
+                                            icon={<PackageSearch className="h-8 w-8" />}
+                                            title="Wareneingangsprüfung"
+                                            testPlans={['TA 128', 'Hygienestempel']}
+                                        />
+                                        <div className="flex flex-col items-center gap-2">
+                                            <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
+                                            <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                            <span className='font-bold'>Rohstoffe</span>
+                                        </div>
+                                        <WorkflowStep 
+                                            icon={<HardDrives className="h-8 w-8" />}
+                                            title="Einlagerung / Auslagerung"
+                                            testPlans={['Einlagerung nach Fraktionen', 'Bereitstellung Material']}
+                                        />
+                                    </div>
+                                </div>
+
+                                <DownArrow />
+
+                                <div className="p-4 bg-muted/50 rounded-lg">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Druckvorstufe</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+                                        <WorkflowStep 
+                                            icon={<Layers3 className="h-8 w-8" />}
+                                            title="Druckplatten- erstellung"
+                                            testPlans={['FB DV 55', 'Lithoauftrag', 'Formproof', 'Visuelle Prüfung']}
+                                        />
+                                        <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                        <div className='flex flex-col items-center gap-2'>
+                                            <span className='font-bold'>Druckplatten</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <DownArrow />
+
+                                 <div className="p-4 bg-muted/50 rounded-lg">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Druck</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-4">
+                                        <WorkflowStep 
+                                            icon={<Printer className="h-8 w-8" />}
+                                            title="Bogen-Offset / UV-Offset"
+                                            description='Halbfertig-Bogenware und Rollenware werden produziert.'
+                                            testPlans={['EAN-Prüfung', 'DPG-Prüfung', 'Prüfung Reibwerte', 'Prüfung Maßhaltigkeit', 'Satz- und Stand Prüfung', 'PDF-Abgleich', 'Prüfung Farbe', 'Prüfung Farbhaftung']}
+                                        />
+                                    </div>
+                                </div>
+
+                                <DownArrow />
+
+                                <div className="p-4 bg-muted/50 rounded-lg">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Weiterverarbeitung</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                        <WorkflowStep 
+                                            icon={<Scissors className="h-8 w-8" />}
+                                            title="Rütteln, Schneiden, Stanzen"
+                                            testPlans={['TA 177 Rütteln', 'TA 179 Zwischen-/Endprüfung']}
+                                        />
+                                         <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                        <WorkflowStep 
+                                            icon={<Package className="h-8 w-8" />}
+                                            title="Konfektionieren & Verpacken"
+                                            description='Fertigware wird für den Versand vorbereitet.'
+                                            testPlans={['TA 176 Kennzeichnung', 'TA 190 Sammelformen', 'TA 186 Verpackungsanweisung', 'DPG-Prüfung (Fertigware)']}
+                                        />
+                                    </div>
+                                </div>
+
+                                 <DownArrow />
+
+                                <div className="p-4 bg-muted/50 rounded-lg">
+                                    <h3 className="font-semibold text-lg mb-4 text-center">Versand</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4">
+                                         <WorkflowStep 
+                                            icon={<Palette className="h-8 w-8" />}
+                                            title="Paletten verpacken"
+                                            testPlans={['Mengenprüfung']}
+                                        />
+                                         <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
+                                        <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
+                                        <WorkflowStep 
+                                            icon={<PackageCheck className="h-8 w-8" />}
+                                            title="Warenausgang"
+                                            testPlans={['Prüfung Materialidentität', 'Ausgangsprüfung TA 128']}
+                                        />
+                                    </div>
                                 </div>
 
                             </CardContent>
@@ -224,5 +294,4 @@ export default function WorkflowPage() {
             </main>
         </div>
     );
-
 }
