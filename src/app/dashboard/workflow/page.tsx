@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer, SendToBack, PackageCheck, Package, Printing, Scissors, PackageOutput } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -71,7 +71,7 @@ export default function FactoryWorkflowPage() {
                             />
                             <Arrow />
                              <WorkflowStep 
-                                icon={<Printing className="h-8 w-8" />}
+                                icon={<Printer className="h-8 w-8" />}
                                 title="Druck"
                                 description="Der Druckprozess der Etiketten und Verpackungen."
                                 testPlans={['DPG Konformitätsprüfung']}
@@ -85,7 +85,7 @@ export default function FactoryWorkflowPage() {
                             />
                             <Arrow />
                             <WorkflowStep 
-                                icon={<PackageOutput className="h-8 w-8" />}
+                                icon={<Package className="h-8 w-8" />}
                                 title="Warenausgang"
                                 description="Finale Qualitätskontrolle, Verpackung und Versand der fertigen Produkte."
                                 testPlans={['Endkontrolle (Sichtprüfung)']}
