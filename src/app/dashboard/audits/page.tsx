@@ -39,13 +39,13 @@ export default function AuditsPage() {
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
             <SidebarTrigger />
-            <h1 className="text-xl font-semibold">{i18n.specialaudits}</h1>
+            <h1 className="text-xl font-semibold">{'Prüfungen'}</h1>
         </div>
         <div className="flex items-center gap-2">
           {hasPermission('canCreateEditGauges') && (
             <Button onClick={() => setIsFormOpen(true)}>
                 <PlusCircle />
-                {i18n.newspecialaudit}
+                {'Neue Prüfung'}
             </Button>
           )}
         </div>
@@ -58,9 +58,9 @@ export default function AuditsPage() {
         ) : (
             <Card className="overflow-auto">
                 <CardHeader>
-                    <CardTitle>Special Audits</CardTitle>
+                    <CardTitle>{'Geplante Prüfungen'}</CardTitle>
                     <CardDescription>
-                        A list of all planned and completed special audits.
+                        {'Eine Liste aller geplanten und abgeschlossenen Prüfungen.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

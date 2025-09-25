@@ -45,7 +45,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
         accessorKey: 'gauge.name',
         header: ({ column }) => (
             <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-            Gauge
+            Prüfmittel
             <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
         ),
@@ -58,12 +58,12 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
     },
     {
       accessorKey: 'dueDate',
-      header: 'Due Date',
+      header: 'Fälligkeitsdatum',
       cell: ({ row }) => format(new Date(row.original.dueDate), 'PPP', { locale })
     },
     {
       accessorKey: 'category',
-      header: 'Category',
+      header: 'Kategorie',
        cell: ({ row }) => {
         const cat = row.original.category;
         const catKey = cat.toLowerCase().replace(/\s+/g, '').replace('-', '') as keyof typeof i18n;
@@ -77,7 +77,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
     },
     {
       accessorKey: 'product',
-      header: 'Product',
+      header: 'Produkt',
     },
     {
       accessorKey: 'status',
@@ -90,11 +90,11 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
     },
     {
       accessorKey: 'responsible.name',
-      header: 'Responsible',
+      header: 'Verantwortlicher',
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-right">Aktionen</div>,
       cell: ({ row }) => {
           const audit = row.original;
           return (
@@ -135,7 +135,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={i18n.searchspecialaudits}
+              placeholder={'Prüfungen durchsuchen...'}
               value={globalFilter}
               onChange={(event) => setGlobalFilter(event.target.value)}
               className="pl-10 pr-10"

@@ -193,10 +193,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={i18n.specialaudits}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={'Prüfungen'}>
                             <Link href="/dashboard/audits">
                                 <ClipboardCheck />
-                                <span>{i18n.specialaudits}</span>
+                                <span>{'Prüfungen'}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

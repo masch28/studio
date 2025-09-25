@@ -131,8 +131,8 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
 
     if (result.success) {
       toast({
-        title: isEditMode ? i18n.specialauditupdated : i18n.specialauditcreated,
-        description: i18n.specialauditsaved,
+        title: isEditMode ? 'Prüfung aktualisiert' : 'Prüfung erstellt',
+        description: 'Die Prüfung wurde erfolgreich gespeichert.',
       });
       onSuccess?.();
       onOpenChange(false);
@@ -173,9 +173,9 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editspecialaudit : i18n.newspecialaudit}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Prüfung bearbeiten' : 'Neue Prüfung erstellen'}</DialogTitle>
           <DialogDescription>
-            {i18n.fillInAuditDetails}
+            {'Füllen Sie die Details aus, um eine neue Prüfung zu planen.'}
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
@@ -432,7 +432,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                 </DialogClose>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isEditMode ? i18n.saveChanges : i18n.createspecialaudit}
+                  {isEditMode ? i18n.saveChanges : 'Prüfung erstellen'}
                 </Button>
               </DialogFooter>
             </form>
