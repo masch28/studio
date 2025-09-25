@@ -13,7 +13,7 @@
     "version": "1.2",
     "status": "Draft",
     "testObject": "Gedrucktes DPG-Logo auf Etiketten und Verpackungen",
-    "acceptanceCriteria": "Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.",
+    "acceptanceCriteria": "Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.\nDer Klartext-Zahlencode des GTIN ist mit dem Etikettenstammdatenblatt auf Übereinstimmung zu prüfen.",
     "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die Produktionsleitung zu informieren und die betroffene Charge zu isolieren und zu sperren.",
     "referencedDocuments": "DPG-Richtlinie für Druckprüfung (Version 2.3)\nSOP-QS-004: Durchführung von DPG-Messungen",
     "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer in QontrolX zu erfassen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre."
