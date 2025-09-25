@@ -10,5 +10,17 @@
     "id": "audit-37c370a0-b61c-4af1-a280-3cb15ae6bba5",
     "status": "Planned",
     "createdAt": "2025-09-23T10:16:53.980Z"
+  },
+  "audit-858bade9-0258-4ae3-acbd-ef6c44d637d3": {
+    "gaugeId": "",
+    "category": "Production-accompanying",
+    "department": "Druck",
+    "product": "",
+    "responsibleId": "person-2",
+    "notes": "",
+    "testPlanId": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
+    "id": "audit-858bade9-0258-4ae3-acbd-ef6c44d637d3",
+    "status": "Planned",
+    "createdAt": "2025-09-25T12:51:28.773Z"
   }
 }

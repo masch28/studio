@@ -59,7 +59,10 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
     {
       accessorKey: 'dueDate',
       header: 'Fälligkeitsdatum',
-      cell: ({ row }) => format(new Date(row.original.dueDate), 'PPP', { locale })
+      cell: ({ row }) => {
+        const dueDate = row.original.dueDate;
+        return dueDate ? format(new Date(dueDate), 'PPP', { locale }) : 'N/A';
+      },
     },
     {
       accessorKey: 'category',
