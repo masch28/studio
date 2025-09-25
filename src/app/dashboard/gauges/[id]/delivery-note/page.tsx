@@ -278,7 +278,7 @@ export default function DeliveryNotePage() {
               {/* Address & Info Block Section */}
                <section className="grid grid-cols-[1.5fr_minmax(0,1cm)_1fr] not-prose">
                   {/* Recipient Address Block */}
-                  <div>
+                  <div className="print:col-span-3">
                       <p className="text-[6pt] text-muted-foreground print:text-[6pt] print-text-black">{companyInfo?.name}, {companyInfo?.address}, {companyInfo?.city}</p>
                       <div className="text-sm leading-snug mt-4">
                           <p>{serviceProvider!.name}</p>
@@ -288,10 +288,10 @@ export default function DeliveryNotePage() {
                       </div>
                   </div>
 
-                  <div className="w-[1cm]"></div>
+                  <div className="w-[1cm] print:hidden"></div>
 
                   {/* Info Block */}
-                  <div className="text-xs flex flex-col gap-0.5">
+                  <div className="text-xs flex flex-col gap-0.5 print:hidden">
                         <div className="flex justify-between gap-2">
                             <span className='font-medium text-muted-foreground print-text-black'>Datum:</span> 
                             <span className='font-medium print-text-black'>{gauge.sentForServiceDate ? format(new Date(gauge.sentForServiceDate), 'dd.MM.yyyy', { locale }) : ''}</span>
@@ -332,7 +332,7 @@ export default function DeliveryNotePage() {
                               <span>Pos.</span>
                               <span>Bezeichnung</span>
                               <span>Hersteller</span>
-                              <span>Serien- / Inventar-Nr.</span>
+                              <span>Serien- / Prüfmittel-Nr.</span>
                           </div>
                       </div>
                        <div className="border-b print-border-black py-4">
@@ -372,12 +372,12 @@ export default function DeliveryNotePage() {
                                     {returnAddress.city}
                                     </address>
                                 </div>
-                                <div>
+                                <div className='text-right'>
                                     {gauge.expectedReturnDate && (
-                                        <div className='text-right'>
+                                        <>
                                             <p className="font-semibold">{i18n.expectedReturn}:</p>
                                             <p className='text-xs'>{format(new Date(gauge.expectedReturnDate), 'P', { locale })}</p>
-                                        </div>
+                                        </>
                                     )}
                                 </div>
                             </div>
