@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.7] - 2024-09-14
+
+This release focuses on improving the user interface and overall application stability.
+
+### Added
+- **Company Information Layout:** Updated the layout of the company information settings page for better organization and clarity, separating account and general information.
+
+### Changed
+- **Sidebar User Display:** The user information block in the sidebar has been redesigned. The user's name and email address are now displayed next to the avatar, with the settings icon on the far right for a cleaner look. The email address font size has been reduced for better visual hierarchy.
+
+### Fixed
+- **Dependency Conflicts:** Resolved persistent `ERESOLVE` errors during `npm install` by removing the `genkit`-related packages that were causing dependency conflicts, temporarily disabling the "Quality Feed" feature to ensure application stability.
+
 ## [0.3.5] - 2024-09-13
 
 This release introduces significant UI enhancements, focusing on a more dynamic and responsive user experience, while also fixing critical rendering and print layout bugs.
