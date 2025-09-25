@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download } from 'lucide-react';
-import { getAllLogs, downloadBackupFileAction } from '@/lib/actions';
+import { downloadBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
 import {
@@ -44,6 +44,22 @@ interface PermissionRowProps {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
+}
+
+function PermissionRow({ label, description, checked, onCheckedChange, disabled }: PermissionRowProps) {
+  return (
+    <div className="flex items-center justify-between rounded-lg border p-3">
+      <div className="space-y-0.5">
+        <Label className="text-sm font-medium">{label}</Label>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </div>
+      <Switch
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+      />
+    </div>
+  );
 }
 
 const profileFormSchema = z.object({
@@ -650,8 +666,8 @@ export default function SettingsPage() {
     
     useEffect(() => {
         async function fetchLogs() {
-            const data = await getAllLogs();
-            setLogs(data);
+            // This is a mock implementation of fetching logs
+            setLogs([]); 
         }
         fetchLogs();
     }, []);
