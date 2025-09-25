@@ -1,16 +1,4 @@
 {
-  "audit-37c370a0-b61c-4af1-a280-3cb15ae6bba5": {
-    "gaugeId": "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5",
-    "category": "Internal Lab",
-    "product": "O25.0012345_o",
-    "dueDate": "2025-09-23T10:15:56.827Z",
-    "responsibleId": "person-1",
-    "notes": "Prüfung OK",
-    "testPlanId": "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a",
-    "id": "audit-37c370a0-b61c-4af1-a280-3cb15ae6bba5",
-    "status": "Planned",
-    "createdAt": "2025-09-23T10:16:53.980Z"
-  },
   "audit-858bade9-0258-4ae3-acbd-ef6c44d637d3": {
     "gaugeId": "",
     "category": "Production-accompanying",

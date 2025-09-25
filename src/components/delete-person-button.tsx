@@ -83,9 +83,9 @@ export function DeletePersonButton({ personId, redirectOnDelete = false, onActio
   return (
     <>
       <Button 
-        variant="ghost" 
+        variant="destructive" 
         size="icon" 
-        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive" 
+        className="h-8 w-8" 
         onClick={() => setIsDialogOpen(true)}>
         <Trash2 className="h-4 w-4" />
         <span className="sr-only">{i18n.deletePersonTooltip}</span>

@@ -91,7 +91,7 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
   
   const buttonContent = isIcon ? (
     <>
-      <Trash2 className="h-3.5 w-3.5" />
+      <Trash2 className="h-4 w-4" />
       <span className="sr-only">Delete Contract</span>
     </>
   ) : (
@@ -103,10 +103,10 @@ export function DeleteContractButton({ contractId, onActionSuccess, isIcon = fal
   
   const button = (
        <Button 
-        variant={isIcon ? "ghost" : "destructive"}
+        variant={isIcon ? "destructive" : "destructive"}
         size={isIcon ? "icon" : "default"}
         className={cn(
-            isIcon && "h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive hover:scale-110 transition-all"
+            isIcon && "h-8 w-8"
         )}
         onClick={(e) => {
             e.stopPropagation();

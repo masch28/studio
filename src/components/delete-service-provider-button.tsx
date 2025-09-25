@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -85,9 +84,9 @@ export function DeleteServiceProviderButton({ serviceProviderId, onActionSuccess
   
   const button = (
        <Button 
-        variant="ghost"
+        variant="destructive"
         size="icon"
-        className="h-8 w-8 text-destructive/70 hover:bg-destructive/10 hover:text-destructive"
+        className="h-8 w-8"
         onClick={(e) => {
             e.stopPropagation();
             setIsDialogOpen(true);
