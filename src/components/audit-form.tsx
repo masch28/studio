@@ -140,13 +140,19 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       });
 
       setSelectedDate(initialDate);
-      setDateInputValue(format(initialDate, dateFormat));
+      setDateInputValue(initialDate ? format(initialDate, dateFormat) : '');
     }
   }, [open, audit, fetchInitialData, dateFormat, form]);
 
   const onSubmit = async (values: AuditFormValues) => {
-    const action = isEditMode ? updateAuditAction.bind(null, audit.id) : createAuditAction;
-    const result = await action(values);
+    const action = isEditMode ? updateAuditAction.bind(null, audit!.id) : createAuditAction;
+    
+    const submissionValues = {
+        ...values,
+        gaugeId: values.gaugeId === 'none' ? undefined : values.gaugeId,
+    }
+
+    const result = await action(submissionValues);
 
     if (result.success) {
       toast({
@@ -286,14 +292,14 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{i18n.gauge}</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value || 'none'}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={i18n.selectGauge} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Kein spezifisches Prüfmittel</SelectItem>
+                          <SelectItem value="none">Kein spezifisches Prüfmittel</SelectItem>
                           {gauges.map(g => (
                             <SelectItem key={g.id} value={g.id}>{g.name} ({g.itemNumber})</SelectItem>
                           ))}
