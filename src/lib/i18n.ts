@@ -90,6 +90,7 @@ export const de = {
   trackingNumberAdded: 'Trackingnummer hinzugefügt',
   trackingNumberAddedDescription: 'Die Trackingnummer wurde für {gaugeName} gespeichert.',
   failedToAddTrackingNumber: 'Fehler beim Hinzufügen der Trackingnummer.',
+  qualityfeed: 'Quality Feed',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -689,6 +690,7 @@ export const en: I18n = {
   trackingNumberAdded: 'Tracking Number Added',
   trackingNumberAddedDescription: 'The tracking number for {gaugeName} has been saved.',
   failedToAddTrackingNumber: 'Failed to add tracking number.',
+  qualityfeed: 'Quality Feed',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
