@@ -72,7 +72,7 @@ export default function AuditsPage() {
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
         ) : (
-            <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full space-y-4">
+            <Accordion type="multiple" defaultValue={['item-1']} className="w-full space-y-4">
               <AccordionItem value="item-1" className="border-none">
                  <Card>
                     <CardHeader>
