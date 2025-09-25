@@ -2,32 +2,43 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer } from 'lucide-react';
+import { ArrowRight, CheckCircle, Clock, PlusCircle, Wrench, Ban, AlertTriangle, FileText, Download, Building, HardHat, Printer, PackageCheck, Package, Printing, Scissors, PackageOutput } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import Link from 'next/link';
 
-const Step = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
-    <div className="flex items-start gap-4">
-        <div className="flex-shrink-0 w-12 h-12 bg-primary/10 text-primary rounded-lg flex items-center justify-center print:bg-transparent print:border print:border-black">
+const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description: string, testPlans?: string[] }) => (
+    <div className="flex flex-col text-center p-4 border border-black rounded-lg h-full">
+        <div className="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3 mx-auto">
             {icon}
         </div>
-        <div>
-            <h3 className="text-lg font-semibold print:text-base">{title}</h3>
-            <p className="text-muted-foreground print:text-black">{description}</p>
-        </div>
+        <h3 className="text-base font-semibold mb-1">{title}</h3>
+        <p className="text-xs text-gray-600 flex-grow">{description}</p>
+        {testPlans.length > 0 && (
+            <div className="mt-3 w-full text-left">
+                <p className="text-xs font-semibold text-gray-500 mb-1">Zugehörige Prüfpläne:</p>
+                <div className="space-y-1">
+                    {testPlans.map(plan => (
+                        <div key={plan} className="text-xs bg-gray-100 p-1 rounded-md flex items-center gap-1.5">
+                           <FileText className="h-3 w-3" /> <span>{plan}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
     </div>
 );
+
 
 const Arrow = () => (
-    <div className="flex justify-center my-4 print:hidden">
-        <ArrowRight className="h-6 w-6 text-muted-foreground" />
+    <div className="flex justify-center items-center my-2">
+        <ArrowRight className="h-6 w-6 text-gray-500" />
     </div>
 );
 
-export default function WorkflowPrintPage() {
+
+export default function FactoryWorkflowPrintPage() {
     const { i18n, language } = useI18n();
     const locale = language === 'de' ? de : enUS;
 
@@ -44,118 +55,43 @@ export default function WorkflowPrintPage() {
                     {i18n.print}
                 </Button>
             </header>
-            <div className="prose dark:prose-invert max-w-none">
-                <div className="mb-8">
-                    <h1 className="text-2xl font-bold print-h1">{i18n.gaugeLifecycle}</h1>
-                    <p className="text-muted-foreground">Report generated on {format(new Date(), 'PPP', { locale })}.</p>
+            <div className="prose-sm dark:prose-invert max-w-none">
+                <div className="mb-4">
+                    <h1 className="text-xl font-bold print-h1">Produktionsworkflow & Qualitäts-Gates</h1>
+                    <p className="text-xs text-gray-500">Stand: {format(new Date(), 'dd. MMMM yyyy', { locale })}.</p>
                 </div>
                 
-                <div className="space-y-8">
-                    {/* Section 1: Creation & Monitoring */}
-                    <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4'>
-                        <h2 className="text-xl font-bold mb-6 text-left print-h2">{i18n.step1Title}</h2>
-                        <div className="space-y-6">
-                            <Step 
-                                icon={<PlusCircle className="h-6 w-6" />}
-                                title={i18n.step1_1_title}
-                                description={i18n.step1_1_desc}
-                            />
-                            <Arrow />
-                            <Step 
-                                icon={<CheckCircle className="h-6 w-6" />}
-                                title={i18n.step1_2_title}
-                                description={i18n.step1_2_desc}
-                            />
-                        </div>
-                    </div>
-
-                        {/* Section 2: Calibration Cycle */}
-                    <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4 page-break-before'>
-                            <h2 className="text-xl font-bold mb-6 text-left print-h2">{i18n.step2Title}</h2>
-                        <div className="space-y-6">
-                            <Step 
-                                icon={<Clock className="h-6 w-6" />}
-                                title={i18n.step2_1_title}
-                                description={i18n.step2_1_desc}
-                            />
-                            <Arrow />
-                            <Step 
-                                icon={<AlertTriangle className="h-6 w-6" />}
-                                title={i18n.step2_2_title}
-                                description={i18n.step2_2_desc}
-                            />
-                            <Arrow />
-                            <Step 
-                                icon={<FileText className="h-6 w-6" />}
-                                title={i18n.step2_3_title}
-                                description={i18n.step2_3_desc}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Section 3: Exceptions */}
-                    <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4 page-break-before'>
-                            <h2 className="text-xl font-bold mb-6 text-left print-h2">{i18n.step3Title}</h2>
-                        <div className="grid grid-cols-1 gap-8">
-                            <div className="space-y-6 p-4 border rounded-md border-black">
-                                    <h3 className="font-semibold text-lg text-center print-h3">{i18n.step3_1_title}</h3>
-                                    <Step 
-                                    icon={<Wrench className="h-6 w-6" />}
-                                    title={i18n.step3_1_1_title}
-                                    description={i18n.step3_1_1_desc}
-                                />
-                                    <Arrow />
-                                    <Step 
-                                    icon={<Download className="h-6 w-6" />}
-                                    title={i18n.step3_1_2_title}
-                                    description={i18n.step3_1_2_desc}
-                                />
-                            </div>
-                            <div className="space-y-6 p-4 border rounded-md border-black">
-                                <h3 className="font-semibold text-lg text-center print-h3">{i18n.step3_2_title}</h3>
-                                <Step 
-                                    icon={<Ban className="h-6 w-6" />}
-                                    title={i18n.step3_2_1_title}
-                                    description={i18n.step3_2_1_desc}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                        {/* Section 4: Contracts */}
-                    <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4 page-break-before'>
-                            <h2 className="text-xl font-bold mb-6 text-left print-h2">{i18n.step4_title}</h2>
-                        <div className="space-y-6">
-                            <Step 
-                                icon={<Building className="h-6 w-6" />}
-                                title={i18n.step4_1_title}
-                                description={i18n.step4_1_desc}
-                            />
-                            <Arrow />
-                            <Step 
-                                icon={<FileText className="h-6 w-6" />}
-                                title={i18n.step4_2_title}
-                                description={i18n.step4_2_desc}
-                            />
-                            <Arrow />
-                            <Step 
-                                icon={<HardHat className="h-6 w-6" />}
-                                title={i18n.step4_3_title}
-                                description={i18n.step4_3_desc}
-                            />
-                        </div>
-                    </div>
-                     {/* Section 5: The Result */}
-                        <div className='p-6 border-black border rounded-lg bg-card print:border print:p-4 page-break-before'>
-                             <h2 className="text-xl font-bold mb-6 text-left print-h2">Das Ergebnis: Audit-sichere Dokumentation</h2>
-                             <div className="text-center max-w-2xl mx-auto">
-                                <p className="text-muted-foreground mb-6 print:text-black">
-                                    Die konsequente Anwendung dieses Workflows stellt sicher, dass alle Prüfmittel korrekt verwaltet, kalibriert und dokumentiert sind. Das Ergebnis ist ein lückenloser Nachweis, der jederzeit in einem formatierten Audit-Bericht exportiert werden kann.
-                                </p>
-                             </div>
-                        </div>
+                 <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-2">
+                    <WorkflowStep 
+                        icon={<PackageCheck className="h-6 w-6" />}
+                        title="Wareneingang"
+                        description="Annahme und Überprüfung von Rohmaterialien."
+                        testPlans={['Prüfplan Wareneingang (Sichtprüfung)']}
+                    />
+                    <Arrow />
+                        <WorkflowStep 
+                        icon={<Printing className="h-6 w-6" />}
+                        title="Druck"
+                        description="Der Druckprozess der Etiketten und Verpackungen."
+                        testPlans={['DPG Konformitätsprüfung']}
+                    />
+                    <Arrow />
+                    <WorkflowStep 
+                        icon={<Scissors className="h-6 w-6" />}
+                        title="Konfektion"
+                        description="Zuschneiden, Stanzen und finale Vorbereitung."
+                        testPlans={['Dimensionsprüfung (Längenmaßstab)']}
+                    />
+                    <Arrow />
+                    <WorkflowStep 
+                        icon={<PackageOutput className="h-6 w-6" />}
+                        title="Warenausgang"
+                        description="Finale Qualitätskontrolle und Versand."
+                        testPlans={['Endkontrolle (Sichtprüfung)']}
+                    />
                 </div>
             </div>
         </div>
     );
 }
+
