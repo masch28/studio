@@ -91,7 +91,8 @@ export type Audit = {
   product?: string;
   customerId?: string;
   customer?: Corporation;
-  dueDate: string; // ISO String
+  dueDate?: string | null; // ISO String
+  interval?: string;
   status: AuditStatus;
   result?: 'Compliant' | 'Non-compliant';
   notes?: string;

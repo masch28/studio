@@ -7,7 +7,7 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, Package, FileText, Building, ClipboardCheck, Info, Users } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, Package, FileText, Building, ClipboardCheck, Info, Users, Repeat } from 'lucide-react';
 import type { Audit } from '@/lib/types';
 import { getAuditById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -110,15 +110,13 @@ export default function AuditDetailPage() {
                         </div>
                     )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {audit.dueDate && (
-                             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                                <Calendar className="h-5 w-5 text-muted-foreground" />
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Fälligkeitsdatum</p>
-                                    <p className="font-medium">{format(new Date(audit.dueDate), 'P', { locale })}</p>
-                                </div>
+                        <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                             {audit.dueDate ? <Calendar className="h-5 w-5 text-muted-foreground" /> : <Repeat className="h-5 w-5 text-muted-foreground" />}
+                            <div>
+                                <p className="text-sm text-muted-foreground">{audit.dueDate ? 'Fälligkeitsdatum' : 'Intervall / Auslöser'}</p>
+                                <p className="font-medium">{audit.dueDate ? format(new Date(audit.dueDate), 'P', { locale }) : audit.interval}</p>
                             </div>
-                        )}
+                        </div>
                         <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                             <User className="h-5 w-5 text-muted-foreground" />
                             <div>

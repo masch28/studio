@@ -85,10 +85,16 @@ export function AuditsTable({ audits, onEdit }: { audits: Audit[], onEdit: (audi
     },
     {
       accessorKey: 'dueDate',
-      header: ({ column }) => <SortableHeader column={column}>Fälligkeitsdatum</SortableHeader>,
+      header: ({ column }) => <SortableHeader column={column}>Fälligkeit / Intervall</SortableHeader>,
       cell: ({ row }) => {
-        const dueDate = row.original.dueDate;
-        return dueDate ? format(new Date(dueDate), 'PPP', { locale }) : 'N/A';
+        const { dueDate, interval } = row.original;
+        if (dueDate) {
+            return format(new Date(dueDate), 'PPP', { locale });
+        }
+        if (interval) {
+            return <span className="font-medium italic">{interval}</span>
+        }
+        return 'N/A';
       },
     },
     {

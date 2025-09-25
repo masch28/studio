@@ -49,6 +49,7 @@ const auditFormSchema = z.object({
   product: z.string().optional(),
   customerId: z.string().optional(),
   dueDate: z.date().optional().nullable(),
+  interval: z.string().optional(),
   responsibleId: z.string().min(1, 'Responsible person is required.'),
   serviceProviderId: z.string().optional(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
@@ -61,7 +62,14 @@ const auditFormSchema = z.object({
             message: 'A service provider is required for external lab tests.',
         });
     }
-    if (data.category !== 'Production-accompanying' && data.category !== 'Sonderprüfung' && !data.dueDate) {
+    if ((data.category === 'Production-accompanying' || data.category === 'Sonderprüfung') && !data.dueDate && !data.interval) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['interval'],
+            message: 'Bitte geben Sie entweder ein Fälligkeitsdatum oder ein Intervall an.',
+        });
+    }
+    if ((data.category === 'Internal Lab' || data.category === 'External Lab') && !data.dueDate) {
         ctx.addIssue({
             code: 'custom',
             path: ['dueDate'],
@@ -101,11 +109,12 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     resolver: zodResolver(auditFormSchema),
     defaultValues: {
         gaugeId: '',
-        category: 'Internal Lab',
+        category: 'Sonderprüfung',
         department: undefined,
         product: '',
         customerId: '',
         dueDate: null,
+        interval: '',
         responsibleId: '',
         serviceProviderId: undefined,
         notes: '',
@@ -129,14 +138,22 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialDate = audit?.dueDate ? new Date(audit.dueDate) : null;
+      const category = audit?.category ?? 'Sonderprüfung';
+      let initialDate: Date | null = null;
+      if (audit?.dueDate) {
+        initialDate = new Date(audit.dueDate);
+      } else if (category !== 'Production-accompanying' && category !== 'Sonderprüfung') {
+        initialDate = new Date();
+      }
+      
        form.reset({
         gaugeId: audit?.gaugeId ?? '',
-        category: audit?.category ?? 'Sonderprüfung',
+        category: category,
         department: audit?.department ?? undefined,
         product: audit?.product ?? '',
         customerId: audit?.customerId ?? '',
         dueDate: initialDate,
+        interval: audit?.interval ?? '',
         responsibleId: audit?.responsibleId ?? '',
         serviceProviderId: audit?.serviceProviderId ?? undefined,
         notes: audit?.notes ?? '',
@@ -181,10 +198,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}.'}${'${value.slice(2)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}.'}${'${value.slice(2,4)}.'}${'${value.slice(4,8)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setDateInputValue(formattedValue.slice(0, 10));
 
@@ -354,65 +371,81 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     )}
                   />
               )}
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="dueDate"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col justify-end">
-                      <FormLabel>{i18n.dueDate} {category !== 'Production-accompanying' && category !== 'Sonderprüfung' && '*'}</FormLabel>
-                       <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                        <div className="relative">
-                           <FormControl>
-                            <Input
-                              value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
-                              onBlur={(e) => {
-                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (!isNaN(parsedDate.getTime())) {
-                                  field.onChange(parsedDate);
-                                  setSelectedDate(parsedDate);
-                                  setDateInputValue(format(parsedDate, dateFormat));
-                                } else if (!e.target.value) {
-                                  field.onChange(null);
-                                  setSelectedDate(null);
-                                  setDateInputValue('');
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="interval"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Intervall / Auslöser</FormLabel>
+                        <FormControl>
+                            <Input placeholder="z.B. Pro Charge, alle 2 Jahre" {...field} />
+                        </FormControl>
+                        <FormDescription className="text-xs">Geben Sie an, wann die Prüfung ausgelöst wird.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="dueDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col justify-end">
+                        <FormLabel>{i18n.dueDate}</FormLabel>
+                        <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                            <div className="relative">
+                            <FormControl>
+                                <Input
+                                value={dateInputValue}
+                                onChange={(e) => handleDateInputChange(e, field)}
+                                onBlur={(e) => {
+                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                    if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                    setSelectedDate(parsedDate);
+                                    setDateInputValue(format(parsedDate, dateFormat));
+                                    } else if (!e.target.value) {
+                                    field.onChange(null);
+                                    setSelectedDate(null);
+                                    setDateInputValue('');
+                                    }
+                                }}
+                                placeholder={dateFormat}
+                                className="bg-input pr-10"
+                                />
+                            </FormControl>
+                            <PopoverTrigger asChild>
+                                <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            </PopoverTrigger>
+                            </div>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={selectedDate || undefined} onSelect={setSelectedDate} initialFocus />
+                            <div className="flex justify-end gap-2 p-2 border-t">
+                                <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                <Button size="sm" onClick={() => {
+                                if (selectedDate) {
+                                    field.onChange(selectedDate);
+                                    setDateInputValue(format(selectedDate, dateFormat));
+                                } else {
+                                    field.onChange(null);
+                                    setDateInputValue('');
                                 }
-                              }}
-                              placeholder={dateFormat}
-                              className="bg-input pr-10"
-                            />
-                          </FormControl>
-                           <PopoverTrigger asChild>
-                             <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                            </Button>
-                          </PopoverTrigger>
-                        </div>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={selectedDate || undefined} onSelect={setSelectedDate} initialFocus />
-                          <div className="flex justify-end gap-2 p-2 border-t">
-                            <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
-                            <Button size="sm" onClick={() => {
-                              if (selectedDate) {
-                                field.onChange(selectedDate);
-                                setDateInputValue(format(selectedDate, dateFormat));
-                              } else {
-                                field.onChange(null);
-                                setDateInputValue('');
-                              }
-                              setDatePickerOpen(false);
-                            }}>
-                              {i18n.ok}
-                            </Button>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                                setDatePickerOpen(false);
+                                }}>
+                                {i18n.ok}
+                                </Button>
+                            </div>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="responsibleId"
@@ -435,7 +468,6 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                     </FormItem>
                   )}
                 />
-              </div>
 
               {category === 'External Lab' && (
                 <FormField
