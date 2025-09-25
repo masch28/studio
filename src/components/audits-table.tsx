@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, X } from 'lucide-react';
+import { ArrowUpDown, Search, X, MoreHorizontal } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -27,6 +27,14 @@ import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { Badge } from './ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 
 export function AuditsTable({ audits }: { audits: Audit[] }) {
@@ -51,7 +59,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
         ),
         cell: ({ row }) => (
             <div>
-                <div className="font-medium">{row.original.gauge?.name}</div>
+                <div className="font-medium">{row.original.gauge?.name || 'N/A'}</div>
                 <div className="text-xs text-muted-foreground">{row.original.gauge?.itemNumber}</div>
             </div>
         ),
@@ -101,8 +109,26 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
       cell: ({ row }) => {
           const audit = row.original;
           return (
-              <div className="text-right">
-                  <Button variant="ghost" size="sm">Details</Button>
+              <div className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Aktionen für Prüfung ${audit.id}`}>
+                            <span className="sr-only">Menü öffnen</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => handleRowClick(audit.id)}>Details anzeigen</DropdownMenuItem>
+                        {hasPermission('canCreateEditGauges') && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem>Prüfung bearbeiten</DropdownMenuItem>
+                                <DropdownMenuItem className="text-destructive">Prüfung löschen</DropdownMenuItem>
+                            </>
+                        )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
               </div>
           )
       }
@@ -129,6 +155,7 @@ export function AuditsTable({ audits }: { audits: Audit[] }) {
   
   const handleRowClick = (id: string) => {
     // router.push(`/dashboard/audits/${id}`);
+    console.log(`Navigating to audit ${id}`);
   };
 
   return (
