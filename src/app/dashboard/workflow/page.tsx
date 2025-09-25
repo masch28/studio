@@ -7,6 +7,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description: string, testPlans?: string[] }) => (
     <div className="flex flex-col items-center text-center p-6 border rounded-lg h-full bg-card shadow-sm">
@@ -30,6 +31,19 @@ const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: Reac
     </div>
 );
 
+const SoftwareWorkflowStep = ({ number, title, description }: { number: string, title: string, description: string }) => (
+    <div className="flex items-start gap-4">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg">
+            {number}
+        </div>
+        <div>
+            <h4 className="font-semibold text-lg">{title}</h4>
+            <p className="text-muted-foreground">{description}</p>
+        </div>
+    </div>
+);
+
+
 const Arrow = () => (
     <div className="flex justify-center items-center my-4 md:my-0">
         <ArrowRight className="h-8 w-8 text-muted-foreground" />
@@ -37,7 +51,7 @@ const Arrow = () => (
 );
 
 
-export default function FactoryWorkflowPage() {
+export default function WorkflowPage() {
     const { i18n } = useI18n();
 
     return (
@@ -45,7 +59,7 @@ export default function FactoryWorkflowPage() {
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print:hidden">
                 <div className="flex items-center gap-4">
                     <SidebarTrigger />
-                    <h1 className="text-xl font-semibold">Produktionsworkflow</h1>
+                    <h1 className="text-xl font-semibold">Workflows</h1>
                 </div>
                  <Button variant="outline" asChild>
                     <Link href="/dashboard/workflow/print" target="_blank">
@@ -55,45 +69,83 @@ export default function FactoryWorkflowPage() {
                 </Button>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                <Card className="print:border-none print:shadow-none">
-                    <CardHeader>
-                        <CardTitle>Visualisierung des Produktionsprozesses</CardTitle>
-                        <CardDescription>Ein Überblick über die Hauptproduktionsschritte und die dazugehörigen Qualitätsprüfungen.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-8">
-                       
-                        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-4">
-                            <WorkflowStep 
-                                icon={<PackageCheck className="h-8 w-8" />}
-                                title="Wareneingang"
-                                description="Annahme und Überprüfung von Rohmaterialien und Verbrauchsgütern."
-                                testPlans={['Prüfplan Wareneingang (Sichtprüfung)']}
-                            />
-                            <Arrow />
-                             <WorkflowStep 
-                                icon={<Printer className="h-8 w-8" />}
-                                title="Druck"
-                                description="Der Druckprozess der Etiketten und Verpackungen."
-                                testPlans={['DPG Konformitätsprüfung']}
-                            />
-                            <Arrow />
-                            <WorkflowStep 
-                                icon={<Scissors className="h-8 w-8" />}
-                                title="Konfektion"
-                                description="Zuschneiden, Stanzen und finale Vorbereitung der Produkte."
-                                testPlans={['Dimensionsprüfung (Längenmaßstab)']}
-                            />
-                            <Arrow />
-                            <WorkflowStep 
-                                icon={<Package className="h-8 w-8" />}
-                                title="Warenausgang"
-                                description="Finale Qualitätskontrolle, Verpackung und Versand der fertigen Produkte."
-                                testPlans={['Endkontrolle (Sichtprüfung)']}
-                            />
-                        </div>
+                 <Tabs defaultValue="software" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="software">Software-Workflow</TabsTrigger>
+                        <TabsTrigger value="process">Produktionsprozess</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="software" className="mt-6">
+                        <Card>
+                             <CardHeader>
+                                <CardTitle>{i18n.gaugeLifecycle}</CardTitle>
+                                <CardDescription>{i18n.workflowDescription}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-8">
+                                <SoftwareWorkflowStep 
+                                    number="1"
+                                    title="Prüfmittel anlegen"
+                                    description='Ein neues Prüfmittel wird mit allen Stammdaten (Seriennummer, Typ, Verantwortlicher, Kalibrierintervall) im Inventar erfasst. Der Status ist "OK".'
+                                />
+                                <SoftwareWorkflowStep 
+                                    number="2"
+                                    title="Überwachungszyklus"
+                                    description='30 Tage vor Fälligkeit wechselt der Status zu "Bald fällig". Nach Ablauf wird es "Überfällig". Nach einer Kalibrierung wird ein neuer Datensatz erstellt und der Zyklus beginnt von vorne.'
+                                />
+                                <SoftwareWorkflowStep 
+                                    number="3"
+                                    title="Externer Service"
+                                    description='Über "Zum Service senden" wird das Prüfmittel aus dem Betrieb genommen. Nach Rückkehr wird es mit einem neuen Kalibrierdatensatz wieder aktiviert.'
+                                />
+                                <SoftwareWorkflowStep 
+                                    number="4"
+                                    title="Sperrung"
+                                    description='Ein defektes Prüfmittel kann "Gesperrt" werden, um seine Verwendung zu verhindern. Es kann jederzeit wieder entsperrt werden.'
+                                />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="process" className="mt-6">
+                        <Card className="print:border-none print:shadow-none">
+                            <CardHeader>
+                                <CardTitle>Visualisierung des Produktionsprozesses</CardTitle>
+                                <CardDescription>Ein Überblick über die Hauptproduktionsschritte und die dazugehörigen Qualitätsprüfungen.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-8">
+                            
+                                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-4">
+                                    <WorkflowStep 
+                                        icon={<PackageCheck className="h-8 w-8" />}
+                                        title="Wareneingang"
+                                        description="Annahme und Überprüfung von Rohmaterialien und Verbrauchsgütern."
+                                        testPlans={['Prüfplan Wareneingang (Sichtprüfung)']}
+                                    />
+                                    <Arrow />
+                                    <WorkflowStep 
+                                        icon={<Printer className="h-8 w-8" />}
+                                        title="Druck"
+                                        description="Der Druckprozess der Etiketten und Verpackungen."
+                                        testPlans={['DPG Konformitätsprüfung']}
+                                    />
+                                    <Arrow />
+                                    <WorkflowStep 
+                                        icon={<Scissors className="h-8 w-8" />}
+                                        title="Konfektion"
+                                        description="Zuschneiden, Stanzen und finale Vorbereitung der Produkte."
+                                        testPlans={['Dimensionsprüfung (Längenmaßstab)']}
+                                    />
+                                    <Arrow />
+                                    <WorkflowStep 
+                                        icon={<Package className="h-8 w-8" />}
+                                        title="Warenausgang"
+                                        description="Finale Qualitätskontrolle, Verpackung und Versand der fertigen Produkte."
+                                        testPlans={['Endkontrolle (Sichtprüfung)']}
+                                    />
+                                </div>
 
-                    </CardContent>
-                </Card>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
             </main>
         </div>
     );
