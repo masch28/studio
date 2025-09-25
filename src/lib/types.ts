@@ -47,7 +47,7 @@ export type RolePermissions = {
   [key in UserRole]?: Permission[];
 };
 
-export const AUDIT_CATEGORIES = ['Internal Lab', 'External Lab', 'Production-accompanying'] as const;
+export const AUDIT_CATEGORIES = ['Internal Lab', 'External Lab', 'Production-accompanying', 'Sonderprüfung'] as const;
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 
 export const AUDIT_STATUSES = ['Planned', 'In Progress', 'Completed', 'Overdue'] as const;

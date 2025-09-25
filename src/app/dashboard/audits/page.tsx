@@ -46,7 +46,7 @@ export default function AuditsPage() {
 
   const plannedAudits = audits.filter(a => a.category === 'Internal Lab' || a.category === 'External Lab');
   const productionAudits = audits.filter(a => a.category === 'Production-accompanying');
-  const specialAudits: Audit[] = []; // Placeholder for future special audits category
+  const specialAudits = audits.filter(a => a.category === 'Sonderprüfung');
 
 
   return (
@@ -114,7 +114,7 @@ export default function AuditsPage() {
                            <CardTitle>{'Sonderprüfungen'}</CardTitle>
                         </AccordionTrigger>
                         <CardDescription className="pt-2">
-                            {'Außerplanmäßige Prüfungen, die als Reaktion auf spezifische Ereignisse durchgeführt werden.'}
+                            {'Außerplanmäßige oder kundenspezifische Prüfungen.'}
                         </CardDescription>
                     </CardHeader>
                     <AccordionContent>

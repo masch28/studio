@@ -78,6 +78,7 @@ export const de = {
   kalibrierdienstleister: 'Kalibrierdienstleister',
   reparaturdienstleister: 'Reparaturdienstleister',
   spedition: 'Spedition',
+  kunde: 'Kunde',
   standardInsuranceAmount: 'Standard-Versicherungssumme',
   insuranceWarningTitle: 'Versicherungsunterdeckung möglich',
   insuranceWarningDescription: 'Die Standardversicherung des bevorzugten Spediteurs {carrier} von {amount} ist niedriger als der Anschaffungswert des Prüfmittels von {cost}. Eine zusätzliche Versicherung könnte erforderlich sein.',
@@ -173,6 +174,7 @@ export const de = {
   productionaccompanying: 'Produktionsbegleitend',
   internallab: 'Internes Labor',
   externallab: 'Externes Labor',
+  sonderprüfung: 'Sonderprüfung',
 
   // Sidebar
   gaugeWise: 'QontrolX',
@@ -594,6 +596,7 @@ export const de = {
 
 };
 
+
 export type I18n = typeof de;
 
 export const en: I18n = {
@@ -674,6 +677,7 @@ export const en: I18n = {
   kalibrierdienstleister: 'Calibration Service',
   reparaturdienstleister: 'Repair Service',
   spedition: 'Freight Forwarder',
+  kunde: 'Customer',
   standardInsuranceAmount: 'Standard Insurance Amount',
   insuranceWarningTitle: 'Insurance Undercoverage Possible',
   insuranceWarningDescription: 'The standard insurance of the preferred carrier {carrier} of {amount} is lower than the acquisition cost of the gauge of {cost}. Additional insurance may be required.',
@@ -768,6 +772,7 @@ export const en: I18n = {
   productionaccompanying: 'Production-accompanying',
   internallab: 'Internal Lab',
   externallab: 'External Lab',
+  sonderprüfung: 'Special Audit',
 
   // Sidebar
   gaugeWise: 'QontrolX',

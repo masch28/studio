@@ -48,5 +48,18 @@
     "id": "audit-e53910b8-9477-4c3e-ad1a-eae7bd8f478b",
     "status": "Planned",
     "createdAt": "2025-09-25T13:30:16.900Z"
+  },
+  "audit-42353ca6-0f8a-4294-8660-8036bc2b4ea8": {
+    "gaugeId": "gauge-8",
+    "category": "Internal Lab",
+    "department": "Labor",
+    "product": "TEST_ETK",
+    "customerId": "",
+    "dueDate": "2025-09-08T22:00:00.000Z",
+    "responsibleId": "person-2",
+    "notes": "",
+    "id": "audit-42353ca6-0f8a-4294-8660-8036bc2b4ea8",
+    "status": "Planned",
+    "createdAt": "2025-09-25T13:41:08.712Z"
   }
 }

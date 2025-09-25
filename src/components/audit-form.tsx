@@ -181,10 +181,10 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setDateInputValue(formattedValue.slice(0, 10));
 
@@ -328,30 +328,32 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   )}
                 />
               </div>
-
-               <FormField
-                  control={form.control}
-                  name="customerId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Kunde (Optional)</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} value={field.value || 'none'}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Kunde auswählen" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="none">Kein Kunde</SelectItem>
-                          {corporations.filter(c => c.type === 'Kunde').map(c => (
-                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              
+              {(category === 'Sonderprüfung' || category === 'Production-accompanying') && (
+                 <FormField
+                    control={form.control}
+                    name="customerId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Kunde (Optional)</FormLabel>
+                        <Select onValueChange={(value) => field.onChange(value === "none" ? undefined : value)} value={field.value || 'none'}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Kunde auswählen" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">Kein Kunde</SelectItem>
+                            {corporations.filter(c => c.type === 'Kunde').map(c => (
+                              <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -365,7 +367,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                            <FormControl>
                             <Input
                               value={dateInputValue}
-                              onChange={(e) => handleDateInputChange(e, field, setDateInputValue, setSelectedDate)}
+                              onChange={(e) => handleDateInputChange(e, field)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
                                 if (!isNaN(parsedDate.getTime())) {
