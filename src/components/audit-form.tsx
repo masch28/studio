@@ -91,7 +91,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
     resolver: zodResolver(auditFormSchema),
     defaultValues: {
         gaugeId: '',
-        category: 'Production-accompanying',
+        category: 'Internal Lab',
         department: undefined,
         product: '',
         dueDate: new Date(),
