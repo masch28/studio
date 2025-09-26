@@ -400,13 +400,36 @@ function BackupRow({ fileName, onDownload }: { fileName: string, onDownload: () 
 function ImportRow({ fileName, onImport }: { fileName: string, onImport: (file: File) => Promise<void> }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
+            setSelectedFile(file);
+            setIsConfirmOpen(true);
+        }
+    };
+    
+    const handleConfirmImport = async () => {
+        if (selectedFile) {
+            setIsConfirmOpen(false);
             setIsUploading(true);
-            await onImport(file);
+            await onImport(selectedFile);
             setIsUploading(false);
+            setSelectedFile(null);
+            // Reset file input
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
+
+    const handleCancelImport = () => {
+        setIsConfirmOpen(false);
+        setSelectedFile(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
         }
     };
 
@@ -415,20 +438,36 @@ function ImportRow({ fileName, onImport }: { fileName: string, onImport: (file: 
     };
 
     return (
-        <div className="flex items-center justify-between rounded-lg border p-3">
-            <div className="space-y-0.5">
-                <p className="text-sm font-medium">{fileName}</p>
+        <>
+            <div className="flex items-center justify-between rounded-lg border p-3">
+                <div className="space-y-0.5">
+                    <p className="text-sm font-medium">{fileName}</p>
+                </div>
+                <Input type="file" ref={fileInputRef} className="hidden" accept=".json" onChange={handleFileChange} />
+                <Button variant="outline" size="sm" onClick={handleButtonClick} disabled={isUploading}>
+                    {isUploading ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                        <Upload className="mr-2 h-4 w-4" />
+                    )}
+                    Importieren
+                </Button>
             </div>
-            <Input type="file" ref={fileInputRef} className="hidden" accept=".json" onChange={handleFileChange} />
-            <Button variant="outline" size="sm" onClick={handleButtonClick} disabled={isUploading}>
-                {isUploading ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                    <Upload className="mr-2 h-4 w-4" />
-                )}
-                Importieren
-            </Button>
-        </div>
+            <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Sind Sie sicher?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Dies überschreibt die aktuellen Daten in <strong>{fileName}</strong> mit dem Inhalt der von Ihnen ausgewählten Datei. Diese Aktion kann nicht rückgängig gemacht werden.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={handleCancelImport}>Abbrechen</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmImport}>Ja, importieren</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
     );
 }
 
