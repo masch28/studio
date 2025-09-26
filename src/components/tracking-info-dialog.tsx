@@ -4,10 +4,12 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Loader2, AlertTriangle, Truck } from 'lucide-react';
+import { Loader2, AlertTriangle, Truck, CheckCircle, Package } from 'lucide-react';
 import { getTrackingInfoAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { ScrollArea } from './ui/scroll-area';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 interface TrackingInfoDialogProps {
   open: boolean;
@@ -17,7 +19,8 @@ interface TrackingInfoDialogProps {
 }
 
 export function TrackingInfoDialog({ open, onOpenChange, trackingNumber, carrier }: TrackingInfoDialogProps) {
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trackingData, setTrackingData] = useState<any>(null);
@@ -41,6 +44,9 @@ export function TrackingInfoDialog({ open, onOpenChange, trackingNumber, carrier
       fetchTrackingInfo();
     }
   }, [open, trackingNumber]);
+
+  const latestStatus = trackingData?.output?.completeTrackResults?.[0]?.trackResults?.[0]?.latestStatusDetail?.statusByLocale;
+  const scanEvents = trackingData?.output?.completeTrackResults?.[0]?.trackResults?.[0]?.scanEvents || [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,9 +72,30 @@ export function TrackingInfoDialog({ open, onOpenChange, trackingNumber, carrier
           )}
 
           {trackingData && (
-            <ScrollArea className="h-64 w-full">
-              <pre className="text-xs whitespace-pre-wrap p-2 bg-muted rounded-md">{JSON.stringify(trackingData, null, 2)}</pre>
-            </ScrollArea>
+            <div className="w-full">
+              <div className="mb-4 p-3 bg-muted rounded-lg flex items-center gap-3">
+                 {latestStatus === 'DELIVERED' ? <CheckCircle className="h-6 w-6 text-green-500" /> : <Package className="h-6 w-6 text-primary" />}
+                 <div>
+                    <p className="font-semibold">Aktueller Status:</p>
+                    <p className="text-sm">{latestStatus || 'Informationen werden abgerufen...'}</p>
+                 </div>
+              </div>
+               <ScrollArea className="h-64 w-full pr-4">
+                <div className="relative pl-6">
+                  {scanEvents.map((event: any, index: number) => (
+                    <div key={index} className="relative pl-8 pb-8">
+                       {index !== scanEvents.length - 1 && <div className="absolute left-3 top-2 h-full w-0.5 bg-border" />}
+                       <div className="absolute left-0 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-background border-2 border-border">
+                         <Package className="h-4 w-4 text-muted-foreground" />
+                       </div>
+                       <p className="font-medium text-sm">{event.eventDescription}</p>
+                       {event.scanLocation && <p className="text-xs text-muted-foreground">{event.scanLocation.city}, {event.scanLocation.countryCode}</p>}
+                       <p className="text-xs text-muted-foreground">{format(new Date(event.date), 'P p', {locale})}</p>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
           )}
         </div>
         <DialogFooter>
