@@ -708,10 +708,12 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
   'use server';
 
   const apiKey = process.env.FEDEX_API_KEY;
+  const apiSecret = process.env.FEDEX_API_SECRET;
 
-  if (!apiKey || apiKey === 'YOUR_API_KEY') {
+
+  if (!apiKey || apiKey === 'YOUR_API_KEY' || !apiSecret || apiSecret === 'YOUR_API_SECRET') {
     // Simulate a successful response with mock data if API key is not set
-    console.warn("FedEx API Key not found or is a placeholder. Returning mock tracking data.");
+    console.warn("FedEx API Key/Secret not found or is a placeholder. Returning mock tracking data.");
     await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
     return {
       success: true,
@@ -760,7 +762,6 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
     };
   }
 
-  // NOTE: The following code will only work with a valid FedEx API key.
   const payload = {
     "includeDetailedScans": true,
     "trackingInfo": [
@@ -780,8 +781,8 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
         },
         body: new URLSearchParams({
             'grant_type': 'client_credentials',
-            'client_id': 'l7be19a27c11f6460982de36b6a0ff5021', // This seems to be a sample client_id from FedEx docs
-            'client_secret': apiKey
+            'client_id': apiKey,
+            'client_secret': apiSecret
         })
     });
     
