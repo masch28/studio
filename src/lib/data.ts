@@ -85,6 +85,20 @@ async function writeData(filename: string, data: any): Promise<void> {
   }
 }
 
+export async function writeDataFile(fileName: string, data: any): Promise<void> {
+    const allowedFiles = [
+        "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
+        "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
+        "gauge-history.json", "service-history.json", "contract-history.json",
+    ];
+    if (!allowedFiles.includes(fileName)) {
+        throw new Error(`Invalid file name for import: ${fileName}`);
+    }
+    await writeData(fileName, data);
+    await initData(); // Re-initialize data in memory after writing
+}
+
+
 async function initData() {
     allGauges = await readData('gauges.json');
     allPeople = await readData('people.json');

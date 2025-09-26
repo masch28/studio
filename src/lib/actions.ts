@@ -49,6 +49,7 @@ import {
     addTrackingNumberToGauge,
     findGaugeByItemNumber as findGaugeByItemNumberFromData,
     readDataFile as readDataFileFromData,
+    writeDataFile as writeDataFileFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
 import fs from 'fs/promises';
@@ -757,4 +758,19 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
     const message = error instanceof Error ? error.message : 'Unknown server error.';
     return { success: false, message };
   }
+}
+
+export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
+    try {
+        const parsedData = JSON.parse(fileContent);
+        await writeDataFileFromData(fileName, parsedData);
+        return { success: true };
+    } catch (error) {
+        console.error(`Failed to import backup file ${fileName}:`, error);
+        if (error instanceof SyntaxError) {
+            return { success: false, message: 'Invalid JSON format in the uploaded file.' };
+        }
+        const message = error instanceof Error ? error.message : 'Unknown server error during import.';
+        return { success: false, message };
+    }
 }

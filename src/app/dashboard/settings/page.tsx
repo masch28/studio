@@ -2,15 +2,15 @@
 
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useTransition, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download } from 'lucide-react';
-import { downloadBackupFileAction } from '@/lib/actions';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload } from 'lucide-react';
+import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
 import {
@@ -38,15 +38,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Textarea } from '@/components/ui/textarea';
 
 
-interface PermissionRowProps {
-  label: string;
-  description: string;
-  checked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  disabled?: boolean;
-}
-
-function PermissionRow({ label, description, checked, onCheckedChange, disabled }: PermissionRowProps) {
+function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
   return (
     <div className="flex items-center justify-between rounded-lg border p-3">
       <div className="space-y-0.5">
@@ -405,11 +397,47 @@ function BackupRow({ fileName, onDownload }: { fileName: string, onDownload: () 
   );
 }
 
+function ImportRow({ fileName, onImport }: { fileName: string, onImport: (file: File) => Promise<void> }) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isUploading, setIsUploading] = useState(false);
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setIsUploading(true);
+            await onImport(file);
+            setIsUploading(false);
+        }
+    };
+
+    const handleButtonClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    return (
+        <div className="flex items-center justify-between rounded-lg border p-3">
+            <div className="space-y-0.5">
+                <p className="text-sm font-medium">{fileName}</p>
+            </div>
+            <Input type="file" ref={fileInputRef} className="hidden" accept=".json" onChange={handleFileChange} />
+            <Button variant="outline" size="sm" onClick={handleButtonClick} disabled={isUploading}>
+                {isUploading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Upload className="mr-2 h-4 w-4" />
+                )}
+                Importieren
+            </Button>
+        </div>
+    );
+}
+
 
 function ApplicationSettings() {
     const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const [isDownloadingAll, setIsDownloadingAll] = useState(false);
+    const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
     const { i18n } = useI18n();
 
@@ -421,27 +449,27 @@ function ApplicationSettings() {
     
     const downloadFile = async (fileName: string) => {
         try {
-        const result = await downloadBackupFileAction(fileName);
-        if (!result.success || !result.data) {
-            throw new Error(result.message || `Failed to get data for ${fileName}`);
-        }
-        const data = result.data;
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+            const result = await downloadBackupFileAction(fileName);
+            if (!result.success || !result.data) {
+                throw new Error(result.message || `Failed to get data for ${fileName}`);
+            }
+            const data = result.data;
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         } catch (error) {
-        console.error('Failed to download file:', error);
-        toast({
-            variant: 'destructive',
-            title: `Could not download ${fileName}`,
-            description: 'There was a problem fetching the file from the server.',
-        });
+            console.error('Failed to download file:', error);
+            toast({
+                variant: 'destructive',
+                title: `Could not download ${fileName}`,
+                description: 'There was a problem fetching the file from the server.',
+            });
         }
     };
     
@@ -454,6 +482,18 @@ function ApplicationSettings() {
         setIsDownloadingAll(false);
         toast({ title: "Download gestartet", description: "Ihr Browser fordert Sie möglicherweise auf, jede Datei zu bestätigen."});
     }
+
+    const handleFileUpload = async (fileName: string, file: File) => {
+        const fileContent = await file.text();
+        startTransition(async () => {
+            const result = await importBackupFileAction(fileName, fileContent);
+            if (result.success) {
+                toast({ title: "Import erfolgreich", description: `Die Datei ${fileName} wurde erfolgreich importiert.` });
+            } else {
+                toast({ variant: 'destructive', title: "Import fehlgeschlagen", description: result.message });
+            }
+        });
+    };
 
     const handleReset = async () => {
         setIsResetting(true);
@@ -470,26 +510,40 @@ function ApplicationSettings() {
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle>Datensicherung</CardTitle>
+                    <CardTitle>Datensicherung & Wiederherstellung</CardTitle>
                     <CardDescription>
-                        Laden Sie alle Ihre Anwendungsdaten als JSON-Dateien zur Sicherung oder Migration herunter.
+                        Laden Sie alle Ihre Anwendungsdaten als JSON-Dateien herunter oder importieren Sie eine Sicherung.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                    {dataFiles.map(fileName => 
-                        <BackupRow key={fileName} fileName={fileName} onDownload={() => downloadFile(fileName)} />
-                    )}
+                <CardContent className="space-y-4">
+                    <div>
+                        <h4 className="text-md font-semibold mb-2">Daten exportieren</h4>
+                        <div className="space-y-2">
+                             {dataFiles.map(fileName => 
+                                <BackupRow key={`backup-${fileName}`} fileName={fileName} onDownload={() => downloadFile(fileName)} />
+                            )}
+                        </div>
+                         <div className="mt-4">
+                             <Button onClick={handleDownloadAll} disabled={isDownloadingAll}>
+                                {isDownloadingAll ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Download className="mr-2 h-4 w-4" />
+                                )}
+                                Alle Daten herunterladen
+                            </Button>
+                        </div>
+                    </div>
+                     <Separator />
+                     <div>
+                        <h4 className="text-md font-semibold mb-2">Daten importieren</h4>
+                         <div className="space-y-2">
+                            {dataFiles.map(fileName => 
+                                <ImportRow key={`import-${fileName}`} fileName={fileName} onImport={(file) => handleFileUpload(fileName, file)} />
+                            )}
+                        </div>
+                    </div>
                 </CardContent>
-                <CardFooter>
-                     <Button onClick={handleDownloadAll} disabled={isDownloadingAll}>
-                        {isDownloadingAll ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            <Download className="mr-2 h-4 w-4" />
-                        )}
-                        Alle Daten herunterladen
-                    </Button>
-                </CardFooter>
             </Card>
              <Card className="mt-6 border-destructive/50">
                 <CardHeader>
