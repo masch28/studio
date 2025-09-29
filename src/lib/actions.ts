@@ -228,6 +228,18 @@ export async function uploadFileAction(formData: FormData): Promise<{ success: b
     if (!file) {
         return { success: false, message: 'No file provided.' };
     }
+    
+    // Server-side validation
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'application/pdf'];
+    const maxSize = 10 * 1024 * 1024; // 10MB
+
+    if (!allowedTypes.includes(file.type)) {
+        return { success: false, message: `Invalid file type: ${file.type}. Only images and PDFs are allowed.` };
+    }
+    if (file.size > maxSize) {
+        return { success: false, message: `File size exceeds the limit of ${maxSize / 1024 / 1024}MB.` };
+    }
+
 
     try {
         const fileBuffer = Buffer.from(await file.arrayBuffer());
@@ -236,7 +248,9 @@ export async function uploadFileAction(formData: FormData): Promise<{ success: b
         // Ensure the upload directory exists
         await fs.mkdir(uploadDir, { recursive: true });
 
-        const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+        // Sanitize filename
+        const sanitizedName = file.name.replace(/[^a-z0-9_.\-]/gi, '_');
+        const filename = `${Date.now()}-${sanitizedName}`;
         const filePath = path.join(uploadDir, filename);
 
         await fs.writeFile(filePath, fileBuffer);
