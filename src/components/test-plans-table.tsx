@@ -25,8 +25,9 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { EditTestPlanButton } from './edit-test-plan-button';
 import { DeleteTestPlanButton } from './delete-test-plan-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Printer } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
+import Link from 'next/link';
 
 
 export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: TestPlan[], onActionSuccess?: () => void }) {
@@ -79,6 +80,12 @@ export function TestPlansTable({ testPlans, onActionSuccess }: { testPlans: Test
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                             <DropdownMenuItem asChild>
+                                <Link href={`/dashboard/test-plans/${testPlan.id}/print`} target="_blank">
+                                    <Printer className="mr-2 h-4 w-4" />
+                                    <span>{i18n.print}</span>
+                                </Link>
+                            </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={onActionSuccess} asMenuItem />
                             <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={onActionSuccess} asMenuItem />
