@@ -29,7 +29,6 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
-  DialogBody,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -220,14 +219,14 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl flex flex-col">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Prüfung bearbeiten' : 'Neue Prüfung erstellen'}</DialogTitle>
           <DialogDescription>
             {'Füllen Sie die Details aus, um eine neue Prüfung zu planen.'}
           </DialogDescription>
         </DialogHeader>
-        <DialogBody>
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -532,21 +531,20 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                   </FormItem>
                 )}
               />
-
-              <DialogFooter className="pt-4">
-                <DialogClose asChild>
-                  <Button type="button" variant="outline">
-                    {i18n.cancel}
-                  </Button>
-                </DialogClose>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isEditMode ? i18n.saveChanges : 'Prüfung erstellen'}
-                </Button>
-              </DialogFooter>
             </form>
           </Form>
-        </DialogBody>
+        </div>
+        <DialogFooter className="mt-auto">
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {i18n.cancel}
+            </Button>
+          </DialogClose>
+          <Button type="submit" form="audit-form" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? i18n.saveChanges : 'Prüfung erstellen'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

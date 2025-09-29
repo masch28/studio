@@ -236,17 +236,16 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl">
+      <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
           <SheetTitle>{isEditMode ? i18n.editContract : i18n.addNewContract}</SheetTitle>
           <SheetDescription>
             {isEditMode ? i18n.editContractDescription : i18n.newContractDescription}
           </SheetDescription>
         </SheetHeader>
-        <div className="py-4 h-[calc(100vh-8rem)]">
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 h-full flex flex-col" id="contract-form">
-            <ScrollArea className="flex-1 pr-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" id="contract-form">
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -531,11 +530,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                 )}
               />
               </div>
-            </ScrollArea>
           </form>
         </Form>
         </div>
-        <SheetFooter className="mt-auto pt-4 border-t">
+        <SheetFooter className="mt-auto">
           <SheetClose asChild>
             <Button type="button" variant="outline">
               {i18n.cancel}

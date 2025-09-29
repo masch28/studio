@@ -178,14 +178,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl">
+      <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
           <SheetTitle>{isEditMode ? i18n.editServiceProviderTitle : i18n.addNewServiceProviderTitle}</SheetTitle>
           <SheetDescription>
             {isEditMode ? i18n.makeChangesToServiceProvider : i18n.fillInServiceProviderDetails}
           </SheetDescription>
         </SheetHeader>
-        <div className="py-4 overflow-y-auto h-[calc(100vh-8rem)] pr-6">
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} id="corporation-form" className="space-y-4">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -389,7 +389,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
             </form>
           </Form>
         </div>
-        <SheetFooter className="mt-auto pt-4 border-t">
+        <SheetFooter className="mt-auto">
           <SheetClose asChild>
             <Button type="button" variant="outline">
               {i18n.cancel}

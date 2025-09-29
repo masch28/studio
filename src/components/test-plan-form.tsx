@@ -27,7 +27,6 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
-  DialogBody,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -144,18 +143,17 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl flex flex-col">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Prüfplan bearbeiten' : 'Neuen Prüfplan erstellen'}</DialogTitle>
           <DialogDescription>
             Definieren Sie einen standardisierten Plan für wiederkehrende Prüfungen.
           </DialogDescription>
         </DialogHeader>
-        <DialogBody>
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <ScrollArea className="h-[70vh] p-1">
-              <div className="space-y-4 p-4">
+              <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-4">
                     <FormField
                     control={form.control}
@@ -425,19 +423,18 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                     )}
                 />
                 </div>
-              </ScrollArea>
-              <DialogFooter className="pt-4 border-t">
-                <DialogClose asChild>
-                  <Button type="button" variant="outline">{i18n.cancel}</Button>
-                </DialogClose>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isEditMode ? i18n.saveChanges : 'Prüfplan erstellen'}
-                </Button>
-              </DialogFooter>
             </form>
           </Form>
-        </DialogBody>
+        </div>
+        <DialogFooter className="mt-auto">
+            <DialogClose asChild>
+                <Button type="button" variant="outline">{i18n.cancel}</Button>
+            </DialogClose>
+            <Button type="submit" form="test-plan-form" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isEditMode ? i18n.saveChanges : 'Prüfplan erstellen'}
+            </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

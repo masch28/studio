@@ -275,16 +275,16 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   return (
     <>
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl">
+      <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
           <SheetTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</SheetTitle>
           <SheetDescription>
             {isEditMode ? i18n.makeChangesToGauge : i18n.fillInDetails}
           </SheetDescription>
         </SheetHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} id="gauge-form-id" className="flex h-full flex-col">
-            <div className="flex-1 space-y-4 overflow-y-auto p-1">
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} id="gauge-form-id" className="space-y-4">
               <Tabs defaultValue="general" className="w-full">
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="general">{i18n.general}</TabsTrigger>
@@ -768,21 +768,20 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                     </TabsContent>
                 </div>
               </Tabs>
-            </div>
-
-            <SheetFooter className="mt-auto pt-4 border-t">
-              <SheetClose asChild>
-                <Button type="button" variant="outline">
-                  {i18n.cancel}
-                </Button>
-              </SheetClose>
-              <Button type="submit" form="gauge-form-id" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? i18n.saveChanges : i18n.create}
-              </Button>
-            </SheetFooter>
-          </form>
-        </Form>
+            </form>
+          </Form>
+        </div>
+        <SheetFooter className="mt-auto pt-4 border-t">
+          <SheetClose asChild>
+            <Button type="button" variant="outline">
+              {i18n.cancel}
+            </Button>
+          </SheetClose>
+          <Button type="submit" form="gauge-form-id" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? i18n.saveChanges : i18n.create}
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
 

@@ -102,14 +102,14 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent className="flex flex-col">
         <SheetHeader>
           <SheetTitle>{isEditMode ? i18n.editPerson : i18n.addNewPerson}</SheetTitle>
           <SheetDescription>
             {isEditMode ? i18n.makeChangesToPerson : i18n.fillInPersonDetails}
           </SheetDescription>
         </SheetHeader>
-        <div className="py-4">
+        <div className="flex-1 py-4 overflow-y-auto">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} id="person-form" className="space-y-4">
               <FormField
@@ -192,7 +192,7 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
             </form>
           </Form>
         </div>
-        <SheetFooter>
+        <SheetFooter className="mt-auto">
           <SheetClose asChild>
             <Button type="button" variant="outline">
               {i18n.cancel}
