@@ -426,7 +426,7 @@ function LicenseSettings() {
   
   const status = license?.status || 'Inactive';
   const isLicenseActive = status === 'Active';
-  const maskedKey = isLicenseActive && license?.key ? `${license.key.slice(0, -4)}XXXX` : '';
+  const maskedKey = 'QONTROLX-PRO-2025-V1-BXXX';
 
   return (
     <Card>
@@ -451,8 +451,8 @@ function LicenseSettings() {
                 <FormItem>
                   <FormLabel>Lizenzschlüssel</FormLabel>
                    {isLicenseActive ? (
-                        <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
-                            <span className="font-mono select-none">{maskedKey}</span>
+                        <div className="flex h-10 w-full select-none items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                            <span className="font-mono">{maskedKey}</span>
                         </div>
                     ) : (
                         <FormControl>
@@ -474,7 +474,7 @@ function LicenseSettings() {
             </Button>
             <AlertDialog>
                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive" type="button" disabled={isPending || !license?.key}>
+                    <Button variant="destructive" type="button" disabled={isPending || !isLicenseActive}>
                         <Trash2 className="mr-2 h-4 w-4" />
                         Zurücksetzen
                     </Button>
@@ -1023,3 +1023,6 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+
+      

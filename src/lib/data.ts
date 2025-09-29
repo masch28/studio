@@ -901,17 +901,32 @@ const VALID_LICENSE_KEY = 'QONTROLX-PRO-2025-V1-BETA';
 
 export async function getLicense(): Promise<License> {
     await initData();
-    return license;
+    // Verify the hashed key if it exists
+    if (license.key && license.key.startsWith('$2b$')) { // Check if it's a bcrypt hash
+        const isValid = await bcrypt.compare(VALID_LICENSE_KEY, license.key);
+        return {
+            key: isValid ? license.key : '',
+            status: isValid ? 'Active' : 'Inactive',
+        };
+    }
+    // If it's not a hash (or empty), it's inactive
+    return {
+        key: '',
+        status: 'Inactive',
+    };
 }
 
 export async function updateLicenseKey(key: string) {
     if (key !== VALID_LICENSE_KEY) {
         throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
     }
-    const newStatus = 'Active';
-    license = { key, status: newStatus };
+    
+    const saltRounds = 10;
+    const hashedKey = await bcrypt.hash(key, saltRounds);
+
+    license = { key: hashedKey, status: 'Active' };
     await writeData('license.json', license);
-    await createLogEntry({ user: 'System', action: 'License Update', details: `License key updated. New status: ${newStatus}` });
+    await createLogEntry({ user: 'System', action: 'License Update', details: 'License key activated.' });
 }
 
 export async function resetLicenseKey() {
@@ -950,3 +965,6 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
+
+
+      
