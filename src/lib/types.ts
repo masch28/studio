@@ -62,6 +62,10 @@ export type TestPlanInterval = (typeof TEST_PLAN_INTERVALS)[number];
 export const TEST_PLAN_STATUSES = ['Draft', 'Active', 'Archived'] as const;
 export type TestPlanStatus = (typeof TEST_PLAN_STATUSES)[number];
 
+export type License = {
+  key: string;
+  status: 'Active' | 'Inactive' | 'Invalid';
+};
 
 export type TestPlan = {
     id: string;

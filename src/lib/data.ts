@@ -37,6 +37,7 @@ import type {
   ContractHistoryEntry,
   PasswordResetToken,
   ServiceHistoryEntry,
+  License,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -56,6 +57,7 @@ let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let companyInfo: CompanyInfo;
+let license: License;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
 
@@ -66,6 +68,9 @@ async function readData<T>(filename: string): Promise<T> {
   } catch (error) {
     // If file doesn't exist, return empty object/array
     if (error.code === 'ENOENT') {
+      if (filename === 'license.json') {
+          return { key: '', status: 'Inactive' } as T;
+      }
       return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
     }
     console.error(`Error reading ${filename}:`, error);
@@ -111,6 +116,7 @@ async function initData() {
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
     companyInfo = await readData('company-info.json');
+    license = await readData('license.json');
     allPasswordResetTokens = await readData('password-reset-tokens.json');
     // These are still in-memory as they are not user-modifiable in the same way
     rolePermissions = {
@@ -889,6 +895,22 @@ export async function deleteGaugeType(id: string) {
     await writeData('gauge-types.json', allGaugeTypes);
     await createLogEntry({ user: 'Admin', action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
 }
+
+// --- LICENSE ---
+const VALID_LICENSE_KEY = 'QONTROLX-PRO-2024-V1-MAX';
+
+export async function getLicense(): Promise<License> {
+    await initData();
+    return license;
+}
+
+export async function updateLicenseKey(key: string) {
+    const newStatus = key === VALID_LICENSE_KEY ? 'Active' : 'Invalid';
+    license = { key, status: newStatus };
+    await writeData('license.json', license);
+    await createLogEntry({ user: 'System', action: 'License Update', details: `License key updated. New status: ${newStatus}` });
+}
+
 
 // --- SETTINGS & LOGS ---
 

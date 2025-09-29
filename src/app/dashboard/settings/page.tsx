@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition, useRef, useCallback } from 'react';
@@ -8,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
-import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person } from '@/lib/types';
+import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +24,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById, getAllPeople } from '@/lib/actions';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById, getAllPeople, getLicense, updateLicenseKeyAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -39,6 +40,8 @@ import { PeopleTable } from '@/components/people-table';
 import { AddPersonButton } from '@/components/add-person-button';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
+import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -76,10 +79,17 @@ const companyInfoFormSchema = z.object({
 });
 type CompanyInfoFormValues = z.infer<typeof companyInfoFormSchema>;
 
+const licenseFormSchema = z.object({
+  key: z.string().min(1, 'License key is required.'),
+});
+type LicenseFormValues = z.infer<typeof licenseFormSchema>;
+
+
 function ProfileSettings() {
     const { i18n } = useI18n();
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
+    const { user } = usePermissions();
 
     const form = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
@@ -87,16 +97,10 @@ function ProfileSettings() {
     });
 
     useEffect(() => {
-        // This is a mock. In a real app, you'd fetch the current user's data.
-        async function fetchUserData() {
-            // Using person-1 as the mock current user 'Markus Schmidt'
-            const user = await getPersonById('person-1');
-            if(user) {
-                form.reset({ name: user.name, email: user.email });
-            }
+        if(user) {
+            form.reset({ name: user.name, email: user.email });
         }
-        fetchUserData();
-    }, [form]);
+    }, [user, form]);
 
     const onSubmit = (values: ProfileFormValues) => {
         startTransition(async () => {
@@ -373,6 +377,84 @@ function CompanySettings() {
         </Card>
     );
 }
+
+function LicenseSettings() {
+  const { i18n } = useI18n();
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+  const [license, setLicense] = useState<License | null>(null);
+
+  const form = useForm<LicenseFormValues>({
+    resolver: zodResolver(licenseFormSchema),
+    defaultValues: { key: '' },
+  });
+  
+  const fetchLicense = useCallback(async () => {
+      const data = await getLicense();
+      setLicense(data);
+      form.reset({ key: data.key });
+  }, [form]);
+
+  useEffect(() => {
+    fetchLicense();
+  }, [fetchLicense]);
+
+  const onSubmit = (values: LicenseFormValues) => {
+    startTransition(async () => {
+      const result = await updateLicenseKeyAction(values.key);
+      if (result.success) {
+        toast({ title: 'Lizenzschlüssel aktualisiert', description: 'Ihr Lizenzschlüssel wurde erfolgreich gespeichert.' });
+        fetchLicense(); // Re-fetch to update status
+      } else {
+        toast({ variant: 'destructive', title: 'Fehler', description: result.message });
+      }
+    });
+  };
+  
+  const status = license?.status || 'Inactive';
+
+  return (
+    <Card>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardHeader>
+            <CardTitle>Softwarelizenz</CardTitle>
+            <CardDescription>Verwalten Sie Ihren Lizenzschlüssel zur Aktivierung von QontrolX.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             <Alert variant={status === 'Active' ? 'default' : 'destructive'} className={cn(status === 'Active' && 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:border-green-700 dark:text-green-200')}>
+               <KeyRound className={cn("h-4 w-4", status === 'Active' ? 'text-green-600' : 'text-destructive')} />
+                <AlertTitle>Lizenzstatus: {status}</AlertTitle>
+                <AlertDescription>
+                    {status === 'Active' ? 'Ihre Lizenz ist aktiv. Alle Funktionen sind freigeschaltet.' : 'Kein gültiger Lizenzschlüssel gefunden. Bitte geben Sie einen gültigen Schlüssel ein.'}
+                </AlertDescription>
+            </Alert>
+            <FormField
+              control={form.control}
+              name="key"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lizenzschlüssel</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Geben Sie Ihren Lizenzschlüssel ein" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+          <CardFooter>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Lizenzschlüssel speichern
+            </Button>
+          </CardFooter>
+        </form>
+      </Form>
+    </Card>
+  );
+}
+
 
 function PeopleSettings() {
     const { i18n } = useI18n();
@@ -828,6 +910,7 @@ export default function SettingsPage() {
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="people">Benutzer & Kontakte</TabsTrigger>
                         <TabsTrigger value="company">{i18n.company}</TabsTrigger>
+                        <TabsTrigger value="license">Lizenz</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
                         <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
@@ -841,6 +924,9 @@ export default function SettingsPage() {
                     </TabsContent>
                     <TabsContent value="company" className='max-w-xl'>
                         <CompanySettings />
+                    </TabsContent>
+                    <TabsContent value="license" className='max-w-md'>
+                        <LicenseSettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>
@@ -893,3 +979,4 @@ export default function SettingsPage() {
         </div>
     );
 }
+

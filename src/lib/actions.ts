@@ -3,6 +3,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { 
     getAllGauges as getAllGaugesFromData,
     getGaugeById as getGaugeByIdFromData,
@@ -21,6 +22,8 @@ import {
     getAllTestPlans as getAllTestPlansFromData,
     getTestPlanById as getTestPlanByIdFromData,
     getAllGaugeTypes as getAllGaugeTypesFromData,
+    getLicense as getLicenseFromData,
+    updateLicenseKey as updateLicenseKeyData,
     addGaugeType as addGaugeTypeFromData,
     updateGaugeType as updateGaugeTypeFromData,
     deleteGaugeType as deleteGaugeTypeFromData,
@@ -51,18 +54,29 @@ import {
     readDataFile as readDataFileFromData,
     writeDataFile as writeDataFileFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
-// --- MOCK PERMISSION CHECK ---
-// In a real app, this would get the current user's role from a session
+// --- SESSION / PERMISSION HELPERS ---
+
+export async function getCurrentUser(): Promise<Person | null> {
+    const userId = cookies().get('session_userId')?.value;
+    if (!userId) {
+        return null;
+    }
+    return getPersonByIdFromData(userId);
+}
+
+
 async function checkPermissions(permission: Permission): Promise<boolean> {
-    const currentUserRole: UserRole = 'Admin'; // Mocking current user as Admin
+    const user = await getCurrentUser();
+    if (!user) return false;
+    
     const permissions = await getRolePermissions();
-    return permissions[currentUserRole]?.includes(permission) ?? false;
+    return permissions[user.role]?.includes(permission) ?? false;
 }
 
 
@@ -80,15 +94,27 @@ export async function loginAction(
     }
 
     try {
-        await authenticateUser(email, password);
+        const user = await authenticateUser(email, password);
+        // Set a session cookie
+        cookies().set('session_userId', user.id, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: 60 * 60 * 24 * 7, // 1 week
+            path: '/',
+        });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
         return { error: message };
     }
     
-    // Redirect must be outside of the try...catch block
     redirect('/dashboard/overview');
 }
+
+export async function logoutAction() {
+    cookies().set('session_userId', '', { expires: new Date(0) });
+    redirect('/login');
+}
+
 
 export async function requestPasswordResetAction(currentState: { success?: boolean, error?: string, message?: string } | undefined, formData: FormData) {
     const email = formData.get('email') as string;
@@ -219,9 +245,22 @@ export async function getAllGaugeTypes() {
 export async function getResetTokenByToken(token: string) {
     return getResetTokenByTokenFromData(token);
 }
-
+export async function getLicense() {
+    return getLicenseFromData();
+}
 
 // --- MUTATION ACTIONS ---
+
+export async function updateLicenseKeyAction(key: string) {
+    try {
+        await updateLicenseKeyData(key);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
 
 export async function uploadFileAction(formData: FormData): Promise<{ success: boolean, url?: string, message?: string }> {
     const file = formData.get('file') as File;
