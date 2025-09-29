@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useTransition, useRef, useCallback, Suspense } from 'react';
@@ -11,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
-import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License } from '@/lib/types';
+import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License, LicenseTier } from '@/lib/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -90,7 +91,8 @@ function ProfileSettings() {
     const { i18n } = useI18n();
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
-    const { user } = usePermissions();
+    const { permissions, role } = usePermissions();
+    const [user, setUser] = useState<Person | null>(null);
 
     const form = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
@@ -98,10 +100,15 @@ function ProfileSettings() {
     });
 
     useEffect(() => {
-        if(user) {
-            form.reset({ name: user.name, email: user.email });
-        }
-    }, [user, form]);
+       async function fetchUser() {
+            const userData = await getPersonById('person-1'); // Mock current user
+            if(userData) {
+                setUser(userData);
+                form.reset({ name: userData.name, email: userData.email });
+            }
+       }
+       fetchUser();
+    }, [form]);
 
     const onSubmit = (values: ProfileFormValues) => {
         startTransition(async () => {
@@ -394,8 +401,8 @@ function LicenseSettings() {
   const fetchLicense = useCallback(async () => {
       const data = await getLicense();
       setLicense(data);
-      if (data.status === 'Active') {
-          form.reset({ key: 'QONTROLX-PRO-2025-V1-BETA' });
+      if (data.tier !== 'Inactive') {
+          form.reset({ key: data.key });
       } else {
           form.reset({ key: '' });
       }
@@ -403,7 +410,7 @@ function LicenseSettings() {
 
   useEffect(() => {
     fetchLicense();
-  }, [fetchLicense]);
+  }, [fetchLicense, triggerRefresh]);
 
   const onSubmit = (values: LicenseFormValues) => {
     startTransition(async () => {
@@ -431,8 +438,8 @@ function LicenseSettings() {
     });
   }
   
-  const status = license?.status || 'Inactive';
-  const isLicenseActive = status === 'Active';
+  const tier = license?.tier || 'Inactive';
+  const isLicenseActive = tier !== 'Inactive';
   const displayKey = isLicenseActive ? form.getValues('key') : '';
   const maskedKey = displayKey ? `${displayKey.slice(0, -4)}XXXX` : '';
 
@@ -445,11 +452,11 @@ function LicenseSettings() {
             <CardDescription>Verwalten Sie Ihren Lizenzschlüssel zur Aktivierung von QontrolX.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             <Alert variant={status === 'Active' ? 'default' : 'destructive'} className={cn(status === 'Active' && 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:border-green-700 dark:text-green-200')}>
-               <KeyRound className={cn("h-4 w-4", status === 'Active' ? 'text-green-600' : 'text-destructive')} />
-                <AlertTitle>Lizenzstatus: {status}</AlertTitle>
+             <Alert variant={isLicenseActive ? 'default' : 'destructive'} className={cn(isLicenseActive && 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:border-green-700 dark:text-green-200')}>
+               <KeyRound className={cn("h-4 w-4", isLicenseActive ? 'text-green-600' : 'text-destructive')} />
+                <AlertTitle>Lizenzstatus: {tier}</AlertTitle>
                 <AlertDescription>
-                    {status === 'Active' ? 'Ihre Lizenz ist aktiv. Alle Funktionen sind freigeschaltet.' : 'Kein gültiger Lizenzschlüssel gefunden. Bitte geben Sie einen gültigen Schlüssel ein.'}
+                    {tier !== 'Inactive' ? `Ihre Lizenz ist aktiv. Tier: ${tier}` : 'Kein gültiger Lizenzschlüssel gefunden. Bitte geben Sie einen gültigen Schlüssel ein.'}
                 </AlertDescription>
             </Alert>
             <FormField
@@ -938,37 +945,21 @@ function UserAccessSettings() {
 
 function SettingsPageContent() {
     const { i18n } = useI18n();
-    const { refreshKey } = useRefresh();
+    const { isLicenseActive, licenseTier } = usePermissions();
     const searchParams = useSearchParams();
     const [logs, setLogs] = useState<LogEntry[]>([]);
-    const [licenseStatus, setLicenseStatus] = useState<License['status'] | null>(null);
     const defaultTabFromUrl = searchParams.get('tab');
     const [activeTab, setActiveTab] = useState(defaultTabFromUrl || 'profile');
+    const proFeaturesDisabled = licenseTier !== 'Pro';
 
 
-    useEffect(() => {
-        async function fetchData() {
-            const license = await getLicense();
-            setLicenseStatus(license.status);
-            if(license.status === 'Inactive') {
-                setActiveTab('license');
-            } else if (defaultTabFromUrl) {
-                setActiveTab(defaultTabFromUrl);
-            }
-        }
-        fetchData();
-    }, [refreshKey, defaultTabFromUrl]);
-
-    const isLicenseActive = licenseStatus === 'Active';
-    
-    // Handle case where URL param changes but license status would override it
     useEffect(() => {
         if (!isLicenseActive) {
             setActiveTab('license');
-        } else if(defaultTabFromUrl) {
-            setActiveTab(defaultTabFromUrl)
+        } else if (defaultTabFromUrl) {
+            setActiveTab(defaultTabFromUrl);
         }
-    }, [isLicenseActive, defaultTabFromUrl])
+    }, [isLicenseActive, defaultTabFromUrl]);
 
     return (
         <div className="flex h-full flex-col">
@@ -979,7 +970,7 @@ function SettingsPageContent() {
                 </div>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                {licenseStatus === 'Inactive' && (
+                {!isLicenseActive && (
                     <Alert variant="destructive">
                         <ShieldAlert className="h-4 w-4" />
                         <AlertTitle>Keine aktive Lizenz!</AlertTitle>
@@ -991,13 +982,13 @@ function SettingsPageContent() {
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile" disabled={!isLicenseActive}>{i18n.profile}</TabsTrigger>
-                        <TabsTrigger value="people" disabled={!isLicenseActive}>Benutzer & Kontakte</TabsTrigger>
-                        <TabsTrigger value="company" disabled={!isLicenseActive}>{i18n.company}</TabsTrigger>
+                        <TabsTrigger value="people" disabled={!isLicenseActive || proFeaturesDisabled}>Benutzer & Kontakte</TabsTrigger>
+                        <TabsTrigger value="company" disabled={!isLicenseActive}>Company</TabsTrigger>
                         <TabsTrigger value="license">Lizenz</TabsTrigger>
-                        <TabsTrigger value="notifications" disabled={!isLicenseActive}>{i18n.notifications}</TabsTrigger>
-                        <TabsTrigger value="user-access" disabled={!isLicenseActive}>{i18n.userAccess}</TabsTrigger>
-                        <TabsTrigger value="activity-log" disabled={!isLicenseActive}>{i18n.activityLog}</TabsTrigger>
-                        <TabsTrigger value="application" disabled={!isLicenseActive}>{i18n.application}</TabsTrigger>
+                        <TabsTrigger value="notifications" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.notifications}</TabsTrigger>
+                        <TabsTrigger value="user-access" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.userAccess}</TabsTrigger>
+                        <TabsTrigger value="activity-log" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.activityLog}</TabsTrigger>
+                        <TabsTrigger value="application" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.application}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
                         <ProfileSettings />
@@ -1065,7 +1056,7 @@ function SettingsPageContent() {
 
 export default function SettingsPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div className="flex h-svh w-full items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
             <SettingsPageContent />
         </Suspense>
     )

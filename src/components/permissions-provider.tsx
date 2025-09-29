@@ -1,20 +1,26 @@
 
+
 'use client';
 
 import React, { createContext, useState, useEffect } from 'react';
-import { getRolePermissions } from '@/lib/actions';
-import type { UserRole, Permission } from '@/lib/types';
+import { getLicense, getRolePermissions } from '@/lib/actions';
+import type { UserRole, Permission, LicenseTier } from '@/lib/types';
+import { useRefresh } from '@/hooks/use-refresh';
 
 type PermissionsContextType = {
   role: UserRole;
   permissions: Permission[];
   hasPermission: (permission: Permission) => boolean;
+  licenseTier: LicenseTier;
+  isLicenseActive: boolean;
 };
 
 const PermissionsContext = createContext<PermissionsContextType>({
   role: 'User',
   permissions: [],
   hasPermission: () => false,
+  licenseTier: 'Inactive',
+  isLicenseActive: false,
 });
 
 export function PermissionsProvider({ children }: { children: React.ReactNode }) {
@@ -22,23 +28,43 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
   const currentUserRole: UserRole = 'Admin';
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [role, setRole] = useState<UserRole>(currentUserRole);
+  const [licenseTier, setLicenseTier] = useState<LicenseTier>('Inactive');
+  const { refreshKey } = useRefresh();
 
   useEffect(() => {
-    const fetchPermissions = async () => {
-      const allPermissions = await getRolePermissions();
-      setPermissions(allPermissions[role] ?? []);
+    const fetchPermissionsAndLicense = async () => {
+      const [allPermissions, license] = await Promise.all([
+        getRolePermissions(),
+        getLicense(),
+      ]);
+      setLicenseTier(license.tier);
+      
+      let finalPermissions: Permission[] = [];
+      if (license.tier === 'Pro') {
+        finalPermissions = allPermissions[role] ?? [];
+      } else if (license.tier === 'Basic') {
+        const basicPermissions: Permission[] = ['canCreateEditGauges'];
+        // Ensure only allowed permissions are granted for Basic tier
+        finalPermissions = (allPermissions[role] ?? []).filter(p => basicPermissions.includes(p));
+      }
+      
+      setPermissions(finalPermissions);
     };
-    fetchPermissions();
-  }, [role]);
+    fetchPermissionsAndLicense();
+  }, [role, refreshKey]);
 
   const hasPermission = (permission: Permission) => {
     return permissions.includes(permission);
   };
+  
+  const isLicenseActive = licenseTier !== 'Inactive';
 
   const value = {
     role,
     permissions,
     hasPermission,
+    licenseTier,
+    isLicenseActive
   };
 
   return (
@@ -55,5 +81,3 @@ export const usePermissionsContext = () => {
     }
     return context;
 };
-
-    

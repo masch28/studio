@@ -38,6 +38,7 @@ import type {
   PasswordResetToken,
   ServiceHistoryEntry,
   License,
+  LicenseTier,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -69,7 +70,7 @@ async function readData<T>(filename: string): Promise<T> {
     // If file doesn't exist, return empty object/array
     if (error.code === 'ENOENT') {
       if (filename === 'license.json') {
-          return { key: '', status: 'Inactive' } as T;
+          return { key: '', tier: 'Inactive' } as T;
       }
       return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
     }
@@ -897,49 +898,49 @@ export async function deleteGaugeType(id: string) {
 }
 
 // --- LICENSE ---
-const VALID_LICENSE_KEY = process.env.VALID_LICENSE_KEY;
+const VALID_KEYS: Record<string, LicenseTier> = {
+    'QONTROLX-PRO-2025-V1-BETA': 'Pro',
+    'QONTROLX-BAS-2025-V1-BETA': 'Basic',
+};
+
 
 export async function getLicense(): Promise<License> {
     await initData();
+    const storedLicense = license || { key: '', tier: 'Inactive' };
     
-    if (!VALID_LICENSE_KEY) {
-        console.warn("VALID_LICENSE_KEY environment variable is not set. License will be inactive.");
-        return { key: '', status: 'Inactive' };
+    if (!storedLicense.key.startsWith('$2b$')) {
+        return { key: '', tier: 'Inactive' };
     }
 
-    // Verify the hashed key if it exists
-    if (license.key && license.key.startsWith('$2b$')) { // Check if it's a bcrypt hash
-        const isValid = await bcrypt.compare(VALID_LICENSE_KEY, license.key);
-        return {
-            key: isValid ? license.key : '',
-            status: isValid ? 'Active' : 'Inactive',
-        };
+    for (const [plainKey, tier] of Object.entries(VALID_KEYS)) {
+        const isValid = await bcrypt.compare(plainKey, storedLicense.key);
+        if (isValid) {
+            return {
+                key: plainKey, // Return plain key for display purposes
+                tier: tier,
+            };
+        }
     }
-    // If it's not a hash (or empty), it's inactive
-    return {
-        key: '',
-        status: 'Inactive',
-    };
+    
+    return { key: '', tier: 'Inactive' };
 }
 
 export async function updateLicenseKey(key: string) {
-    if (!VALID_LICENSE_KEY) {
-        throw new Error('Der Lizenzschlüssel kann nicht überprüft werden, da die Serverkonfiguration unvollständig ist.');
-    }
-    if (key !== VALID_LICENSE_KEY) {
+    const tier = VALID_KEYS[key];
+    if (!tier) {
         throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
     }
     
     const saltRounds = 10;
     const hashedKey = await bcrypt.hash(key, saltRounds);
 
-    license = { key: hashedKey, status: 'Active' };
-    await writeData('license.json', license);
-    await createLogEntry({ user: 'System', action: 'License Update', details: 'License key activated.' });
+    license = { key: hashedKey, tier: tier };
+    await writeData('license.json', {key: hashedKey}); // Only store the hash
+    await createLogEntry({ user: 'System', action: 'License Update', details: `License key activated with tier ${tier}.` });
 }
 
 export async function resetLicenseKey() {
-    license = { key: '', status: 'Inactive' };
+    license = { key: '', tier: 'Inactive' };
     await writeData('license.json', license);
     await createLogEntry({ user: 'System', action: 'License Reset', details: 'License key has been reset.' });
 }
