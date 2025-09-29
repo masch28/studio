@@ -452,7 +452,7 @@ function LicenseSettings() {
                   <FormLabel>Lizenzschlüssel</FormLabel>
                    {isLicenseActive ? (
                         <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
-                            <span className="font-mono">{maskedKey}</span>
+                            <span className="font-mono select-none">{maskedKey}</span>
                         </div>
                     ) : (
                         <FormControl>
