@@ -18,15 +18,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-  DialogBody,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+  SheetClose,
+} from '@/components/ui/sheet';
 import type { Corporation, CorporationFormData } from '@/lib/types';
 import { CORPORATION_STATUSES, SERVICE_PROVIDER_TYPES } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
@@ -178,17 +177,17 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
 
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editServiceProviderTitle : i18n.addNewServiceProviderTitle}</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-xl">
+        <SheetHeader>
+          <SheetTitle>{isEditMode ? i18n.editServiceProviderTitle : i18n.addNewServiceProviderTitle}</SheetTitle>
+          <SheetDescription>
             {isEditMode ? i18n.makeChangesToServiceProvider : i18n.fillInServiceProviderDetails}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody>
+          </SheetDescription>
+        </SheetHeader>
+        <div className="py-4 overflow-y-auto h-[calc(100vh-8rem)] pr-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} id="corporation-form" className="space-y-4">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -387,22 +386,21 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   </FormItem>
                 )}
               />
-
-              <DialogFooter className="pt-4">
-                <DialogClose asChild>
-                  <Button type="button" variant="outline">
-                    {i18n.cancel}
-                  </Button>
-                </DialogClose>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isEditMode ? i18n.saveChanges : i18n.create}
-                </Button>
-              </DialogFooter>
             </form>
           </Form>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+        </div>
+        <SheetFooter className="mt-auto pt-4 border-t">
+          <SheetClose asChild>
+            <Button type="button" variant="outline">
+              {i18n.cancel}
+            </Button>
+          </SheetClose>
+          <Button type="submit" form="corporation-form" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? i18n.saveChanges : i18n.create}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

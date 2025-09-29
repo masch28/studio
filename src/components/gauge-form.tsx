@@ -21,15 +21,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogFooter,
-  DialogClose,
-  DialogBody,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetFooter,
+  SheetClose,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -275,238 +274,117 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
 
   return (
     <>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-xl">
+        <SheetHeader>
+          <SheetTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</SheetTitle>
+          <SheetDescription>
             {isEditMode ? i18n.makeChangesToGauge : i18n.fillInDetails}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} id="gauge-form-id">
-                <div className="h-[70vh] flex flex-col">
-                <Tabs defaultValue="general" className="w-full flex-grow flex flex-col">
-                    <TabsList className="grid w-full grid-cols-3">
-                        <TabsTrigger value="general">{i18n.general}</TabsTrigger>
-                        <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
-                        <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
-                    </TabsList>
-                    <div className="py-6 flex-grow overflow-hidden">
-                        <ScrollArea className="h-full pr-4">
-                        <TabsContent value="general" className="space-y-6 mt-0">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <FormField
-                                    control={form.control}
-                                    name="imageUrl"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.gaugeImage}</FormLabel>
-                                        <FormControl>
-                                            <ImageDropzone 
-                                                currentImageUrl={field.value}
-                                                onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                    />
-                                <div className="space-y-4">
-                                    <FormField
-                                    control={form.control}
-                                    name="name"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.gaugeName} *</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                    />
-                                    <FormField
-                                    control={form.control}
-                                    name="serialNumber"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.serialNumber}</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <FormField
-                                    control={form.control}
-                                    name="itemNumber"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.itemNumber} *</FormLabel>
-                                        <FormControl>
-                                            <Input {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                    />
-                                <FormField
-                                    control={form.control}
-                                    name="supplier"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.supplier} *</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.supplierPlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <FormField
-                                    control={form.control}
-                                    name="type"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.type} *</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={i18n.selectGaugeType} />
-                                            </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                            {gaugeTypes.map(type => (
-                                                <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
-                                            ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="location"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.location} *</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.locationPlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <FormField
-                                  control={form.control}
-                                  name="purchaseDate"
-                                  render={({ field }) => (
-                                    <FormItem className="flex flex-col justify-end">
-                                      <FormLabel>{i18n.dateOfPurchase}</FormLabel>
-                                      <Popover open={purchaseDatePickerOpen} onOpenChange={setPurchaseDatePickerOpen}>
-                                        <div className="relative">
-                                          <FormControl>
-                                            <Input
-                                              value={purchaseDateInputValue}
-                                              onChange={(e) => handleDateInputChange(e, field, setPurchaseDateInputValue, setSelectedPurchaseDate)}
-                                              onBlur={(e) => {
-                                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                                if (!isNaN(parsedDate.getTime())) {
-                                                    field.onChange(parsedDate);
-                                                    setSelectedPurchaseDate(parsedDate);
-                                                    setPurchaseDateInputValue(format(parsedDate, dateFormat));
-                                                } else if (!e.target.value) {
-                                                    field.onChange(null);
-                                                    setSelectedPurchaseDate(null);
-                                                    setPurchaseDateInputValue('');
-                                                }
-                                              }}
-                                              placeholder={dateFormat}
-                                              className="bg-input pr-10"
-                                            />
-                                          </FormControl>
-                                          <PopoverTrigger asChild>
-                                             <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                            </Button>
-                                          </PopoverTrigger>
-                                        </div>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                          <Calendar mode="single" selected={selectedPurchaseDate || undefined} onSelect={setSelectedPurchaseDate} disabled={(date) => date > new Date()} initialFocus />
-                                           <div className="flex justify-end gap-2 p-2 border-t">
-                                            <Button variant="ghost" size="sm" onClick={() => setPurchaseDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                            <Button size="sm" onClick={() => {
-                                              if (selectedPurchaseDate) {
-                                                field.onChange(selectedPurchaseDate);
-                                                setPurchaseDateInputValue(format(selectedPurchaseDate, dateFormat));
-                                              } else {
-                                                field.onChange(null);
-                                                setPurchaseDateInputValue('');
-                                              }
-                                              setPurchaseDatePickerOpen(false);
-                                            }}>
-                                              {i18n.ok}
-                                            </Button>
-                                          </div>
-                                        </PopoverContent>
-                                      </Popover>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="acquisitionCost"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.acquisitionCost}</FormLabel>
-                                        <FormControl>
-                                             <div className="relative">
-                                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
-                                                <Input
-                                                    type="text"
-                                                    placeholder="z.B. 299,99"
-                                                    value={costDisplayValue}
-                                                    onChange={(e) => setCostDisplayValue(e.target.value)}
-                                                    onBlur={handleCostBlur}
-                                                    onFocus={handleCostFocus}
-                                                    className="pl-7"
-                                                />
-                                            </div>
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div>
+          </SheetDescription>
+        </SheetHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} id="gauge-form-id" className="flex h-full flex-col">
+            <div className="flex-1 space-y-4 overflow-y-auto p-1">
+              <Tabs defaultValue="general" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="general">{i18n.general}</TabsTrigger>
+                  <TabsTrigger value="calibration">{i18n.calibration}</TabsTrigger>
+                  <TabsTrigger value="criteria">{i18n.criteria}</TabsTrigger>
+                </TabsList>
+                <div className="py-6">
+                    <TabsContent value="general" className="space-y-6 mt-0">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField
                                 control={form.control}
-                                name="responsibleId"
+                                name="imageUrl"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>{i18n.responsiblePerson} *</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                                    <FormLabel>{i18n.gaugeImage}</FormLabel>
+                                    <FormControl>
+                                        <ImageDropzone 
+                                            currentImageUrl={field.value}
+                                            onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <div className="space-y-4">
+                                <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.gaugeName} *</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.gaugeNamePlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                                <FormField
+                                control={form.control}
+                                name="serialNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.serialNumber}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.serialNumberPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="itemNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.itemNumber} *</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                                control={form.control}
+                                name="supplier"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.supplier} *</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.supplierPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="type"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.type} *</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder={i18n.selectPerson} />
+                                            <SelectValue placeholder={i18n.selectGaugeType} />
                                         </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                        {people.map(person => (
-                                            <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                                        {gaugeTypes.map(type => (
+                                            <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
                                         ))}
                                         </SelectContent>
                                     </Select>
@@ -514,281 +392,399 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                     </FormItem>
                                 )}
                             />
-                        </TabsContent>
-                        
-                        <TabsContent value="calibration" className="space-y-6 mt-0">
-                            <div className="grid grid-cols-2 gap-4">
-                                <FormField
-                                    control={form.control}
-                                    name="calibrationFrequency"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.calibrationFrequency} *</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={i18n.selectFrequency} />
-                                            </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {GAUGE_FREQUENCIES.map(freq => (
-                                                    <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                    />
-                                <FormField
-                                  control={form.control}
-                                  name="lastCalibrationDate"
-                                  render={({ field }) => (
-                                    <FormItem className="flex flex-col justify-end">
-                                      <FormLabel>{i18n.lastCalibrationDate} *</FormLabel>
-                                       <Popover open={lastCalPickerOpen} onOpenChange={setLastCalPickerOpen}>
-                                        <div className="relative">
-                                          <FormControl>
-                                            <Input
-                                              value={lastCalDateInputValue}
-                                              onChange={(e) => handleDateInputChange(e, field, setLastCalDateInputValue, setSelectedLastCalDate)}
-                                              onBlur={(e) => {
-                                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                                if (!isNaN(parsedDate.getTime())) {
-                                                  field.onChange(parsedDate);
-                                                  setSelectedLastCalDate(parsedDate);
-                                                  setLastCalDateInputValue(format(parsedDate, dateFormat));
-                                                } else if (!e.target.value) {
-                                                  field.onChange(undefined);
-                                                  setSelectedLastCalDate(undefined);
-                                                }
-                                              }}
-                                              placeholder={dateFormat}
-                                              className="bg-input pr-10"
-                                            />
-                                          </FormControl>
-                                          <PopoverTrigger asChild>
-                                            <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                                              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                            </Button>
-                                          </PopoverTrigger>
-                                        </div>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                          <Calendar
-                                            mode="single"
-                                            selected={selectedLastCalDate}
-                                            onSelect={setSelectedLastCalDate}
-                                            disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
-                                            initialFocus
-                                          />
-                                           <div className="flex justify-end gap-2 p-2 border-t">
-                                            <Button variant="ghost" size="sm" onClick={() => setLastCalPickerOpen(false)}>{i18n.cancel}</Button>
-                                            <Button size="sm" onClick={() => {
-                                              if (selectedLastCalDate) {
-                                                field.onChange(selectedLastCalDate);
-                                                setLastCalDateInputValue(format(selectedLastCalDate, dateFormat));
-                                              }
-                                              setLastCalPickerOpen(false);
-                                            }}>
-                                              {i18n.ok}
-                                            </Button>
-                                          </div>
-                                        </PopoverContent>
-                                      </Popover>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
-                            </div>
-                            
-                            {nextCalibrationDate && (
-                                <Alert>
-                                    <Info className="h-4 w-4" />
-                                    <AlertDescription>
-                                        {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'P', { locale })}</span>.
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-
-                             <FormField
-                                control={form.control}
-                                name="calibrationType"
-                                render={({ field }) => (
-                                    <FormItem className="space-y-3">
-                                        <FormLabel>{i18n.calibrationType} *</FormLabel>
-                                        <FormControl>
-                                            <RadioGroup
-                                            onValueChange={field.onChange}
-                                            value={field.value}
-                                            className="flex gap-4"
-                                            >
-                                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                                <FormControl>
-                                                <RadioGroupItem value="Internal" />
-                                                </FormControl>
-                                                <FormLabel className="font-normal">{i18n.internal}</FormLabel>
-                                            </FormItem>
-                                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                                <FormControl>
-                                                <RadioGroupItem value="External" />
-                                                </FormControl>
-                                                <FormLabel className="font-normal">{i18n.external}</FormLabel>
-                                            </FormItem>
-                                            </RadioGroup>
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            
-                            {calibrationType === 'External' && (
-                                <FormField
-                                control={form.control}
-                                name="calibratingCorporationId"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>{i18n.calibrationServiceProvider} *</FormLabel>
-                                    <div className="flex items-center gap-2">
-                                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
-                                            <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={i18n.selectServiceProvider} />
-                                            </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {serviceProviders
-                                                    .filter(corp => corp.type !== 'Spedition')
-                                                    .map(corp => (
-                                                    <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
-                                            <PlusCircle className="h-4 w-4" />
-                                            <span className="sr-only">{i18n.addNewServiceProvider}</span>
-                                        </Button>
-                                    </div>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            )}
-                            {calibrationType === 'Internal' && (
-                                <FormField
-                                control={form.control}
-                                name="calibrationMethod"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder={i18n.methodPlaceholder} {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            )}
-                        </TabsContent>
-                        <TabsContent value="criteria" className="space-y-6 mt-0">
                             <FormField
                                 control={form.control}
-                                name="approvedMeasurements"
+                                name="location"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>{i18n.approvedMeasurements}</FormLabel>
+                                    <FormLabel>{i18n.location} *</FormLabel>
                                     <FormControl>
-                                        <Textarea
-                                            placeholder={i18n.approvedMeasurementsPlaceholder}
-                                            className="resize-none"
-                                            rows={5}
-                                            {...field}
-                                        />
+                                        <Input placeholder={i18n.locationPlaceholder} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                     </FormItem>
                                 )}
                             />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
                             <FormField
-                                control={form.control}
-                                name="releaseStatus"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Freigabestatus</FormLabel>
-                                    <FormControl>
-                                        <Input
-                                            placeholder="z.B. Freigegeben, Bedingt freigegeben"
-                                            {...field}
-                                        />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                             <FormField
-                                control={form.control}
-                                name="transportRegulations"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Transportvorschriften</FormLabel>
-                                    <FormControl>
-                                        <Textarea
-                                            placeholder="Geben Sie spezielle Anweisungen für den Transport dieses Prüfmittels an, z.B. 'Nur in Originalverpackung versenden'."
-                                            className="resize-none"
-                                            rows={3}
-                                            {...field}
-                                        />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                             <FormField
-                                control={form.control}
-                                name="preferredCarrierId"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>{i18n.preferredCarrier}</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value ?? 'none'}>
+                              control={form.control}
+                              name="purchaseDate"
+                              render={({ field }) => (
+                                <FormItem className="flex flex-col justify-end">
+                                  <FormLabel>{i18n.dateOfPurchase}</FormLabel>
+                                  <Popover open={purchaseDatePickerOpen} onOpenChange={setPurchaseDatePickerOpen}>
+                                    <div className="relative">
                                       <FormControl>
-                                        <SelectTrigger>
-                                          <SelectValue placeholder={i18n.selectCarrier} />
-                                        </SelectTrigger>
+                                        <Input
+                                          value={purchaseDateInputValue}
+                                          onChange={(e) => handleDateInputChange(e, field, setPurchaseDateInputValue, setSelectedPurchaseDate)}
+                                          onBlur={(e) => {
+                                            const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                            if (!isNaN(parsedDate.getTime())) {
+                                                field.onChange(parsedDate);
+                                                setSelectedPurchaseDate(parsedDate);
+                                                setPurchaseDateInputValue(format(parsedDate, dateFormat));
+                                            } else if (!e.target.value) {
+                                                field.onChange(null);
+                                                setSelectedPurchaseDate(null);
+                                                setPurchaseDateInputValue('');
+                                            }
+                                          }}
+                                          placeholder={dateFormat}
+                                          className="bg-input pr-10"
+                                        />
                                       </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="none">{i18n.none}</SelectItem>
-                                        {serviceProviders
-                                            .filter(corp => corp.type === 'Spedition')
-                                            .map((corp) => (
-                                                <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <FormDescription>{i18n.preferredCarrierDescription}</FormDescription>
+                                      <PopoverTrigger asChild>
+                                         <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                        </Button>
+                                      </PopoverTrigger>
+                                    </div>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                      <Calendar mode="single" selected={selectedPurchaseDate || undefined} onSelect={setSelectedPurchaseDate} disabled={(date) => date > new Date()} initialFocus />
+                                       <div className="flex justify-end gap-2 p-2 border-t">
+                                        <Button variant="ghost" size="sm" onClick={() => setPurchaseDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                        <Button size="sm" onClick={() => {
+                                          if (selectedPurchaseDate) {
+                                            field.onChange(selectedPurchaseDate);
+                                            setPurchaseDateInputValue(format(selectedPurchaseDate, dateFormat));
+                                          } else {
+                                            field.onChange(null);
+                                            setPurchaseDateInputValue('');
+                                          }
+                                          setPurchaseDatePickerOpen(false);
+                                        }}>
+                                          {i18n.ok}
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="acquisitionCost"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.acquisitionCost}</FormLabel>
+                                    <FormControl>
+                                         <div className="relative">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                                            <Input
+                                                type="text"
+                                                placeholder="z.B. 299,99"
+                                                value={costDisplayValue}
+                                                onChange={(e) => setCostDisplayValue(e.target.value)}
+                                                onBlur={handleCostBlur}
+                                                onFocus={handleCostFocus}
+                                                className="pl-7"
+                                            />
+                                        </div>
+                                    </FormControl>
                                     <FormMessage />
-                                  </FormItem>
+                                    </FormItem>
                                 )}
-                              />
-                        </TabsContent>
-                        </ScrollArea>
-                    </div>
-                </Tabs>
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="responsibleId"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.responsiblePerson} *</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder={i18n.selectPerson} />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {people.map(person => (
+                                        <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </TabsContent>
+                    
+                    <TabsContent value="calibration" className="space-y-6 mt-0">
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="calibrationFrequency"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.calibrationFrequency} *</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder={i18n.selectFrequency} />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {GAUGE_FREQUENCIES.map(freq => (
+                                                <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                                />
+                            <FormField
+                              control={form.control}
+                              name="lastCalibrationDate"
+                              render={({ field }) => (
+                                <FormItem className="flex flex-col justify-end">
+                                  <FormLabel>{i18n.lastCalibrationDate} *</FormLabel>
+                                   <Popover open={lastCalPickerOpen} onOpenChange={setLastCalPickerOpen}>
+                                    <div className="relative">
+                                      <FormControl>
+                                        <Input
+                                          value={lastCalDateInputValue}
+                                          onChange={(e) => handleDateInputChange(e, field, setLastCalDateInputValue, setSelectedLastCalDate)}
+                                          onBlur={(e) => {
+                                            const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                            if (!isNaN(parsedDate.getTime())) {
+                                              field.onChange(parsedDate);
+                                              setSelectedLastCalDate(parsedDate);
+                                              setLastCalDateInputValue(format(parsedDate, dateFormat));
+                                            } else if (!e.target.value) {
+                                              field.onChange(undefined);
+                                              setSelectedLastCalDate(undefined);
+                                            }
+                                          }}
+                                          placeholder={dateFormat}
+                                          className="bg-input pr-10"
+                                        />
+                                      </FormControl>
+                                      <PopoverTrigger asChild>
+                                        <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                        </Button>
+                                      </PopoverTrigger>
+                                    </div>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                      <Calendar
+                                        mode="single"
+                                        selected={selectedLastCalDate}
+                                        onSelect={setSelectedLastCalDate}
+                                        disabled={(date) => date > new Date() || date < new Date('1900-01-01')}
+                                        initialFocus
+                                      />
+                                       <div className="flex justify-end gap-2 p-2 border-t">
+                                        <Button variant="ghost" size="sm" onClick={() => setLastCalPickerOpen(false)}>{i18n.cancel}</Button>
+                                        <Button size="sm" onClick={() => {
+                                          if (selectedLastCalDate) {
+                                            field.onChange(selectedLastCalDate);
+                                            setLastCalDateInputValue(format(selectedLastCalDate, dateFormat));
+                                          }
+                                          setLastCalPickerOpen(false);
+                                        }}>
+                                          {i18n.ok}
+                                        </Button>
+                                      </div>
+                                    </PopoverContent>
+                                  </Popover>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                        </div>
+                        
+                        {nextCalibrationDate && (
+                            <Alert>
+                                <Info className="h-4 w-4" />
+                                <AlertDescription>
+                                    {i18n.basedOnYourSelections} {i18n.nextCalibrationDueOn} <span className="font-semibold">{format(nextCalibrationDate, 'P', { locale })}</span>.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+
+                         <FormField
+                            control={form.control}
+                            name="calibrationType"
+                            render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                    <FormLabel>{i18n.calibrationType} *</FormLabel>
+                                    <FormControl>
+                                        <RadioGroup
+                                        onValueChange={field.onChange}
+                                        value={field.value}
+                                        className="flex gap-4"
+                                        >
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="Internal" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.internal}</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl>
+                                            <RadioGroupItem value="External" />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">{i18n.external}</FormLabel>
+                                        </FormItem>
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        
+                        {calibrationType === 'External' && (
+                            <FormField
+                            control={form.control}
+                            name="calibratingCorporationId"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.calibrationServiceProvider} *</FormLabel>
+                                <div className="flex items-center gap-2">
+                                    <Select onValueChange={field.onChange} value={field.value ?? undefined}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder={i18n.selectServiceProvider} />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {serviceProviders
+                                                .filter(corp => corp.type !== 'Spedition')
+                                                .map(corp => (
+                                                <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => setIsCorpFormOpen(true)}>
+                                        <PlusCircle className="h-4 w-4" />
+                                        <span className="sr-only">{i18n.addNewServiceProvider}</span>
+                                    </Button>
+                                </div>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        )}
+                        {calibrationType === 'Internal' && (
+                            <FormField
+                            control={form.control}
+                            name="calibrationMethod"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.standardCalibrationMethod}</FormLabel>
+                                <FormControl>
+                                    <Input placeholder={i18n.methodPlaceholder} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        )}
+                    </TabsContent>
+                    <TabsContent value="criteria" className="space-y-6 mt-0">
+                        <FormField
+                            control={form.control}
+                            name="approvedMeasurements"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.approvedMeasurements}</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        placeholder={i18n.approvedMeasurementsPlaceholder}
+                                        className="resize-none"
+                                        rows={5}
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="releaseStatus"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Freigabestatus</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        placeholder="z.B. Freigegeben, Bedingt freigegeben"
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="transportRegulations"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Transportvorschriften</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        placeholder="Geben Sie spezielle Anweisungen für den Transport dieses Prüfmittels an, z.B. 'Nur in Originalverpackung versenden'."
+                                        className="resize-none"
+                                        rows={3}
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="preferredCarrierId"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>{i18n.preferredCarrier}</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value ?? 'none'}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder={i18n.selectCarrier} />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="none">{i18n.none}</SelectItem>
+                                    {serviceProviders
+                                        .filter(corp => corp.type === 'Spedition')
+                                        .map((corp) => (
+                                            <SelectItem key={corp.id} value={corp.id}>{corp.name}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormDescription>{i18n.preferredCarrierDescription}</FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                    </TabsContent>
                 </div>
-            </form>
-            </Form>
-        </DialogBody>
-        <DialogFooter>
-            <DialogClose asChild>
+              </Tabs>
+            </div>
+
+            <SheetFooter className="mt-auto pt-4 border-t">
+              <SheetClose asChild>
                 <Button type="button" variant="outline">
-                    {i18n.cancel}
+                  {i18n.cancel}
                 </Button>
-            </DialogClose>
-            <Button type="submit" form="gauge-form-id" disabled={form.formState.isSubmitting}>
+              </SheetClose>
+              <Button type="submit" form="gauge-form-id" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isEditMode ? i18n.saveChanges : i18n.create}
-            </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+              </Button>
+            </SheetFooter>
+          </form>
+        </Form>
+      </SheetContent>
+    </Sheet>
 
     <CorporationForm 
         open={isCorpFormOpen}

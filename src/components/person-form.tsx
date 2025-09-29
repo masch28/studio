@@ -18,15 +18,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-  DialogBody,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+  SheetClose,
+} from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Person, PersonFormData } from '@/lib/types';
 import { USER_ROLES } from '@/lib/types';
@@ -102,17 +101,17 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? i18n.editPerson : i18n.addNewPerson}</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>{isEditMode ? i18n.editPerson : i18n.addNewPerson}</SheetTitle>
+          <SheetDescription>
             {isEditMode ? i18n.makeChangesToPerson : i18n.fillInPersonDetails}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody>
+          </SheetDescription>
+        </SheetHeader>
+        <div className="py-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} id="person-form" className="space-y-4">
               <FormField
                 control={form.control}
                 name="name"
@@ -190,21 +189,21 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
                   </FormItem>
                 )}
               />
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button" variant="outline">
-                    {i18n.cancel}
-                  </Button>
-                </DialogClose>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isEditMode ? i18n.saveChanges : i18n.createPerson}
-                </Button>
-              </DialogFooter>
             </form>
           </Form>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+        </div>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button type="button" variant="outline">
+              {i18n.cancel}
+            </Button>
+          </SheetClose>
+          <Button type="submit" form="person-form" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? i18n.saveChanges : i18n.createPerson}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
