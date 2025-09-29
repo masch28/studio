@@ -7,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, FileText, Package, AlertCircle, BookCheck, FileArchive } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, ClipboardCheck, Calendar, User, Settings, Type, ListChecks, Loader2, FileText, Package, AlertCircle, BookCheck, FileArchive, Printer } from 'lucide-react';
 import type { TestPlan } from '@/lib/types';
 import { getTestPlanById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -78,6 +78,12 @@ export default function TestPlanDetailPage() {
         </div>
         {hasPermission('canCreateEditGauges') && (
             <div className='flex items-center gap-2'>
+                <Button variant="outline" asChild>
+                  <Link href={`/dashboard/test-plans/${testPlan.id}/print`} target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    {i18n.print}
+                  </Link>
+                </Button>
                 <EditTestPlanButton testPlan={testPlan} onTestPlanUpdate={triggerRefresh} />
                 <DeleteTestPlanButton testPlanId={testPlan.id} onActionSuccess={triggerRefresh} redirectOnDelete/>
             </div>
