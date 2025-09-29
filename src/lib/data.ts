@@ -897,10 +897,16 @@ export async function deleteGaugeType(id: string) {
 }
 
 // --- LICENSE ---
-const VALID_LICENSE_KEY = 'QONTROLX-PRO-2025-V1-BETA';
+const VALID_LICENSE_KEY = process.env.VALID_LICENSE_KEY;
 
 export async function getLicense(): Promise<License> {
     await initData();
+    
+    if (!VALID_LICENSE_KEY) {
+        console.warn("VALID_LICENSE_KEY environment variable is not set. License will be inactive.");
+        return { key: '', status: 'Inactive' };
+    }
+
     // Verify the hashed key if it exists
     if (license.key && license.key.startsWith('$2b$')) { // Check if it's a bcrypt hash
         const isValid = await bcrypt.compare(VALID_LICENSE_KEY, license.key);
@@ -917,6 +923,9 @@ export async function getLicense(): Promise<License> {
 }
 
 export async function updateLicenseKey(key: string) {
+    if (!VALID_LICENSE_KEY) {
+        throw new Error('Der Lizenzschlüssel kann nicht überprüft werden, da die Serverkonfiguration unvollständig ist.');
+    }
     if (key !== VALID_LICENSE_KEY) {
         throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
     }
@@ -965,6 +974,3 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
-
-
-      
