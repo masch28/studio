@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -143,7 +142,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl flex flex-col">
+      <DialogContent className="sm:max-w-3xl h-[90svh] flex flex-col">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Prüfplan bearbeiten' : 'Neuen Prüfplan erstellen'}</DialogTitle>
           <DialogDescription>
@@ -152,7 +151,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
         </DialogHeader>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form id="test-plan-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-4">
                     <FormField
