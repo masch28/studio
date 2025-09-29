@@ -426,6 +426,7 @@ function LicenseSettings() {
   
   const status = license?.status || 'Inactive';
   const isLicenseActive = status === 'Active';
+  const maskedKey = isLicenseActive && license?.key ? `${license.key.slice(0, -4)}XXXX` : '';
 
   return (
     <Card>
@@ -449,13 +450,18 @@ function LicenseSettings() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Lizenzschlüssel</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={isLicenseActive ? "Ein aktiver Lizenzschlüssel ist hinterlegt." : "Geben Sie Ihren Lizenzschlüssel ein"}
-                      {...field}
-                      disabled={isLicenseActive}
-                    />
-                  </FormControl>
+                   {isLicenseActive ? (
+                        <div className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                            <span className="font-mono">{maskedKey}</span>
+                        </div>
+                    ) : (
+                        <FormControl>
+                            <Input
+                            placeholder="Geben Sie Ihren Lizenzschlüssel ein"
+                            {...field}
+                            />
+                        </FormControl>
+                    )}
                   <FormMessage />
                 </FormItem>
               )}
