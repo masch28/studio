@@ -384,16 +384,24 @@ function LicenseSettings() {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [license, setLicense] = useState<License | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const [displayKey, setDisplayKey] = useState('');
 
   const form = useForm<LicenseFormValues>({
     resolver: zodResolver(licenseFormSchema),
     defaultValues: { key: '' },
   });
+
+  const maskKey = (key: string) => {
+    if (!key || key.length <= 4) return '••••';
+    return `${key.slice(0, -4)}${'X'.repeat(4)}`;
+  };
   
   const fetchLicense = useCallback(async () => {
       const data = await getLicense();
       setLicense(data);
       form.reset({ key: data.key });
+      setDisplayKey(data.key ? maskKey(data.key) : '');
   }, [form]);
 
   useEffect(() => {
@@ -449,7 +457,16 @@ function LicenseSettings() {
                 <FormItem>
                   <FormLabel>Lizenzschlüssel</FormLabel>
                   <FormControl>
-                    <Input placeholder="Geben Sie Ihren Lizenzschlüssel ein" {...field} />
+                    <Input
+                      placeholder="Geben Sie Ihren Lizenzschlüssel ein"
+                      {...field}
+                      value={isFocused ? field.value : displayKey}
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={() => {
+                        setIsFocused(false);
+                        setDisplayKey(field.value ? maskKey(field.value) : '');
+                      }}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -1012,4 +1029,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
