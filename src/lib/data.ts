@@ -906,16 +906,25 @@ const VALID_KEYS: Record<string, LicenseTier> = {
 
 export async function getLicense(): Promise<License> {
     await initData();
-    const storedLicense = license || { key: '', tier: 'Inactive' };
+    const storedLicense = license || { key: '', tier: 'Inactive', activatedAt: undefined };
     
     if (!storedLicense.key.startsWith('$2b$')) {
         return { key: '', tier: 'Inactive' };
+    }
+
+    if (storedLicense.activatedAt) {
+        const activationDate = new Date(storedLicense.activatedAt);
+        const expirationDate = dateAdd(activationDate, { years: 1 });
+        if (isBefore(expirationDate, new Date())) {
+            return { ...storedLicense, tier: 'Expired' };
+        }
     }
 
     for (const [plainKey, tier] of Object.entries(VALID_KEYS)) {
         const isValid = await bcrypt.compare(plainKey, storedLicense.key);
         if (isValid) {
             return {
+                ...storedLicense,
                 key: plainKey, // Return plain key for display purposes
                 tier: tier,
             };
@@ -934,13 +943,13 @@ export async function updateLicenseKey(key: string) {
     const saltRounds = 10;
     const hashedKey = await bcrypt.hash(key, saltRounds);
 
-    license = { key: hashedKey, tier: tier };
-    await writeData('license.json', {key: hashedKey}); // Only store the hash
+    license = { key: hashedKey, tier: tier, activatedAt: new Date().toISOString() };
+    await writeData('license.json', { key: hashedKey, activatedAt: license.activatedAt });
     await createLogEntry({ user: 'System', action: 'License Update', details: `License key activated with tier ${tier}.` });
 }
 
 export async function resetLicenseKey() {
-    license = { key: '', tier: 'Inactive' };
+    license = { key: '', tier: 'Inactive', activatedAt: undefined };
     await writeData('license.json', license);
     await createLogEntry({ user: 'System', action: 'License Reset', details: 'License key has been reset.' });
 }
@@ -974,4 +983,174 @@ export async function updateRolePermissions(role: UserRole, perms: Permission[])
 export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
+}
+
+// --- Carrier / Tracking ---
+
+let fedexAccessToken: { token: string; expiresAt: number } | null = null;
+
+export async function getTrackingInfoAction(trackingNumber: string): Promise<{ success: boolean; data?: any; error?: string }> {
+  'use server';
+
+  const apiKey = process.env.FEDEX_API_KEY;
+  const apiSecret = process.env.FEDEX_API_SECRET;
+
+
+  if (!apiKey || apiKey === 'YOUR_API_KEY' || !apiSecret || apiSecret === 'YOUR_API_SECRET') {
+    // Simulate a successful response with mock data if API key is not set
+    console.warn("FedEx API Key/Secret not found or is a placeholder. Returning mock tracking data.");
+    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
+    return {
+      success: true,
+      data: {
+        "transactionId": "mock_tx_12345",
+        "output": {
+          "completeTrackResults": [
+            {
+              "trackingNumber": trackingNumber,
+              "trackResults": [
+                {
+                  "trackingNumberInfo": {
+                    "trackingNumber": trackingNumber,
+                    "carrierCode": "FDXE"
+                  },
+                  "latestStatusDetail": {
+                    "statusByLocale": "In Transit",
+                    "description": "At local FedEx facility"
+                  },
+                  "scanEvents": [
+                    {
+                      "date": new Date().toISOString(),
+                      "derivedStatus": "IN_TRANSIT",
+                      "scanLocation": { "city": "Oldenburg", "countryCode": "DE" },
+                      "eventDescription": "At local FedEx facility"
+                    },
+                    {
+                      "date": new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+                      "derivedStatus": "IN_TRANSIT",
+                      "scanLocation": { "city": "Bremen", "countryCode": "DE" },
+                      "eventDescription": "Left FedEx origin facility"
+                    },
+                     {
+                      "date": new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+                      "derivedStatus": "PK",
+                      "scanLocation": { "city": "Oldenburg", "countryCode": "DE" },
+                      "eventDescription": "Picked up"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    };
+  }
+
+  const getFedexToken = async (): Promise<string> => {
+    if (fedexAccessToken && fedexAccessToken.expiresAt > Date.now()) {
+      return fedexAccessToken.token;
+    }
+
+    const authResponse = await fetch("https://apis-sandbox.fedex.com/oauth/token", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            'grant_type': 'client_credentials',
+            'client_id': apiKey,
+            'client_secret': apiSecret
+        })
+    });
+    
+    if (!authResponse.ok) {
+        const errorText = await authResponse.text();
+        console.error("FedEx Auth API Error:", errorText);
+        throw new Error(`FedEx auth failed with status ${authResponse.status}`);
+    }
+    
+    const authData = await authResponse.json();
+    fedexAccessToken = {
+      token: authData.access_token,
+      expiresAt: Date.now() + (authData.expires_in - 300) * 1000, // Refresh 5 minutes before expiry
+    };
+    return fedexAccessToken.token;
+  };
+
+  const payload = {
+    "includeDetailedScans": true,
+    "trackingInfo": [ { "trackingNumberInfo": { "trackingNumber": trackingNumber } } ]
+  };
+
+  try {
+    const accessToken = await getFedexToken();
+    
+    const trackResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-locale': 'en_US',
+        'Authorization': `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!trackResponse.ok) {
+        if (trackResponse.status === 401) {
+            // Token expired, clear it and retry once
+            fedexAccessToken = null;
+            const newAccessToken = await getFedexToken();
+             const retryResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-locale': 'en_US', 'Authorization': `Bearer ${newAccessToken}` },
+                body: JSON.stringify(payload)
+            });
+            if (!retryResponse.ok) {
+                 const errorBody = await retryResponse.text();
+                 console.error("FedEx Track API Retry Error:", errorBody);
+                 throw new Error(`API retry failed with status ${retryResponse.status}`);
+            }
+             const data = await retryResponse.json();
+             return { success: true, data: data };
+        }
+        const errorBody = await trackResponse.text();
+        console.error("FedEx Track API Error:", errorBody);
+        throw new Error(`API request failed with status ${trackResponse.status}`);
+    }
+
+    const data = await trackResponse.json();
+    return { success: true, data: data };
+
+  } catch (error) {
+    console.error("Failed to fetch tracking info:", error);
+    const message = error instanceof Error ? error.message : 'Unknown error during API call.';
+    return { success: false, error: `Failed to fetch tracking info: ${message}` };
+  }
+}
+
+// --- BACKUP ---
+
+export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
+  try {
+    const data = await readDataFile(fileName);
+    return { success: true, data };
+  } catch (error) {
+    console.error(`Failed to read backup file ${fileName}:`, error);
+    const message = error instanceof Error ? error.message : 'Unknown server error.';
+    return { success: false, message };
+  }
+}
+
+export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
+    try {
+        const parsedData = JSON.parse(fileContent);
+        await writeDataFile(fileName, parsedData);
+        return { success: true };
+    } catch (error) {
+        console.error(`Failed to import backup file ${fileName}:`, error);
+        if (error instanceof SyntaxError) {
+            return { success: false, message: 'Invalid JSON format in the uploaded file.' };
+        }
+        const message = error instanceof Error ? error.message : 'Unknown server error during import.';
+        return { success: false, message };
+    }
 }

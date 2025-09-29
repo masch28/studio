@@ -44,6 +44,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useSearchParams } from 'next/navigation';
+import { format, addYears } from 'date-fns';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -401,7 +402,7 @@ function LicenseSettings() {
   const fetchLicense = useCallback(async () => {
       const data = await getLicense();
       setLicense(data);
-      if (data.tier !== 'Inactive') {
+      if (data.tier !== 'Inactive' && data.tier !== 'Expired') {
           form.reset({ key: data.key });
       } else {
           form.reset({ key: '' });
@@ -439,9 +440,19 @@ function LicenseSettings() {
   }
   
   const tier = license?.tier || 'Inactive';
-  const isLicenseActive = tier !== 'Inactive';
+  const isLicenseActive = tier !== 'Inactive' && tier !== 'Expired';
   const displayKey = isLicenseActive ? form.getValues('key') : '';
   const maskedKey = displayKey ? `${displayKey.slice(0, -4)}XXXX` : '';
+  
+  let tierLabel = tier;
+  let tierDescription = `Ihre Lizenz ist aktiv. Tier: ${tier}`;
+  if (tier === 'Expired') {
+      tierLabel = 'Abgelaufen';
+      tierDescription = `Ihre Lizenz ist am ${license?.activatedAt ? format(addYears(new Date(license.activatedAt), 1), 'P') : ''} abgelaufen.`;
+  } else if (tier === 'Inactive') {
+      tierLabel = 'Inaktiv';
+      tierDescription = 'Kein gültiger Lizenzschlüssel gefunden. Bitte geben Sie einen gültigen Schlüssel ein.';
+  }
 
   return (
     <Card>
@@ -454,9 +465,10 @@ function LicenseSettings() {
           <CardContent className="space-y-4">
              <Alert variant={isLicenseActive ? 'default' : 'destructive'} className={cn(isLicenseActive && 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:border-green-700 dark:text-green-200')}>
                <KeyRound className={cn("h-4 w-4", isLicenseActive ? 'text-green-600' : 'text-destructive')} />
-                <AlertTitle>Lizenzstatus: {tier}</AlertTitle>
+                <AlertTitle>Lizenzstatus: {tierLabel}</AlertTitle>
                 <AlertDescription>
-                    {tier !== 'Inactive' ? `Ihre Lizenz ist aktiv. Tier: ${tier}` : 'Kein gültiger Lizenzschlüssel gefunden. Bitte geben Sie einen gültigen Schlüssel ein.'}
+                    {tierDescription}
+                     {isLicenseActive && license?.activatedAt && ` Läuft ab am: ${format(addYears(new Date(license.activatedAt), 1), 'P')}`}
                 </AlertDescription>
             </Alert>
             <FormField

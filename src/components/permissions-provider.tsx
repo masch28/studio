@@ -57,7 +57,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
     return permissions.includes(permission);
   };
   
-  const isLicenseActive = licenseTier !== 'Inactive';
+  const isLicenseActive = licenseTier !== 'Inactive' && licenseTier !== 'Expired';
 
   const value = {
     role,
