@@ -384,24 +384,16 @@ function LicenseSettings() {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [license, setLicense] = useState<License | null>(null);
-  const [isFocused, setIsFocused] = useState(false);
-  const [displayKey, setDisplayKey] = useState('');
 
   const form = useForm<LicenseFormValues>({
     resolver: zodResolver(licenseFormSchema),
     defaultValues: { key: '' },
   });
 
-  const maskKey = (key: string) => {
-    if (!key || key.length <= 4) return '••••';
-    return `${key.slice(0, -4)}${'X'.repeat(4)}`;
-  };
-  
   const fetchLicense = useCallback(async () => {
       const data = await getLicense();
       setLicense(data);
       form.reset({ key: data.key });
-      setDisplayKey(data.key ? maskKey(data.key) : '');
   }, [form]);
 
   useEffect(() => {
@@ -433,6 +425,7 @@ function LicenseSettings() {
   }
   
   const status = license?.status || 'Inactive';
+  const isLicenseActive = status === 'Active';
 
   return (
     <Card>
@@ -458,14 +451,9 @@ function LicenseSettings() {
                   <FormLabel>Lizenzschlüssel</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Geben Sie Ihren Lizenzschlüssel ein"
+                      placeholder={isLicenseActive ? "Ein aktiver Lizenzschlüssel ist hinterlegt." : "Geben Sie Ihren Lizenzschlüssel ein"}
                       {...field}
-                      value={isFocused ? field.value : displayKey}
-                      onFocus={() => setIsFocused(true)}
-                      onBlur={() => {
-                        setIsFocused(false);
-                        setDisplayKey(field.value ? maskKey(field.value) : '');
-                      }}
+                      disabled={isLicenseActive}
                     />
                   </FormControl>
                   <FormMessage />
@@ -474,7 +462,7 @@ function LicenseSettings() {
             />
           </CardContent>
           <CardFooter className="flex justify-between">
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || isLicenseActive}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Lizenzschlüssel speichern
             </Button>
