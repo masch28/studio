@@ -315,10 +315,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     return (
-        <PermissionsProvider>
-            <RefreshProvider>
+        <RefreshProvider>
+            <PermissionsProvider>
                 <DashboardLayoutContent>{children}</DashboardLayoutContent>
-            </RefreshProvider>
-        </PermissionsProvider>
+            </PermissionsProvider>
+        </RefreshProvider>
     )
 }
