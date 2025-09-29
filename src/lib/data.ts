@@ -905,7 +905,10 @@ export async function getLicense(): Promise<License> {
 }
 
 export async function updateLicenseKey(key: string) {
-    const newStatus = key === VALID_LICENSE_KEY ? 'Active' : 'Invalid';
+    if (key !== VALID_LICENSE_KEY) {
+        throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
+    }
+    const newStatus = 'Active';
     license = { key, status: newStatus };
     await writeData('license.json', license);
     await createLogEntry({ user: 'System', action: 'License Update', details: `License key updated. New status: ${newStatus}` });
