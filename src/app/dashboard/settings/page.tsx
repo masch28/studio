@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2 } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License } from '@/lib/types';
@@ -22,9 +22,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById, getAllPeople, getLicense, updateLicenseKeyAction } from '@/lib/actions';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById, getAllPeople, getLicense, updateLicenseKeyAction, resetLicenseKeyAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -410,6 +411,18 @@ function LicenseSettings() {
       }
     });
   };
+
+  const handleReset = () => {
+    startTransition(async () => {
+        const result = await resetLicenseKeyAction();
+        if (result.success) {
+            toast({ title: 'Lizenzschlüssel zurückgesetzt', description: 'Ihr Lizenzschlüssel wurde entfernt.' });
+            fetchLicense();
+        } else {
+            toast({ variant: 'destructive', title: 'Fehler', description: result.message });
+        }
+    });
+  }
   
   const status = license?.status || 'Inactive';
 
@@ -443,11 +456,31 @@ function LicenseSettings() {
               )}
             />
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex justify-between">
             <Button type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Lizenzschlüssel speichern
             </Button>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive" type="button" disabled={isPending || !license?.key}>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Zurücksetzen
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Lizenzschlüssel zurücksetzen?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Sind Sie sicher, dass Sie den aktuellen Lizenzschlüssel entfernen möchten? Die Anwendung wird in den inaktiven Status zurückfallen.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleReset} className="bg-destructive hover:bg-destructive/90">Ja, zurücksetzen</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
           </CardFooter>
         </form>
       </Form>

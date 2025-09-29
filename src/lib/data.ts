@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -908,6 +909,12 @@ export async function updateLicenseKey(key: string) {
     license = { key, status: newStatus };
     await writeData('license.json', license);
     await createLogEntry({ user: 'System', action: 'License Update', details: `License key updated. New status: ${newStatus}` });
+}
+
+export async function resetLicenseKey() {
+    license = { key: '', status: 'Inactive' };
+    await writeData('license.json', license);
+    await createLogEntry({ user: 'System', action: 'License Reset', details: 'License key has been reset.' });
 }
 
 

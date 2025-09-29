@@ -24,6 +24,7 @@ import {
     getAllGaugeTypes as getAllGaugeTypesFromData,
     getLicense as getLicenseFromData,
     updateLicenseKey as updateLicenseKeyData,
+    resetLicenseKey as resetLicenseKeyData,
     addGaugeType as addGaugeTypeFromData,
     updateGaugeType as updateGaugeTypeFromData,
     deleteGaugeType as deleteGaugeTypeFromData,
@@ -254,6 +255,16 @@ export async function getLicense() {
 export async function updateLicenseKeyAction(key: string) {
     try {
         await updateLicenseKeyData(key);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function resetLicenseKeyAction() {
+    try {
+        await resetLicenseKeyData();
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
