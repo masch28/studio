@@ -1,8 +1,7 @@
 
-
 'use client';
 
-import { useState, useEffect, useTransition, useRef } from 'react';
+import { useState, useEffect, useTransition, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
@@ -24,7 +23,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById } from '@/lib/actions';
+import { resetAllDataAction, updateRolePermissionsAction, updateCompanyInfoAction, getRolePermissions, getCompanyInfo, getPersonById, getAllPeople } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { PERMISSIONS } from '@/lib/types';
 import { useForm } from 'react-hook-form';
@@ -36,6 +35,10 @@ import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Textarea } from '@/components/ui/textarea';
+import { PeopleTable } from '@/components/people-table';
+import { AddPersonButton } from '@/components/add-person-button';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -369,6 +372,52 @@ function CompanySettings() {
             </Form>
         </Card>
     );
+}
+
+function PeopleSettings() {
+    const { i18n } = useI18n();
+    const [people, setPeople] = useState<Person[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { hasPermission } = usePermissions();
+    const { refreshKey, triggerRefresh } = useRefresh();
+
+    const fetchData = useCallback(async () => {
+        setLoading(true);
+        const data = await getAllPeople();
+        setPeople(data);
+        setLoading(false);
+    }, []);
+
+    useEffect(() => {
+        fetchData();
+    }, [refreshKey, fetchData]);
+
+    if (loading) {
+        return (
+            <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        );
+    }
+    
+    return (
+        <Card className="overflow-auto">
+            <CardHeader>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>{i18n.peopleAndRoles}</CardTitle>
+                        <CardDescription>{i18n.peopleDescription}</CardDescription>
+                    </div>
+                    {hasPermission('canManagePeople') && (
+                        <AddPersonButton onPersonAdd={triggerRefresh} />
+                    )}
+                </div>
+            </CardHeader>
+            <CardContent>
+                <PeopleTable people={people} />
+            </CardContent>
+        </Card>
+    )
 }
 
 function BackupRow({ fileName, onDownload }: { fileName: string, onDownload: () => Promise<void> }) {
@@ -777,6 +826,7 @@ export default function SettingsPage() {
                 <Tabs defaultValue="profile" className="w-full">
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
+                        <TabsTrigger value="people">Benutzer & Kontakte</TabsTrigger>
                         <TabsTrigger value="company">{i18n.company}</TabsTrigger>
                         <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
@@ -785,6 +835,9 @@ export default function SettingsPage() {
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
                         <ProfileSettings />
+                    </TabsContent>
+                     <TabsContent value="people" className='max-w-4xl'>
+                        <PeopleSettings />
                     </TabsContent>
                     <TabsContent value="company" className='max-w-xl'>
                         <CompanySettings />
@@ -840,5 +893,3 @@ export default function SettingsPage() {
         </div>
     );
 }
-
-    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -242,16 +241,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     <Link href="/dashboard/service-providers">
                                     <Building />
                                     <span>{i18n.serviceProviders}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            )}
-                            {hasPermission('canManagePeople') && (
-                                <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/people')} tooltip={i18n.people}>
-                                    <Link href="/dashboard/people">
-                                    <Users />
-                                    <span>{i18n.people}</span>
                                     </Link>
                                 </SidebarMenuButton>
                                 </SidebarMenuItem>
