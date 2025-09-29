@@ -1,11 +1,11 @@
 
-
 'use client';
 
 import React, { createContext, useState, useEffect } from 'react';
 import { getLicense, getRolePermissions } from '@/lib/actions';
 import type { UserRole, Permission, LicenseTier } from '@/lib/types';
 import { useRefresh } from '@/hooks/use-refresh';
+import { Loader2 } from 'lucide-react';
 
 type PermissionsContextType = {
   role: UserRole;
@@ -29,10 +29,12 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [role, setRole] = useState<UserRole>(currentUserRole);
   const [licenseTier, setLicenseTier] = useState<LicenseTier>('Inactive');
+  const [isLoading, setIsLoading] = useState(true);
   const { refreshKey } = useRefresh();
 
   useEffect(() => {
     const fetchPermissionsAndLicense = async () => {
+      setIsLoading(true);
       const [allPermissions, license] = await Promise.all([
         getRolePermissions(),
         getLicense(),
@@ -49,6 +51,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
       }
       
       setPermissions(finalPermissions);
+      setIsLoading(false);
     };
     fetchPermissionsAndLicense();
   }, [role, refreshKey]);
@@ -58,6 +61,14 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
   };
   
   const isLicenseActive = licenseTier !== 'Inactive' && licenseTier !== 'Expired';
+
+  if (isLoading) {
+    return (
+        <div className="flex h-svh w-full items-center justify-center bg-background">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    )
+  }
 
   const value = {
     role,
