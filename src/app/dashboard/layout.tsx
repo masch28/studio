@@ -18,7 +18,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2 } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -26,8 +26,8 @@ import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
 import { RefreshProvider } from '@/components/refresh-provider';
-import type { Person } from '@/lib/types';
-import { getPersonById, findGaugeByItemNumberAction } from '@/lib/actions';
+import type { Person, License } from '@/lib/types';
+import { getPersonById, findGaugeByItemNumberAction, getLicense } from '@/lib/actions';
 import { useActionState, useState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -86,7 +86,7 @@ function SearchForm() {
     );
 }
 
-function SidebarQuickSearch() {
+function SidebarQuickSearch({ disabled }: { disabled: boolean }) {
   'use client';
   const [state, formAction] = useActionState(findGaugeByItemNumberAction, undefined);
   const router = useRouter();
@@ -106,9 +106,9 @@ function SidebarQuickSearch() {
   }, [pathname]);
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <CollapsibleTrigger asChild>
-        <SidebarMenuButton tooltip="Schnellsuche">
+    <Collapsible open={isOpen} onOpenChange={setIsOpen} disabled={disabled}>
+      <CollapsibleTrigger asChild disabled={disabled}>
+        <SidebarMenuButton tooltip="Schnellsuche" disabled={disabled}>
             <Search />
             <span>Schnellsuche</span>
         </SidebarMenuButton>
@@ -123,12 +123,32 @@ function SidebarQuickSearch() {
   )
 }
 
+function LicenseLockScreen({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
+    return (
+         <div className="flex h-svh w-full flex-col items-center justify-center gap-4 bg-background p-8 text-center">
+            <ShieldAlert className="h-16 w-16 text-destructive" />
+            <h1 className="text-2xl font-bold">Lizenz erforderlich</h1>
+            <p className="max-w-md text-muted-foreground">
+                Für den Zugriff auf diese Anwendung ist eine aktive Lizenz erforderlich. Bitte geben Sie in den Einstellungen einen gültigen Lizenzschlüssel ein, um fortzufahren.
+            </p>
+            <Button onClick={() => router.push('/dashboard/settings?tab=license')}>
+                <Settings className="mr-2 h-4 w-4" />
+                Zu den Einstellungen
+            </Button>
+            {children}
+        </div>
+    )
+}
+
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
     const { hasPermission } = usePermissions();
     const [isClient, setIsClient] = React.useState(false);
     const pathname = usePathname();
+    const router = useRouter();
     const [currentUser, setCurrentUser] = React.useState<Person | null>(null);
+    const [licenseStatus, setLicenseStatus] = React.useState<License['status'] | null>(null);
     
     React.useEffect(() => {
         setIsClient(true);
@@ -138,8 +158,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             const user = await getPersonById('person-1'); // Mocking user 'Markus Schmidt'
             setCurrentUser(user);
         }
+        async function fetchLicenseStatus() {
+            const license = await getLicense();
+            setLicenseStatus(license.status);
+        }
         fetchUser();
+        fetchLicenseStatus();
     }, []);
+
+    const isLicenseActive = licenseStatus === 'Active';
     
     const getInitials = (name: string) => {
         if (!name) return '';
@@ -165,51 +192,51 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'} tooltip={i18n.overview}>
-                        <Link href="/dashboard/overview">
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'} tooltip={i18n.overview} disabled={!isLicenseActive}>
+                        <Link href="/dashboard/overview" aria-disabled={!isLicenseActive}>
                         <LayoutDashboard />
                         <span>{i18n.overview}</span>
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarQuickSearch />
+                        <SidebarQuickSearch disabled={!isLicenseActive} />
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory}>
-                        <Link href="/dashboard">
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory} disabled={!isLicenseActive}>
+                        <Link href="/dashboard" aria-disabled={!isLicenseActive}>
                         <SlidersHorizontal />
                         <span>{i18n.inventory}</span>
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans}>
-                            <Link href="/dashboard/test-plans">
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans} disabled={!isLicenseActive}>
+                            <Link href="/dashboard/test-plans" aria-disabled={!isLicenseActive}>
                                 <ClipboardCheck />
                                 <span>{i18n.testplans}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={'Prüfungen'}>
-                            <Link href="/dashboard/audits">
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={'Prüfungen'} disabled={!isLicenseActive}>
+                            <Link href="/dashboard/audits" aria-disabled={!isLicenseActive}>
                                 <ClipboardCheck />
                                 <span>{'Prüfungen'}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'} tooltip={i18n.service}>
-                        <Link href="/dashboard/service">
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'} tooltip={i18n.service} disabled={!isLicenseActive}>
+                        <Link href="/dashboard/service" aria-disabled={!isLicenseActive}>
                         <Wrench />
                         <span>{i18n.service}</span>
                         </Link>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')} tooltip={i18n.calendar}>
-                        <Link href="/dashboard/calendar">
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')} tooltip={i18n.calendar} disabled={!isLicenseActive}>
+                        <Link href="/dashboard/calendar" aria-disabled={!isLicenseActive}>
                         <Calendar />
                         <span>{i18n.calendar}</span>
                         </Link>
@@ -219,8 +246,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <>
                             {hasPermission('canManageContracts') && (
                                 <SidebarMenuItem>
-                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/contracts')} tooltip={i18n.contracts}>
-                                        <Link href="/dashboard/contracts">
+                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/contracts')} tooltip={i18n.contracts} disabled={!isLicenseActive}>
+                                        <Link href="/dashboard/contracts" aria-disabled={!isLicenseActive}>
                                         <FileText />
                                         <span>{i18n.contracts}</span>
                                         </Link>
@@ -228,8 +255,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuItem>
                             )}
                             <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow}>
-                                    <Link href="/dashboard/workflow">
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow} disabled={!isLicenseActive}>
+                                    <Link href="/dashboard/workflow" aria-disabled={!isLicenseActive}>
                                         <Workflow />
                                         <span>{i18n.workflow}</span>
                                     </Link>
@@ -237,8 +264,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </SidebarMenuItem>
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service-providers')} tooltip={i18n.serviceProviders}>
-                                    <Link href="/dashboard/service-providers">
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service-providers')} tooltip={i18n.serviceProviders} disabled={!isLicenseActive}>
+                                    <Link href="/dashboard/service-providers" aria-disabled={!isLicenseActive}>
                                     <Building />
                                     <span>{i18n.serviceProviders}</span>
                                     </Link>
@@ -280,7 +307,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
-                {children}
+                {licenseStatus === null ? (
+                    <div className="flex h-svh w-full items-center justify-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                    </div>
+                ) : isLicenseActive ? (
+                     children
+                ) : pathname === '/dashboard/settings' ? (
+                     children
+                ) : (
+                    <LicenseLockScreen />
+                )}
             </SidebarInset>
         </SidebarProvider>
     )

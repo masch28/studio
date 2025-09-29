@@ -1,15 +1,14 @@
 
-
 'use client';
 
-import { useState, useEffect, useTransition, useRef, useCallback } from 'react';
+import { useState, useEffect, useTransition, useRef, useCallback, Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2 } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License } from '@/lib/types';
@@ -43,6 +42,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useSearchParams } from 'next/navigation';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -394,6 +394,8 @@ function LicenseSettings() {
       const data = await getLicense();
       setLicense(data);
       if (data.status === 'Active') {
+          // In a real scenario, you wouldn't get the key back from the server.
+          // This is just for display purposes. We'll use a placeholder.
           form.reset({ key: 'QONTROLX-PRO-2025-V1-BETA' });
       } else {
           form.reset({ key: '' });
@@ -489,7 +491,7 @@ function LicenseSettings() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Lizenzschlüssel zurücksetzen?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Sind Sie sicher, dass Sie den aktuellen Lizenzschlüssel entfernen möchten? Die Anwendung wird in den inaktiven Status zurückfallen.
+                            Sind Sie sicher, dass Sie den aktuellen Lizenzschlüssel entfernen möchten? Die Anwendung wird in den inaktiven Status zurückfallen und die meisten Funktionen werden gesperrt.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -933,19 +935,22 @@ function UserAccessSettings() {
   );
 }
 
-
-export default function SettingsPage() {
+function SettingsPageContent() {
     const { i18n } = useI18n();
+    const searchParams = useSearchParams();
     const [logs, setLogs] = useState<LogEntry[]>([]);
-    
+    const [licenseStatus, setLicenseStatus] = useState<License['status'] | null>(null);
+    const defaultTab = searchParams.get('tab') || 'profile';
+
     useEffect(() => {
-        async function fetchLogs() {
-            // This is a mock implementation of fetching logs
-            setLogs([]); 
+        async function fetchData() {
+            setLogs([]);
+            const license = await getLicense();
+            setLicenseStatus(license.status);
         }
-        fetchLogs();
+        fetchData();
     }, []);
-    
+
     return (
         <div className="flex h-full flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -955,7 +960,16 @@ export default function SettingsPage() {
                 </div>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                <Tabs defaultValue="profile" className="w-full">
+                {licenseStatus === 'Inactive' && (
+                    <Alert variant="destructive">
+                        <ShieldAlert className="h-4 w-4" />
+                        <AlertTitle>Keine aktive Lizenz!</AlertTitle>
+                        <AlertDescription>
+                            Die Anwendung ist gesperrt. Bitte geben Sie einen gültigen Lizenzschlüssel ein, um alle Funktionen zu aktivieren.
+                        </AlertDescription>
+                    </Alert>
+                )}
+                <Tabs defaultValue={defaultTab} className="w-full">
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="people">Benutzer & Kontakte</TabsTrigger>
@@ -1030,5 +1044,10 @@ export default function SettingsPage() {
     );
 }
 
-
-      
+export default function SettingsPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <SettingsPageContent />
+        </Suspense>
+    )
+}

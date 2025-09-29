@@ -64,7 +64,7 @@ export type TestPlanStatus = (typeof TEST_PLAN_STATUSES)[number];
 
 export type License = {
   key: string;
-  status: 'Active' | 'Inactive' | 'Invalid';
+  status: 'Active' | 'Inactive';
 };
 
 export type TestPlan = {
