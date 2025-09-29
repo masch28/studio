@@ -393,7 +393,11 @@ function LicenseSettings() {
   const fetchLicense = useCallback(async () => {
       const data = await getLicense();
       setLicense(data);
-      form.reset({ key: data.key });
+      if (data.status === 'Active') {
+          form.reset({ key: 'QONTROLX-PRO-2025-V1-BETA' });
+      } else {
+          form.reset({ key: '' });
+      }
   }, [form]);
 
   useEffect(() => {
@@ -426,7 +430,8 @@ function LicenseSettings() {
   
   const status = license?.status || 'Inactive';
   const isLicenseActive = status === 'Active';
-  const maskedKey = 'QONTROLX-PRO-2025-V1-BXXX';
+  const displayKey = isLicenseActive ? form.getValues('key') : '';
+  const maskedKey = displayKey ? `${displayKey.slice(0, -4)}XXXX` : '';
 
   return (
     <Card>
@@ -459,6 +464,7 @@ function LicenseSettings() {
                             <Input
                             placeholder="Geben Sie Ihren Lizenzschlüssel ein"
                             {...field}
+                            disabled={isLicenseActive}
                             />
                         </FormControl>
                     )}
