@@ -155,6 +155,12 @@
       "timestamp": "2025-09-26T07:40:35.636Z",
       "user": "Admin",
       "action": "Tracking number added: 233885588"
+    },
+    "sh-b65526fb-675b-4739-b14b-75c689840d2e": {
+      "id": "sh-b65526fb-675b-4739-b14b-75c689840d2e",
+      "timestamp": "2025-09-29T08:34:59.743Z",
+      "user": "Admin",
+      "action": "Service status canceled"
     }
   }
 }
