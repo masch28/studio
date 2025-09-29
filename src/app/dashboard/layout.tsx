@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -25,7 +24,8 @@ import { LanguageToggle } from '@/components/language-toggle';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
-import { RefreshProvider, useRefresh } from '@/components/refresh-provider';
+import { RefreshProvider } from '@/components/refresh-provider';
+import { useRefresh } from '@/hooks/use-refresh';
 import type { Person, License } from '@/lib/types';
 import { getPersonById, findGaugeByItemNumberAction, getLicense } from '@/lib/actions';
 import { useActionState, useState, useEffect } from 'react';
