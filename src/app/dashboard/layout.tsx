@@ -25,7 +25,7 @@ import { LanguageToggle } from '@/components/language-toggle';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { PermissionsProvider } from '@/components/permissions-provider';
-import { RefreshProvider } from '@/components/refresh-provider';
+import { RefreshProvider, useRefresh } from '@/components/refresh-provider';
 import type { Person, License } from '@/lib/types';
 import { getPersonById, findGaugeByItemNumberAction, getLicense } from '@/lib/actions';
 import { useActionState, useState, useEffect } from 'react';
@@ -144,6 +144,7 @@ function LicenseLockScreen({ children }: { children: React.ReactNode }) {
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
     const { hasPermission } = usePermissions();
+    const { refreshKey } = useRefresh();
     const [isClient, setIsClient] = React.useState(false);
     const pathname = usePathname();
     const router = useRouter();
@@ -154,17 +155,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         setIsClient(true);
         // This is a mock implementation of fetching the current user.
         // In a real app, you'd get the user ID from a session.
-        async function fetchUser() {
-            const user = await getPersonById('person-1'); // Mocking user 'Markus Schmidt'
+        async function fetchUserAndLicense() {
+            const [user, license] = await Promise.all([
+                getPersonById('person-1'), // Mocking user 'Markus Schmidt'
+                getLicense(),
+            ]);
             setCurrentUser(user);
-        }
-        async function fetchLicenseStatus() {
-            const license = await getLicense();
             setLicenseStatus(license.status);
         }
-        fetchUser();
-        fetchLicenseStatus();
-    }, []);
+        fetchUserAndLicense();
+    }, [refreshKey]);
 
     const isLicenseActive = licenseStatus === 'Active';
     

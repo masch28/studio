@@ -382,6 +382,7 @@ function CompanySettings() {
 function LicenseSettings() {
   const { i18n } = useI18n();
   const { toast } = useToast();
+  const { triggerRefresh } = useRefresh();
   const [isPending, startTransition] = useTransition();
   const [license, setLicense] = useState<License | null>(null);
 
@@ -394,8 +395,6 @@ function LicenseSettings() {
       const data = await getLicense();
       setLicense(data);
       if (data.status === 'Active') {
-          // In a real scenario, you wouldn't get the key back from the server.
-          // This is just for display purposes. We'll use a placeholder.
           form.reset({ key: 'QONTROLX-PRO-2025-V1-BETA' });
       } else {
           form.reset({ key: '' });
@@ -411,7 +410,8 @@ function LicenseSettings() {
       const result = await updateLicenseKeyAction(values.key);
       if (result.success) {
         toast({ title: 'Lizenzschlüssel aktualisiert', description: 'Ihr Lizenzschlüssel wurde erfolgreich gespeichert.' });
-        fetchLicense(); // Re-fetch to update status
+        fetchLicense();
+        triggerRefresh();
       } else {
         toast({ variant: 'destructive', title: 'Fehler', description: result.message });
       }
@@ -424,6 +424,7 @@ function LicenseSettings() {
         if (result.success) {
             toast({ title: 'Lizenzschlüssel zurückgesetzt', description: 'Ihr Lizenzschlüssel wurde entfernt.' });
             fetchLicense();
+            triggerRefresh();
         } else {
             toast({ variant: 'destructive', title: 'Fehler', description: result.message });
         }
@@ -937,21 +938,37 @@ function UserAccessSettings() {
 
 function SettingsPageContent() {
     const { i18n } = useI18n();
+    const { refreshKey } = useRefresh();
     const searchParams = useSearchParams();
     const [logs, setLogs] = useState<LogEntry[]>([]);
     const [licenseStatus, setLicenseStatus] = useState<License['status'] | null>(null);
-    const defaultTab = searchParams.get('tab') || (licenseStatus === 'Inactive' ? 'license' : 'profile');
+    const defaultTabFromUrl = searchParams.get('tab');
+    const [activeTab, setActiveTab] = useState(defaultTabFromUrl || 'profile');
+
 
     useEffect(() => {
         async function fetchData() {
-            setLogs([]);
             const license = await getLicense();
             setLicenseStatus(license.status);
+            if(license.status === 'Inactive') {
+                setActiveTab('license');
+            } else if (defaultTabFromUrl) {
+                setActiveTab(defaultTabFromUrl);
+            }
         }
         fetchData();
-    }, []);
+    }, [refreshKey, defaultTabFromUrl]);
 
     const isLicenseActive = licenseStatus === 'Active';
+    
+    // Handle case where URL param changes but license status would override it
+    useEffect(() => {
+        if (!isLicenseActive) {
+            setActiveTab('license');
+        } else if(defaultTabFromUrl) {
+            setActiveTab(defaultTabFromUrl)
+        }
+    }, [isLicenseActive, defaultTabFromUrl])
 
     return (
         <div className="flex h-full flex-col">
@@ -971,7 +988,7 @@ function SettingsPageContent() {
                         </AlertDescription>
                     </Alert>
                 )}
-                <Tabs defaultValue={defaultTab} value={!isLicenseActive ? 'license' : undefined} className="w-full">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile" disabled={!isLicenseActive}>{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="people" disabled={!isLicenseActive}>Benutzer & Kontakte</TabsTrigger>
