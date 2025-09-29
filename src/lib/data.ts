@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -897,7 +896,7 @@ export async function deleteGaugeType(id: string) {
 }
 
 // --- LICENSE ---
-const VALID_LICENSE_KEY = 'QONTROLX-PRO-2024-V1-MAX';
+const VALID_LICENSE_KEY = 'QONTROLX-PRO-2025-V1-BETA';
 
 export async function getLicense(): Promise<License> {
     await initData();
