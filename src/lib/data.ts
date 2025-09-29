@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 
 import type {
   Gauge,
@@ -898,17 +899,24 @@ export async function deleteGaugeType(id: string) {
 }
 
 // --- LICENSE ---
+// IMPORTANT: In a real-world scenario, these would not be hardcoded.
+// They would be stored securely, probably as hashes themselves.
 const VALID_KEYS: Record<string, LicenseTier> = {
     'QONTROLX-PRO-2025-V1-BETA': 'Pro',
     'QONTROLX-BAS-2025-V1-BETA': 'Basic',
 };
 
+const HASH_SECRET = 'qontrolx-is-the-best-secret-ever'; // In a real app, this MUST be in an environment variable
+
+function hashKey(key: string): string {
+    return crypto.createHmac('sha256', HASH_SECRET).update(key).digest('hex');
+}
 
 export async function getLicense(): Promise<License> {
     await initData();
     const storedLicense = license || { key: '', tier: 'Inactive', activatedAt: undefined };
     
-    if (!storedLicense.key.startsWith('$2b$')) {
+    if (!storedLicense.key) {
         return { key: '', tier: 'Inactive' };
     }
 
@@ -920,12 +928,12 @@ export async function getLicense(): Promise<License> {
         }
     }
 
+    // Check the stored hash against the hashes of valid keys
     for (const [plainKey, tier] of Object.entries(VALID_KEYS)) {
-        const isValid = await bcrypt.compare(plainKey, storedLicense.key);
-        if (isValid) {
+        if (storedLicense.key === hashKey(plainKey)) {
             return {
                 ...storedLicense,
-                key: plainKey, // Return plain key for display purposes
+                key: plainKey, // Return plain key for display purposes, but it's not stored.
                 tier: tier,
             };
         }
@@ -940,8 +948,7 @@ export async function updateLicenseKey(key: string) {
         throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
     }
     
-    const saltRounds = 10;
-    const hashedKey = await bcrypt.hash(key, saltRounds);
+    const hashedKey = hashKey(key);
 
     license = { key: hashedKey, tier: tier, activatedAt: new Date().toISOString() };
     await writeData('license.json', { key: hashedKey, activatedAt: license.activatedAt });
