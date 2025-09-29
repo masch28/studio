@@ -4,22 +4,40 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
 // --- IMPORTANT ---
-// Please replace this with your actual Firebase project configuration.
-// This is a placeholder and the application will not connect to Firebase
-// until you update it.
-// You can get this from the Firebase console:
-// Project Settings > General > Your apps > Firebase SDK snippet > Config
+// The configuration is now loaded from environment variables for security.
+// Ensure you have a .env.local file with the correct values.
 const firebaseConfig = {
-  apiKey: "AIzaSyCR-IcxPvjxdhTwhlUoKN2y1TRG0eqFL2Y",
-  authDomain: "gaugewise-t3hv8.firebaseapp.com",
-  projectId: "gaugewise-t3hv8",
-  storageBucket: "gaugewise-t3hv8.firebasestorage.app",
-  messagingSenderId: "615996831459",
-  appId: "1:615996831459:web:373bc5b14aca8a9adfb7d6"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 // Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+let app;
+if (!getApps().length) {
+    // Check if all config values are present
+    if (
+        firebaseConfig.apiKey &&
+        firebaseConfig.authDomain &&
+        firebaseConfig.projectId &&
+        firebaseConfig.storageBucket &&
+        firebaseConfig.messagingSenderId &&
+        firebaseConfig.appId
+    ) {
+        app = initializeApp(firebaseConfig);
+    } else {
+        console.error("Firebase config is missing or incomplete. Please check your environment variables.");
+        // Create a dummy app to avoid crashing the whole application
+        app = initializeApp({ projectId: "stub-project" });
+    }
+} else {
+    app = getApp();
+}
+
+
 const db = getFirestore(app);
 const storage = getStorage(app);
 
