@@ -940,7 +940,7 @@ function SettingsPageContent() {
     const searchParams = useSearchParams();
     const [logs, setLogs] = useState<LogEntry[]>([]);
     const [licenseStatus, setLicenseStatus] = useState<License['status'] | null>(null);
-    const defaultTab = searchParams.get('tab') || 'profile';
+    const defaultTab = searchParams.get('tab') || (licenseStatus === 'Inactive' ? 'license' : 'profile');
 
     useEffect(() => {
         async function fetchData() {
@@ -950,6 +950,8 @@ function SettingsPageContent() {
         }
         fetchData();
     }, []);
+
+    const isLicenseActive = licenseStatus === 'Active';
 
     return (
         <div className="flex h-full flex-col">
@@ -969,16 +971,16 @@ function SettingsPageContent() {
                         </AlertDescription>
                     </Alert>
                 )}
-                <Tabs defaultValue={defaultTab} className="w-full">
+                <Tabs defaultValue={defaultTab} value={!isLicenseActive ? 'license' : undefined} className="w-full">
                     <TabsList className="max-w-4xl">
-                        <TabsTrigger value="profile">{i18n.profile}</TabsTrigger>
-                        <TabsTrigger value="people">Benutzer & Kontakte</TabsTrigger>
-                        <TabsTrigger value="company">{i18n.company}</TabsTrigger>
+                        <TabsTrigger value="profile" disabled={!isLicenseActive}>{i18n.profile}</TabsTrigger>
+                        <TabsTrigger value="people" disabled={!isLicenseActive}>Benutzer & Kontakte</TabsTrigger>
+                        <TabsTrigger value="company" disabled={!isLicenseActive}>{i18n.company}</TabsTrigger>
                         <TabsTrigger value="license">Lizenz</TabsTrigger>
-                        <TabsTrigger value="notifications">{i18n.notifications}</TabsTrigger>
-                        <TabsTrigger value="user-access">{i18n.userAccess}</TabsTrigger>
-                        <TabsTrigger value="activity-log">{i18n.activityLog}</TabsTrigger>
-                        <TabsTrigger value="application">{i18n.application}</TabsTrigger>
+                        <TabsTrigger value="notifications" disabled={!isLicenseActive}>{i18n.notifications}</TabsTrigger>
+                        <TabsTrigger value="user-access" disabled={!isLicenseActive}>{i18n.userAccess}</TabsTrigger>
+                        <TabsTrigger value="activity-log" disabled={!isLicenseActive}>{i18n.activityLog}</TabsTrigger>
+                        <TabsTrigger value="application" disabled={!isLicenseActive}>{i18n.application}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="profile" className='max-w-md'>
                         <ProfileSettings />
