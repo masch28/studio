@@ -30,8 +30,7 @@ export function EmailNotificationButton({ gauge, onActionSuccess }: EmailNotific
 
     if (language === 'de') {
         emailSubject = `Prüfmittelkalibrierung ${isOverdue ? 'überfällig' : 'bald fällig'}: ${gauge.name}`;
-        emailBody = `
-Hallo ${gauge.responsible.name},
+        emailBody = `Hallo ${gauge.responsible.name},
 
 dies ist eine Erinnerung, dass das folgende Prüfmittel zur Kalibrierung ${isOverdue ? 'überfällig ist' : 'bald fällig ist'}:
 
@@ -47,11 +46,10 @@ Bitte planen Sie die Kalibrierung so bald wie möglich.
 
 Vielen Dank,
 QontrolX System
-        `.trim().replace(/^\s+/gm, '');
+`;
     } else {
         emailSubject = `Gauge Calibration ${isOverdue ? 'Overdue' : 'Due Soon'}: ${gauge.name}`;
-        emailBody = `
-Hello ${gauge.responsible.name},
+        emailBody = `Hello ${gauge.responsible.name},
 
 This is a reminder that the following gauge is ${isOverdue ? 'overdue for' : 'due soon for'} calibration:
 
@@ -67,7 +65,7 @@ Please schedule calibration as soon as possible.
 
 Thank you,
 QontrolX System
-        `.trim().replace(/^\s+/gm, '');
+`;
     }
     
     const mailtoLink = `mailto:${gauge.responsible.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;

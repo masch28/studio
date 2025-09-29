@@ -24,7 +24,7 @@
   "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5": {
     "name": "QSE-DPG-5",
     "serialNumber": "QSE-DPG-5.0-1003",
-    "itemNumber": "PM-999",
+    "itemNumber": "PM-205",
     "supplier": "insensiv GmbH",
     "type": "DPG",
     "location": "Druck",
@@ -38,7 +38,7 @@
     "acquisitionCost": 22699,
     "id": "gauge-8a283936-7f8e-4400-9d44-3267f6a697f5",
     "isBlocked": false,
-    "notificationsSent": 3,
+    "notificationsSent": 5,
     "calibratingCorporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
     "serviceProviderId": null,
     "sentForServiceDate": null,
