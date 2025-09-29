@@ -57,6 +57,14 @@ import path from 'path';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
+// --- MOCK PERMISSION CHECK ---
+// In a real app, this would get the current user's role from a session
+async function checkPermissions(permission: Permission): Promise<boolean> {
+    const currentUserRole: UserRole = 'Admin'; // Mocking current user as Admin
+    const permissions = await getRolePermissions();
+    return permissions[currentUserRole]?.includes(permission) ?? false;
+}
+
 
 // --- AUTH ACTIONS ---
 
@@ -492,6 +500,11 @@ export async function updatePersonAction(id: string, formData: PersonFormData) {
 }
 
 export async function deletePersonAction(id: string) {
+    const hasPermission = await checkPermissions('canManagePeople');
+    if (!hasPermission) {
+        return { success: false, message: "Sie haben keine Berechtigung, Personen zu löschen." };
+    }
+
     try {
         await deletePersonData(id);
         return { success: true };
@@ -704,6 +717,8 @@ export async function deleteGaugeType(id: string) {
 
 // --- Carrier / Tracking ---
 
+let fedexAccessToken: { token: string; expiresAt: number } | null = null;
+
 export async function getTrackingInfoAction(trackingNumber: string): Promise<{ success: boolean; data?: any; error?: string }> {
   'use server';
 
@@ -762,23 +777,14 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
     };
   }
 
-  const payload = {
-    "includeDetailedScans": true,
-    "trackingInfo": [
-      {
-        "trackingNumberInfo": {
-          "trackingNumber": trackingNumber
-        }
-      }
-    ]
-  };
+  const getFedexToken = async (): Promise<string> => {
+    if (fedexAccessToken && fedexAccessToken.expiresAt > Date.now()) {
+      return fedexAccessToken.token;
+    }
 
-  try {
     const authResponse = await fetch("https://apis-sandbox.fedex.com/oauth/token", {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
             'grant_type': 'client_credentials',
             'client_id': apiKey,
@@ -793,7 +799,20 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
     }
     
     const authData = await authResponse.json();
-    const accessToken = authData.access_token;
+    fedexAccessToken = {
+      token: authData.access_token,
+      expiresAt: Date.now() + (authData.expires_in - 300) * 1000, // Refresh 5 minutes before expiry
+    };
+    return fedexAccessToken.token;
+  };
+
+  const payload = {
+    "includeDetailedScans": true,
+    "trackingInfo": [ { "trackingNumberInfo": { "trackingNumber": trackingNumber } } ]
+  };
+
+  try {
+    const accessToken = await getFedexToken();
     
     const trackResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
       method: 'POST',
@@ -806,9 +825,26 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
     });
 
     if (!trackResponse.ok) {
+        if (trackResponse.status === 401) {
+            // Token expired, clear it and retry once
+            fedexAccessToken = null;
+            const newAccessToken = await getFedexToken();
+             const retryResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-locale': 'en_US', 'Authorization': `Bearer ${newAccessToken}` },
+                body: JSON.stringify(payload)
+            });
+            if (!retryResponse.ok) {
+                 const errorBody = await retryResponse.text();
+                 console.error("FedEx Track API Retry Error:", errorBody);
+                 throw new Error(`API retry failed with status ${retryResponse.status}`);
+            }
+             const data = await retryResponse.json();
+             return { success: true, data: data };
+        }
         const errorBody = await trackResponse.text();
         console.error("FedEx Track API Error:", errorBody);
-        return { success: false, error: `API request failed with status ${trackResponse.status}: ${trackResponse.statusText}` };
+        throw new Error(`API request failed with status ${trackResponse.status}`);
     }
 
     const data = await trackResponse.json();
