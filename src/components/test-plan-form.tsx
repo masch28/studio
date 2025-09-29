@@ -26,6 +26,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -149,7 +150,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
             Definieren Sie einen standardisierten Plan für wiederkehrende Prüfungen.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto -mx-6 px-6">
+        <DialogBody className="flex-1 overflow-y-auto">
           <Form {...form}>
             <form id="test-plan-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-4">
@@ -424,7 +425,7 @@ export function TestPlanForm({ testPlan, open, onOpenChange, onSuccess }: TestPl
                 </div>
             </form>
           </Form>
-        </div>
+        </DialogBody>
         <DialogFooter className="mt-auto">
             <DialogClose asChild>
                 <Button type="button" variant="outline">{i18n.cancel}</Button>
