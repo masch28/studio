@@ -337,7 +337,8 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData, isReturnFromService: boolean = false) {
     try {
         const user = await getCurrentUser();
-        await addCalibrationRecord(gaugeId, formData, isReturnFromService, user?.name ?? 'System');
+        if (!user) throw new Error("User not authenticated.");
+        await addCalibrationRecord(gaugeId, formData, isReturnFromService, user.name);
     } catch (error) {
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
@@ -590,8 +591,11 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
         if (!gauge || !serviceProvider) {
             throw new Error('Gauge or Service Provider not found');
         }
+        if (!user) {
+            throw new Error('User not authenticated.');
+        }
 
-        await sendGaugeForService(gaugeId, formData, user?.name ?? 'Anonymous');
+        await sendGaugeForService(gaugeId, formData, user.name);
         
         let mailtoLink: string | undefined = undefined;
 
@@ -637,7 +641,8 @@ Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
 export async function addTrackingNumberToAction(gaugeId: string, trackingNumber: string) {
     try {
         const user = await getCurrentUser();
-        await addTrackingNumberToGauge(gaugeId, trackingNumber, user?.name ?? 'System');
+        if (!user) throw new Error("User not authenticated.");
+        await addTrackingNumberToGauge(gaugeId, trackingNumber, user.name);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to add tracking number.';
@@ -648,7 +653,8 @@ export async function addTrackingNumberToAction(gaugeId: string, trackingNumber:
 export async function cancelServiceAction(gaugeId: string) {
      try {
         const user = await getCurrentUser();
-        await cancelServiceData(gaugeId, user?.name ?? 'Anonymous');
+        if (!user) throw new Error("User not authenticated.");
+        await cancelServiceData(gaugeId, user.name);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to cancel service.';
@@ -662,7 +668,8 @@ export async function cancelServiceAction(gaugeId: string) {
 export async function returnGaugeFromServiceAction(gaugeId: string) {
      try {
         const user = await getCurrentUser();
-        await returnGaugeFromService(gaugeId, user?.name ?? 'Anonymous');
+        if (!user) throw new Error("User not authenticated.");
+        await returnGaugeFromService(gaugeId, user.name);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to return gauge from service.';
