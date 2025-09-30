@@ -14,6 +14,27 @@ import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
 import type { Material, LabelFormat } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+function MeasurementGraphic() {
+  return (
+    <div className="w-24 h-24 flex-shrink-0">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        {/* Roll */}
+        <circle cx="50" cy="50" r="45" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="2"/>
+        {/* Core */}
+        <circle cx="50" cy="50" r="15" fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" strokeWidth="1"/>
+        
+        {/* Measurement Line */}
+        <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--destructive))" strokeWidth="1.5" />
+        
+        {/* Arrowheads */}
+        <path d="M 5 50 L 15 45 M 5 50 L 15 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
+        <path d="M 95 50 L 85 45 M 95 50 L 85 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
+      </svg>
+    </div>
+  );
+}
+
+
 export default function CalculatorPage() {
   const { i18n, language } = useI18n();
   const [outerDiameter, setOuterDiameter] = useState('');
@@ -127,12 +148,14 @@ export default function CalculatorPage() {
             <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
-             <Alert variant="default" className="mb-6">
-              <Info className="h-4 w-4" />
-              <AlertTitle>Hinweis</AlertTitle>
-              <AlertDescription>
-                Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
-              </AlertDescription>
+             <Alert variant="default" className="mb-6 flex items-start gap-4">
+                <Info className="h-4 w-4 mt-1 flex-shrink-0" />
+                <div className="flex-grow">
+                    <AlertTitle>Hinweis</AlertTitle>
+                    <AlertDescription>
+                        Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können.
+                    </AlertDescription>
+                </div>
             </Alert>
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -230,3 +253,5 @@ export default function CalculatorPage() {
     </div>
   );
 }
+
+    
