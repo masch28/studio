@@ -8,12 +8,21 @@ This release focuses on improving the user interface and overall application sta
 
 ### Added
 - **Company Information Layout:** Updated the layout of the company information settings page for better organization and clarity, separating account and general information.
+- **Test Plan Printing:** Added the ability to print a detailed report for individual test plans directly from both the detail page and the main list view.
+- **Improved Form Layout:** The test plan creation/edit dialog now has proper padding and is fully scrollable to prevent UI cut-offs on smaller screens.
 
 ### Changed
 - **Sidebar User Display:** The user information block in the sidebar has been redesigned. The user's name and email address are now displayed next to the avatar, with the settings icon on the far right for a cleaner look. The email address font size has been reduced for better visual hierarchy.
+- **Standardized Email Layout:** The layout for reminder emails has been adjusted to include proper spacing and formatting for better readability in email clients.
 
 ### Fixed
 - **Dependency Conflicts:** Resolved persistent `ERESOLVE` errors during `npm install` by removing the `genkit`-related packages that were causing dependency conflicts, temporarily disabling the "Quality Feed" feature to ensure application stability.
+- **Critical Authentication Bug:** Fixed a "User not authenticated" error that was blocking users from returning a gauge from service. The action is now correctly attributed to the logged-in user.
+- **License Screen Flicker:** Eliminated a visual "flicker" where the "License Required" screen would briefly appear on page load, even with a valid license. The application now shows a loading indicator while validating the license.
+- **Disappearing "Tier" Label:** Removed the redundant "Tier: Pro" label from the license settings screen for a cleaner look.
+- **File Upload Failures:** Resolved a `TypeError: Failed to fetch` error that occurred when uploading PDF files by refactoring the upload logic to use a standard Next.js API route instead of a server action.
+- **Incorrect Service History User:** Corrected the service history log to show the actual user who performed an action, instead of the generic "System" or "Anonymous" labels.
+- **Disabled Action Button:** The "Add Record" button on the gauge detail page is now correctly disabled when a gauge is out for service, preventing data inconsistencies.
 
 ## [0.3.5] - 2024-09-13
 
