@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 export default function CalculatorPage() {
   const { i18n, language } = useI18n();
   const [outerDiameter, setOuterDiameter] = useState('');
-  const [coreDiameter, setCoreDiameter] = useState('172.4'); // Default to 172.4mm core
+  const [coreDiameter, setCoreDiameter] = useState('172.4');
   const [materialThickness, setMaterialThickness] = useState('');
   const [labelRepeat, setLabelRepeat] = useState('');
   const [result, setResult] = useState<number | null>(null);
@@ -105,6 +105,11 @@ export default function CalculatorPage() {
     setSelectedMaterialId('manual');
     setSelectedLabelFormatId('manual');
   };
+  
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    calculateLabels();
+  };
 
 
   return (
@@ -121,86 +126,88 @@ export default function CalculatorPage() {
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
             <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="outerDiameter">{i18n.outerDiameter} (mm)</Label>
-                <Input id="outerDiameter" type="number" placeholder="z.B. 250" value={outerDiameter} onChange={handleInputChange(setOuterDiameter)} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="coreDiameter">{i18n.coreDiameter} (mm)</Label>
-                <Input id="coreDiameter" type="number" placeholder="z.B. 172.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
-              </div>
-            </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label>Material</Label>
-                <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Material auswählen" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="manual">Manuelle Eingabe</SelectItem>
-                    {materials.map((mat) => (
-                      <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-               <div className="grid gap-2">
-                <Label htmlFor="materialThickness">{i18n.materialThickness} (mm)</Label>
-                <Input 
-                  id="materialThickness" 
-                  type="number" 
-                  placeholder="z.B. 0.15" 
-                  step="0.001" 
-                  value={materialThickness} 
-                  onChange={handleInputChange(setMaterialThickness)}
-                  readOnly={selectedMaterialId !== 'manual'}
-                  className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
-                />
-              </div>
-            </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent>
+            <form onSubmit={handleFormSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                    <Label>Etikettenformat</Label>
-                    <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
+                  <Label htmlFor="outerDiameter">{i18n.outerDiameter} (mm)</Label>
+                  <Input id="outerDiameter" type="number" placeholder="z.B. 250" value={outerDiameter} onChange={handleInputChange(setOuterDiameter)} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="coreDiameter">{i18n.coreDiameter} (mm)</Label>
+                  <Input id="coreDiameter" type="number" placeholder="z.B. 172.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label>Material</Label>
+                  <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
                     <SelectTrigger>
-                        <SelectValue placeholder="Format auswählen" />
+                      <SelectValue placeholder="Material auswählen" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="manual">Manuelle Eingabe</SelectItem>
-                        {labelFormats.map((format) => (
-                        <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
-                        ))}
+                      <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                      {materials.map((mat) => (
+                        <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
+                      ))}
                     </SelectContent>
-                    </Select>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
-                <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
-                <Input 
-                    id="labelRepeat" 
+                  <Label htmlFor="materialThickness">{i18n.materialThickness} (mm)</Label>
+                  <Input 
+                    id="materialThickness" 
                     type="number" 
-                    placeholder="z.B. 101.6" 
-                    value={labelRepeat} 
-                    onChange={handleInputChange(setLabelRepeat)} 
-                    readOnly={selectedLabelFormatId !== 'manual'}
-                    className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
-                />
+                    placeholder="z.B. 0.15" 
+                    step="0.001" 
+                    value={materialThickness} 
+                    onChange={handleInputChange(setMaterialThickness)}
+                    readOnly={selectedMaterialId !== 'manual'}
+                    className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
+                  />
                 </div>
-            </div>
-            <div className="flex gap-2">
-                <Button onClick={calculateLabels} className="w-full">
-                <CalculatorIcon className="mr-2 h-4 w-4" />
-                {i18n.calculate}
-                </Button>
-                <Button onClick={handleReset} variant="outline" className="w-full">
-                    <RotateCcw className="mr-2 h-4 w-4" />
-                    Zurücksetzen
-                </Button>
-            </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                      <Label>Etikettenformat</Label>
+                      <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Format auswählen" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                          {labelFormats.map((format) => (
+                          <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
+                          ))}
+                      </SelectContent>
+                      </Select>
+                  </div>
+                  <div className="grid gap-2">
+                  <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
+                  <Input 
+                      id="labelRepeat" 
+                      type="number" 
+                      placeholder="z.B. 101.6" 
+                      value={labelRepeat} 
+                      onChange={handleInputChange(setLabelRepeat)} 
+                      readOnly={selectedLabelFormatId !== 'manual'}
+                      className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
+                  />
+                  </div>
+              </div>
+              <div className="flex gap-2">
+                  <Button type="submit" className="w-full">
+                  <CalculatorIcon className="mr-2 h-4 w-4" />
+                  {i18n.calculate}
+                  </Button>
+                  <Button onClick={handleReset} variant="outline" className="w-full" type="button">
+                      <RotateCcw className="mr-2 h-4 w-4" />
+                      Zurücksetzen
+                  </Button>
+              </div>
+            </form>
             {result !== null && (
-                <Alert className="bg-primary/5 border-primary/20">
+                <Alert className="bg-primary/5 border-primary/20 mt-6">
                     <Hash className="h-4 w-4" />
                     <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
                     <AlertDescription className="text-xl font-semibold text-foreground">
