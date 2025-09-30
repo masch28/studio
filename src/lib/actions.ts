@@ -648,7 +648,7 @@ export async function addTrackingNumberToAction(gaugeId: string, trackingNumber:
 export async function cancelServiceAction(gaugeId: string) {
      try {
         const user = await getCurrentUser();
-        await cancelServiceData(gaugeId, user?.name ?? 'System');
+        await cancelServiceData(gaugeId, user?.name ?? 'Anonymous');
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to cancel service.';
@@ -662,7 +662,7 @@ export async function cancelServiceAction(gaugeId: string) {
 export async function returnGaugeFromServiceAction(gaugeId: string) {
      try {
         const user = await getCurrentUser();
-        await returnGaugeFromService(gaugeId, user?.name ?? 'System');
+        await returnGaugeFromService(gaugeId, user?.name ?? 'Anonymous');
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to return gauge from service.';
@@ -909,5 +909,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    
