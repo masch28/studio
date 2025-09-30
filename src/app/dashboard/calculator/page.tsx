@@ -332,7 +332,7 @@ export default function CalculatorPage() {
              </CardFooter>
            )}
            <CardFooter className="justify-end text-xs text-muted-foreground pt-4">
-            <p>Rechner v1.0 &copy; M.Schmidt</p>
+            <p>Rechner v1.0 by QontrolX &copy; M.Schmidt</p>
           </CardFooter>
         </Card>
       </main>
