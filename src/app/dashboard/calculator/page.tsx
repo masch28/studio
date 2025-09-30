@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
-import { Calculator as CalculatorIcon, Hash, RotateCcw } from 'lucide-react';
+import { Calculator as CalculatorIcon, Hash, RotateCcw, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
 import type { Material, LabelFormat } from '@/lib/types';
@@ -207,13 +207,22 @@ export default function CalculatorPage() {
               </div>
             </form>
             {result !== null && (
+              <>
                 <Alert className="bg-primary/5 border-primary/20 mt-6">
                     <Hash className="h-4 w-4" />
                     <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
                     <AlertDescription className="text-xl font-semibold text-foreground">
                         {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
                     </AlertDescription>
-              </Alert>
+                </Alert>
+                <Alert variant="default" className="mt-4">
+                    <Info className="h-4 w-4" />
+                    <AlertTitle>Hinweis</AlertTitle>
+                    <AlertDescription className="text-xs">
+                        Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
+                    </AlertDescription>
+                </Alert>
+              </>
             )}
           </CardContent>
         </Card>
