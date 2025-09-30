@@ -169,42 +169,19 @@ export default function CalculatorPage() {
             }
             body {
                 background: white !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
             }
             .print-hidden {
                 display: none !important;
             }
-            main {
-                padding: 0 !important;
-            }
             .print-container {
                 box-shadow: none !important;
                 border: none !important;
-                padding: 1rem !important;
+                padding: 0 !important;
                 margin: 0 !important;
                 max-width: none !important;
             }
-            .no-print {
-                display: none !important;
-            }
-            .prose {
-                --tw-prose-body: black;
-                --tw-prose-headings: black;
-                --tw-prose-lead: black;
-                --tw-prose-links: black;
-                --tw-prose-bold: black;
-                --tw-prose-counters: black;
-                --tw-prose-bullets: black;
-                --tw-prose-hr: #e5e7eb;
-                --tw-prose-quotes: black;
-                --tw-prose-quote-borders: #e5e7eb;
-                --tw-prose-captions: #6b7280;
-                --tw-prose-code: black;
-                --tw-prose-pre-code: #e5e7eb;
-                --tw-prose-pre-bg: #f3f4f6;
-                --tw-prose-th-borders: #d1d5db;
-                --tw-prose-td-borders: #e5e7eb;
+            main.print-main {
+                padding: 0 !important;
             }
         }
     `}</style>
@@ -215,14 +192,14 @@ export default function CalculatorPage() {
           <h1 className="text-xl font-semibold">{i18n.calculator}</h1>
         </div>
       </header>
-      <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+      <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6 print-main">
         <Card className="max-w-2xl mx-auto print-container prose dark:prose-invert">
           <CardHeader>
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
-            <CardDescription className="no-print">{i18n.labelRollCalculatorDescription}</CardDescription>
+            <CardDescription className="print-hidden">{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
-             <Alert variant="default" className="mb-6">
+             <Alert variant="default" className="mb-6 print-hidden">
                  <div className="flex items-start gap-4">
                     <MeasurementGraphic />
                     <AlertDescription>
@@ -231,7 +208,7 @@ export default function CalculatorPage() {
                  </div>
             </Alert>
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6 no-print">
+            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6 print-hidden">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -358,7 +335,7 @@ export default function CalculatorPage() {
                 {exampleData && (
                     <div className="space-y-2 pt-4 w-full">
                         <h4 className="font-medium">Beispieltabelle</h4>
-                        <p className="text-sm text-muted-foreground no-print">
+                        <p className="text-sm text-muted-foreground print-hidden">
                             Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
                         </p>
                         <ScrollArea className="h-72 rounded-md border">
