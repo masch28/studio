@@ -60,7 +60,7 @@ export default function CalculatorPage() {
     resolver: zodResolver(calculatorSchema),
     defaultValues: {
       outerDiameter: '',
-      coreDiameter: '172.4',
+      coreDiameter: language === 'de' ? '172,4' : '172.4',
       materialThickness: '',
       labelRepeat: '',
     },
@@ -85,7 +85,7 @@ export default function CalculatorPage() {
     } else {
       const selectedMat = materials.find(m => m.id === materialId);
       if (selectedMat) {
-        form.setValue('materialThickness', String(selectedMat.thickness));
+        form.setValue('materialThickness', String(selectedMat.thickness).replace('.', ','));
       }
     }
     setResult(null);
@@ -98,7 +98,7 @@ export default function CalculatorPage() {
     } else {
       const selectedFormat = labelFormats.find(f => f.id === formatId);
       if (selectedFormat) {
-        form.setValue('labelRepeat', String(selectedFormat.length));
+        form.setValue('labelRepeat', String(selectedFormat.length).replace('.', ','));
       }
     }
     setResult(null);
@@ -133,7 +133,12 @@ export default function CalculatorPage() {
   };
   
   const handleReset = () => {
-    form.reset();
+    form.reset({
+      outerDiameter: '',
+      coreDiameter: language === 'de' ? '172,4' : '172.4',
+      materialThickness: '',
+      labelRepeat: '',
+    });
     setResult(null);
     setSelectedMaterialId('manual');
     setSelectedLabelFormatId('manual');
@@ -158,7 +163,7 @@ export default function CalculatorPage() {
                  <div className="flex items-start gap-4">
                     <MeasurementGraphic />
                     <AlertDescription>
-                        Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
+                        {i18n.calculatorHint}
                     </AlertDescription>
                  </div>
             </Alert>
@@ -172,7 +177,7 @@ export default function CalculatorPage() {
                     <FormItem>
                       <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
+                        <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -185,7 +190,7 @@ export default function CalculatorPage() {
                     <FormItem>
                       <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="z.B. 172.4" {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
+                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -215,8 +220,7 @@ export default function CalculatorPage() {
                       <FormLabel>{i18n.materialThickness} (mm) *</FormLabel>
                        <FormControl>
                           <Input 
-                            type="number" 
-                            placeholder="z.B. 0.15" 
+                            placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
                             step="0.001" 
                             readOnly={selectedMaterialId !== 'manual'}
                             className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
@@ -252,8 +256,7 @@ export default function CalculatorPage() {
                       <FormLabel>{i18n.labelRepeat} (mm) *</FormLabel>
                       <FormControl>
                           <Input 
-                              type="number" 
-                              placeholder="z.B. 101.6" 
+                              placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
                               readOnly={selectedLabelFormatId !== 'manual'}
                               className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
                               {...field}

@@ -94,6 +94,7 @@ export const de = {
   calculator: 'Rechner',
   labelRollCalculator: 'Etikettenrollen-Rechner',
   labelRollCalculatorDescription: 'Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.',
+  calculatorHint: 'Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.',
   outerDiameter: 'Außendurchmesser',
   coreDiameter: 'Kerndurchmesser',
   materialThickness: 'Materialstärke',
@@ -704,6 +705,7 @@ export const en: I18n = {
   calculator: 'Calculator',
   labelRollCalculator: 'Label Roll Calculator',
   labelRollCalculatorDescription: 'Calculate the remaining number of labels on a partial roll.',
+  calculatorHint: 'Hint: The calculated value is theoretical, as deviations may occur due to different ink layer thicknesses or variations in material thickness. To measure the outer diameter, the measuring tape should always be placed on the outer edge from outside to outside.',
   outerDiameter: 'Outer Diameter',
   coreDiameter: 'Core Diameter',
   materialThickness: 'Material Thickness',
@@ -1221,3 +1223,4 @@ export const translations = {
     en,
     de,
 };
+
