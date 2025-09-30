@@ -232,8 +232,8 @@ export default function CalculatorPage() {
                                     </filter>
                                 </defs>
                                 <circle cx="50" cy="50" r="48" fill="#a4bddf"/>
-                                <circle cx="50" cy="50" r="25" fill="#f5d34f" style={{filter: 'url(#drop-shadow)'}} />
-                                <circle cx="50" cy="50" r="22" fill="hsl(var(--card))"/>
+                                <circle cx="50" cy="50" r="28" fill="#f5d34f" style={{filter: 'url(#drop-shadow)'}} />
+                                <circle cx="50" cy="50" r="25" fill="hsl(var(--card))"/>
                                 <line x1="75" y1="50" x2="130" y2="50" stroke="red" strokeWidth="2"/>
                                 <path d="M 130 45 L 140 45 L 140 55 L 130 55 Z" fill="red"/>
                                 <circle cx="140" cy="50" r="5" fill="red"/>
