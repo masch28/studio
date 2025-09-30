@@ -153,7 +153,7 @@ export default function CalculatorPage() {
                 <div className="flex-grow">
                     <AlertTitle>Hinweis</AlertTitle>
                     <AlertDescription>
-                        Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können.
+                        Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
                     </AlertDescription>
                 </div>
             </Alert>
