@@ -34,7 +34,7 @@ function MeasurementGraphic() {
         {/* Roll */}
         <circle cx="50" cy="50" r="45" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="2"/>
         {/* Core */}
-        <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#FFC700" strokeWidth="3"/>
+        <circle cx="50" cy="50" r="15" fill="hsl(var(--card))" stroke="#FFC700" strokeWidth="3"/>
         
         {/* Measurement Line */}
         <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--destructive))" strokeWidth="1.5" />
@@ -155,13 +155,13 @@ export default function CalculatorPage() {
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
-                 <AlertDescription>
-                    Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
-                </AlertDescription>
+                 <div className="flex items-start gap-4">
+                    <MeasurementGraphic />
+                    <AlertDescription>
+                        Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
+                    </AlertDescription>
+                 </div>
             </Alert>
-            <div className="flex justify-center mb-6">
-                <MeasurementGraphic />
-            </div>
             <Form {...form}>
             <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
