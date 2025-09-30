@@ -227,11 +227,13 @@ export default function CalculatorPage() {
                         <div className="flex-shrink-0">
                             <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="50" cy="50" r="40" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="1"/>
-                                <circle cx="50" cy="50" r="20" fill="none" stroke="hsl(var(--chart-4))" strokeWidth="4"/>
-                                <line x1="50" y1="50" x2="110" y2="50" stroke="hsl(var(--destructive))" strokeWidth="2"/>
-                                <circle cx="110" cy="50" r="4" fill="hsl(var(--destructive))"/>
-                                <line x1="0" y1="50" x2="10" y2="50" stroke="hsl(var(--border))" strokeDasharray="2,2" />
-                                <line x1="120" y1="50" x2="150" y2="50" stroke="hsl(var(--border))" strokeDasharray="2,2" />
+                                <circle cx="50" cy="50" r="20" fill="hsl(var(--card))" stroke="hsl(var(--chart-4))" strokeWidth="2"/>
+                                <line x1="50" y1="50" x2="130" y2="50" stroke="hsl(var(--foreground))" strokeWidth="1"/>
+                                <line x1="50" y1="45" x2="50" y2="55" stroke="hsl(var(--foreground))" strokeWidth="1" />
+                                <line x1="90" y1="45" x2="90" y2="55" stroke="hsl(var(--foreground))" strokeWidth="1" />
+                                <path d="M 50 35 L 90 35" stroke="hsl(var(--destructive))" strokeWidth="2" />
+                                <path d="M 50 30 L 50 40" stroke="hsl(var(--destructive))" strokeWidth="2" />
+                                <path d="M 90 30 L 90 40" stroke="hsl(var(--destructive))" strokeWidth="2" />
                             </svg>
                         </div>
                     </div>
