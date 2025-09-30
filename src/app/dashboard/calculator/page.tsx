@@ -130,17 +130,17 @@ export default function CalculatorPage() {
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="outerDiameter">{i18n.outerDiameter} (mm)</Label>
-                  <Input id="outerDiameter" type="number" placeholder="z.B. 250" value={outerDiameter} onChange={handleInputChange(setOuterDiameter)} />
+                  <Label htmlFor="outerDiameter">{i18n.outerDiameter} (mm) *</Label>
+                  <Input id="outerDiameter" type="number" placeholder="z.B. 250" value={outerDiameter} onChange={handleInputChange(setOuterDiameter)} required />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="coreDiameter">{i18n.coreDiameter} (mm)</Label>
-                  <Input id="coreDiameter" type="number" placeholder="z.B. 172.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
+                  <Input id="coreDiameter" type="number" placeholder="z.B. 172.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} required />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label>Material</Label>
+                  <Label>Material *</Label>
                   <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
                     <SelectTrigger>
                       <SelectValue placeholder="Material auswählen" />
@@ -154,7 +154,7 @@ export default function CalculatorPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="materialThickness">{i18n.materialThickness} (mm)</Label>
+                  <Label htmlFor="materialThickness">{i18n.materialThickness} (mm) *</Label>
                   <Input 
                     id="materialThickness" 
                     type="number" 
@@ -164,12 +164,13 @@ export default function CalculatorPage() {
                     onChange={handleInputChange(setMaterialThickness)}
                     readOnly={selectedMaterialId !== 'manual'}
                     className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
+                    required
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="grid gap-2">
-                      <Label>Etikettenformat</Label>
+                      <Label>Etikettenformat *</Label>
                       <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
                       <SelectTrigger>
                           <SelectValue placeholder="Format auswählen" />
@@ -183,7 +184,7 @@ export default function CalculatorPage() {
                       </Select>
                   </div>
                   <div className="grid gap-2">
-                  <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
+                  <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm) *</Label>
                   <Input 
                       id="labelRepeat" 
                       type="number" 
@@ -192,6 +193,7 @@ export default function CalculatorPage() {
                       onChange={handleInputChange(setLabelRepeat)} 
                       readOnly={selectedLabelFormatId !== 'manual'}
                       className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
+                      required
                   />
                   </div>
               </div>
