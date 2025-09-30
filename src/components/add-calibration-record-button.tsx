@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -14,6 +15,7 @@ interface AddCalibrationRecordButtonProps {
     onRecordUpdate?: () => void;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    disabled?: boolean;
 }
 
 export function AddCalibrationRecordButton({
@@ -23,6 +25,7 @@ export function AddCalibrationRecordButton({
   onRecordUpdate,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
+  disabled = false,
 }: AddCalibrationRecordButtonProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const { i18n } = useI18n();
@@ -58,7 +61,7 @@ export function AddCalibrationRecordButton({
 
   return (
     <>
-      <Button onClick={() => onOpenChange(true)} disabled={gauge.isBlocked}>
+      <Button onClick={() => onOpenChange(true)} disabled={disabled || gauge.isBlocked}>
         <PlusCircle />
         {i18n.addRecord}
       </Button>

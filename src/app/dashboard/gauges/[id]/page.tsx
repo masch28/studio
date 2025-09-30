@@ -436,6 +436,7 @@ export default function GaugeDetailPage() {
                         gauge={gauge} 
                         onRecordAdd={triggerRefresh} 
                         onOpenChange={setIsRecordFormOpen}
+                        disabled={gauge.status === 'In Service'}
                     />
                 }
             </CardHeader>
