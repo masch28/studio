@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -42,6 +41,8 @@ import type {
   LicenseTier,
   Material,
   MaterialFormData,
+  LabelFormat,
+  LabelFormatFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -934,6 +935,39 @@ export async function deleteMaterial(id: string) {
     }
 }
 
+// --- LABEL FORMATS ---
+export async function getAllLabelFormats(): Promise<LabelFormat[]> {
+    await initData();
+    const formatsObject = await readData('label-formats.json');
+    return Object.entries(formatsObject).map(([id, format]) => ({ id, ...(format as any) }));
+}
+
+export async function addLabelFormat(data: LabelFormatFormData) {
+    const newId = `lf-${uuidv4()}`;
+    const formats = await readData('label-formats.json');
+    formats[newId] = { ...data };
+    await writeData('label-formats.json', formats);
+    await createLogEntry({ user: 'Admin', action: 'Create Label Format', details: `Created label format: ${data.name}` });
+}
+
+export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
+    const formats = await readData('label-formats.json');
+    if (formats[id]) {
+        formats[id] = { ...formats[id], ...data };
+        await writeData('label-formats.json', formats);
+        await createLogEntry({ user: 'Admin', action: 'Update Label Format', details: `Updated label format: ${data.name}` });
+    }
+}
+
+export async function deleteLabelFormat(id: string) {
+    const formats = await readData('label-formats.json');
+    const formatName = formats[id]?.name;
+    if (formatName) {
+        delete formats[id];
+        await writeData('label-formats.json', formats);
+        await createLogEntry({ user: 'Admin', action: 'Delete Label Format', details: `Deleted label format: ${formatName}` });
+    }
+}
 
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';

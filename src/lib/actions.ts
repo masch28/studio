@@ -58,8 +58,12 @@ import {
     addMaterial as addMaterialFromData,
     updateMaterial as updateMaterialFromData,
     deleteMaterial as deleteMaterialFromData,
+    getAllLabelFormats as getAllLabelFormatsFromData,
+    addLabelFormat as addLabelFormatFromData,
+    updateLabelFormat as updateLabelFormatFromData,
+    deleteLabelFormat as deleteLabelFormatFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -257,6 +261,9 @@ export async function getLicense() {
 }
 export async function getAllMaterials(): Promise<Material[]> {
     return getAllMaterialsFromData();
+}
+export async function getAllLabelFormats(): Promise<LabelFormat[]> {
+    return getAllLabelFormatsFromData();
 }
 
 // --- MUTATION ACTIONS ---
@@ -785,6 +792,36 @@ export async function deleteMaterial(id: string) {
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete material.";
+        return { success: false, message };
+    }
+}
+
+export async function addLabelFormat(data: LabelFormatFormData) {
+    try {
+        await addLabelFormatFromData(data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add label format.";
+        return { success: false, message };
+    }
+}
+
+export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
+    try {
+        await updateLabelFormatFromData(id, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update label format.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteLabelFormat(id: string) {
+    try {
+        await deleteLabelFormatFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete label format.";
         return { success: false, message };
     }
 }

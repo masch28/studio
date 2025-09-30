@@ -45,6 +45,7 @@ import { format, addYears } from 'date-fns';
 import { MaterialsSettings } from '@/components/materials-settings';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LabelFormatsSettings } from '@/components/label-formats-settings';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -998,7 +999,7 @@ function SettingsPageContent() {
             case 'people': return <PeopleSettings />;
             case 'company': return <CompanySettings />;
             case 'license': return <LicenseSettings />;
-            case 'master-data': return <div className="space-y-6"><GaugeTypesSettings /><MaterialsSettings /></div>;
+            case 'master-data': return <div className="space-y-6"><GaugeTypesSettings /><MaterialsSettings /><LabelFormatsSettings /></div>;
             case 'notifications': return (
                 <Card>
                     <CardHeader>

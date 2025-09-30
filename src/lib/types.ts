@@ -213,6 +213,14 @@ export type Material = {
   thickness: number;
 };
 
+export type LabelFormat = {
+  id: string;
+  name: string;
+  length: number;
+  height: number;
+};
+
+
 export type Gauge = {
   id:string;
   name: string;
@@ -298,3 +306,5 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
 export type CorporationFormData = Omit<Corporation, 'id'>;
 
 export type MaterialFormData = Omit<Material, 'id'>;
+
+export type LabelFormatFormData = Omit<LabelFormat, 'id'>;

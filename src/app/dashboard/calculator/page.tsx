@@ -10,8 +10,8 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
 import { Calculator as CalculatorIcon, Hash } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getAllMaterials } from '@/lib/actions';
-import type { Material } from '@/lib/types';
+import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
+import type { Material, LabelFormat } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function CalculatorPage() {
@@ -22,14 +22,20 @@ export default function CalculatorPage() {
   const [labelRepeat, setLabelRepeat] = useState('');
   const [result, setResult] = useState<number | null>(null);
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [labelFormats, setLabelFormats] = useState<LabelFormat[]>([]);
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('manual');
+  const [selectedLabelFormatId, setSelectedLabelFormatId] = useState<string>('manual');
 
   useEffect(() => {
-    async function fetchMaterials() {
-      const materialData = await getAllMaterials();
+    async function fetchData() {
+      const [materialData, formatData] = await Promise.all([
+        getAllMaterials(),
+        getAllLabelFormats(),
+      ]);
       setMaterials(materialData);
+      setLabelFormats(formatData);
     }
-    fetchMaterials();
+    fetchData();
   }, []);
 
   const handleMaterialChange = (materialId: string) => {
@@ -40,6 +46,19 @@ export default function CalculatorPage() {
       const selectedMat = materials.find(m => m.id === materialId);
       if (selectedMat) {
         setMaterialThickness(String(selectedMat.thickness));
+      }
+    }
+    setResult(null);
+  }
+  
+  const handleLabelFormatChange = (formatId: string) => {
+    setSelectedLabelFormatId(formatId);
+    if (formatId === 'manual') {
+      setLabelRepeat('');
+    } else {
+      const selectedFormat = labelFormats.find(f => f.id === formatId);
+      if (selectedFormat) {
+        setLabelRepeat(String(selectedFormat.length));
       }
     }
     setResult(null);
@@ -132,9 +151,33 @@ export default function CalculatorPage() {
                 />
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
-              <Input id="labelRepeat" type="number" placeholder="z.B. 101.6" value={labelRepeat} onChange={handleInputChange(setLabelRepeat)} />
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label>Etikettenformat</Label>
+                    <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Format auswählen" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                        {labelFormats.map((format) => (
+                        <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                    </Select>
+                </div>
+                <div className="grid gap-2">
+                <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
+                <Input 
+                    id="labelRepeat" 
+                    type="number" 
+                    placeholder="z.B. 101.6" 
+                    value={labelRepeat} 
+                    onChange={handleInputChange(setLabelRepeat)} 
+                    readOnly={selectedLabelFormatId !== 'manual'}
+                    className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
+                />
+                </div>
             </div>
             <Button onClick={calculateLabels} className="w-full">
               <CalculatorIcon className="mr-2 h-4 w-4" />
