@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -17,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 export default function CalculatorPage() {
   const { i18n, language } = useI18n();
   const [outerDiameter, setOuterDiameter] = useState('');
-  const [coreDiameter, setCoreDiameter] = useState('72.4'); // Default to 72.4mm core
+  const [coreDiameter, setCoreDiameter] = useState('172.4'); // Default to 172.4mm core
   const [materialThickness, setMaterialThickness] = useState('');
   const [labelRepeat, setLabelRepeat] = useState('');
   const [result, setResult] = useState<number | null>(null);
@@ -119,7 +118,7 @@ export default function CalculatorPage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="coreDiameter">{i18n.coreDiameter} (mm)</Label>
-                <Input id="coreDiameter" type="number" placeholder="z.B. 72.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
+                <Input id="coreDiameter" type="number" placeholder="z.B. 172.4" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
               </div>
             </div>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
