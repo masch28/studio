@@ -20,6 +20,8 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
+
 
 const calculatorSchema = z.object({
     outerDiameter: z.string().min(1, 'Außendurchmesser ist ein Pflichtfeld.'),
@@ -58,7 +60,7 @@ export default function CalculatorPage() {
     resolver: zodResolver(calculatorSchema),
     defaultValues: {
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '172,4' : '172.4',
+      coreDiameter: language === 'de' ? '76,2' : '76.2',
       materialThickness: '',
       labelRepeat: '',
     },
@@ -147,7 +149,7 @@ export default function CalculatorPage() {
   const handleReset = () => {
     form.reset({
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '172,4' : '172.4',
+      coreDiameter: language === 'de' ? '76,2' : '76.2',
       materialThickness: '',
       labelRepeat: '',
     });
@@ -174,7 +176,7 @@ export default function CalculatorPage() {
                 <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
             </div>
             {companyInfo?.logoUrl && (
-                <div className="relative h-12 w-24">
+                <div className="relative h-16 w-32">
                     <Image src={companyInfo.logoUrl} alt="Company Logo" fill className="object-contain" />
                 </div>
             )}
@@ -242,7 +244,7 @@ export default function CalculatorPage() {
                         <FormItem>
                           <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
                           <FormControl>
-                            <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                            <Input placeholder={language === 'de' ? 'z.B. 76,2' : 'e.g. 76.2'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -259,7 +261,10 @@ export default function CalculatorPage() {
                                 placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
                                 step="0.001" 
                                 readOnly={selectedMaterialId !== 'manual'}
-                                className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
+                                className={cn(
+                                    'transition-all',
+                                    selectedMaterialId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
+                                )}
                                 {...field}
                                 onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
                               />
@@ -278,7 +283,10 @@ export default function CalculatorPage() {
                               <Input 
                                   placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
                                   readOnly={selectedLabelFormatId !== 'manual'}
-                                  className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
+                                  className={cn(
+                                      'transition-all',
+                                      selectedLabelFormatId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
+                                  )}
                                   {...field}
                                   onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
                               />
