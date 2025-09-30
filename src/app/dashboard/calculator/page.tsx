@@ -216,11 +216,25 @@ export default function CalculatorPage() {
                     </AlertDescription>
                 </Alert>
                 <Alert variant="default" className="mt-4">
-                    <Info className="h-4 w-4" />
-                    <AlertTitle>Hinweis</AlertTitle>
-                    <AlertDescription className="text-xs">
-                        Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
-                    </AlertDescription>
+                    <div className="flex items-start gap-4">
+                        <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                        <div className="flex-grow">
+                            <AlertTitle>Hinweis</AlertTitle>
+                            <AlertDescription className="text-xs">
+                                Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
+                            </AlertDescription>
+                        </div>
+                        <div className="flex-shrink-0">
+                            <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="40" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="1"/>
+                                <circle cx="50" cy="50" r="20" fill="none" stroke="hsl(var(--chart-4))" strokeWidth="4"/>
+                                <line x1="50" y1="50" x2="110" y2="50" stroke="hsl(var(--destructive))" strokeWidth="2"/>
+                                <circle cx="110" cy="50" r="4" fill="hsl(var(--destructive))"/>
+                                <line x1="0" y1="50" x2="10" y2="50" stroke="hsl(var(--border))" strokeDasharray="2,2" />
+                                <line x1="120" y1="50" x2="150" y2="50" stroke="hsl(var(--border))" strokeDasharray="2,2" />
+                            </svg>
+                        </div>
+                    </div>
                 </Alert>
               </>
             )}
