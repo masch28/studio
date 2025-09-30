@@ -155,10 +155,13 @@ export default function CalculatorPage() {
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
-                <AlertDescription>
+                 <AlertDescription>
                     Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
                 </AlertDescription>
             </Alert>
+            <div className="flex justify-center mb-6">
+                <MeasurementGraphic />
+            </div>
             <Form {...form}>
             <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -289,5 +292,3 @@ export default function CalculatorPage() {
     </div>
   );
 }
-
-    
