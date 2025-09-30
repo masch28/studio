@@ -1,5 +1,10 @@
 {
-    "mat-1": { "name": "Standard Paper", "thickness": 0.14 },
-    "mat-2": { "name": "Thermal ECO", "thickness": 0.12 },
-    "mat-3": { "name": "PE Film", "thickness": 0.08 }
+  "mat-1": {
+    "name": "OPP weiß 38my",
+    "thickness": 0.044
+  },
+  "mat-3": {
+    "name": "OPP transparent 35my",
+    "thickness": 0.041
+  }
 }

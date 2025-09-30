@@ -4,12 +4,9 @@
 
 import { useState, useEffect, useTransition, useRef, useCallback, Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert, Database } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert, Database, User, Building2, Workflow, Bell } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License, LicenseTier } from '@/lib/types';
@@ -46,6 +43,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useSearchParams } from 'next/navigation';
 import { format, addYears } from 'date-fns';
 import { MaterialsSettings } from '@/components/materials-settings';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -229,151 +228,142 @@ function CompanySettings() {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                     <CardContent className="space-y-6">
-                        <Tabs defaultValue="account">
-                            <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger value="account">Company Account</TabsTrigger>
-                                <TabsTrigger value="info">Company Information</TabsTrigger>
-                            </TabsList>
-                            <TabsContent value="account" className="mt-6 space-y-6">
-                                <FormField
-                                    control={form.control}
-                                    name="logoUrl"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.companyLogo}</FormLabel>
-                                        <FormControl>
-                                            <ImageDropzone 
-                                                currentImageUrl={field.value}
-                                                onImageChange={field.onChange}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="name"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel>{i18n.corporationName}</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <div className="grid grid-cols-2 gap-4">
-                                     <FormField
-                                        control={form.control}
-                                        name="address"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                            <FormLabel>{i18n.streetAndNumber}</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                            </FormItem>
-                                        )}
+                        <FormField
+                            control={form.control}
+                            name="logoUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.companyLogo}</FormLabel>
+                                <FormControl>
+                                    <ImageDropzone 
+                                        currentImageUrl={field.value}
+                                        onImageChange={field.onChange}
                                     />
-                                     <FormField
-                                        control={form.control}
-                                        name="city"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                            <FormLabel>{i18n.cityAndZip}</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder={i18n.cityPlaceholder} {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                </div>
-                            </TabsContent>
-                             <TabsContent value="info" className="mt-6 space-y-6">
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>{i18n.corporationName}</FormLabel>
+                                <FormControl>
+                                    <Input placeholder={i18n.corporationNamePlaceholder} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
                                 <FormField
+                                control={form.control}
+                                name="address"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.streetAndNumber}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.streetAddressPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                                <FormField
+                                control={form.control}
+                                name="city"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>{i18n.cityAndZip}</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder={i18n.cityPlaceholder} {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                        <Separator />
+                        <FormField
+                            control={form.control}
+                            name="defaultGaugeImageUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Standard-Prüfmittelbild</FormLabel>
+                                <FormControl>
+                                    <ImageDropzone 
+                                        currentImageUrl={field.value}
+                                        onImageChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <FormDescription>
+                                    Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
+                                </FormDescription>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Separator />
+                        <div>
+                            <Label>Print Layout Footer</Label>
+                            <p className="text-sm text-muted-foreground mb-4">Diese Informationen werden in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt.</p>
+                            <div className="grid grid-cols-2 gap-4">
+                            <FormField
                                     control={form.control}
-                                    name="defaultGaugeImageUrl"
+                                    name="printFooterArea1"
                                     render={({ field }) => (
                                         <FormItem>
-                                        <FormLabel>Standard-Prüfmittelbild</FormLabel>
+                                        <FormLabel>Bereich 1</FormLabel>
                                         <FormControl>
-                                            <ImageDropzone 
-                                                currentImageUrl={field.value}
-                                                onImageChange={field.onChange}
-                                            />
+                                            <Textarea className="resize-none" rows={4} {...field} />
                                         </FormControl>
-                                        <FormDescription>
-                                            Dieses Bild wird für alle Prüfmittel verwendet, für die kein eigenes Bild hochgeladen wurde.
-                                        </FormDescription>
                                         <FormMessage />
                                         </FormItem>
                                     )}
                                 />
-                                <Separator />
-                                <div>
-                                    <Label>Print Layout Footer</Label>
-                                    <p className="text-sm text-muted-foreground mb-4">Diese Informationen werden in der Fußzeile von Ausdrucken wie Lieferscheinen angezeigt.</p>
-                                    <div className="grid grid-cols-2 gap-4">
-                                    <FormField
-                                            control={form.control}
-                                            name="printFooterArea1"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                <FormLabel>Bereich 1</FormLabel>
-                                                <FormControl>
-                                                    <Textarea className="resize-none" rows={4} {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    <FormField
-                                            control={form.control}
-                                            name="printFooterArea2"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                <FormLabel>Bereich 2</FormLabel>
-                                                <FormControl>
-                                                    <Textarea className="resize-none" rows={4} {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    <FormField
-                                            control={form.control}
-                                            name="printFooterArea3"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                <FormLabel>Bereich 3</FormLabel>
-                                                <FormControl>
-                                                    <Textarea className="resize-none" rows={4} {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    <FormField
-                                            control={form.control}
-                                            name="printFooterArea4"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                <FormLabel>Bereich 4</FormLabel>
-                                                <FormControl>
-                                                    <Textarea className="resize-none" rows={4} {...field} />
-                                                </FormControl>
-                                                <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                        </Tabs>
+                            <FormField
+                                    control={form.control}
+                                    name="printFooterArea2"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 2</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            <FormField
+                                    control={form.control}
+                                    name="printFooterArea3"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 3</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            <FormField
+                                    control={form.control}
+                                    name="printFooterArea4"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Bereich 4</FormLabel>
+                                        <FormControl>
+                                            <Textarea className="resize-none" rows={4} {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </div>
 
                     </CardContent>
                     <CardFooter>
@@ -956,6 +946,23 @@ function UserAccessSettings() {
   );
 }
 
+const SettingsNavLink = ({ id, label, icon: Icon, activeTab, setActiveTab, disabled = false }: { id: string; label: string; icon: React.ElementType; activeTab: string; setActiveTab: (id: string) => void; disabled?: boolean; }) => {
+    return (
+      <button
+        onClick={() => !disabled && setActiveTab(id)}
+        disabled={disabled}
+        className={cn(
+          "w-full flex items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
+          activeTab === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          disabled && "opacity-50 cursor-not-allowed"
+        )}
+      >
+        <Icon className="h-5 w-5" />
+        {label}
+      </button>
+    );
+};
+
 function SettingsPageContent() {
     const { i18n } = useI18n();
     const { isLicenseActive, licenseTier } = usePermissions();
@@ -965,7 +972,6 @@ function SettingsPageContent() {
     const [activeTab, setActiveTab] = useState(defaultTabFromUrl || 'profile');
     const proFeaturesDisabled = licenseTier !== 'Pro';
 
-
     useEffect(() => {
         if (!isLicenseActive) {
             setActiveTab('license');
@@ -973,6 +979,67 @@ function SettingsPageContent() {
             setActiveTab(defaultTabFromUrl);
         }
     }, [isLicenseActive, defaultTabFromUrl]);
+
+    const navigationItems = [
+        { id: 'profile', label: i18n.profile, icon: User, disabled: !isLicenseActive },
+        { id: 'people', label: 'Benutzer & Kontakte', icon: Users, disabled: !isLicenseActive || proFeaturesDisabled },
+        { id: 'company', label: i18n.company, icon: Building2, disabled: !isLicenseActive },
+        { id: 'license', label: 'Lizenz', icon: KeyRound, disabled: false },
+        { id: 'master-data', label: 'Stammdaten', icon: Workflow, disabled: !isLicenseActive },
+        { id: 'notifications', label: i18n.notifications, icon: Bell, disabled: !isLicenseActive || proFeaturesDisabled },
+        { id: 'user-access', label: i18n.userAccess, icon: ShieldCheck, disabled: !isLicenseActive || proFeaturesDisabled },
+        { id: 'activity-log', label: i18n.activityLog, icon: History, disabled: !isLicenseActive || proFeaturesDisabled },
+        { id: 'application', label: i18n.application, icon: Settings, disabled: !isLicenseActive || proFeaturesDisabled },
+    ];
+
+    const renderContent = () => {
+        switch (activeTab) {
+            case 'profile': return <ProfileSettings />;
+            case 'people': return <PeopleSettings />;
+            case 'company': return <CompanySettings />;
+            case 'license': return <LicenseSettings />;
+            case 'master-data': return <div className="space-y-6"><GaugeTypesSettings /><MaterialsSettings /></div>;
+            case 'notifications': return (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{i18n.notificationSettings}</CardTitle>
+                        <CardDescription>{i18n.configureAlerts}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="space-y-2">
+                            <Label htmlFor="due-soon-days">{i18n.dueSoonThreshold}</Label>
+                            <Input id="due-soon-days" type="number" defaultValue="30" />
+                            <p className="text-sm text-muted-foreground">{i18n.dueSoonThresholdDescription}</p>
+                        </div>
+                            <div className="flex items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                                <Label htmlFor="email-reminders" className="text-base">{i18n.emailReminders}</Label>
+                                <p className="text-sm text-muted-foreground">{i18n.emailRemindersDescription}</p>
+                            </div>
+                            <Switch id="email-reminders" defaultChecked />
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Button>{i18n.saveChanges}</Button>
+                    </CardFooter>
+                </Card>
+            );
+            case 'user-access': return <UserAccessSettings />;
+            case 'activity-log': return (
+                <Card className="overflow-auto">
+                    <CardHeader>
+                        <CardTitle>{i18n.activityLogTitle}</CardTitle>
+                        <CardDescription>{i18n.activityLogDescription}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ActivityLogTable logs={logs} />
+                    </CardContent>
+                </Card>
+            );
+            case 'application': return <ApplicationSettings />;
+            default: return <ProfileSettings />;
+        }
+    }
 
     return (
         <div className="flex h-full flex-col">
@@ -982,9 +1049,9 @@ function SettingsPageContent() {
                     <h1 className="text-xl font-semibold">{i18n.settings}</h1>
                 </div>
             </header>
-            <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+            <main className="flex-1 overflow-auto p-4 sm:p-6">
                 {!isLicenseActive && (
-                    <Alert variant="destructive">
+                    <Alert variant="destructive" className="mb-6">
                         <ShieldAlert className="h-4 w-4" />
                         <AlertTitle>Keine aktive Lizenz!</AlertTitle>
                         <AlertDescription>
@@ -992,81 +1059,26 @@ function SettingsPageContent() {
                         </AlertDescription>
                     </Alert>
                 )}
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList className="max-w-4xl">
-                        <TabsTrigger value="profile" disabled={!isLicenseActive}>{i18n.profile}</TabsTrigger>
-                        <TabsTrigger value="people" disabled={!isLicenseActive || proFeaturesDisabled}>Benutzer & Kontakte</TabsTrigger>
-                        <TabsTrigger value="company" disabled={!isLicenseActive}>Firma</TabsTrigger>
-                        <TabsTrigger value="license">Lizenz</TabsTrigger>
-                        <TabsTrigger value="master-data" disabled={!isLicenseActive}>Stammdaten</TabsTrigger>
-                        <TabsTrigger value="notifications" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.notifications}</TabsTrigger>
-                        <TabsTrigger value="user-access" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.userAccess}</TabsTrigger>
-                        <TabsTrigger value="activity-log" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.activityLog}</TabsTrigger>
-                        <TabsTrigger value="application" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.application}</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="profile" className='max-w-md'>
-                        <ProfileSettings />
-                    </TabsContent>
-                     <TabsContent value="people" className='max-w-4xl'>
-                        <PeopleSettings />
-                    </TabsContent>
-                    <TabsContent value="company" className='max-w-xl'>
-                        <CompanySettings />
-                    </TabsContent>
-                    <TabsContent value="license" className='max-w-md'>
-                        <LicenseSettings />
-                    </TabsContent>
-                    <TabsContent value="master-data" className='max-w-md space-y-6'>
-                        <GaugeTypesSettings />
-                        <MaterialsSettings />
-                    </TabsContent>
-                    <TabsContent value="notifications" className='max-w-md'>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{i18n.notificationSettings}</CardTitle>
-                                <CardDescription>{i18n.configureAlerts}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="due-soon-days">{i18n.dueSoonThreshold}</Label>
-                                    <Input id="due-soon-days" type="number" defaultValue="30" />
-                                    <p className="text-sm text-muted-foreground">
-                                        {i18n.dueSoonThresholdDescription}
-                                    </p>
-                                </div>
-                                 <div className="flex items-center justify-between rounded-lg border p-4">
-                                    <div className="space-y-0.5">
-                                        <Label htmlFor="email-reminders" className="text-base">{i18n.emailReminders}</Label>
-                                        <p className="text-sm text-muted-foreground">
-                                            {i18n.emailRemindersDescription}
-                                        </p>
-                                    </div>
-                                    <Switch id="email-reminders" defaultChecked />
-                                </div>
-                            </CardContent>
-                             <CardFooter>
-                                <Button>{i18n.saveChanges}</Button>
-                             </CardFooter>
-                        </Card>
-                    </TabsContent>
-                    <TabsContent value="user-access" className='max-w-2xl'>
-                         <UserAccessSettings />
-                    </TabsContent>
-                    <TabsContent value="activity-log" className='max-w-4xl'>
-                         <Card className="overflow-auto">
-                            <CardHeader>
-                                <CardTitle>{i18n.activityLogTitle}</CardTitle>
-                                <CardDescription>{i18n.activityLogDescription}</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                               <ActivityLogTable logs={logs} />
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
-                    <TabsContent value="application" className='max-w-md'>
-                         <ApplicationSettings />
-                    </TabsContent>
-                </Tabs>
+                <div className="grid md:grid-cols-[250px_1fr] gap-8">
+                    <aside>
+                        <nav className="flex flex-col space-y-1">
+                            {navigationItems.map(item => (
+                                <SettingsNavLink 
+                                    key={item.id}
+                                    id={item.id}
+                                    label={item.label}
+                                    icon={item.icon}
+                                    activeTab={activeTab}
+                                    setActiveTab={setActiveTab}
+                                    disabled={item.disabled}
+                                />
+                            ))}
+                        </nav>
+                    </aside>
+                    <div className="min-w-0">
+                        {renderContent()}
+                    </div>
+                </div>
             </main>
         </div>
     );
