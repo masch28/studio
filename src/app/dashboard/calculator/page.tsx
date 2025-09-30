@@ -173,15 +173,16 @@ export default function CalculatorPage() {
             .print-hidden {
                 display: none !important;
             }
+            main.print-main, header.print-hidden, .print-container + footer {
+                display: none !important;
+            }
             .print-container {
+                display: block !important;
                 box-shadow: none !important;
                 border: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 max-width: none !important;
-            }
-            main.print-main {
-                padding: 0 !important;
             }
         }
     `}</style>
@@ -193,7 +194,7 @@ export default function CalculatorPage() {
         </div>
       </header>
       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6 print-main">
-        <Card className="max-w-2xl mx-auto print-container prose dark:prose-invert">
+        <Card className="max-w-2xl mx-auto print-container">
           <CardHeader>
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
             <CardDescription className="print-hidden">{i18n.labelRollCalculatorDescription}</CardDescription>
@@ -357,12 +358,6 @@ export default function CalculatorPage() {
                             </Table>
                         </ScrollArea>
                     </div>
-                )}
-                {result !== null && (
-                    <Button onClick={handlePrint} variant="secondary" className="w-full mt-4 print-hidden">
-                        <Printer className="mr-2 h-4 w-4" />
-                        Report drucken
-                    </Button>
                 )}
              </CardFooter>
            )}
