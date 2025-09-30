@@ -40,6 +40,7 @@ import type {
   ServiceHistoryEntry,
   License,
   LicenseTier,
+  Material,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -896,6 +897,13 @@ export async function deleteGaugeType(id: string) {
     allGaugeTypes = allGaugeTypes.filter(t => t.id !== id);
     await writeData('gauge-types.json', allGaugeTypes);
     await createLogEntry({ user: 'Admin', action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
+}
+
+// --- MATERIALS ---
+export async function getAllMaterials(): Promise<Material[]> {
+    await initData();
+    const materialsObject = await readData('materials.json');
+    return Object.entries(materialsObject).map(([id, mat]) => ({ id, ...(mat as any) }));
 }
 
 // --- LICENSE ---

@@ -1,15 +1,18 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
-import { Calculator as CalculatorIcon, Hash, CheckCircle } from 'lucide-react';
+import { Calculator as CalculatorIcon, Hash } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { getAllMaterials } from '@/lib/actions';
+import type { Material } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function CalculatorPage() {
   const { i18n, language } = useI18n();
@@ -18,6 +21,29 @@ export default function CalculatorPage() {
   const [materialThickness, setMaterialThickness] = useState('');
   const [labelRepeat, setLabelRepeat] = useState('');
   const [result, setResult] = useState<number | null>(null);
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [selectedMaterialId, setSelectedMaterialId] = useState<string>('manual');
+
+  useEffect(() => {
+    async function fetchMaterials() {
+      const materialData = await getAllMaterials();
+      setMaterials(materialData);
+    }
+    fetchMaterials();
+  }, []);
+
+  const handleMaterialChange = (materialId: string) => {
+    setSelectedMaterialId(materialId);
+    if (materialId === 'manual') {
+      setMaterialThickness('');
+    } else {
+      const selectedMat = materials.find(m => m.id === materialId);
+      if (selectedMat) {
+        setMaterialThickness(String(selectedMat.thickness));
+      }
+    }
+    setResult(null);
+  }
 
   const calculateLabels = () => {
     const od = parseFloat(outerDiameter);
@@ -77,15 +103,38 @@ export default function CalculatorPage() {
                 <Input id="coreDiameter" type="number" placeholder="z.B. 76" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label>Material</Label>
+                <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Material auswählen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                    {materials.map((mat) => (
+                      <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
                <div className="grid gap-2">
                 <Label htmlFor="materialThickness">{i18n.materialThickness} (mm)</Label>
-                <Input id="materialThickness" type="number" placeholder="z.B. 0.15" step="0.01" value={materialThickness} onChange={handleInputChange(setMaterialThickness)} />
+                <Input 
+                  id="materialThickness" 
+                  type="number" 
+                  placeholder="z.B. 0.15" 
+                  step="0.001" 
+                  value={materialThickness} 
+                  onChange={handleInputChange(setMaterialThickness)}
+                  readOnly={selectedMaterialId !== 'manual'}
+                  className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
+                />
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
-                <Input id="labelRepeat" type="number" placeholder="z.B. 101.6" value={labelRepeat} onChange={handleInputChange(setLabelRepeat)} />
-              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
+              <Input id="labelRepeat" type="number" placeholder="z.B. 101.6" value={labelRepeat} onChange={handleInputChange(setLabelRepeat)} />
             </div>
             <Button onClick={calculateLabels} className="w-full">
               <CalculatorIcon className="mr-2 h-4 w-4" />

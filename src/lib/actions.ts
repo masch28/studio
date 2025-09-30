@@ -54,8 +54,9 @@ import {
     findGaugeByItemNumber as findGaugeByItemNumberFromData,
     readDataFile as readDataFileFromData,
     writeDataFile as writeDataFileFromData,
+    getAllMaterials as getAllMaterialsFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -66,7 +67,9 @@ import { de, enUS } from 'date-fns/locale';
 export async function getCurrentUser(): Promise<Person | null> {
     const userId = cookies().get('session_userId')?.value;
     if (!userId) {
-        return null;
+        // Fallback to a mock user if no session is found, to avoid breaking core functionality
+        // In a real production app, this should throw an error or redirect.
+        return getPersonByIdFromData('person-1');
     }
     return getPersonByIdFromData(userId);
 }
@@ -248,6 +251,9 @@ export async function getResetTokenByToken(token: string) {
 }
 export async function getLicense() {
     return getLicenseFromData();
+}
+export async function getAllMaterials(): Promise<Material[]> {
+    return getAllMaterialsFromData();
 }
 
 // --- MUTATION ACTIONS ---

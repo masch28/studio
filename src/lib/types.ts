@@ -207,6 +207,12 @@ export type ServiceContract = {
   documents?: Document[];
 };
 
+export type Material = {
+  id: string;
+  name: string;
+  thickness: number;
+};
+
 export type Gauge = {
   id:string;
   name: string;

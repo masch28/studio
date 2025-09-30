@@ -1,0 +1,5 @@
+{
+    "mat-1": { "name": "Standard Paper", "thickness": 0.14 },
+    "mat-2": { "name": "Thermal ECO", "thickness": 0.12 },
+    "mat-3": { "name": "PE Film", "thickness": 0.08 }
+}
