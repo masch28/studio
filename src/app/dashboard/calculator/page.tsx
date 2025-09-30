@@ -12,7 +12,7 @@ import { Calculator as CalculatorIcon, Hash, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function CalculatorPage() {
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const [outerDiameter, setOuterDiameter] = useState('');
   const [coreDiameter, setCoreDiameter] = useState('76'); // Default to 76mm core
   const [materialThickness, setMaterialThickness] = useState('');
