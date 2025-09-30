@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -127,29 +128,11 @@ export default function CalculatorPage() {
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
-              <div className="flex items-start gap-4">
-                  <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                  <div className="flex-grow">
-                      <AlertTitle>Hinweis</AlertTitle>
-                      <AlertDescription className="text-xs">
-                          Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
-                      </AlertDescription>
-                  </div>
-                  <div className="flex-shrink-0">
-                    <svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-                            <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.2"/>
-                            </filter>
-                        </defs>
-                        <circle cx="40" cy="40" r="39" fill="#a4bddf"/>
-                        <path d="M40,17 A23,23 0 0 1 40,63 A23,23 0 0 1 40,17 Z" fill="none" stroke="#f5d34f" strokeWidth="8" style={{filter: 'url(#shadow)'}}/>
-                        <circle cx="40" cy="40" r="15" fill="white"/>
-                        <line x1="40" y1="17" x2="100" y2="17" stroke="red" strokeWidth="2.5"/>
-                        <path d="M100,17 C100,22.52 95.52,27 90,27 C84.48,27 80,22.52 80,17 C80,11.48 84.48,7 90,7 C95.52,7 100,11.48 100,17 Z" fill="red"/>
-                    </svg>
-                  </div>
-              </div>
+              <Info className="h-4 w-4" />
+              <AlertTitle>Hinweis</AlertTitle>
+              <AlertDescription>
+                Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
+              </AlertDescription>
             </Alert>
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
