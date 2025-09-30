@@ -60,7 +60,7 @@ export default function CalculatorPage() {
     resolver: zodResolver(calculatorSchema),
     defaultValues: {
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '76,2' : '76.2',
+      coreDiameter: language === 'de' ? '172,4' : '172.4',
       materialThickness: '',
       labelRepeat: '',
     },
@@ -149,7 +149,7 @@ export default function CalculatorPage() {
   const handleReset = () => {
     form.reset({
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '76,2' : '76.2',
+      coreDiameter: language === 'de' ? '172,4' : '172.4',
       materialThickness: '',
       labelRepeat: '',
     });
@@ -244,7 +244,7 @@ export default function CalculatorPage() {
                         <FormItem>
                           <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
                           <FormControl>
-                            <Input placeholder={language === 'de' ? 'z.B. 76,2' : 'e.g. 76.2'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                            <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -358,3 +358,5 @@ export default function CalculatorPage() {
     </>
   );
 }
+
+    
