@@ -163,6 +163,10 @@ export default function CalculatorPage() {
     <>
     <style jsx global>{`
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 1.5cm;
+            }
             body {
                 background: white !important;
                 -webkit-print-color-adjust: exact !important;
