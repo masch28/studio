@@ -55,8 +55,11 @@ import {
     readDataFile as readDataFileFromData,
     writeDataFile as writeDataFileFromData,
     getAllMaterials as getAllMaterialsFromData,
+    addMaterial as addMaterialFromData,
+    updateMaterial as updateMaterialFromData,
+    deleteMaterial as deleteMaterialFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -755,6 +758,37 @@ export async function deleteGaugeType(id: string) {
         return { success: false, message };
     }
 }
+
+export async function addMaterial(data: MaterialFormData) {
+    try {
+        await addMaterialFromData(data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add material.";
+        return { success: false, message };
+    }
+}
+
+export async function updateMaterial(id: string, data: MaterialFormData) {
+    try {
+        await updateMaterialFromData(id, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update material.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteMaterial(id: string) {
+    try {
+        await deleteMaterialFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete material.";
+        return { success: false, message };
+    }
+}
+
 
 // --- Carrier / Tracking ---
 

@@ -1,0 +1,216 @@
+
+'use client';
+
+import { useState, useEffect, useCallback, useTransition } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Loader2, PlusCircle, Trash2, Pencil } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import type { Material } from '@/lib/types';
+import { getAllMaterials, addMaterial, updateMaterial, deleteMaterial } from '@/lib/actions';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+
+const materialFormSchema = z.object({
+  name: z.string().min(1, 'Material name is required.'),
+  thickness: z.coerce.number().positive('Thickness must be a positive number.'),
+});
+type MaterialFormValues = z.infer<typeof materialFormSchema>;
+
+export function MaterialsSettings() {
+  const { i18n } = useI18n();
+  const { toast } = useToast();
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const fetchMaterials = useCallback(async () => {
+    setIsLoading(true);
+    const data = await getAllMaterials();
+    data.sort((a, b) => a.name.localeCompare(b.name));
+    setMaterials(data);
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchMaterials();
+  }, [fetchMaterials]);
+
+  const form = useForm<MaterialFormValues>({
+    resolver: zodResolver(materialFormSchema),
+    defaultValues: { name: '', thickness: 0 },
+  });
+
+  const handleAddNew = () => {
+    setEditingMaterial(null);
+    form.reset({ name: '', thickness: undefined });
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (material: Material) => {
+    setEditingMaterial(material);
+    form.reset({ name: material.name, thickness: material.thickness });
+    setIsFormOpen(true);
+  };
+
+  const handleDelete = (id: string) => {
+    startTransition(async () => {
+        const result = await deleteMaterial(id);
+        if (result.success) {
+            toast({ title: "Material gelöscht" });
+            fetchMaterials();
+        } else {
+            toast({ variant: 'destructive', title: i18n.error, description: result.message });
+        }
+    });
+  }
+
+  const onSubmit = (values: MaterialFormValues) => {
+    startTransition(async () => {
+      const action = editingMaterial
+        ? updateMaterial.bind(null, editingMaterial.id, values)
+        : addMaterial.bind(null, values);
+      
+      const result = await action();
+      if (result.success) {
+        toast({ title: "Material gespeichert" });
+        fetchMaterials();
+        setIsFormOpen(false);
+      } else {
+        toast({ variant: 'destructive', title: i18n.error, description: result.message });
+      }
+    });
+  };
+
+  return (
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Materialien verwalten</CardTitle>
+            <CardDescription>Fügen Sie Materialien für den Etikettenrechner hinzu oder bearbeiten Sie sie.</CardDescription>
+          </div>
+          <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button size="icon" onClick={handleAddNew}>
+                        <PlusCircle className="h-4 w-4" />
+                        <span className="sr-only">Neues Material hinzufügen</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Neues Material hinzufügen</p>
+                </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-24">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <div className="border rounded-md">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Dicke (mm)</TableHead>
+                    <TableHead className="text-right">{i18n.actions}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {materials.length > 0 ? (
+                    materials.map((material) => (
+                      <TableRow key={material.id}>
+                        <TableCell className="font-medium">{material.name}</TableCell>
+                        <TableCell>{material.thickness}</TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(material)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(material.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center h-24">
+                        Keine Materialien gefunden.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{editingMaterial ? 'Material bearbeiten' : 'Neues Material hinzufügen'}</DialogTitle>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4 px-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Materialname *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="z.B. Standardpapier" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="thickness"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Dicke (in mm) *</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.01" placeholder="z.B. 0.14" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter className="pt-2">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">{i18n.cancel}</Button>
+                </DialogClose>
+                <Button type="submit" disabled={isPending}>
+                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {i18n.save}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

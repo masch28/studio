@@ -296,3 +296,5 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
 };
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
+
+export type MaterialFormData = Omit<Material, 'id'>;

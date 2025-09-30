@@ -41,6 +41,7 @@ import type {
   License,
   LicenseTier,
   Material,
+  MaterialFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -905,6 +906,34 @@ export async function getAllMaterials(): Promise<Material[]> {
     const materialsObject = await readData('materials.json');
     return Object.entries(materialsObject).map(([id, mat]) => ({ id, ...(mat as any) }));
 }
+
+export async function addMaterial(data: MaterialFormData) {
+    const newId = `mat-${uuidv4()}`;
+    const materials = await readData('materials.json');
+    materials[newId] = { ...data };
+    await writeData('materials.json', materials);
+    await createLogEntry({ user: 'Admin', action: 'Create Material', details: `Created material: ${data.name}` });
+}
+
+export async function updateMaterial(id: string, data: MaterialFormData) {
+    const materials = await readData('materials.json');
+    if (materials[id]) {
+        materials[id] = { ...materials[id], ...data };
+        await writeData('materials.json', materials);
+        await createLogEntry({ user: 'Admin', action: 'Update Material', details: `Updated material: ${data.name}` });
+    }
+}
+
+export async function deleteMaterial(id: string) {
+    const materials = await readData('materials.json');
+    const materialName = materials[id]?.name;
+    if (materialName) {
+        delete materials[id];
+        await writeData('materials.json', materials);
+        await createLogEntry({ user: 'Admin', action: 'Delete Material', details: `Deleted material: ${materialName}` });
+    }
+}
+
 
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';

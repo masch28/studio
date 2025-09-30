@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert, Database } from 'lucide-react';
 import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License, LicenseTier } from '@/lib/types';
@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useSearchParams } from 'next/navigation';
 import { format, addYears } from 'date-fns';
+import { MaterialsSettings } from '@/components/materials-settings';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -995,8 +996,9 @@ function SettingsPageContent() {
                     <TabsList className="max-w-4xl">
                         <TabsTrigger value="profile" disabled={!isLicenseActive}>{i18n.profile}</TabsTrigger>
                         <TabsTrigger value="people" disabled={!isLicenseActive || proFeaturesDisabled}>Benutzer & Kontakte</TabsTrigger>
-                        <TabsTrigger value="company" disabled={!isLicenseActive}>Company</TabsTrigger>
+                        <TabsTrigger value="company" disabled={!isLicenseActive}>Firma</TabsTrigger>
                         <TabsTrigger value="license">Lizenz</TabsTrigger>
+                        <TabsTrigger value="master-data" disabled={!isLicenseActive}>Stammdaten</TabsTrigger>
                         <TabsTrigger value="notifications" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.notifications}</TabsTrigger>
                         <TabsTrigger value="user-access" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.userAccess}</TabsTrigger>
                         <TabsTrigger value="activity-log" disabled={!isLicenseActive || proFeaturesDisabled}>{i18n.activityLog}</TabsTrigger>
@@ -1013,6 +1015,10 @@ function SettingsPageContent() {
                     </TabsContent>
                     <TabsContent value="license" className='max-w-md'>
                         <LicenseSettings />
+                    </TabsContent>
+                    <TabsContent value="master-data" className='max-w-md space-y-6'>
+                        <GaugeTypesSettings />
+                        <MaterialsSettings />
                     </TabsContent>
                     <TabsContent value="notifications" className='max-w-md'>
                         <Card>
