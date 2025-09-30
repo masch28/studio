@@ -154,53 +154,23 @@ export default function CalculatorPage() {
     setSelectedLabelFormatId('manual');
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
-
   return (
     <>
-    <style jsx global>{`
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 1.5cm;
-            }
-            body {
-                background: white !important;
-            }
-            .print-hidden {
-                display: none !important;
-            }
-            main.print-main, header.print-hidden, .print-container + footer {
-                display: none !important;
-            }
-            .print-container {
-                display: block !important;
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: none !important;
-            }
-        }
-    `}</style>
     <div className="flex h-full flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print-hidden">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
           <SidebarTrigger />
           <h1 className="text-xl font-semibold">{i18n.calculator}</h1>
         </div>
       </header>
-      <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6 print-main">
-        <Card className="max-w-2xl mx-auto print-container">
+      <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+        <Card className="max-w-4xl mx-auto">
           <CardHeader>
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
-            <CardDescription className="print-hidden">{i18n.labelRollCalculatorDescription}</CardDescription>
+            <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
-             <Alert variant="default" className="mb-6 print-hidden">
+             <Alert variant="default" className="mb-6">
                  <div className="flex items-start gap-4">
                     <MeasurementGraphic />
                     <AlertDescription>
@@ -209,105 +179,105 @@ export default function CalculatorPage() {
                  </div>
             </Alert>
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6 print-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="outerDiameter"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
-                      <FormControl>
-                        <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="coreDiameter"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
-                      <FormControl>
-                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label>Material *</Label>
-                  <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Material auswählen" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="manual">Manuelle Eingabe</SelectItem>
-                      {materials.map((mat) => (
-                        <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                 <FormField
-                  control={form.control}
-                  name="materialThickness"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{i18n.materialThickness} (mm) *</FormLabel>
-                       <FormControl>
-                          <Input 
-                            placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
-                            step="0.001" 
-                            readOnly={selectedMaterialId !== 'manual'}
-                            className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
-                            {...field}
-                             onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
-                          />
-                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                      <Label>Etikettenformat *</Label>
-                      <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
-                      <SelectTrigger>
-                          <SelectValue placeholder="Format auswählen" />
-                      </SelectTrigger>
-                      <SelectContent>
+            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                 <div className="p-4 bg-muted/50 rounded-lg space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="outerDiameter"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
+                          <FormControl>
+                            <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                     <div className="grid gap-2">
+                      <Label>Material *</Label>
+                      <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Material auswählen" />
+                        </SelectTrigger>
+                        <SelectContent>
                           <SelectItem value="manual">Manuelle Eingabe</SelectItem>
-                          {labelFormats.map((format) => (
-                          <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
+                          {materials.map((mat) => (
+                            <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
                           ))}
-                      </SelectContent>
+                        </SelectContent>
                       </Select>
-                  </div>
-                 <FormField
-                  control={form.control}
-                  name="labelRepeat"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{i18n.labelRepeat} (mm) *</FormLabel>
-                      <FormControl>
-                          <Input 
-                              placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
-                              readOnly={selectedLabelFormatId !== 'manual'}
-                              className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
-                              {...field}
-                               onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
-                          />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label>Etikettenformat *</Label>
+                        <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Format auswählen" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                            {labelFormats.map((format) => (
+                            <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                    </div>
+                 </div>
+                 <div className="space-y-4">
+                     <FormField
+                      control={form.control}
+                      name="coreDiameter"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
+                          <FormControl>
+                            <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="materialThickness"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{i18n.materialThickness} (mm) *</FormLabel>
+                          <FormControl>
+                              <Input 
+                                placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
+                                step="0.001" 
+                                readOnly={selectedMaterialId !== 'manual'}
+                                className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
+                                {...field}
+                                onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
+                              />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="labelRepeat"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{i18n.labelRepeat} (mm) *</FormLabel>
+                          <FormControl>
+                              <Input 
+                                  placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
+                                  readOnly={selectedLabelFormatId !== 'manual'}
+                                  className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
+                                  {...field}
+                                  onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
+                              />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                 </div>
               </div>
               <div className="flex gap-2 pt-2">
                   <Button type="submit" className="w-full">
@@ -336,7 +306,7 @@ export default function CalculatorPage() {
                 {exampleData && (
                     <div className="space-y-2 pt-4 w-full">
                         <h4 className="font-medium">Beispieltabelle</h4>
-                        <p className="text-sm text-muted-foreground print-hidden">
+                        <p className="text-sm text-muted-foreground">
                             Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
                         </p>
                         <ScrollArea className="h-72 rounded-md border">
