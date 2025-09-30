@@ -127,6 +127,32 @@ export default function CalculatorPage() {
             <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
+             <Alert variant="default" className="mb-6">
+              <div className="flex items-start gap-4">
+                  <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                  <div className="flex-grow">
+                      <AlertTitle>Hinweis</AlertTitle>
+                      <AlertDescription className="text-xs">
+                          Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
+                      </AlertDescription>
+                  </div>
+                  <div className="flex-shrink-0">
+                       <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" className="print:hidden">
+                            <defs>
+                                <filter id="drop-shadow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feDropShadow dx="1" dy="1" stdDeviation="1" floodColor="#000000" floodOpacity="0.2"/>
+                                </filter>
+                            </defs>
+                            <circle cx="50" cy="50" r="48" fill="#a4bddf"/>
+                            <circle cx="50" cy="50" r="28" fill="hsl(var(--card))" style={{filter: 'url(#drop-shadow)'}} />
+                            <circle cx="50" cy="50" r="25" fill="#f5d34f" />
+                            <line x1="75" y1="50" x2="130" y2="50" stroke="red" strokeWidth="2"/>
+                            <path d="M 75 45 L 75 55" stroke="red" strokeWidth="1.5"/>
+                            <path d="M 130 45 L 140 50 L 130 55 Z" fill="red"/>
+                        </svg>
+                  </div>
+              </div>
+            </Alert>
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
@@ -197,7 +223,16 @@ export default function CalculatorPage() {
                   />
                   </div>
               </div>
-              <div className="flex gap-2">
+               {result !== null && (
+                <Alert className="bg-primary/5 border-primary/20">
+                    <Hash className="h-4 w-4" />
+                    <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
+                    <AlertDescription className="text-xl font-semibold text-foreground">
+                        {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
+                    </AlertDescription>
+                </Alert>
+              )}
+              <div className="flex gap-2 pt-2">
                   <Button type="submit" className="w-full">
                   <CalculatorIcon className="mr-2 h-4 w-4" />
                   {i18n.calculate}
@@ -208,43 +243,6 @@ export default function CalculatorPage() {
                   </Button>
               </div>
             </form>
-            {result !== null && (
-              <>
-                <Alert className="bg-primary/5 border-primary/20 mt-6">
-                    <Hash className="h-4 w-4" />
-                    <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
-                    <AlertDescription className="text-xl font-semibold text-foreground">
-                        {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
-                    </AlertDescription>
-                </Alert>
-                <Alert variant="default" className="mt-4">
-                    <div className="flex items-start gap-4">
-                        <Info className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                        <div className="flex-grow">
-                            <AlertTitle>Hinweis</AlertTitle>
-                            <AlertDescription className="text-xs">
-                                Der ermittelte Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Rollenaußendurchmessers sollte das Lineal stets am Pappkern angelegt werden.
-                            </AlertDescription>
-                        </div>
-                        <div className="flex-shrink-0">
-                            <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <filter id="drop-shadow" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feDropShadow dx="1" dy="1" stdDeviation="1" floodColor="#000000" floodOpacity="0.2"/>
-                                    </filter>
-                                </defs>
-                                <circle cx="50" cy="50" r="48" fill="#a4bddf"/>
-                                <circle cx="50" cy="50" r="28" fill="#f5d34f" style={{filter: 'url(#drop-shadow)'}} />
-                                <circle cx="50" cy="50" r="25" fill="hsl(var(--card))"/>
-                                <line x1="75" y1="50" x2="130" y2="50" stroke="red" strokeWidth="2"/>
-                                <path d="M 130 45 L 140 45 L 140 55 L 130 55 Z" fill="red"/>
-                                <circle cx="140" cy="50" r="5" fill="red"/>
-                            </svg>
-                        </div>
-                    </div>
-                </Alert>
-              </>
-            )}
           </CardContent>
         </Card>
       </main>
