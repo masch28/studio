@@ -191,112 +191,113 @@ export default function CalculatorPage() {
                  </div>
             </Alert>
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                 <div className="p-4 bg-muted/50 rounded-lg space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="outerDiameter"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                     <div className="grid gap-2">
-                      <Label>{i18n.material} *</Label>
-                      <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
-                        <SelectTrigger>
-                          <SelectValue placeholder={i18n.selectMaterial} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="manual">{i18n.manualInput}</SelectItem>
-                          {materials.map((mat) => (
-                            <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-2">
-                        <Label>{i18n.labelFormat} *</Label>
-                        <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
-                        <SelectTrigger>
-                            <SelectValue placeholder={i18n.selectFormat} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="manual">{i18n.manualInput}</SelectItem>
-                            {labelFormats.map((format) => (
-                            <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                    </div>
-                 </div>
-                 <div className="space-y-4">
-                     <FormField
-                      control={form.control}
-                      name="coreDiameter"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
-                          <FormControl>
-                            <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="materialThickness"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{i18n.materialThickness} (mm) *</FormLabel>
-                          <FormControl>
-                              <Input 
-                                placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
-                                step="0.001" 
-                                readOnly={selectedMaterialId !== 'manual'}
-                                className={cn(
-                                    'transition-all',
-                                    selectedMaterialId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
-                                )}
-                                {...field}
-                                onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
-                              />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="labelRepeat"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{i18n.labelRepeat} (mm) *</FormLabel>
-                          <FormControl>
-                              <Input 
-                                  placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
-                                  readOnly={selectedLabelFormatId !== 'manual'}
-                                  className={cn(
-                                      'transition-all',
-                                      selectedLabelFormatId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
-                                  )}
-                                  {...field}
-                                  onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
-                              />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                 </div>
+            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                 <FormField
+                  control={form.control}
+                  name="outerDiameter"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="coreDiameter"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
+                      <FormControl>
+                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                <div className="grid gap-2">
+                  <Label>{i18n.material} *</Label>
+                  <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder={i18n.selectMaterial} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manual">{i18n.manualInput}</SelectItem>
+                      {materials.map((mat) => (
+                        <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                 <FormField
+                  control={form.control}
+                  name="materialThickness"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.materialThickness} (mm) *</FormLabel>
+                      <FormControl>
+                          <Input 
+                            placeholder={language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15'}
+                            step="0.001" 
+                            readOnly={selectedMaterialId !== 'manual'}
+                            className={cn(
+                                'transition-all',
+                                selectedMaterialId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
+                            )}
+                            {...field}
+                            onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
+                          />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                 <div className="grid gap-2">
+                    <Label>{i18n.labelFormat} *</Label>
+                    <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
+                    <SelectTrigger>
+                        <SelectValue placeholder={i18n.selectFormat} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="manual">{i18n.manualInput}</SelectItem>
+                        {labelFormats.map((format) => (
+                        <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                    </Select>
+                </div>
+                 <FormField
+                  control={form.control}
+                  name="labelRepeat"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.labelRepeat} (mm) *</FormLabel>
+                      <FormControl>
+                          <Input 
+                              placeholder={language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6'}
+                              readOnly={selectedLabelFormatId !== 'manual'}
+                              className={cn(
+                                  'transition-all',
+                                  selectedLabelFormatId !== 'manual' ? 'bg-muted' : 'bg-background ring-2 ring-primary/50'
+                              )}
+                              {...field}
+                              onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
+                          />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <div className="flex gap-2 pt-2">
                   <Button type="submit" className="w-full">
                   <CalculatorIcon className="mr-2 h-4 w-4" />
@@ -359,4 +360,3 @@ export default function CalculatorPage() {
   );
 }
 
-    
