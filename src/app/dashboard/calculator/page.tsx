@@ -13,12 +13,13 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
 import { Calculator as CalculatorIcon, Hash, RotateCcw, Info, Printer } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
-import type { Material, LabelFormat } from '@/lib/types';
+import { getAllMaterials, getAllLabelFormats, getCompanyInfo } from '@/lib/actions';
+import type { Material, LabelFormat, CompanyInfo } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import Image from 'next/image';
 
 const calculatorSchema = z.object({
     outerDiameter: z.string().min(1, 'Außendurchmesser ist ein Pflichtfeld.'),
@@ -48,6 +49,7 @@ export default function CalculatorPage() {
   const [result, setResult] = useState<number | null>(null);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [labelFormats, setLabelFormats] = useState<LabelFormat[]>([]);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('manual');
   const [selectedLabelFormatId, setSelectedLabelFormatId] = useState<string>('manual');
   const [exampleData, setExampleData] = useState<{ diameter: number; labels: number }[] | null>(null);
@@ -64,12 +66,14 @@ export default function CalculatorPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const [materialData, formatData] = await Promise.all([
+      const [materialData, formatData, companyData] = await Promise.all([
         getAllMaterials(),
         getAllLabelFormats(),
+        getCompanyInfo(),
       ]);
       setMaterials(materialData);
       setLabelFormats(formatData);
+      setCompanyInfo(companyData);
     }
     fetchData();
   }, []);
@@ -164,9 +168,16 @@ export default function CalculatorPage() {
       </header>
       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
         <Card className="max-w-4xl mx-auto">
-          <CardHeader>
-            <CardTitle>{i18n.labelRollCalculator}</CardTitle>
-            <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
+          <CardHeader className="flex flex-row items-start justify-between">
+            <div>
+                <CardTitle>{i18n.labelRollCalculator}</CardTitle>
+                <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
+            </div>
+            {companyInfo?.logoUrl && (
+                <div className="relative h-12 w-24">
+                    <Image src={companyInfo.logoUrl} alt="Company Logo" fill className="object-contain" />
+                </div>
+            )}
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
@@ -339,3 +350,5 @@ export default function CalculatorPage() {
     </>
   );
 }
+
+    
