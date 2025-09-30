@@ -5,8 +5,13 @@
     "height": 51
   },
   "lf-2": {
-    "name": "100mm x 70mm",
-    "length": 100,
-    "height": 70
+    "name": "216mm x 97mm",
+    "length": 216,
+    "height": 97
+  },
+  "lf-087a3662-e54f-487b-9074-90c242c0f73e": {
+    "name": "248mm x 97mm",
+    "length": 248,
+    "height": 97
   }
 }
