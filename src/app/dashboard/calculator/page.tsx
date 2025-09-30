@@ -21,7 +21,7 @@ function MeasurementGraphic() {
         {/* Roll */}
         <circle cx="50" cy="50" r="45" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="2"/>
         {/* Core */}
-        <circle cx="50" cy="50" r="15" fill="hsl(var(--primary) / 0.2)" stroke="hsl(var(--primary))" strokeWidth="1"/>
+        <circle cx="50" cy="50" r="15" fill="#FFC700" stroke="#F0B400" strokeWidth="1"/>
         
         {/* Measurement Line */}
         <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--destructive))" strokeWidth="1.5" />
