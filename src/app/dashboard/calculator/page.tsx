@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
-import { Calculator as CalculatorIcon, Hash } from 'lucide-react';
+import { Calculator as CalculatorIcon, Hash, RotateCcw } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
 import type { Material, LabelFormat } from '@/lib/types';
@@ -96,6 +96,16 @@ export default function CalculatorPage() {
       setter(e.target.value);
       setResult(null);
   }
+  
+  const handleReset = () => {
+    setOuterDiameter('');
+    setMaterialThickness('');
+    setLabelRepeat('');
+    setResult(null);
+    setSelectedMaterialId('manual');
+    setSelectedLabelFormatId('manual');
+  };
+
 
   return (
     <div className="flex h-full flex-col">
@@ -179,10 +189,16 @@ export default function CalculatorPage() {
                 />
                 </div>
             </div>
-            <Button onClick={calculateLabels} className="w-full">
-              <CalculatorIcon className="mr-2 h-4 w-4" />
-              {i18n.calculate}
-            </Button>
+            <div className="flex gap-2">
+                <Button onClick={calculateLabels} className="w-full">
+                <CalculatorIcon className="mr-2 h-4 w-4" />
+                {i18n.calculate}
+                </Button>
+                <Button onClick={handleReset} variant="outline" className="w-full">
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Zurücksetzen
+                </Button>
+            </div>
             {result !== null && (
                 <Alert className="bg-primary/5 border-primary/20">
                     <Hash className="h-4 w-4" />
