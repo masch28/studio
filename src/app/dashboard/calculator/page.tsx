@@ -17,6 +17,8 @@ import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
 import type { Material, LabelFormat } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const calculatorSchema = z.object({
     outerDiameter: z.string().min(1, 'Außendurchmesser ist ein Pflichtfeld.'),
@@ -55,6 +57,7 @@ export default function CalculatorPage() {
   const [labelFormats, setLabelFormats] = useState<LabelFormat[]>([]);
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>('manual');
   const [selectedLabelFormatId, setSelectedLabelFormatId] = useState<string>('manual');
+  const [exampleData, setExampleData] = useState<{ diameter: number; labels: number }[] | null>(null);
 
   const form = useForm<CalculatorFormValues>({
     resolver: zodResolver(calculatorSchema),
@@ -89,6 +92,7 @@ export default function CalculatorPage() {
       }
     }
     setResult(null);
+    setExampleData(null);
   }
   
   const handleLabelFormatChange = (formatId: string) => {
@@ -102,6 +106,7 @@ export default function CalculatorPage() {
       }
     }
     setResult(null);
+    setExampleData(null);
   }
 
   const calculateLabels = (values: CalculatorFormValues) => {
@@ -112,24 +117,34 @@ export default function CalculatorPage() {
 
     if (isNaN(od) || isNaN(cd) || isNaN(mt) || isNaN(lr) || mt === 0 || lr === 0) {
       setResult(null);
+      setExampleData(null);
       return;
     }
 
-    // Convert all inputs to meters for calculation consistency, assuming inputs are in mm
-    const od_m = od / 1000;
-    const cd_m = cd / 1000;
-    const mt_m = mt / 1000;
-    const lr_m = lr / 1000;
+    const calculateLabelsForDiameter = (diameter: number) => {
+      const od_m = diameter / 1000;
+      const cd_m = cd / 1000;
+      const mt_m = mt / 1000;
+      const lr_m = lr / 1000;
 
-    const materialLength = (Math.PI * (Math.pow(od_m, 2) - Math.pow(cd_m, 2))) / (4 * mt_m);
+      const materialLength = (Math.PI * (Math.pow(od_m, 2) - Math.pow(cd_m, 2))) / (4 * mt_m);
+      if (materialLength <= 0) {
+        return 0;
+      }
+      return Math.floor(materialLength / lr_m);
+    };
     
-    if (materialLength <= 0) {
-        setResult(0);
-        return;
-    }
+    setResult(calculateLabelsForDiameter(od));
 
-    const numberOfLabels = Math.floor(materialLength / lr_m);
-    setResult(numberOfLabels);
+    // Generate example table data
+    const examples = [];
+    for (let diameter = 172; diameter <= 600; diameter += 10) {
+      examples.push({
+        diameter,
+        labels: calculateLabelsForDiameter(diameter)
+      });
+    }
+    setExampleData(examples);
   };
   
   const handleReset = () => {
@@ -140,6 +155,7 @@ export default function CalculatorPage() {
       labelRepeat: '',
     });
     setResult(null);
+    setExampleData(null);
     setSelectedMaterialId('manual');
     setSelectedLabelFormatId('manual');
   };
@@ -177,7 +193,7 @@ export default function CalculatorPage() {
                     <FormItem>
                       <FormLabel>{i18n.outerDiameter} (mm) *</FormLabel>
                       <FormControl>
-                        <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
+                        <Input placeholder="z.B. 250" {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -190,7 +206,7 @@ export default function CalculatorPage() {
                     <FormItem>
                       <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
                       <FormControl>
-                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null);}} />
+                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,7 +241,7 @@ export default function CalculatorPage() {
                             readOnly={selectedMaterialId !== 'manual'}
                             className={selectedMaterialId !== 'manual' ? 'bg-muted' : ''}
                             {...field}
-                             onChange={(e) => {field.onChange(e); setResult(null);}}
+                             onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
                           />
                        </FormControl>
                       <FormMessage />
@@ -260,7 +276,7 @@ export default function CalculatorPage() {
                               readOnly={selectedLabelFormatId !== 'manual'}
                               className={selectedLabelFormatId !== 'manual' ? 'bg-muted' : ''}
                               {...field}
-                               onChange={(e) => {field.onChange(e); setResult(null);}}
+                               onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}}
                           />
                       </FormControl>
                       <FormMessage />
@@ -276,6 +292,32 @@ export default function CalculatorPage() {
                         {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
                     </AlertDescription>
                 </Alert>
+              )}
+               {exampleData && (
+                 <div className="space-y-2 pt-4">
+                    <h4 className="font-medium">Beispieltabelle</h4>
+                    <p className="text-sm text-muted-foreground">
+                        Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
+                    </p>
+                    <ScrollArea className="h-72 rounded-md border">
+                        <Table>
+                            <TableHeader className="sticky top-0 bg-muted">
+                            <TableRow>
+                                <TableHead className="w-[150px]">Außendurchmesser</TableHead>
+                                <TableHead className="text-right">Etikettenanzahl</TableHead>
+                            </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                            {exampleData.map((item) => (
+                                <TableRow key={item.diameter}>
+                                <TableCell>{item.diameter.toFixed(2)} mm</TableCell>
+                                <TableCell className="text-right font-mono">{item.labels.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</TableCell>
+                                </TableRow>
+                            ))}
+                            </TableBody>
+                        </Table>
+                    </ScrollArea>
+                 </div>
               )}
               <div className="flex gap-2 pt-2">
                   <Button type="submit" className="w-full">
@@ -295,3 +337,5 @@ export default function CalculatorPage() {
     </div>
   );
 }
+
+    
