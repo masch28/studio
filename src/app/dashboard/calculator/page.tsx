@@ -149,7 +149,7 @@ export default function CalculatorPage() {
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6 flex items-start gap-4">
-                <Info className="h-4 w-4 mt-1 flex-shrink-0" />
+                <MeasurementGraphic />
                 <div className="flex-grow">
                     <AlertTitle>Hinweis</AlertTitle>
                     <AlertDescription>
@@ -253,5 +253,3 @@ export default function CalculatorPage() {
     </div>
   );
 }
-
-    
