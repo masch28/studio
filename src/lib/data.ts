@@ -476,7 +476,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     
     await writeData('gauge-history.json', allGaugeHistory);
     await writeData('gauges.json', allGauges);
-    await createLogEntry({ user: 'Admin', action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
+    await createLogEntry({ user: userName, action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
 }
 
 export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
@@ -899,18 +899,8 @@ export async function deleteGaugeType(id: string) {
 }
 
 // --- LICENSE ---
-// IMPORTANT: In a real-world scenario, these would not be hardcoded.
-// They would be stored securely, probably as hashes themselves.
-const VALID_KEYS: Record<string, LicenseTier> = {
-    'QONTROLX-PRO-2025-V1-BETA': 'Pro',
-    'QONTROLX-BAS-2025-V1-BETA': 'Basic',
-};
-
-const HASH_SECRET = 'qontrolx-is-the-best-secret-ever'; // In a real app, this MUST be in an environment variable
-
-function hashKey(key: string): string {
-    return crypto.createHmac('sha256', HASH_SECRET).update(key).digest('hex');
-}
+const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
+const VALID_BASIC_LICENSE_KEY = process.env.VALID_BASIC_LICENSE_KEY || 'QONTROLX-BAS-2025-V1-BETA';
 
 export async function getLicense(): Promise<License> {
     await initData();
@@ -919,7 +909,22 @@ export async function getLicense(): Promise<License> {
     if (!storedLicense.key) {
         return { key: '', tier: 'Inactive' };
     }
+    
+    let plainKey: string | undefined;
+    let tier: LicenseTier = 'Inactive';
+    
+    if (storedLicense.key === hashKey(VALID_PRO_LICENSE_KEY)) {
+        plainKey = VALID_PRO_LICENSE_KEY;
+        tier = 'Pro';
+    } else if (storedLicense.key === hashKey(VALID_BASIC_LICENSE_KEY)) {
+        plainKey = VALID_BASIC_LICENSE_KEY;
+        tier = 'Basic';
+    }
 
+    if (!plainKey) {
+        return { key: '', tier: 'Inactive' };
+    }
+    
     if (storedLicense.activatedAt) {
         const activationDate = new Date(storedLicense.activatedAt);
         const expirationDate = dateAdd(activationDate, { years: 1 });
@@ -928,22 +933,28 @@ export async function getLicense(): Promise<License> {
         }
     }
 
-    // Check the stored hash against the hashes of valid keys
-    for (const [plainKey, tier] of Object.entries(VALID_KEYS)) {
-        if (storedLicense.key === hashKey(plainKey)) {
-            return {
-                ...storedLicense,
-                key: plainKey, // Return plain key for display purposes, but it's not stored.
-                tier: tier,
-            };
-        }
-    }
-    
-    return { key: '', tier: 'Inactive' };
+    return {
+        key: plainKey,
+        tier: tier,
+        activatedAt: storedLicense.activatedAt
+    };
+}
+
+
+const HASH_SECRET = process.env.LICENSE_HASH_SECRET || 'qontrolx-is-the-best-secret-ever';
+
+function hashKey(key: string): string {
+    return crypto.createHmac('sha256', HASH_SECRET).update(key).digest('hex');
 }
 
 export async function updateLicenseKey(key: string) {
-    const tier = VALID_KEYS[key];
+    let tier: LicenseTier | undefined;
+    if (key === VALID_PRO_LICENSE_KEY) {
+        tier = 'Pro';
+    } else if (key === VALID_BASIC_LICENSE_KEY) {
+        tier = 'Basic';
+    }
+
     if (!tier) {
         throw new Error('Der angegebene Lizenzschlüssel ist ungültig.');
     }
@@ -1138,7 +1149,7 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
 
 export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
   try {
-    const data = await readDataFile(fileName);
+    const data = await readDataFileFromData(fileName);
     return { success: true, data };
   } catch (error) {
     console.error(`Failed to read backup file ${fileName}:`, error);
@@ -1150,7 +1161,7 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
     try {
         const parsedData = JSON.parse(fileContent);
-        await writeDataFile(fileName, parsedData);
+        await writeDataFileFromData(fileName, parsedData);
         return { success: true };
     } catch (error) {
         console.error(`Failed to import backup file ${fileName}:`, error);
@@ -1161,3 +1172,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    

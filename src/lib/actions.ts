@@ -591,7 +591,7 @@ export async function sendGaugeForServiceAction(gaugeId: string, formData: Servi
             throw new Error('Gauge or Service Provider not found');
         }
 
-        await sendGaugeForService(gaugeId, formData, user?.name ?? 'System');
+        await sendGaugeForService(gaugeId, formData, user?.name ?? 'Anonymous');
         
         let mailtoLink: string | undefined = undefined;
 
@@ -909,3 +909,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
