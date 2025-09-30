@@ -22,7 +22,7 @@ export type FrequencyOption = keyof typeof FREQUENCY_OPTIONS;
 
 export const GAUGE_FREQUENCIES = Object.keys(FREQUENCY_OPTIONS) as FrequencyOption[];
 
-export const USER_ROLES = ['Admin', 'User', 'Contact'] as const;
+export const USER_ROLES = ['Admin', 'User', 'Contact', 'Customer'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;

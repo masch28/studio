@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -127,7 +128,8 @@ async function initData() {
     rolePermissions = {
         'Admin': [...PERMISSIONS],
         'User': ['canCreateEditGauges', 'canAddCalibrationRecords'],
-        'Contact': []
+        'Contact': [],
+        'Customer': [],
     };
     activityLogs = []; // logs are ephemeral for this local setup
 }
@@ -202,6 +204,7 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
         responsible: allPeople[auditData.responsibleId] ? { id: auditData.responsibleId, ...allPeople[auditData.responsibleId] } : null,
         serviceProvider: allCorporations[auditData.serviceProviderId] ? { id: auditData.serviceProviderId, ...allCorporations[auditData.serviceProviderId] } : null,
         testPlan: allTestPlans[auditData.testPlanId] ? { id: auditData.testPlanId, ...allTestPlans[auditData.testPlanId] } : null,
+        customer: allCorporations[auditData.customerId] ? { id: auditData.customerId, ...allCorporations[auditData.customerId] } : null,
     };
     enriched.status = getAuditStatus(enriched);
     return enriched;

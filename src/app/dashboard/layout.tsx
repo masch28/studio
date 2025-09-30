@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -144,7 +145,7 @@ function LicenseLockScreen({ children }: { children: React.ReactNode }) {
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const { i18n } = useI18n();
-    const { hasPermission, licenseTier, isLicenseActive } = usePermissions();
+    const { hasPermission, licenseTier, isLicenseActive, role: currentUserRole } = usePermissions();
     const { refreshKey } = useRefresh();
     const [isClient, setIsClient] = React.useState(false);
     const pathname = usePathname();
@@ -171,8 +172,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         return name.substring(0, 2).toUpperCase();
     }
 
+    // Redirect 'Customer' role to calculator if they are not there
+    React.useEffect(() => {
+        if (currentUserRole === 'Customer' && pathname !== '/dashboard/calculator') {
+            router.replace('/dashboard/calculator');
+        }
+    }, [currentUserRole, pathname, router]);
+
     const proFeaturesDisabled = licenseTier !== 'Pro';
     
+    const isCustomerRole = currentUserRole === 'Customer';
+
     return (
         <SidebarProvider>
             <Sidebar className='print:hidden' collapsible="icon">
@@ -187,58 +197,72 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarHeader>
                 <SidebarContent>
                 <SidebarMenu>
+                     {!isCustomerRole && (
+                     <>
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'} tooltip={i18n.overview} disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <Link href="/dashboard/overview" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <LayoutDashboard />
+                            <span>{i18n.overview}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarQuickSearch disabled={!isLicenseActive} />
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory} disabled={!isLicenseActive}>
+                            <Link href="/dashboard" aria-disabled={!isLicenseActive}>
+                            <SlidersHorizontal />
+                            <span>{i18n.inventory}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                <Link href="/dashboard/test-plans" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <ClipboardCheck />
+                                    <span>{i18n.testplans}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={'Prüfungen'} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                <Link href="/dashboard/audits" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <ClipboardCheck />
+                                    <span>{'Prüfungen'}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'} tooltip={i18n.service} disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <Link href="/dashboard/service" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <Wrench />
+                            <span>{i18n.service}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')} tooltip={i18n.calendar} disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <Link href="/dashboard/calendar" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                            <Calendar />
+                            <span>{i18n.calendar}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </>
+                    )}
+
                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/overview'} tooltip={i18n.overview} disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <Link href="/dashboard/overview" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <LayoutDashboard />
-                        <span>{i18n.overview}</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarQuickSearch disabled={!isLicenseActive} />
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip={i18n.inventory} disabled={!isLicenseActive}>
-                        <Link href="/dashboard" aria-disabled={!isLicenseActive}>
-                        <SlidersHorizontal />
-                        <span>{i18n.inventory}</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans} disabled={!isLicenseActive || proFeaturesDisabled}>
-                            <Link href="/dashboard/test-plans" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                                <ClipboardCheck />
-                                <span>{i18n.testplans}</span>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calculator')} tooltip={i18n.calculator} disabled={!isLicenseActive}>
+                            <Link href="/dashboard/calculator" aria-disabled={!isLicenseActive}>
+                                <Calculator />
+                                <span>{i18n.calculator}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/audits')} tooltip={'Prüfungen'} disabled={!isLicenseActive || proFeaturesDisabled}>
-                            <Link href="/dashboard/audits" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                                <ClipboardCheck />
-                                <span>{'Prüfungen'}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                     <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/service'} tooltip={i18n.service} disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <Link href="/dashboard/service" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <Wrench />
-                        <span>{i18n.service}</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calendar')} tooltip={i18n.calendar} disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <Link href="/dashboard/calendar" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                        <Calendar />
-                        <span>{i18n.calendar}</span>
-                        </Link>
-                    </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    {isClient && (
+                     
+                    {isClient && !isCustomerRole && (
                         <>
                             {hasPermission('canManageContracts') && (
                                 <SidebarMenuItem>
@@ -250,14 +274,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             )}
-                            <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calculator')} tooltip={i18n.calculator} disabled={!isLicenseActive}>
-                                    <Link href="/dashboard/calculator" aria-disabled={!isLicenseActive}>
-                                        <Calculator />
-                                        <span>{i18n.calculator}</span>
-                                    </Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow} disabled={!isLicenseActive || proFeaturesDisabled}>
                                     <Link href="/dashboard/workflow" aria-disabled={!isLicenseActive || proFeaturesDisabled}>

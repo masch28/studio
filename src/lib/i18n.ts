@@ -202,6 +202,7 @@ export const de = {
   user: 'Benutzer',
   admin: 'Admin',
   contact: 'Kontakt',
+  customer: 'Kunde',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Übersicht',
@@ -822,6 +823,7 @@ export const en: I18n = {
   user: 'User',
   admin: 'Admin',
   contact: 'Contact',
+  customer: 'Customer',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Overview',
@@ -1242,3 +1244,4 @@ export const translations = {
     en,
     de,
 };
+
