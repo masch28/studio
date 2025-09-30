@@ -336,7 +336,8 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 
 export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData, isReturnFromService: boolean = false) {
     try {
-        await addCalibrationRecord(gaugeId, formData, isReturnFromService);
+        const user = await getCurrentUser();
+        await addCalibrationRecord(gaugeId, formData, isReturnFromService, user?.name ?? 'System');
     } catch (error) {
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
@@ -579,17 +580,18 @@ export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
 
 export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
      try {
-        const [gauge, serviceProvider, companyInfo] = await Promise.all([
+        const [gauge, serviceProvider, companyInfo, user] = await Promise.all([
             getGaugeById(gaugeId),
             getCorporationById(formData.serviceProviderId),
             getCompanyInfo(),
+            getCurrentUser(),
         ]);
         
         if (!gauge || !serviceProvider) {
             throw new Error('Gauge or Service Provider not found');
         }
 
-        await sendGaugeForService(gaugeId, formData);
+        await sendGaugeForService(gaugeId, formData, user?.name ?? 'System');
         
         let mailtoLink: string | undefined = undefined;
 
@@ -634,7 +636,8 @@ Bitte senden Sie uns nach Erhalt eine Eingangsbestätigung.
 
 export async function addTrackingNumberToAction(gaugeId: string, trackingNumber: string) {
     try {
-        await addTrackingNumberToGauge(gaugeId, trackingNumber);
+        const user = await getCurrentUser();
+        await addTrackingNumberToGauge(gaugeId, trackingNumber, user?.name ?? 'System');
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to add tracking number.';
@@ -644,7 +647,8 @@ export async function addTrackingNumberToAction(gaugeId: string, trackingNumber:
 
 export async function cancelServiceAction(gaugeId: string) {
      try {
-        await cancelServiceData(gaugeId);
+        const user = await getCurrentUser();
+        await cancelServiceData(gaugeId, user?.name ?? 'System');
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to cancel service.';
@@ -657,7 +661,8 @@ export async function cancelServiceAction(gaugeId: string) {
 
 export async function returnGaugeFromServiceAction(gaugeId: string) {
      try {
-        await returnGaugeFromService(gaugeId);
+        const user = await getCurrentUser();
+        await returnGaugeFromService(gaugeId, user?.name ?? 'System');
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Database Error: Failed to return gauge from service.';

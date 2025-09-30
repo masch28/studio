@@ -9,6 +9,16 @@
       "asFound": null,
       "asLeft": null,
       "isOOT": null
+    },
+    "calibrationHistory-fdce9715-fa5f-4c4a-b9c7-3411a82a72e0": {
+      "date": "2025-08-13T22:00:00.000Z",
+      "technician": "insensiv GmbH",
+      "notes": "",
+      "type": "External",
+      "certificateUrl": "/uploads/1759218888053-QSE-DPG-5-0-1003_Kalibrierschein_DPG_Insensiv_EOL_2025.pdf",
+      "asFound": null,
+      "asLeft": null,
+      "isOOT": null
     }
   }
 }

@@ -460,7 +460,7 @@ export async function getCalibrationRecordById(gaugeId: string, recordId: string
     return { gauge, record: { id: recordId, ...record } };
 }
 
-export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
+export async function addCalibrationRecord(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean, userName: string) {
     if (!allGaugeHistory[gaugeId]) {
         allGaugeHistory[gaugeId] = {};
     }
@@ -471,7 +471,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     allGauges[gaugeId].notificationsSent = 0;
     
     if (isReturnFromService) {
-        await returnGaugeFromService(gaugeId);
+        await returnGaugeFromService(gaugeId, userName);
     }
     
     await writeData('gauge-history.json', allGaugeHistory);
@@ -717,7 +717,7 @@ export async function deleteServiceContract(id: string) {
 
 // --- SERVICE & REPLACEMENT ---
 
-export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData) {
+export async function sendGaugeForService(gaugeId: string, serviceData: ServiceFormData, userName: string) {
      try {
         const gauge = allGauges[gaugeId];
         if (gauge) {
@@ -730,7 +730,7 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
                 serviceNotes: serviceData.serviceNotes || null,
             };
         }
-        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `Sent to service at ${allCorporations[serviceData.serviceProviderId].name}` });
+        await createServiceHistoryEntry(gaugeId, { user: userName, action: `Sent to service at ${allCorporations[serviceData.serviceProviderId].name}` });
         await writeData('gauges.json', allGauges);
         return { success: true };
     } catch (error) {
@@ -739,22 +739,22 @@ export async function sendGaugeForService(gaugeId: string, serviceData: ServiceF
     }
 }
 
-export async function addTrackingNumberToGauge(gaugeId: string, trackingNumber: string) {
+export async function addTrackingNumberToGauge(gaugeId: string, trackingNumber: string, userName: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
         const action = gauge.trackingNumber ? 'Tracking number updated' : 'Tracking number added';
         gauge.trackingNumber = trackingNumber;
-        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: `${action}: ${trackingNumber}` });
+        await createServiceHistoryEntry(gaugeId, { user: userName, action: `${action}: ${trackingNumber}` });
         await writeData('gauges.json', allGauges);
     } else {
         throw new Error("Gauge not found.");
     }
 }
 
-export async function returnGaugeFromService(gaugeId: string) {
+export async function returnGaugeFromService(gaugeId: string, userName: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
-        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: 'Returned from service' });
+        await createServiceHistoryEntry(gaugeId, { user: userName, action: 'Returned from service' });
         gauge.serviceProviderId = null;
         gauge.sentForServiceDate = null;
         gauge.expectedReturnDate = null;
@@ -765,10 +765,10 @@ export async function returnGaugeFromService(gaugeId: string) {
     await writeData('gauges.json', allGauges);
 }
 
-export async function cancelService(gaugeId: string) {
+export async function cancelService(gaugeId: string, userName: string) {
     const gauge = allGauges[gaugeId];
     if (gauge) {
-        await createServiceHistoryEntry(gaugeId, { user: 'Admin', action: 'Service status canceled' });
+        await createServiceHistoryEntry(gaugeId, { user: userName, action: 'Service status canceled' });
         gauge.serviceProviderId = null;
         gauge.sentForServiceDate = null;
         gauge.expectedReturnDate = null;
