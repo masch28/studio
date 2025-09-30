@@ -91,6 +91,16 @@ export const de = {
   trackingNumberAddedDescription: 'Die Trackingnummer wurde für {gaugeName} gespeichert.',
   failedToAddTrackingNumber: 'Fehler beim Hinzufügen der Trackingnummer.',
   qualityfeed: 'Quality Feed',
+  calculator: 'Rechner',
+  labelRollCalculator: 'Etikettenrollen-Rechner',
+  labelRollCalculatorDescription: 'Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.',
+  outerDiameter: 'Außendurchmesser',
+  coreDiameter: 'Kerndurchmesser',
+  materialThickness: 'Materialstärke',
+  labelRepeat: 'Etikettenrapport',
+  calculate: 'Berechnen',
+  calculatedNumberOfLabels: 'Berechnete Etikettenanzahl',
+  labels: 'Etiketten',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -691,6 +701,16 @@ export const en: I18n = {
   trackingNumberAddedDescription: 'The tracking number for {gaugeName} has been saved.',
   failedToAddTrackingNumber: 'Failed to add tracking number.',
   qualityfeed: 'Quality Feed',
+  calculator: 'Calculator',
+  labelRollCalculator: 'Label Roll Calculator',
+  labelRollCalculatorDescription: 'Calculate the remaining number of labels on a partial roll.',
+  outerDiameter: 'Outer Diameter',
+  coreDiameter: 'Core Diameter',
+  materialThickness: 'Material Thickness',
+  labelRepeat: 'Label Repeat',
+  calculate: 'Calculate',
+  calculatedNumberOfLabels: 'Calculated Number of Labels',
+  labels: 'Labels',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',

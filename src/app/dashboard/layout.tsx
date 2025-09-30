@@ -18,7 +18,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -250,6 +250,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             )}
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calculator')} tooltip={i18n.calculator} disabled={!isLicenseActive}>
+                                    <Link href="/dashboard/calculator" aria-disabled={!isLicenseActive}>
+                                        <Calculator />
+                                        <span>{i18n.calculator}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow} disabled={!isLicenseActive || proFeaturesDisabled}>
                                     <Link href="/dashboard/workflow" aria-disabled={!isLicenseActive || proFeaturesDisabled}>

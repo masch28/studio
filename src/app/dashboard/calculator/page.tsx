@@ -1,0 +1,108 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useI18n } from '@/hooks/use-i18n';
+import { Calculator as CalculatorIcon, Hash, CheckCircle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+export default function CalculatorPage() {
+  const { i18n } = useI18n();
+  const [outerDiameter, setOuterDiameter] = useState('');
+  const [coreDiameter, setCoreDiameter] = useState('76'); // Default to 76mm core
+  const [materialThickness, setMaterialThickness] = useState('');
+  const [labelRepeat, setLabelRepeat] = useState('');
+  const [result, setResult] = useState<number | null>(null);
+
+  const calculateLabels = () => {
+    const od = parseFloat(outerDiameter);
+    const cd = parseFloat(coreDiameter);
+    const mt = parseFloat(materialThickness);
+    const lr = parseFloat(labelRepeat);
+
+    if (isNaN(od) || isNaN(cd) || isNaN(mt) || isNaN(lr) || mt === 0 || lr === 0) {
+      setResult(null);
+      return;
+    }
+
+    // Convert all inputs to meters for calculation consistency, assuming inputs are in mm
+    const od_m = od / 1000;
+    const cd_m = cd / 1000;
+    const mt_m = mt / 1000;
+    const lr_m = lr / 1000;
+
+    const materialLength = (Math.PI * (Math.pow(od_m, 2) - Math.pow(cd_m, 2))) / (4 * mt_m);
+    
+    if (materialLength <= 0) {
+        setResult(0);
+        return;
+    }
+
+    const numberOfLabels = Math.floor(materialLength / lr_m);
+    setResult(numberOfLabels);
+  };
+
+  const handleInputChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setter(e.target.value);
+      setResult(null);
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+        <div className="flex items-center gap-4">
+          <SidebarTrigger />
+          <h1 className="text-xl font-semibold">{i18n.calculator}</h1>
+        </div>
+      </header>
+      <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <CardTitle>{i18n.labelRollCalculator}</CardTitle>
+            <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="outerDiameter">{i18n.outerDiameter} (mm)</Label>
+                <Input id="outerDiameter" type="number" placeholder="z.B. 250" value={outerDiameter} onChange={handleInputChange(setOuterDiameter)} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="coreDiameter">{i18n.coreDiameter} (mm)</Label>
+                <Input id="coreDiameter" type="number" placeholder="z.B. 76" value={coreDiameter} onChange={handleInputChange(setCoreDiameter)} />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div className="grid gap-2">
+                <Label htmlFor="materialThickness">{i18n.materialThickness} (mm)</Label>
+                <Input id="materialThickness" type="number" placeholder="z.B. 0.15" step="0.01" value={materialThickness} onChange={handleInputChange(setMaterialThickness)} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="labelRepeat">{i18n.labelRepeat} (mm)</Label>
+                <Input id="labelRepeat" type="number" placeholder="z.B. 101.6" value={labelRepeat} onChange={handleInputChange(setLabelRepeat)} />
+              </div>
+            </div>
+            <Button onClick={calculateLabels} className="w-full">
+              <CalculatorIcon className="mr-2 h-4 w-4" />
+              {i18n.calculate}
+            </Button>
+            {result !== null && (
+                <Alert className="bg-primary/5 border-primary/20">
+                    <Hash className="h-4 w-4" />
+                    <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
+                    <AlertDescription className="text-xl font-semibold text-foreground">
+                        {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
+                    </AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
