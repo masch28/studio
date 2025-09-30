@@ -445,7 +445,7 @@ function LicenseSettings() {
   const maskedKey = displayKey ? `${displayKey.slice(0, -4)}XXXX` : '';
   
   let tierLabel = tier;
-  let tierDescription = `Ihre Lizenz ist aktiv. Tier: ${tier}`;
+  let tierDescription = `Ihre Lizenz ist aktiv.`;
   if (tier === 'Expired') {
       tierLabel = 'Abgelaufen';
       tierDescription = `Ihre Lizenz ist am ${license?.activatedAt ? format(addYears(new Date(license.activatedAt), 1), 'P') : ''} abgelaufen.`;
