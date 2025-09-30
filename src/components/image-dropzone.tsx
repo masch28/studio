@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { uploadFileAction } from '@/lib/actions';
 
 interface ImageDropzoneProps {
   currentImageUrl?: string | null;
@@ -33,16 +32,22 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
 
     setIsUploading(true);
     try {
-        const formData = new FormData();
-        formData.append('file', file);
-        const result = await uploadFileAction(formData);
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
 
-        if (result.success && result.url) {
-            setPreview(result.url);
-            onImageChange(result.url);
-        } else {
-            throw new Error(result.message || 'Upload failed');
-        }
+      const result = await response.json();
+
+      if (response.ok && result.success && result.url) {
+        setPreview(result.url);
+        onImageChange(result.url);
+      } else {
+        throw new Error(result.message || 'Upload failed');
+      }
     } catch (error) {
       console.error("Upload failed:", error);
       alert("Image upload failed. Please try again.");

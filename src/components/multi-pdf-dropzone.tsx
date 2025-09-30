@@ -5,7 +5,6 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { FileText, UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { uploadFileAction } from '@/lib/actions';
 import { ScrollArea } from './ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from './ui/dialog';
 import { Input } from './ui/input';
@@ -61,9 +60,14 @@ export function MultiPdfDropzone({ onDocumentsChange, initialDocuments }: MultiP
     try {
       const formData = new FormData();
       formData.append('file', currentFile);
-      const result = await uploadFileAction(formData);
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
 
-      if (result.success && result.url) {
+      const result = await response.json();
+
+      if (response.ok && result.success && result.url) {
         const newDocument: Document = { 
             url: result.url, 
             name: documentName,

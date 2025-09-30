@@ -1,9 +1,9 @@
 {
   "testplan-32f4b9b8-f174-4d6b-ae3b-109d04c4b38a": {
-    "name": "DPG Konformitätsprüfung",
-    "description": "Überprüft die Konformität des DPG-Logos auf gedruckten Etiketten oder Verpackungen gemäß der DPG-Systemrichtlinie.",
+    "name": "DPG / GTIN Konformitätsprüfung",
+    "description": "Überprüft die Konformität des DPG-Logos / GTIN auf gedruckten Etiketten oder Verpackungen gemäß der DPG-Systemrichtlinie.",
     "interval": "on-demand",
-    "methods": "1. QSE-DPG-5 Einheit einschalten und korrekte Prüfmaske laden.\n2. Prüfmittel plan auf das DPG-Logo auflegen.\n3. Messung per Knopfdruck auslösen.\n4. Ergebnis (Bestanden/Nicht bestanden) im System dokumentieren.",
+    "methods": "Eine Qualitätssicherung durch Überwachung des Produktionsprozesses und der Druckqualität ist durchzuführen.",
     "requiredGaugeTypes": [
       "DPG"
     ],
@@ -12,11 +12,11 @@
     "planId": "PP-001",
     "version": "1.2",
     "status": "Draft",
-    "testObject": "Gedrucktes DPG-Logo auf Etiketten und Verpackungen",
-    "acceptanceCriteria": "Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.\nDer Klartext-Zahlencode des GTIN ist mit dem Etikettenstammdatenblatt auf Übereinstimmung zu prüfen.",
-    "ootActions": "1. Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren.\n2. Eine Nachmessung mit einem zweiten, verifizierten DPG-Gerät ist durchzuführen.\n3. Bei wiederholtem negativen Ergebnis ist die Produktionsleitung zu informieren und die betroffene Charge zu isolieren und zu sperren.",
-    "referencedDocuments": "DPG-Richtlinie für Druckprüfung (Version 2.3)\nSOP-QS-004: Durchführung von DPG-Messungen",
-    "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer in QontrolX zu erfassen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre."
+    "testObject": "Gedrucktes DPG-Logo und GTIN auf Etiketten und Verpackungen",
+    "acceptanceCriteria": "* Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. \n* Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.\n* Beim Prüfergebnis \"Warnung\" ist drucktechnisch entsprechend gegenzusteuern.\n* Der Klartext-Zahlencode des GTIN ist mit dem Etikettenstamm auf Übereinstimmung zu prüfen.",
+    "ootActions": "* Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren / abweichende Nutzen zu kennzeichnen. \n* Bei wiederholtem negativen Ergebnis ist die Produktionsleitung zu informieren und die betroffene Charge zu isolieren und zu sperren.",
+    "referencedDocuments": "DPG-Zertifizierungsrichtlinie Stand: 31.08.2022\nISO/IEC 15415",
+    "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer zu erfassen und auszudrucken. Der Ausdruck ist den Rückstellmustern beizufügen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre. Rückstellmuster sind als Belegmaterial je Charge und Produktionsauftrag für mindestens 18 Monate zu archivieren. Sie müssen im Bedarfsfall für die Rückverfolgbarkeit von Druckwerten verfügbar sein."
   },
   "testplan-a5b8c9d0-e1f2-4a3b-8c7d-6e5f4g3h2i1j": {
     "name": "Barcodeprüfung mittels REA-PCscan",

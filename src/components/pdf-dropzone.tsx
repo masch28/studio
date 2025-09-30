@@ -5,7 +5,6 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { FileText, UploadCloud, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { uploadFileAction } from '@/lib/actions';
 
 interface PdfDropzoneProps {
   onFileChange: (url: string) => void;
@@ -55,9 +54,15 @@ export function PdfDropzone({ onFileChange, initialFileUrl }: PdfDropzoneProps) 
       try {
         const formData = new FormData();
         formData.append('file', file);
-        const result = await uploadFileAction(formData);
         
-        if (result.success && result.url) {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const result = await response.json();
+        
+        if (response.ok && result.success && result.url) {
             setFileName(file.name);
             onFileChange(result.url);
         } else {
