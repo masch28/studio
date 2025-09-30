@@ -34,7 +34,7 @@ function MeasurementGraphic() {
     <div className="w-24 h-24 flex-shrink-0">
        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <circle cx="50" cy="50" r="45" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="2"/>
-        <circle cx="50" cy="50" r="15" fill="hsl(var(--card))" stroke="hsl(220 63% 45%)" strokeWidth="3"/>
+        <circle cx="50" cy="50" r="15" fill="white" stroke="hsl(48, 95%, 56%)" strokeWidth="3"/>
         <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--destructive))" strokeWidth="1.5" />
         <path d="M 5 50 L 15 45 M 5 50 L 15 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
         <path d="M 95 50 L 85 45 M 95 50 L 85 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
@@ -57,7 +57,7 @@ export default function CalculatorPage() {
     resolver: zodResolver(calculatorSchema),
     defaultValues: {
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '172,4' : '172.4',
+      coreDiameter: language === 'de' ? '76,2' : '76.2',
       materialThickness: '',
       labelRepeat: '',
     },
@@ -144,7 +144,7 @@ export default function CalculatorPage() {
   const handleReset = () => {
     form.reset({
       outerDiameter: '',
-      coreDiameter: language === 'de' ? '172,4' : '172.4',
+      coreDiameter: language === 'de' ? '76,2' : '76.2',
       materialThickness: '',
       labelRepeat: '',
     });
@@ -165,9 +165,11 @@ export default function CalculatorPage() {
         @media print {
             body {
                 background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .print-hidden {
-                display: none;
+                display: none !important;
             }
             main {
                 padding: 0 !important;
@@ -176,6 +178,11 @@ export default function CalculatorPage() {
                 box-shadow: none !important;
                 border: none !important;
                 padding: 1rem !important;
+                margin: 0 !important;
+                max-width: none !important;
+            }
+            .no-print {
+                display: none !important;
             }
             .prose {
                 --tw-prose-body: black;
@@ -208,7 +215,7 @@ export default function CalculatorPage() {
         <Card className="max-w-2xl mx-auto print-container prose dark:prose-invert">
           <CardHeader>
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
-            <CardDescription className="print-hidden">{i18n.labelRollCalculatorDescription}</CardDescription>
+            <CardDescription className="no-print">{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
@@ -220,7 +227,7 @@ export default function CalculatorPage() {
                  </div>
             </Alert>
             <Form {...form}>
-            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(calculateLabels)} className="space-y-6 no-print">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -242,7 +249,7 @@ export default function CalculatorPage() {
                     <FormItem>
                       <FormLabel>{i18n.coreDiameter} (mm) *</FormLabel>
                       <FormControl>
-                        <Input placeholder={language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
+                        <Input placeholder={language === 'de' ? 'z.B. 76,2' : 'e.g. 76.2'} {...field} onChange={(e) => {field.onChange(e); setResult(null); setExampleData(null);}} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -320,7 +327,7 @@ export default function CalculatorPage() {
                   )}
                 />
               </div>
-              <div className="flex gap-2 pt-2 print-hidden">
+              <div className="flex gap-2 pt-2">
                   <Button type="submit" className="w-full">
                   <CalculatorIcon className="mr-2 h-4 w-4" />
                   {i18n.calculate}
@@ -347,7 +354,7 @@ export default function CalculatorPage() {
                 {exampleData && (
                     <div className="space-y-2 pt-4 w-full">
                         <h4 className="font-medium">Beispieltabelle</h4>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground no-print">
                             Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
                         </p>
                         <ScrollArea className="h-72 rounded-md border">
