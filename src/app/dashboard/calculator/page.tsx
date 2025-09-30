@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -64,10 +65,10 @@ export default function CalculatorPage() {
   }
 
   const calculateLabels = () => {
-    const od = parseFloat(outerDiameter);
-    const cd = parseFloat(coreDiameter);
-    const mt = parseFloat(materialThickness);
-    const lr = parseFloat(labelRepeat);
+    const od = parseFloat(outerDiameter.replace(',', '.'));
+    const cd = parseFloat(coreDiameter.replace(',', '.'));
+    const mt = parseFloat(materialThickness.replace(',', '.'));
+    const lr = parseFloat(labelRepeat.replace(',', '.'));
 
     if (isNaN(od) || isNaN(cd) || isNaN(mt) || isNaN(lr) || mt === 0 || lr === 0) {
       setResult(null);
