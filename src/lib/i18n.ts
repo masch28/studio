@@ -102,6 +102,15 @@ export const de = {
   calculate: 'Berechnen',
   calculatedNumberOfLabels: 'Berechnete Etikettenanzahl',
   labels: 'Etiketten',
+  reset: 'Zurücksetzen',
+  exampleTable: 'Beispieltabelle',
+  exampleTableDescription: 'Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.',
+  numberOfLabels: 'Etikettenanzahl',
+  material: 'Material',
+  labelFormat: 'Etikettenformat',
+  selectMaterial: 'Material auswählen',
+  manualInput: 'Manuelle Eingabe',
+  selectFormat: 'Format auswählen',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -705,7 +714,7 @@ export const en: I18n = {
   calculator: 'Calculator',
   labelRollCalculator: 'Label Roll Calculator',
   labelRollCalculatorDescription: 'Calculate the remaining number of labels on a partial roll.',
-  calculatorHint: 'Hint: The calculated value is theoretical, as deviations may occur due to different ink layer thicknesses or variations in material thickness. To measure the outer diameter, the measuring tape should always be placed on the outer edge from outside to outside.',
+  calculatorHint: 'Note: The calculated value is theoretical, as deviations may occur due to different ink layer thicknesses or variations in material thickness. To measure the outer diameter, the measuring tape should always be placed on the outer edge from outside to outside.',
   outerDiameter: 'Outer Diameter',
   coreDiameter: 'Core Diameter',
   materialThickness: 'Material Thickness',
@@ -713,6 +722,16 @@ export const en: I18n = {
   calculate: 'Calculate',
   calculatedNumberOfLabels: 'Calculated Number of Labels',
   labels: 'Labels',
+  reset: 'Reset',
+  exampleTable: 'Example Table',
+  exampleTableDescription: 'Based on your entries for core diameter, material thickness, and label repeat.',
+  numberOfLabels: 'Number of Labels',
+  material: 'Material',
+  labelFormat: 'Label Format',
+  selectMaterial: 'Select material',
+  manualInput: 'Manual Input',
+  selectFormat: 'Select format',
+
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
@@ -1223,4 +1242,3 @@ export const translations = {
     en,
     de,
 };
-

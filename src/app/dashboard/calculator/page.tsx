@@ -196,13 +196,13 @@ export default function CalculatorPage() {
                       )}
                     />
                      <div className="grid gap-2">
-                      <Label>Material *</Label>
+                      <Label>{i18n.material} *</Label>
                       <Select onValueChange={handleMaterialChange} value={selectedMaterialId}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Material auswählen" />
+                          <SelectValue placeholder={i18n.selectMaterial} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                          <SelectItem value="manual">{i18n.manualInput}</SelectItem>
                           {materials.map((mat) => (
                             <SelectItem key={mat.id} value={mat.id}>{mat.name}</SelectItem>
                           ))}
@@ -210,13 +210,13 @@ export default function CalculatorPage() {
                       </Select>
                     </div>
                     <div className="grid gap-2">
-                        <Label>Etikettenformat *</Label>
+                        <Label>{i18n.labelFormat} *</Label>
                         <Select onValueChange={handleLabelFormatChange} value={selectedLabelFormatId}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Format auswählen" />
+                            <SelectValue placeholder={i18n.selectFormat} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="manual">Manuelle Eingabe</SelectItem>
+                            <SelectItem value="manual">{i18n.manualInput}</SelectItem>
                             {labelFormats.map((format) => (
                             <SelectItem key={format.id} value={format.id}>{format.name}</SelectItem>
                             ))}
@@ -286,7 +286,7 @@ export default function CalculatorPage() {
                   </Button>
                   <Button onClick={handleReset} variant="outline" className="w-full" type="button">
                       <RotateCcw className="mr-2 h-4 w-4" />
-                      Zurücksetzen
+                      {i18n.reset}
                   </Button>
               </div>
             </form>
@@ -305,16 +305,16 @@ export default function CalculatorPage() {
                 )}
                 {exampleData && (
                     <div className="space-y-2 pt-4 w-full">
-                        <h4 className="font-medium">Beispieltabelle</h4>
+                        <h4 className="font-medium">{i18n.exampleTable}</h4>
                         <p className="text-sm text-muted-foreground">
-                            Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
+                            {i18n.exampleTableDescription}
                         </p>
                         <ScrollArea className="h-72 rounded-md border">
                             <Table>
                                 <TableHeader className="sticky top-0 bg-muted">
                                 <TableRow>
-                                    <TableHead className="w-[150px]">Außendurchmesser</TableHead>
-                                    <TableHead className="text-right">Etikettenanzahl</TableHead>
+                                    <TableHead className="w-[150px]">{i18n.outerDiameter}</TableHead>
+                                    <TableHead className="text-right">{i18n.numberOfLabels}</TableHead>
                                 </TableRow>
                                 </TableHeader>
                                 <TableBody>
