@@ -43,21 +43,6 @@ function MeasurementGraphic() {
   );
 }
 
-function TomatoIcon() {
-    return (
-        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="inline-block ml-2">
-            <path d="M89.3921 50.0024C89.3921 71.7483 71.7458 89.3946 50.0001 89.3946C28.2543 89.3946 10.608 71.7483 10.608 50.0024C10.608 28.2566 28.2543 10.6102 50.0001 10.6102C71.7458 10.6102 89.3921 28.2566 89.3921 50.0024Z" fill="#D93732"/>
-            <path d="M49.9999 10.6102C48.4042 15.115 42.4287 23.3638 38.6186 26.104C33.1118 30.0163 29.3516 31.7214 27.2882 32.186C25.2248 32.6506 25.2248 35.4907 27.2882 35.9553C29.3516 36.4199 33.1118 38.125 38.6186 42.0373C42.4287 44.7775 48.4042 53.0263 49.9999 57.5311C51.5956 53.0263 57.5711 44.7775 61.3812 42.0373C66.888 38.125 70.6482 36.4199 72.7116 35.9553C74.775 35.4907 74.775 32.6506 72.7116 32.186C70.6482 31.7214 66.888 30.0163 61.3812 26.104C57.5711 23.3638 51.5956 15.115 49.9999 10.6102Z" fill="#008C44"/>
-            <path d="M49.9999 10.6102C48.4042 15.115 42.4287 23.3638 38.6186 26.104C33.1118 30.0163 29.3516 31.7214 27.2882 32.186" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M49.9999 10.6102C51.5956 15.115 57.5711 23.3638 61.3812 26.104C66.888 30.0163 70.6482 31.7214 72.7116 32.186" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M27.2882 35.9553C29.3516 36.4199 33.1118 38.125 38.6186 42.0373C42.4287 44.7775 48.4042 53.0263 49.9999 57.5311" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M72.7116 35.9553C70.6482 36.4199 66.888 38.125 61.3812 42.0373C57.5711 44.7775 51.5956 53.0263 49.9999 57.5311" stroke="black" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M88.0165 37.2217C91.5685 43.1558 91.5685 56.849 88.0165 62.7831C84.4646 68.7172 78.4316 73.1147 71.4939 75.3341C64.5562 77.5535 57.1718 77.5535 50.2341 75.3341C43.2964 73.1147 37.2633 68.7172 33.7114 62.7831L34.0976 62.188C37.5818 67.8768 43.3933 72.1068 50.0001 74.2238C56.6068 76.3408 63.6391 76.3408 70.2458 74.2238C76.8525 72.1068 82.6641 67.8768 86.1483 62.188L86.5345 62.7831C82.9825 56.849 82.9825 43.1558 86.5345 37.2217C90.0864 31.2876 96.1195 26.8901 103.057 24.6707C110.002 22.4513 117.379 22.4513 124.317 24.6707" stroke="black" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M12.7314 62.7831C9.17941 56.849 9.17941 43.1558 12.7314 37.2217C16.2833 31.2876 22.3164 26.8901 29.2541 24.6707C36.1918 22.4513 43.5682 22.4513 50.5059 24.6707" stroke="black" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-    )
-}
-
 export default function CalculatorPage() {
   const { i18n, language } = useI18n();
   const [result, setResult] = useState<number | null>(null);
@@ -347,7 +332,6 @@ export default function CalculatorPage() {
            )}
            <CardFooter className="justify-end items-center text-xs text-muted-foreground pt-4">
                 <p>Rechner v1.0 by QontrolX © M.Schmidt</p>
-                <TomatoIcon />
           </CardFooter>
         </Card>
       </main>
