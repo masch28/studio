@@ -137,16 +137,16 @@ export default function CalculatorPage() {
                   </div>
                   <div className="flex-shrink-0">
                      <svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-                          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.2"/>
-                        </filter>
-                      </defs>
-                      <circle cx="40" cy="40" r="39" fill="#a4bddf"/>
-                      <circle cx="40" cy="40" r="23" fill="white"/>
-                      <path d="M40,17 A23,23 0 0 1 40,63 A23,23 0 0 1 40,17 Z" fill="none" stroke="#f5d34f" strokeWidth="8" style={{filter: 'url(#shadow)'}}/>
-                      <line x1="17" y1="40" x2="100" y2="40" stroke="red" strokeWidth="2.5" strokeDasharray="50 50" strokeDashoffset="-25" />
-                      <path d="M100,40 C100,45.52 95.52,50 90,50 C84.48,50 80,45.52 80,40 C80,34.48 84.48,30 90,30 C95.52,30 100,34.48 100,40 Z" fill="red"/>
+                        <defs>
+                            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.2"/>
+                            </filter>
+                        </defs>
+                        <circle cx="40" cy="40" r="39" fill="#a4bddf"/>
+                        <path d="M40,17 A23,23 0 0 1 40,63 A23,23 0 0 1 40,17 Z" fill="none" stroke="#f5d34f" strokeWidth="8" style={{filter: 'url(#shadow)'}}/>
+                        <circle cx="40" cy="40" r="15" fill="white"/>
+                        <line x1="63" y1="40" x2="100" y2="40" stroke="red" strokeWidth="2.5"/>
+                        <path d="M100,40 C100,45.52 95.52,50 90,50 C84.48,50 80,45.52 80,40 C80,34.48 84.48,30 90,30 C95.52,30 100,34.48 100,40 Z" fill="red"/>
                     </svg>
                   </div>
               </div>
