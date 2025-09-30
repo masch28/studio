@@ -5,13 +5,13 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/use-i18n';
-import { Calculator as CalculatorIcon, Hash, RotateCcw, Info } from 'lucide-react';
+import { Calculator as CalculatorIcon, Hash, RotateCcw, Info, Printer } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getAllMaterials, getAllLabelFormats } from '@/lib/actions';
 import type { Material, LabelFormat } from '@/lib/types';
@@ -33,15 +33,9 @@ function MeasurementGraphic() {
   return (
     <div className="w-24 h-24 flex-shrink-0">
        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        {/* Roll */}
         <circle cx="50" cy="50" r="45" fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="2"/>
-        {/* Core */}
-        <circle cx="50" cy="50" r="15" fill="hsl(var(--card))" stroke="#FFC700" strokeWidth="3"/>
-        
-        {/* Measurement Line */}
+        <circle cx="50" cy="50" r="15" fill="hsl(var(--card))" stroke="hsl(220 63% 45%)" strokeWidth="3"/>
         <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--destructive))" strokeWidth="1.5" />
-        
-        {/* Arrowheads */}
         <path d="M 5 50 L 15 45 M 5 50 L 15 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
         <path d="M 95 50 L 85 45 M 95 50 L 85 55" stroke="hsl(var(--destructive))" strokeWidth="1.5" fill="none" />
       </svg>
@@ -160,19 +154,61 @@ export default function CalculatorPage() {
     setSelectedLabelFormatId('manual');
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
+
   return (
+    <>
+    <style jsx global>{`
+        @media print {
+            body {
+                background: white !important;
+            }
+            .print-hidden {
+                display: none;
+            }
+            main {
+                padding: 0 !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 1rem !important;
+            }
+            .prose {
+                --tw-prose-body: black;
+                --tw-prose-headings: black;
+                --tw-prose-lead: black;
+                --tw-prose-links: black;
+                --tw-prose-bold: black;
+                --tw-prose-counters: black;
+                --tw-prose-bullets: black;
+                --tw-prose-hr: #e5e7eb;
+                --tw-prose-quotes: black;
+                --tw-prose-quote-borders: #e5e7eb;
+                --tw-prose-captions: #6b7280;
+                --tw-prose-code: black;
+                --tw-prose-pre-code: #e5e7eb;
+                --tw-prose-pre-bg: #f3f4f6;
+                --tw-prose-th-borders: #d1d5db;
+                --tw-prose-td-borders: #e5e7eb;
+            }
+        }
+    `}</style>
     <div className="flex h-full flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 print-hidden">
         <div className="flex items-center gap-4">
           <SidebarTrigger />
           <h1 className="text-xl font-semibold">{i18n.calculator}</h1>
         </div>
       </header>
       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-        <Card className="max-w-2xl mx-auto">
+        <Card className="max-w-2xl mx-auto print-container prose dark:prose-invert">
           <CardHeader>
             <CardTitle>{i18n.labelRollCalculator}</CardTitle>
-            <CardDescription>{i18n.labelRollCalculatorDescription}</CardDescription>
+            <CardDescription className="print-hidden">{i18n.labelRollCalculatorDescription}</CardDescription>
           </CardHeader>
           <CardContent>
              <Alert variant="default" className="mb-6">
@@ -284,42 +320,7 @@ export default function CalculatorPage() {
                   )}
                 />
               </div>
-               {result !== null && (
-                <Alert className="bg-primary/5 border-primary/20">
-                    <Hash className="h-4 w-4" />
-                    <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
-                    <AlertDescription className="text-xl font-semibold text-foreground">
-                        {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
-                    </AlertDescription>
-                </Alert>
-              )}
-               {exampleData && (
-                 <div className="space-y-2 pt-4">
-                    <h4 className="font-medium">Beispieltabelle</h4>
-                    <p className="text-sm text-muted-foreground">
-                        Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
-                    </p>
-                    <ScrollArea className="h-72 rounded-md border">
-                        <Table>
-                            <TableHeader className="sticky top-0 bg-muted">
-                            <TableRow>
-                                <TableHead className="w-[150px]">Außendurchmesser</TableHead>
-                                <TableHead className="text-right">Etikettenanzahl</TableHead>
-                            </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                            {exampleData.map((item) => (
-                                <TableRow key={item.diameter}>
-                                <TableCell>{item.diameter.toFixed(2)} mm</TableCell>
-                                <TableCell className="text-right font-mono">{item.labels.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</TableCell>
-                                </TableRow>
-                            ))}
-                            </TableBody>
-                        </Table>
-                    </ScrollArea>
-                 </div>
-              )}
-              <div className="flex gap-2 pt-2">
+              <div className="flex gap-2 pt-2 print-hidden">
                   <Button type="submit" className="w-full">
                   <CalculatorIcon className="mr-2 h-4 w-4" />
                   {i18n.calculate}
@@ -332,10 +333,54 @@ export default function CalculatorPage() {
             </form>
             </Form>
           </CardContent>
+           {(result !== null || exampleData) && (
+             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
+                {result !== null && (
+                    <Alert className="bg-primary/5 border-primary/20">
+                        <Hash className="h-4 w-4" />
+                        <AlertTitle className="text-primary font-bold">{i18n.calculatedNumberOfLabels}</AlertTitle>
+                        <AlertDescription className="text-xl font-semibold text-foreground">
+                            {result.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')} {i18n.labels}
+                        </AlertDescription>
+                    </Alert>
+                )}
+                {exampleData && (
+                    <div className="space-y-2 pt-4 w-full">
+                        <h4 className="font-medium">Beispieltabelle</h4>
+                        <p className="text-sm text-muted-foreground">
+                            Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.
+                        </p>
+                        <ScrollArea className="h-72 rounded-md border">
+                            <Table>
+                                <TableHeader className="sticky top-0 bg-muted">
+                                <TableRow>
+                                    <TableHead className="w-[150px]">Außendurchmesser</TableHead>
+                                    <TableHead className="text-right">Etikettenanzahl</TableHead>
+                                </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                {exampleData.map((item) => (
+                                    <TableRow key={item.diameter}>
+                                    <TableCell>{item.diameter.toFixed(2)} mm</TableCell>
+                                    <TableCell className="text-right font-mono">{item.labels.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</TableCell>
+                                    </TableRow>
+                                ))}
+                                </TableBody>
+                            </Table>
+                        </ScrollArea>
+                    </div>
+                )}
+                {result !== null && (
+                    <Button onClick={handlePrint} variant="secondary" className="w-full mt-4 print-hidden">
+                        <Printer className="mr-2 h-4 w-4" />
+                        Report drucken
+                    </Button>
+                )}
+             </CardFooter>
+           )}
         </Card>
       </main>
     </div>
+    </>
   );
 }
-
-    
