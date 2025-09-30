@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -137,19 +136,18 @@ export default function CalculatorPage() {
                       </AlertDescription>
                   </div>
                   <div className="flex-shrink-0">
-                       <svg width="150" height="100" viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg" className="print:hidden">
-                            <defs>
-                                <filter id="drop-shadow" x="-50%" y="-50%" width="200%" height="200%">
-                                <feDropShadow dx="1" dy="1" stdDeviation="1" floodColor="#000000" floodOpacity="0.2"/>
-                                </filter>
-                            </defs>
-                            <circle cx="50" cy="50" r="48" fill="#a4bddf"/>
-                            <circle cx="50" cy="50" r="28" fill="hsl(var(--card))" style={{filter: 'url(#drop-shadow)'}} />
-                            <circle cx="50" cy="50" r="25" fill="#f5d34f" />
-                            <line x1="75" y1="50" x2="130" y2="50" stroke="red" strokeWidth="2"/>
-                            <path d="M 75 45 L 75 55" stroke="red" strokeWidth="1.5"/>
-                            <path d="M 130 45 L 140 50 L 130 55 Z" fill="red"/>
-                        </svg>
+                     <svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000000" floodOpacity="0.2"/>
+                        </filter>
+                      </defs>
+                      <circle cx="40" cy="40" r="39" fill="#a4bddf"/>
+                      <circle cx="40" cy="40" r="23" fill="white"/>
+                      <path d="M40,17 A23,23 0 0 1 40,63 A23,23 0 0 1 40,17 Z" fill="none" stroke="#f5d34f" strokeWidth="8" style={{filter: 'url(#shadow)'}}/>
+                      <line x1="63" y1="40" x2="100" y2="40" stroke="red" strokeWidth="2.5"/>
+                      <path d="M100,40 C100,45.52 95.52,50 90,50 C84.48,50 80,45.52 80,40 C80,34.48 84.48,30 90,30 C95.52,30 100,34.48 100,40 Z" fill="red"/>
+                    </svg>
                   </div>
               </div>
             </Alert>
@@ -249,3 +247,4 @@ export default function CalculatorPage() {
     </div>
   );
 }
+    
