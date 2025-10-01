@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -26,12 +25,12 @@ import {
   SheetFooter,
   SheetClose,
 } from '@/components/ui/sheet';
-import type { Corporation, CorporationFormData } from '@/lib/types';
-import { CORPORATION_STATUSES, SERVICE_PROVIDER_TYPES } from '@/lib/types';
-import { createCorporationAction, updateCorporationAction } from '@/lib/actions';
+import type { Corporation, CorporationFormData, ServiceProviderTypeObject } from '@/lib/types';
+import { CORPORATION_STATUSES } from '@/lib/types';
+import { createCorporationAction, updateCorporationAction, getAllServiceProviderTypes } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 
@@ -45,7 +44,7 @@ const corporationFormSchema = z.object({
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
-  type: z.enum(SERVICE_PROVIDER_TYPES, { required_error: 'A type is required.' }),
+  type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   standardInsuranceAmount: z.coerce.number().optional().nullable(),
 }).superRefine((data, ctx) => {
@@ -73,6 +72,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
   const { i18n, language } = useI18n();
   const isEditMode = !!corporation;
   const [costDisplayValue, setCostDisplayValue] = useState('');
+  const [serviceProviderTypes, setServiceProviderTypes] = useState<ServiceProviderTypeObject[]>([]);
 
   const form = useForm<CorporationFormValues>({
     resolver: zodResolver(corporationFormSchema),
@@ -91,9 +91,16 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       standardInsuranceAmount: undefined,
     },
   });
+
+  const fetchTypes = useCallback(async () => {
+    const data = await getAllServiceProviderTypes();
+    data.sort((a,b) => a.name.localeCompare(b.name));
+    setServiceProviderTypes(data);
+  }, []);
   
   useEffect(() => {
     if (open) {
+      fetchTypes();
       const initialValues = {
         name: corporation?.name ?? '',
         contactPerson: corporation?.contactPerson ?? '',
@@ -117,7 +124,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         setCostDisplayValue('');
       }
     }
-  }, [open, corporation, form, language]);
+  }, [open, corporation, form, language, fetchTypes]);
 
 
   const onSubmit = async (values: CorporationFormValues) => {
@@ -215,8 +222,8 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {SERVICE_PROVIDER_TYPES.map(type => (
-                            <SelectItem key={type} value={type}>{i18n[type.toLowerCase() as keyof typeof i18n] || type}</SelectItem>
+                          {serviceProviderTypes.map(type => (
+                            <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
