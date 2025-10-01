@@ -185,7 +185,7 @@ export default function CalculatorPage() {
         .btn-primary:hover { background-color: #1d4ed8; }
         .btn-outline { border: 1px solid #cbd5e1; background-color: white; }
         .btn-outline:hover { background-color: #f1f5f9; }
-        .btn-ghost { background-color: transparent; border-color: transparent; }
+        .btn-ghost { background-color: transparent; border-color: transparent; padding: 0; }
         .btn-ghost:hover { background-color: #f1f5f9; }
         .manual-input-highlight { background-color: #eff6ff !important; border-color: #60a5fa !important; }
         .table-container { position: relative; }
@@ -393,7 +393,7 @@ export default function CalculatorPage() {
                             <h2 class="text-2xl font-bold">\${i18n.labelRollCalculator}</h2>
                             <p class="text-sm text-gray-500">\${i18n.labelRollCalculatorDescription}</p>
                         </div>
-                        <button id="lang-toggle" class="btn btn-ghost h-9 w-9 p-0 text-sm font-bold">\${this.data.language.toUpperCase()}</button>
+                        <button id="lang-toggle" class="btn btn-ghost h-9 w-9 text-sm font-bold">\${this.data.language.toUpperCase()}</button>
                     </div>
                     <div class="p-6 pt-0">
                        <div class="mb-6 p-4 bg-gray-100 rounded-lg flex items-start gap-4">
