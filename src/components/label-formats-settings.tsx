@@ -119,25 +119,26 @@ export function LabelFormatsSettings() {
       <Card>
         <CardHeader>
              <div className="flex items-center justify-between">
-                 <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                    <div className="text-left">
-                        <CardTitle>Etikettenformate verwalten</CardTitle>
-                        <CardDescription className="pt-2">Fügen Sie Standard-Etikettenformate für den Rechner hinzu oder bearbeiten Sie sie.</CardDescription>
-                    </div>
-                 </AccordionTrigger>
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button size="icon" onClick={handleAddNew}>
-                                <PlusCircle className="h-4 w-4" />
-                                <span className="sr-only">Neues Format hinzufügen</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>Neues Format hinzufügen</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <div className="flex-1">
+                    <CardTitle>Etikettenformate verwalten</CardTitle>
+                    <CardDescription className="pt-2">Fügen Sie Standard-Etikettenformate für den Rechner hinzu oder bearbeiten Sie sie.</CardDescription>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleAddNew}>
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span className="sr-only">Neues Format hinzufügen</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Neues Format hinzufügen</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <AccordionTrigger />
+                 </div>
             </div>
         </CardHeader>
         <AccordionContent>

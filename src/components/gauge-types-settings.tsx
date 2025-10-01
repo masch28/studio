@@ -117,25 +117,26 @@ export function GaugeTypesSettings() {
       <Card>
         <CardHeader>
              <div className="flex items-center justify-between">
-                <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                    <div className="text-left">
-                        <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
-                        <CardDescription className="pt-2">{i18n.addGaugeType}</CardDescription>
-                    </div>
-                </AccordionTrigger>
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button size="icon" onClick={handleAddNew}>
-                                <PlusCircle className="h-4 w-4" />
-                                <span className="sr-only">{i18n.addNewGaugeType}</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{i18n.addNewGaugeType}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <div className="flex-1">
+                    <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
+                    <CardDescription className="pt-2">{i18n.addGaugeType}</CardDescription>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleAddNew}>
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span className="sr-only">{i18n.addNewGaugeType}</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{i18n.addNewGaugeType}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <AccordionTrigger />
+                 </div>
              </div>
         </CardHeader>
         <AccordionContent>

@@ -967,7 +967,7 @@ const SettingsNavLink = ({ id, label, icon: Icon, activeTab, setActiveTab, disab
 
 function MasterDataSettings() {
     return (
-        <Accordion type="multiple" defaultValue={['item-1']} className="w-full space-y-4">
+        <Accordion type="multiple" className="w-full space-y-4">
             <AccordionItem value="item-1" className="border-none">
                 <GaugeTypesSettings />
             </AccordionItem>
