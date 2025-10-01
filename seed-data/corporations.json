@@ -51,7 +51,8 @@
     "city": "Oldenburg",
     "zip": "26133",
     "status": "Active",
-    "type": "Kalibrierdienstleister",
-    "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä."
+    "type": "Testservice",
+    "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä.",
+    "accreditationUrl": null
   }
 }

@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus } from '@/lib/types';
@@ -109,6 +109,19 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
             )}
+             {corporation.accreditationUrl && (
+                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <FileArchive className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">Akkreditierungsurkunde</p>
+                        <Button variant="link" asChild className="p-0 h-auto">
+                            <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
+                                Dokument anzeigen
+                            </a>
+                        </Button>
+                    </div>
+                </div>
+             )}
             {corporation.contactPerson && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                     <User className="h-5 w-5 text-muted-foreground" />

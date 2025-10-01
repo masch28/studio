@@ -152,6 +152,7 @@ export type Corporation = {
   notes?: string;
   website?: string;
   standardInsuranceAmount?: number;
+  accreditationUrl?: string;
 }
 
 export type Person = {
@@ -286,8 +287,6 @@ export type GaugeFormData = Omit<Gauge, 'id' | 'nextCalibrationDate' | 'status' 
 export type AuditFormData = Omit<Audit, 'id' | 'gauge' | 'status' | 'responsible' | 'serviceProvider' | 'createdAt' | 'dueDate' | 'testPlan' | 'customer'> & { dueDate?: Date | null };
 
 export type TestPlanFormData = Omit<TestPlan, 'id' | 'responsible'>;
-
-export type CalibrationRecordFormData = Omit<CalibrationRecord, 'id' | 'gaugeId'>;
 
 export type ServiceFormData = {
   serviceProviderId: string;

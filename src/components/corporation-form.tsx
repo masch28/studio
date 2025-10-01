@@ -33,6 +33,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
+import { PdfDropzone } from './pdf-dropzone';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
@@ -47,6 +48,7 @@ const corporationFormSchema = z.object({
   type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   standardInsuranceAmount: z.coerce.number().optional().nullable(),
+  accreditationUrl: z.string().optional(),
 }).superRefine((data, ctx) => {
     if (data.type === 'Spedition' && (data.standardInsuranceAmount === null || data.standardInsuranceAmount === undefined || data.standardInsuranceAmount <= 0)) {
         ctx.addIssue({
@@ -89,6 +91,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       type: 'Kalibrierdienstleister',
       notes: '',
       standardInsuranceAmount: undefined,
+      accreditationUrl: '',
     },
   });
 
@@ -114,6 +117,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
         standardInsuranceAmount: corporation?.standardInsuranceAmount ?? undefined,
+        accreditationUrl: corporation?.accreditationUrl ?? '',
       };
 
       form.reset(initialValues);
@@ -355,6 +359,24 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                         <FormMessage />
                         </FormItem>
                     )}
+                    />
+                )}
+                {serviceProviderType === 'Testservice' && (
+                    <FormField
+                        control={form.control}
+                        name="accreditationUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Akkreditierungsurkunde (PDF)</FormLabel>
+                            <FormControl>
+                                <PdfDropzone
+                                onFileChange={field.onChange}
+                                initialFileUrl={field.value}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
                     />
                 )}
 
