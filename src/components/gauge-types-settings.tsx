@@ -26,7 +26,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { AccordionTrigger } from './ui/accordion';
+import { AccordionTrigger, AccordionContent } from './ui/accordion';
 
 const gaugeTypeFormSchema = z.object({
   name: z.string().min(1, 'Type name is required.'),
