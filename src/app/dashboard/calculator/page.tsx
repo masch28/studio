@@ -182,7 +182,11 @@ export default function CalculatorPage() {
         .form-error { color: #ef4444; font-size: 0.875rem; margin-top: 0.5rem; }
         .btn { display: inline-flex; items-center; justify-content: center; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; }
         .btn-primary { background-color: #2563eb; color: white; }
+        .btn-primary:hover { background-color: #1d4ed8; }
         .btn-outline { border: 1px solid #cbd5e1; background-color: white; }
+        .btn-outline:hover { background-color: #f1f5f9; }
+        .btn-ghost { background-color: transparent; border-color: transparent; }
+        .btn-ghost:hover { background-color: #f1f5f9; }
         .manual-input-highlight { background-color: #eff6ff !important; border-color: #60a5fa !important; }
         .table-container { position: relative; }
         .table-container::after {
@@ -255,10 +259,10 @@ export default function CalculatorPage() {
 
             validate() {
                 const newErrors = {};
-                if (!this.data.outerDiameter) newErrors.outerDiameter = 'Außendurchmesser ist ein Pflichtfeld.';
-                if (!this.data.coreDiameter) newErrors.coreDiameter = 'Kerndurchmesser ist ein Pflichtfeld.';
-                if (!this.data.materialThickness) newErrors.materialThickness = 'Materialstärke ist ein Pflichtfeld.';
-                if (!this.data.labelRepeat) newErrors.labelRepeat = 'Etikettenrapport ist ein Pflichtfeld.';
+                if (!this.data.outerDiameter) newErrors.outerDiameter = this.i18n.outerDiameter + ' ist ein Pflichtfeld.';
+                if (!this.data.coreDiameter) newErrors.coreDiameter = this.i18n.coreDiameter + ' ist ein Pflichtfeld.';
+                if (!this.data.materialThickness) newErrors.materialThickness = this.i18n.materialThickness + ' ist ein Pflichtfeld.';
+                if (!this.data.labelRepeat) newErrors.labelRepeat = this.i18n.labelRepeat + ' ist ein Pflichtfeld.';
                 this.data.errors = newErrors;
                 return Object.keys(newErrors).length === 0;
             },
@@ -308,7 +312,7 @@ export default function CalculatorPage() {
                 this.data.result = null;
                 this.data.exampleData = null;
                 this.data.outerDiameter = '';
-                this.data.coreDiameter = '172,4';
+                this.data.coreDiameter = this.data.language === 'de' ? '172,4' : '172.4';
                 this.data.materialThickness = '';
                 this.data.labelRepeat = '';
                 this.data.selectedMaterialId = 'manual';
@@ -370,6 +374,7 @@ export default function CalculatorPage() {
 
                 document.getElementById('lang-toggle').addEventListener('click', () => {
                     this.data.language = this.data.language === 'de' ? 'en' : 'de';
+                    this.data.coreDiameter = this.data.language === 'de' ? '172,4' : '172.4';
                     this.render();
                 });
             },
@@ -388,7 +393,7 @@ export default function CalculatorPage() {
                             <h2 class="text-2xl font-bold">\${i18n.labelRollCalculator}</h2>
                             <p class="text-sm text-gray-500">\${i18n.labelRollCalculatorDescription}</p>
                         </div>
-                        <button id="lang-toggle" class="btn btn-outline h-9 w-9 p-0">\${this.data.language.toUpperCase()}</button>
+                        <button id="lang-toggle" class="btn btn-ghost h-9 w-9 p-0 text-sm font-bold">\${this.data.language.toUpperCase()}</button>
                     </div>
                     <div class="p-6 pt-0">
                        <div class="mb-6 p-4 bg-gray-100 rounded-lg flex items-start gap-4">
@@ -711,4 +716,3 @@ export default function CalculatorPage() {
     </div>
   );
 }
-
