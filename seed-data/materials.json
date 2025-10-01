@@ -6,5 +6,9 @@
   "mat-3": {
     "name": "OPP transparent 35my",
     "thickness": 0.041
+  },
+  "mat-ac94e451-e1b6-4edc-a1e3-4557cc606e17": {
+    "name": "TEST ",
+    "thickness": 0.034
   }
 }

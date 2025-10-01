@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -56,7 +55,7 @@ export function MaterialsSettings() {
 
   const form = useForm<MaterialFormValues>({
     resolver: zodResolver(materialFormSchema),
-    defaultValues: { name: '', thickness: 0 },
+    defaultValues: { name: '', thickness: undefined },
   });
 
   const handleAddNew = () => {
@@ -200,7 +199,7 @@ export function MaterialsSettings() {
                   <FormItem>
                     <FormLabel>Dicke (in mm) *</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.001" placeholder="z.B. 0.044" {...field} />
+                      <Input type="number" step="0.001" placeholder="z.B. 0.044" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

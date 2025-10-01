@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -204,7 +203,7 @@ export function LabelFormatsSettings() {
                     <FormItem>
                         <FormLabel>Länge (in mm) *</FormLabel>
                         <FormControl>
-                        <Input type="number" step="any" placeholder="z.B. 190" {...field} />
+                        <Input type="number" step="any" placeholder="z.B. 190" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -217,7 +216,7 @@ export function LabelFormatsSettings() {
                     <FormItem>
                         <FormLabel>Höhe (in mm) *</FormLabel>
                         <FormControl>
-                        <Input type="number" step="any" placeholder="z.B. 51" {...field} />
+                        <Input type="number" step="any" placeholder="z.B. 51" {...field} value={field.value ?? ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
