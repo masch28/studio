@@ -14,8 +14,12 @@ export default function DownloadCalculatorPage() {
   const [labelFormats, setLabelFormats] = useState<LabelFormat[]>([]);
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [origin, setOrigin] = useState('');
 
   useEffect(() => {
+    // This ensures window.origin is only accessed on the client side
+    setOrigin(window.origin);
+
     async function fetchData() {
       const [materialData, formatData, companyData] = await Promise.all([
         getAllMaterials(),
@@ -31,8 +35,9 @@ export default function DownloadCalculatorPage() {
   }, []);
 
   const generateHtmlContent = () => {
-    // We embed the data directly into the HTML file as a JSON string.
-    const embeddedData = JSON.stringify({ materials, labelFormats, companyInfo });
+    // Construct an absolute URL for the logo
+    const absoluteLogoUrl = companyInfo?.logoUrl ? `${origin}${companyInfo.logoUrl}` : '';
+    const embeddedData = JSON.stringify({ materials, labelFormats, companyInfo: {...companyInfo, logoUrl: absoluteLogoUrl } });
 
     return `
 <!DOCTYPE html>
