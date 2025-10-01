@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -174,7 +174,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
     // Redirect 'Customer' role to calculator if they are not there
     React.useEffect(() => {
-        if (currentUserRole === 'Customer' && pathname !== '/dashboard/calculator') {
+        if (currentUserRole === 'Customer' && !pathname.startsWith('/dashboard/calculator')) {
             router.replace('/dashboard/calculator');
         }
     }, [currentUserRole, pathname, router]);
@@ -294,6 +294,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             )}
                         </>
                     )}
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/calculator/download')} tooltip={"Rechner-Download"} disabled={!isLicenseActive}>
+                            <Link href="/dashboard/calculator/download" aria-disabled={!isLicenseActive}>
+                                <Download />
+                                <span>{"Rechner-Download"}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 </SidebarMenu>
                 </SidebarContent>
                 <SidebarFooter className="flex flex-col gap-2 p-2">
