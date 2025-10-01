@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
 
     // Basic validation
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'application/pdf'];
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 15 * 1024 * 1024; // 15MB
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json({ success: false, message: `Invalid file type: ${file.type}.` }, { status: 400 });
