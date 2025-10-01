@@ -40,5 +40,18 @@
     "website": "https://www.fedex.com/de-de/",
     "type": "Spedition",
     "standardInsuranceAmount": 2500
+  },
+  "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
+    "name": "Innoform GmbH",
+    "contactPerson": "",
+    "email": "ts@innoform.de",
+    "website": "https://www.innoform-testservice.de",
+    "phone": "044194986-0",
+    "address": "Industriehof 3",
+    "city": "Oldenburg",
+    "zip": "26133",
+    "status": "Active",
+    "type": "Kalibrierdienstleister",
+    "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä."
   }
 }

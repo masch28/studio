@@ -1,0 +1,19 @@
+
+[
+  {
+    "id": "spt-1",
+    "name": "Kalibrierdienstleister"
+  },
+  {
+    "id": "spt-2",
+    "name": "Reparaturdienstleister"
+  },
+  {
+    "id": "spt-3",
+    "name": "Spedition"
+  },
+  {
+    "id": "spt-4",
+    "name": "Kunde"
+  }
+]

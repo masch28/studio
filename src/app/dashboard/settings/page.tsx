@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useTransition, useRef, useCallback, Suspense } from 'react';
@@ -47,6 +46,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LabelFormatsSettings } from '@/components/label-formats-settings';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { ServiceProviderTypesSettings } from '@/components/service-provider-types-settings';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -967,16 +967,11 @@ const SettingsNavLink = ({ id, label, icon: Icon, activeTab, setActiveTab, disab
 
 function MasterDataSettings() {
     return (
-        <Accordion type="multiple" className="w-full space-y-4">
-            <AccordionItem value="item-1" className="border-none">
-                <GaugeTypesSettings />
-            </AccordionItem>
-            <AccordionItem value="item-2" className="border-none">
-                <MaterialsSettings />
-            </AccordionItem>
-            <AccordionItem value="item-3" className="border-none">
-                <LabelFormatsSettings />
-            </AccordionItem>
+        <Accordion type="multiple" className="w-full space-y-4" defaultValue={[]}>
+            <GaugeTypesSettings />
+            <MaterialsSettings />
+            <LabelFormatsSettings />
+            <ServiceProviderTypesSettings />
         </Accordion>
     )
 }

@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -22,6 +21,10 @@ import {
     getAllTestPlans as getAllTestPlansFromData,
     getTestPlanById as getTestPlanByIdFromData,
     getAllGaugeTypes as getAllGaugeTypesFromData,
+    getAllServiceProviderTypes as getAllServiceProviderTypesFromData,
+    addServiceProviderType as addServiceProviderTypeFromData,
+    updateServiceProviderType as updateServiceProviderTypeFromData,
+    deleteServiceProviderType as deleteServiceProviderTypeFromData,
     getLicense as getLicenseFromData,
     updateLicenseKey as updateLicenseKeyData,
     resetLicenseKey as resetLicenseKeyData,
@@ -63,7 +66,7 @@ import {
     updateLabelFormat as updateLabelFormatFromData,
     deleteLabelFormat as deleteLabelFormatFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -264,6 +267,9 @@ export async function getAllMaterials(): Promise<Material[]> {
 }
 export async function getAllLabelFormats(): Promise<LabelFormat[]> {
     return getAllLabelFormatsFromData();
+}
+export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeObject[]> {
+    return getAllServiceProviderTypesFromData();
 }
 
 // --- MUTATION ACTIONS ---
@@ -822,6 +828,36 @@ export async function deleteLabelFormat(id: string) {
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete label format.";
+        return { success: false, message };
+    }
+}
+
+export async function addServiceProviderType(name: string) {
+    try {
+        await addServiceProviderTypeFromData(name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add service provider type.";
+        return { success: false, message };
+    }
+}
+
+export async function updateServiceProviderType(id: string, name: string) {
+    try {
+        await updateServiceProviderTypeFromData(id, name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update service provider type.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteServiceProviderType(id: string) {
+    try {
+        await deleteServiceProviderTypeFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete service provider type.";
         return { success: false, message };
     }
 }

@@ -44,6 +44,7 @@ import type {
   MaterialFormData,
   LabelFormat,
   LabelFormatFormData,
+  ServiceProviderTypeObject,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -62,6 +63,7 @@ let allAudits = {};
 let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
+let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
 let companyInfo: CompanyInfo;
 let license: License;
 let rolePermissions: RolePermissions;
@@ -77,10 +79,10 @@ async function readData<T>(filename: string): Promise<T> {
       if (filename === 'license.json') {
           return { key: '', tier: 'Inactive' } as T;
       }
-      return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
+      return filename.endsWith('s.json') || filename.includes('.json') ? {} : [];
     }
     console.error(`Error reading ${filename}:`, error);
-    return filename.endsWith('s.json') || filename.endsWith('].json') ? {} : [];
+    return filename.endsWith('s.json') || filename.includes('.json') ? {} : [];
   }
 }
 
@@ -121,6 +123,7 @@ async function initData() {
     allAudits = await readData('audits.json');
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
+    allServiceProviderTypes = await readData('service-provider-types.json');
     companyInfo = await readData('company-info.json');
     license = await readData('license.json');
     allPasswordResetTokens = await readData('password-reset-tokens.json');
@@ -904,6 +907,48 @@ export async function deleteGaugeType(id: string) {
     await createLogEntry({ user: 'Admin', action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
 }
 
+// --- SERVICE PROVIDER TYPES ---
+export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeObject[]> {
+    await initData();
+    return allServiceProviderTypes;
+}
+
+export async function addServiceProviderType(name: string) {
+    const newId = `spt-${uuidv4()}`;
+    allServiceProviderTypes.push({ id: newId, name });
+    await writeData('service-provider-types.json', allServiceProviderTypes);
+    await createLogEntry({ user: 'Admin', action: 'Create Service Provider Type', details: `Created type: ${name}` });
+}
+
+export async function updateServiceProviderType(id: string, name: string) {
+    const type = allServiceProviderTypes.find(t => t.id === id);
+    if (type) {
+        const oldName = type.name;
+        type.name = name;
+        // Also update all corporations using this type
+        Object.keys(allCorporations).forEach(corpId => {
+            if (allCorporations[corpId].type === oldName) {
+                allCorporations[corpId].type = name;
+            }
+        });
+        await writeData('service-provider-types.json', allServiceProviderTypes);
+        await writeData('corporations.json', allCorporations);
+        await createLogEntry({ user: 'Admin', action: 'Update Service Provider Type', details: `Updated type ${oldName} to ${name}` });
+    }
+}
+
+export async function deleteServiceProviderType(id: string) {
+    const typeToDelete = allServiceProviderTypes.find(t => t.id === id);
+    if (!typeToDelete) return;
+    const isUsed = Object.values(allCorporations).some(corp => corp.type === typeToDelete.name);
+    if (isUsed) {
+        throw new Error('This service provider type is in use and cannot be deleted.');
+    }
+    allServiceProviderTypes = allServiceProviderTypes.filter(t => t.id !== id);
+    await writeData('service-provider-types.json', allServiceProviderTypes);
+    await createLogEntry({ user: 'Admin', action: 'Delete Service Provider Type', details: `Deleted type: ${typeToDelete.name}` });
+}
+
 // --- MATERIALS ---
 export async function getAllMaterials(): Promise<Material[]> {
     await initData();
@@ -1247,4 +1292,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
