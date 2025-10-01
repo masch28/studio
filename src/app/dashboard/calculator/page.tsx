@@ -22,6 +22,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { QontrolXLogo } from '@/components/qontrolx-logo';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { translations } from '@/lib/i18n';
 
 const calculatorSchema = z.object({
     outerDiameter: z.string().min(1, 'Außendurchmesser ist ein Pflichtfeld.'),
@@ -162,7 +163,7 @@ export default function CalculatorPage() {
   };
 
   const generateHtmlContent = () => {
-    const embeddedData = JSON.stringify({ materials, labelFormats });
+    const embeddedData = JSON.stringify({ materials, labelFormats, translations });
 
     return `
 <!DOCTYPE html>
@@ -183,6 +184,32 @@ export default function CalculatorPage() {
         .btn-primary { background-color: #2563eb; color: white; }
         .btn-outline { border: 1px solid #cbd5e1; background-color: white; }
         .manual-input-highlight { background-color: #eff6ff !important; border-color: #60a5fa !important; }
+        .table-container { position: relative; }
+        .table-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2rem;
+            background: linear-gradient(to top, white, transparent);
+            pointer-events: none;
+        }
+        .scrollable-table {
+          scrollbar-width: thin;
+          scrollbar-color: #a0aec0 #f7fafc;
+        }
+        .scrollable-table::-webkit-scrollbar {
+          width: 8px;
+        }
+        .scrollable-table::-webkit-scrollbar-track {
+          background: #f7fafc;
+        }
+        .scrollable-table::-webkit-scrollbar-thumb {
+          background-color: #a0aec0;
+          border-radius: 4px;
+          border: 2px solid #f7fafc;
+        }
     </style>
 </head>
 <body class="p-4 sm:p-8">
@@ -206,6 +233,7 @@ export default function CalculatorPage() {
         const CalculatorApp = {
             data: {
                 ...embeddedData,
+                language: 'de',
                 result: null,
                 exampleData: null,
                 selectedMaterialId: 'manual',
@@ -216,10 +244,13 @@ export default function CalculatorPage() {
                 labelRepeat: '',
                 errors: {},
             },
+
+            get i18n() {
+                return this.data.translations[this.data.language];
+            },
             
             init() {
                 this.render();
-                this.attachEventListeners();
             },
 
             validate() {
@@ -336,73 +367,80 @@ export default function CalculatorPage() {
                      this.data.exampleData = null;
                     this.render();
                 });
+
+                document.getElementById('lang-toggle').addEventListener('click', () => {
+                    this.data.language = this.data.language === 'de' ? 'en' : 'de';
+                    this.render();
+                });
             },
 
             render() {
                 const isMaterialManual = this.data.selectedMaterialId === 'manual';
                 const isFormatManual = this.data.selectedLabelFormatId === 'manual';
                 const errors = this.data.errors;
+                const i18n = this.i18n;
 
                 const appRoot = document.getElementById('calculator-root');
                 appRoot.innerHTML = \`
                 <div class="card">
                     <div class="p-6 flex justify-between items-start">
                         <div>
-                            <h2 class="text-2xl font-bold">Ellerhold Etikettenrollen-Rechner</h2>
-                            <p class="text-sm text-gray-500">Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.</p>
+                            <h2 class="text-2xl font-bold">\${i18n.labelRollCalculator}</h2>
+                            <p class="text-sm text-gray-500">\${i18n.labelRollCalculatorDescription}</p>
                         </div>
+                        <button id="lang-toggle" class="btn btn-outline h-9 w-9 p-0">\${this.data.language.toUpperCase()}</button>
                     </div>
                     <div class="p-6 pt-0">
                        <div class="mb-6 p-4 bg-gray-100 rounded-lg flex items-start gap-4">
                            \${MeasurementGraphic()}
                            <div class="text-sm text-gray-600">
-                               Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.
+                               \${i18n.calculatorHint}
                            </div>
                        </div>
                         <form id="calc-form" class="space-y-4">
                              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="outerDiameter" class="form-label">Außendurchmesser (mm) *</label>
+                                    <label for="outerDiameter" class="form-label">\${i18n.outerDiameter} (mm) *</label>
                                     <input id="outerDiameter" class="form-input" placeholder="z.B. 250" value="\${this.data.outerDiameter}" />
                                     \${errors.outerDiameter ? \`<p class="form-error">\${errors.outerDiameter}</p>\` : ''}
                                 </div>
                                  <div>
-                                    <label for="coreDiameter" class="form-label">Kerndurchmesser (mm) *</label>
+                                    <label for="coreDiameter" class="form-label">\${i18n.coreDiameter} (mm) *</label>
                                     <input id="coreDiameter" class="form-input" placeholder="z.B. 172,4" value="\${this.data.coreDiameter}" />
                                      \${errors.coreDiameter ? \`<p class="form-error">\${errors.coreDiameter}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                                 <div>
-                                    <label for="material-select" class="form-label">Material *</label>
+                                    <label for="material-select" class="form-label">\${i18n.material} *</label>
                                     <select id="material-select" class="form-input">
-                                        <option value="manual">Manuelle Eingabe</option>
+                                        <option value="manual">\${i18n.manualInput}</option>
                                         \${this.data.materials.map(mat => \`<option value="\${mat.id}" \${this.data.selectedMaterialId === mat.id ? 'selected' : ''}>\${mat.name}</option>\`).join('')}
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="materialThickness" class="form-label">Materialstärke (mm) *</label>
+                                    <label for="materialThickness" class="form-label">\${i18n.materialThickness} (mm) *</label>
                                     <input id="materialThickness" class="form-input \${isMaterialManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 0,15" step="0.001" value="\${this.data.materialThickness}" \${!isMaterialManual ? 'readonly' : ''} />
                                      \${errors.materialThickness ? \`<p class="form-error">\${errors.materialThickness}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                                 <div>
-                                    <label for="format-select" class="form-label">Etikettenformat *</label>
+                                    <label for="format-select" class="form-label">\${i18n.labelFormat} *</label>
                                     <select id="format-select" class="form-input">
-                                        <option value="manual">Manuelle Eingabe</option>
+                                        <option value="manual">\${i18n.manualInput}</option>
                                         \${this.data.labelFormats.map(f => \`<option value="\${f.id}" \${this.data.selectedLabelFormatId === f.id ? 'selected' : ''}>\${f.name}</option>\`).join('')}
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="labelRepeat" class="form-label">Etikettenrapport (mm) *</label>
+                                    <label for="labelRepeat" class="form-label">\${i18n.labelRepeat} (mm) *</label>
                                     <input id="labelRepeat" class="form-input \${isFormatManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 101,6" value="\${this.data.labelRepeat}" \${!isFormatManual ? 'readonly' : ''} />
                                      \${errors.labelRepeat ? \`<p class="form-error">\${errors.labelRepeat}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="flex gap-2 pt-2">
-                                <button type="submit" class="btn btn-primary w-full">Berechnen</button>
-                                <button id="reset-btn" type="button" class="btn btn-outline w-full">Zurücksetzen</button>
+                                <button type="submit" class="btn btn-primary w-full">\${i18n.calculate}</button>
+                                <button id="reset-btn" type="button" class="btn btn-outline w-full">\${i18n.reset}</button>
                             </div>
                         </form>
                     </div>
@@ -410,31 +448,33 @@ export default function CalculatorPage() {
                          <div class="p-6 pt-4 border-t">
                             \${this.data.result !== null ? \`
                                 <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                                    <h4 class="font-bold text-blue-800">Berechnete Etikettenanzahl</h4>
-                                    <p class="text-xl font-semibold text-gray-800">\${this.data.result.toLocaleString('de-DE')} Etiketten</p>
+                                    <h4 class="font-bold text-blue-800">\${i18n.calculatedNumberOfLabels}</h4>
+                                    <p class="text-xl font-semibold text-gray-800">\${this.data.result.toLocaleString(this.data.language + '-' + this.data.language.toUpperCase())} \${i18n.labels}</p>
                                 </div>
                             \` : ''}
                             \${this.data.exampleData ? \`
                                 <div class="space-y-2 pt-4 w-full mt-4">
-                                    <h4 class="font-medium">Beispieltabelle</h4>
-                                    <p class="text-sm text-gray-500">Basierend auf Ihren Angaben.</p>
-                                    <div class="h-72 border rounded-md overflow-y-auto">
-                                        <table class="w-full">
-                                            <thead class="sticky top-0 bg-gray-100">
-                                                <tr>
-                                                    <th class="p-2 text-left w-1/2">Außendurchmesser</th>
-                                                    <th class="p-2 text-right">Etikettenanzahl</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                \${this.data.exampleData.map(item => \`
-                                                <tr>
-                                                    <td class="p-2 border-t">\${item.diameter.toFixed(2)} mm</td>
-                                                    <td class="p-2 border-t text-right font-mono">\${item.labels.toLocaleString('de-DE')}</td>
-                                                </tr>
-                                                \`).join('')}
-                                            </tbody>
-                                        </table>
+                                    <h4 class="font-medium">\${i18n.exampleTable}</h4>
+                                    <p class="text-sm text-gray-500">\${i18n.exampleTableDescription}</p>
+                                    <div class="h-72 border rounded-md table-container">
+                                        <div class="overflow-y-auto h-full scrollable-table">
+                                            <table class="w-full">
+                                                <thead class="sticky top-0 bg-gray-100">
+                                                    <tr>
+                                                        <th class="p-2 text-left w-1/2">\${i18n.outerDiameter}</th>
+                                                        <th class="p-2 text-right">\${i18n.numberOfLabels}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    \${this.data.exampleData.map(item => \`
+                                                    <tr>
+                                                        <td class="p-2 border-t">\${item.diameter.toFixed(2)} mm</td>
+                                                        <td class="p-2 border-t text-right font-mono">\${item.labels.toLocaleString(this.data.language + '-' + this.data.language.toUpperCase())}</td>
+                                                    </tr>
+                                                    \`).join('')}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             \` : ''}
@@ -639,24 +679,26 @@ export default function CalculatorPage() {
                         <p className="text-sm text-muted-foreground">
                             {i18n.exampleTableDescription}
                         </p>
-                        <ScrollArea className="h-72 rounded-md border">
-                            <Table>
-                                <TableHeader className="sticky top-0 bg-muted">
-                                <TableRow>
-                                    <TableHead className="w-[150px]">{i18n.outerDiameter}</TableHead>
-                                    <TableHead className="text-right">{i18n.numberOfLabels}</TableHead>
-                                </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                {exampleData.map((item) => (
-                                    <TableRow key={item.diameter}>
-                                    <TableCell>{item.diameter.toFixed(2)} mm</TableCell>
-                                    <TableCell className="text-right font-mono">{item.labels.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</TableCell>
+                        <div className="h-72 rounded-md border table-container">
+                            <ScrollArea className="h-full">
+                                <Table>
+                                    <TableHeader className="sticky top-0 bg-muted">
+                                    <TableRow>
+                                        <TableHead className="w-[150px]">{i18n.outerDiameter}</TableHead>
+                                        <TableHead className="text-right">{i18n.numberOfLabels}</TableHead>
                                     </TableRow>
-                                ))}
-                                </TableBody>
-                            </Table>
-                        </ScrollArea>
+                                    </TableHeader>
+                                    <TableBody>
+                                    {exampleData.map((item) => (
+                                        <TableRow key={item.diameter}>
+                                        <TableCell>{item.diameter.toFixed(2)} mm</TableCell>
+                                        <TableCell className="text-right font-mono">{item.labels.toLocaleString(language === 'de' ? 'de-DE' : 'en-US')}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                    </TableBody>
+                                </Table>
+                            </ScrollArea>
+                        </div>
                     </div>
                 )}
              </CardFooter>
@@ -670,4 +712,3 @@ export default function CalculatorPage() {
   );
 }
 
-    
