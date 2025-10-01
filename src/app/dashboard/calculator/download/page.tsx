@@ -14,12 +14,8 @@ export default function DownloadCalculatorPage() {
   const [labelFormats, setLabelFormats] = useState<LabelFormat[]>([]);
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  const [origin, setOrigin] = useState('');
 
   useEffect(() => {
-    // This ensures window.origin is only accessed on the client side
-    setOrigin(window.origin);
-
     async function fetchData() {
       const [materialData, formatData, companyData] = await Promise.all([
         getAllMaterials(),
@@ -51,6 +47,7 @@ export default function DownloadCalculatorPage() {
         .form-input { display: block; width: 100%; border-radius: 0.375rem; border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; }
         .form-input:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: #3b82f6; box-shadow: 0 0 0 2px #3b82f6; }
         .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem;}
+        .form-error { color: #ef4444; font-size: 0.875rem; margin-top: 0.5rem; }
         .btn { display: inline-flex; items-center; justify-content: center; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; }
         .btn-primary { background-color: #2563eb; color: white; }
         .btn-outline { border: 1px solid #cbd5e1; background-color: white; }
@@ -86,11 +83,22 @@ export default function DownloadCalculatorPage() {
                 coreDiameter: '172,4',
                 materialThickness: '',
                 labelRepeat: '',
+                errors: {},
             },
             
             init() {
                 this.render();
                 this.attachEventListeners();
+            },
+
+            validate() {
+                const newErrors = {};
+                if (!this.data.outerDiameter) newErrors.outerDiameter = 'Außendurchmesser ist ein Pflichtfeld.';
+                if (!this.data.coreDiameter) newErrors.coreDiameter = 'Kerndurchmesser ist ein Pflichtfeld.';
+                if (!this.data.materialThickness) newErrors.materialThickness = 'Materialstärke ist ein Pflichtfeld.';
+                if (!this.data.labelRepeat) newErrors.labelRepeat = 'Etikettenrapport ist ein Pflichtfeld.';
+                this.data.errors = newErrors;
+                return Object.keys(newErrors).length === 0;
             },
 
             calculateLabelsForDiameter(diameter, cd, mt, lr) {
@@ -104,6 +112,11 @@ export default function DownloadCalculatorPage() {
             },
             
             calculate() {
+                if (!this.validate()) {
+                    this.render();
+                    return;
+                }
+
                 const od = parseFloat(this.data.outerDiameter.replace(',', '.'));
                 const cd = parseFloat(this.data.coreDiameter.replace(',', '.'));
                 const mt = parseFloat(this.data.materialThickness.replace(',', '.'));
@@ -138,6 +151,7 @@ export default function DownloadCalculatorPage() {
                 this.data.labelRepeat = '';
                 this.data.selectedMaterialId = 'manual';
                 this.data.selectedLabelFormatId = 'manual';
+                this.data.errors = {};
                 this.render();
             },
 
@@ -153,6 +167,10 @@ export default function DownloadCalculatorPage() {
                         this.data[id] = e.target.value;
                         this.data.result = null;
                         this.data.exampleData = null;
+                        if(this.data.errors[id]) {
+                            delete this.data.errors[id];
+                            this.render();
+                        }
                     });
                 });
 
@@ -186,6 +204,7 @@ export default function DownloadCalculatorPage() {
             render() {
                 const isMaterialManual = this.data.selectedMaterialId === 'manual';
                 const isFormatManual = this.data.selectedLabelFormatId === 'manual';
+                const errors = this.data.errors;
 
                 const appRoot = document.getElementById('calculator-root');
                 appRoot.innerHTML = \`
@@ -208,10 +227,12 @@ export default function DownloadCalculatorPage() {
                                 <div>
                                     <label for="outerDiameter" class="form-label">Außendurchmesser (mm) *</label>
                                     <input id="outerDiameter" class="form-input" placeholder="z.B. 250" value="\${this.data.outerDiameter}" />
+                                    \${errors.outerDiameter ? \`<p class="form-error">\${errors.outerDiameter}</p>\` : ''}
                                 </div>
                                  <div>
                                     <label for="coreDiameter" class="form-label">Kerndurchmesser (mm) *</label>
                                     <input id="coreDiameter" class="form-input" placeholder="z.B. 172,4" value="\${this.data.coreDiameter}" />
+                                     \${errors.coreDiameter ? \`<p class="form-error">\${errors.coreDiameter}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
@@ -225,6 +246,7 @@ export default function DownloadCalculatorPage() {
                                 <div>
                                     <label for="materialThickness" class="form-label">Materialstärke (mm) *</label>
                                     <input id="materialThickness" class="form-input \${isMaterialManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 0,15" step="0.001" value="\${this.data.materialThickness}" \${!isMaterialManual ? 'readonly' : ''} />
+                                     \${errors.materialThickness ? \`<p class="form-error">\${errors.materialThickness}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
@@ -238,6 +260,7 @@ export default function DownloadCalculatorPage() {
                                 <div>
                                     <label for="labelRepeat" class="form-label">Etikettenrapport (mm) *</label>
                                     <input id="labelRepeat" class="form-input \${isFormatManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 101,6" value="\${this.data.labelRepeat}" \${!isFormatManual ? 'readonly' : ''} />
+                                     \${errors.labelRepeat ? \`<p class="form-error">\${errors.labelRepeat}</p>\` : ''}
                                 </div>
                             </div>
                             <div class="flex gap-2 pt-2">
