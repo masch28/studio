@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -74,7 +75,7 @@ const DialogBody = ({
     ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
     <div
-        className={cn("p-6 pt-0", className)}
+        className={cn("px-6", className)}
         {...props}
     />
 )

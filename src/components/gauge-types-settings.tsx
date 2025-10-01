@@ -26,6 +26,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { AccordionTrigger } from './ui/accordion';
 
 const gaugeTypeFormSchema = z.object({
   name: z.string().min(1, 'Type name is required.'),
@@ -102,66 +103,72 @@ export function GaugeTypesSettings() {
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
-            <CardDescription>{i18n.addGaugeType}</CardDescription>
-          </div>
-          <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button size="icon" onClick={handleAddNew}>
-                        <PlusCircle className="h-4 w-4" />
-                        <span className="sr-only">{i18n.addNewGaugeType}</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{i18n.addNewGaugeType}</p>
-                </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <CardHeader>
+             <div className="flex items-center justify-between">
+                <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                    <div className="text-left">
+                        <CardTitle>{i18n.manageGaugeTypes}</CardTitle>
+                        <CardDescription className="pt-2">{i18n.addGaugeType}</CardDescription>
+                    </div>
+                </AccordionTrigger>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" onClick={handleAddNew}>
+                                <PlusCircle className="h-4 w-4" />
+                                <span className="sr-only">{i18n.addNewGaugeType}</span>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{i18n.addNewGaugeType}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+             </div>
         </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="flex justify-center items-center h-24">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <div className="border rounded-md">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{i18n.name}</TableHead>
-                    <TableHead className="text-right">{i18n.actions}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {types.length > 0 ? (
-                    types.map((type) => (
-                      <TableRow key={type.id}>
-                        <TableCell className="font-medium">{type.name}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(type.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
+        <AccordionContent>
+            <CardContent>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
+                <div className="border rounded-md">
+                <Table>
+                    <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={2} className="text-center h-24">
-                        {i18n.noGaugeTypesFound}
-                      </TableCell>
+                        <TableHead>{i18n.name}</TableHead>
+                        <TableHead className="text-right">{i18n.actions}</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
+                    </TableHeader>
+                    <TableBody>
+                    {types.length > 0 ? (
+                        types.map((type) => (
+                        <TableRow key={type.id}>
+                            <TableCell className="font-medium">{type.name}</TableCell>
+                            <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(type.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={2} className="text-center h-24">
+                            {i18n.noGaugeTypesFound}
+                        </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+                </div>
+            )}
+            </CardContent>
+        </AccordionContent>
       </Card>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>

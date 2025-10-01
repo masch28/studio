@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -24,6 +25,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { AccordionTrigger, AccordionContent } from './ui/accordion';
 
 const labelFormatSchema = z.object({
   name: z.string().min(1, 'Format name is required.'),
@@ -102,70 +104,76 @@ export function LabelFormatsSettings() {
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Etikettenformate verwalten</CardTitle>
-            <CardDescription>Fügen Sie Standard-Etikettenformate für den Rechner hinzu oder bearbeiten Sie sie.</CardDescription>
-          </div>
-          <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button size="icon" onClick={handleAddNew}>
-                        <PlusCircle className="h-4 w-4" />
-                        <span className="sr-only">Neues Format hinzufügen</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Neues Format hinzufügen</p>
-                </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <CardHeader>
+             <div className="flex items-center justify-between">
+                 <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                    <div className="text-left">
+                        <CardTitle>Etikettenformate verwalten</CardTitle>
+                        <CardDescription className="pt-2">Fügen Sie Standard-Etikettenformate für den Rechner hinzu oder bearbeiten Sie sie.</CardDescription>
+                    </div>
+                 </AccordionTrigger>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" onClick={handleAddNew}>
+                                <PlusCircle className="h-4 w-4" />
+                                <span className="sr-only">Neues Format hinzufügen</span>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Neues Format hinzufügen</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </div>
         </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="flex justify-center items-center h-24">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <div className="border rounded-md">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Länge (mm)</TableHead>
-                    <TableHead>Höhe (mm)</TableHead>
-                    <TableHead className="text-right">{i18n.actions}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {formats.length > 0 ? (
-                    formats.map((format) => (
-                      <TableRow key={format.id}>
-                        <TableCell className="font-medium">{format.name}</TableCell>
-                        <TableCell>{format.length}</TableCell>
-                        <TableCell>{format.height}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(format)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(format.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
+        <AccordionContent>
+            <CardContent>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
+                <div className="border rounded-md">
+                <Table>
+                    <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center h-24">
-                        Keine Etikettenformate gefunden.
-                      </TableCell>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Länge (mm)</TableHead>
+                        <TableHead>Höhe (mm)</TableHead>
+                        <TableHead className="text-right">{i18n.actions}</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
+                    </TableHeader>
+                    <TableBody>
+                    {formats.length > 0 ? (
+                        formats.map((format) => (
+                        <TableRow key={format.id}>
+                            <TableCell className="font-medium">{format.name}</TableCell>
+                            <TableCell>{format.length}</TableCell>
+                            <TableCell>{format.height}</TableCell>
+                            <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(format)}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(format.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={4} className="text-center h-24">
+                            Keine Etikettenformate gefunden.
+                        </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+                </div>
+            )}
+            </CardContent>
+        </AccordionContent>
       </Card>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>

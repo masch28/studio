@@ -305,6 +305,11 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
 
-export type MaterialFormData = Omit<Material, 'id'>;
+export type MaterialFormData = Omit<Material, 'id'> & {
+    thickness: number | undefined;
+};
 
-export type LabelFormatFormData = Omit<LabelFormat, 'id'>;
+export type LabelFormatFormData = Omit<LabelFormat, 'id'> & {
+    length: number | undefined;
+    height: number | undefined;
+};

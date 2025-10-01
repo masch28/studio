@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -24,6 +25,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { AccordionTrigger, AccordionContent } from './ui/accordion';
 
 const materialFormSchema = z.object({
   name: z.string().min(1, 'Material name is required.'),
@@ -101,68 +103,74 @@ export function MaterialsSettings() {
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Materialien verwalten</CardTitle>
-            <CardDescription>Fügen Sie Materialien für den Etikettenrechner hinzu oder bearbeiten Sie sie.</CardDescription>
-          </div>
-          <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button size="icon" onClick={handleAddNew}>
-                        <PlusCircle className="h-4 w-4" />
-                        <span className="sr-only">Neues Material hinzufügen</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Neues Material hinzufügen</p>
-                </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <CardHeader>
+            <div className="flex items-center justify-between">
+                <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                    <div className="text-left">
+                        <CardTitle>Materialien verwalten</CardTitle>
+                        <CardDescription className="pt-2">Fügen Sie Materialien für den Etikettenrechner hinzu oder bearbeiten Sie sie.</CardDescription>
+                    </div>
+                </AccordionTrigger>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" onClick={handleAddNew}>
+                                <PlusCircle className="h-4 w-4" />
+                                <span className="sr-only">Neues Material hinzufügen</span>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Neues Material hinzufügen</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </div>
         </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="flex justify-center items-center h-24">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <div className="border rounded-md">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Dicke (mm)</TableHead>
-                    <TableHead className="text-right">{i18n.actions}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {materials.length > 0 ? (
-                    materials.map((material) => (
-                      <TableRow key={material.id}>
-                        <TableCell className="font-medium">{material.name}</TableCell>
-                        <TableCell>{material.thickness}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(material)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(material.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
+        <AccordionContent>
+            <CardContent>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
+                <div className="border rounded-md">
+                <Table>
+                    <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={3} className="text-center h-24">
-                        Keine Materialien gefunden.
-                      </TableCell>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Dicke (mm)</TableHead>
+                        <TableHead className="text-right">{i18n.actions}</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
+                    </TableHeader>
+                    <TableBody>
+                    {materials.length > 0 ? (
+                        materials.map((material) => (
+                        <TableRow key={material.id}>
+                            <TableCell className="font-medium">{material.name}</TableCell>
+                            <TableCell>{material.thickness}</TableCell>
+                            <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(material)}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(material.id)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={3} className="text-center h-24">
+                            Keine Materialien gefunden.
+                        </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+                </div>
+            )}
+            </CardContent>
+        </AccordionContent>
       </Card>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
@@ -192,7 +200,7 @@ export function MaterialsSettings() {
                   <FormItem>
                     <FormLabel>Dicke (in mm) *</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="z.B. 0.14" {...field} />
+                      <Input type="number" step="0.001" placeholder="z.B. 0.044" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

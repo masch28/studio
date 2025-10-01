@@ -46,6 +46,7 @@ import { MaterialsSettings } from '@/components/materials-settings';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LabelFormatsSettings } from '@/components/label-formats-settings';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
@@ -964,6 +965,22 @@ const SettingsNavLink = ({ id, label, icon: Icon, activeTab, setActiveTab, disab
     );
 };
 
+function MasterDataSettings() {
+    return (
+        <Accordion type="multiple" defaultValue={['item-1']} className="w-full space-y-4">
+            <AccordionItem value="item-1" className="border-none">
+                <GaugeTypesSettings />
+            </AccordionItem>
+            <AccordionItem value="item-2" className="border-none">
+                <MaterialsSettings />
+            </AccordionItem>
+            <AccordionItem value="item-3" className="border-none">
+                <LabelFormatsSettings />
+            </AccordionItem>
+        </Accordion>
+    )
+}
+
 function SettingsPageContent() {
     const { i18n } = useI18n();
     const { isLicenseActive, licenseTier } = usePermissions();
@@ -999,7 +1016,7 @@ function SettingsPageContent() {
             case 'people': return <PeopleSettings />;
             case 'company': return <CompanySettings />;
             case 'license': return <LicenseSettings />;
-            case 'master-data': return <div className="space-y-6"><GaugeTypesSettings /><MaterialsSettings /><LabelFormatsSettings /></div>;
+            case 'master-data': return <MasterDataSettings />;
             case 'notifications': return (
                 <Card>
                     <CardHeader>

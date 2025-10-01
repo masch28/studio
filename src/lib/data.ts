@@ -972,6 +972,7 @@ export async function deleteLabelFormat(id: string) {
     }
 }
 
+
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
 const VALID_BASIC_LICENSE_KEY = process.env.VALID_BASIC_LICENSE_KEY || 'QONTROLX-BAS-2025-V1-BETA';
@@ -1246,3 +1247,4 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
