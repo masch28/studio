@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -14,11 +15,21 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { LabelFormat } from '@/lib/types';
+import type { LabelFormat, LabelFormatFormData } from '@/lib/types';
 import { getAllLabelFormats, addLabelFormat, updateLabelFormat, deleteLabelFormat } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -40,6 +51,7 @@ export function LabelFormatsSettings() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingFormat, setEditingFormat] = useState<LabelFormat | null>(null);
+  const [deletingFormat, setDeletingFormat] = useState<LabelFormat | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchFormats = useCallback(async () => {
@@ -56,12 +68,12 @@ export function LabelFormatsSettings() {
 
   const form = useForm<LabelFormatFormValues>({
     resolver: zodResolver(labelFormatSchema),
-    defaultValues: { name: '', length: undefined, height: undefined },
+    defaultValues: { name: '', length: 0, height: 0 },
   });
 
   const handleAddNew = () => {
     setEditingFormat(null);
-    form.reset({ name: '', length: undefined, height: undefined });
+    form.reset({ name: '', length: 0, height: 0 });
     setIsFormOpen(true);
   };
 
@@ -71,15 +83,17 @@ export function LabelFormatsSettings() {
     setIsFormOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDeleteConfirm = () => {
+    if (!deletingFormat) return;
     startTransition(async () => {
-        const result = await deleteLabelFormat(id);
+        const result = await deleteLabelFormat(deletingFormat.id);
         if (result.success) {
             toast({ title: "Etikettenformat gelöscht" });
             fetchFormats();
         } else {
             toast({ variant: 'destructive', title: i18n.error, description: result.message });
         }
+        setDeletingFormat(null);
     });
   }
 
@@ -154,7 +168,7 @@ export function LabelFormatsSettings() {
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(format)}>
                                 <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(format.id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeletingFormat(format)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                             </TableCell>
@@ -203,7 +217,7 @@ export function LabelFormatsSettings() {
                     <FormItem>
                         <FormLabel>Länge (in mm) *</FormLabel>
                         <FormControl>
-                        <Input type="number" step="any" placeholder="z.B. 190" {...field} value={field.value ?? ''} />
+                        <Input type="number" step="any" placeholder="z.B. 190" {...field} value={field.value || ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -216,7 +230,7 @@ export function LabelFormatsSettings() {
                     <FormItem>
                         <FormLabel>Höhe (in mm) *</FormLabel>
                         <FormControl>
-                        <Input type="number" step="any" placeholder="z.B. 51" {...field} value={field.value ?? ''} />
+                        <Input type="number" step="any" placeholder="z.B. 51" {...field} value={field.value || ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -236,6 +250,23 @@ export function LabelFormatsSettings() {
           </Form>
         </DialogContent>
       </Dialog>
+      
+      <AlertDialog open={!!deletingFormat} onOpenChange={(open) => !open && setDeletingFormat(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Diese Aktion kann nicht rückgängig gemacht werden. Möchten Sie das Format "{deletingFormat?.name}" wirklich löschen?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>{i18n.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

@@ -14,8 +14,17 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
-  DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
@@ -40,6 +49,7 @@ export function GaugeTypesSettings() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingType, setEditingType] = useState<GaugeTypeObject | null>(null);
+  const [deletingType, setDeletingType] = useState<GaugeTypeObject | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchTypes = useCallback(async () => {
@@ -71,15 +81,17 @@ export function GaugeTypesSettings() {
     setIsFormOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDeleteConfirm = () => {
+    if (!deletingType) return;
     startTransition(async () => {
-        const result = await deleteGaugeType(id);
+        const result = await deleteGaugeType(deletingType.id);
         if (result.success) {
             toast({ title: i18n.gaugeTypeDeleted });
             fetchTypes();
         } else {
             toast({ variant: 'destructive', title: i18n.error, description: result.message });
         }
+        setDeletingType(null);
     });
   }
 
@@ -150,7 +162,7 @@ export function GaugeTypesSettings() {
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
                                 <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(type.id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeletingType(type)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                             </TableCell>
@@ -204,6 +216,23 @@ export function GaugeTypesSettings() {
           </Form>
         </DialogContent>
       </Dialog>
+
+       <AlertDialog open={!!deletingType} onOpenChange={(open) => !open && setDeletingType(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Diese Aktion kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie den Prüfmitteltyp "{deletingType?.name}" löschen möchten? Dies ist nur möglich, wenn er keinem Prüfmittel mehr zugeordnet ist.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>{i18n.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

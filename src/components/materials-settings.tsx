@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -14,11 +15,21 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { Material } from '@/lib/types';
+import type { Material, MaterialFormData } from '@/lib/types';
 import { getAllMaterials, addMaterial, updateMaterial, deleteMaterial } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -39,6 +50,7 @@ export function MaterialsSettings() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const [deletingMaterial, setDeletingMaterial] = useState<Material | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchMaterials = useCallback(async () => {
@@ -55,12 +67,12 @@ export function MaterialsSettings() {
 
   const form = useForm<MaterialFormValues>({
     resolver: zodResolver(materialFormSchema),
-    defaultValues: { name: '', thickness: undefined },
+    defaultValues: { name: '', thickness: 0 },
   });
 
   const handleAddNew = () => {
     setEditingMaterial(null);
-    form.reset({ name: '', thickness: undefined });
+    form.reset({ name: '', thickness: 0 });
     setIsFormOpen(true);
   };
 
@@ -70,15 +82,17 @@ export function MaterialsSettings() {
     setIsFormOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDeleteConfirm = () => {
+    if (!deletingMaterial) return;
     startTransition(async () => {
-        const result = await deleteMaterial(id);
+        const result = await deleteMaterial(deletingMaterial.id);
         if (result.success) {
             toast({ title: "Material gelöscht" });
             fetchMaterials();
         } else {
             toast({ variant: 'destructive', title: i18n.error, description: result.message });
         }
+        setDeletingMaterial(null);
     });
   }
 
@@ -151,7 +165,7 @@ export function MaterialsSettings() {
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(material)}>
                                 <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(material.id)}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeletingMaterial(material)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
                             </TableCell>
@@ -199,7 +213,7 @@ export function MaterialsSettings() {
                   <FormItem>
                     <FormLabel>Dicke (in mm) *</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.001" placeholder="z.B. 0.044" {...field} value={field.value ?? ''} />
+                      <Input type="number" step="0.001" placeholder="z.B. 0.044" {...field} value={field.value || ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -218,6 +232,23 @@ export function MaterialsSettings() {
           </Form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!deletingMaterial} onOpenChange={(open) => !open && setDeletingMaterial(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{i18n.areYouSure}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Diese Aktion kann nicht rückgängig gemacht werden. Möchten Sie das Material "{deletingMaterial?.name}" wirklich löschen?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>{i18n.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} disabled={isPending} className="bg-destructive hover:bg-destructive/90">
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
