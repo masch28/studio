@@ -133,7 +133,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
 
   const onSubmit = async (values: CorporationFormValues) => {
     const action = isEditMode ? updateCorporationAction.bind(null, corporation!.id) : createCorporationAction;
-    const result = await action(values);
+    
+    // Ensure accreditationUrl is set correctly
+    const finalValues = {
+        ...values,
+        accreditationUrl: form.getValues('accreditationUrl') || '',
+    };
+
+    const result = await action(finalValues);
 
     if (result.success) {
       toast({
@@ -370,7 +377,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                             <FormLabel>Akkreditierungsurkunde (PDF)</FormLabel>
                             <FormControl>
                                 <PdfDropzone
-                                onFileChange={field.onChange}
+                                onFileChange={(url) => field.onChange(url)}
                                 initialFileUrl={field.value}
                                 />
                             </FormControl>
