@@ -35,9 +35,7 @@ export default function DownloadCalculatorPage() {
   }, []);
 
   const generateHtmlContent = () => {
-    // Construct an absolute URL for the logo
-    const absoluteLogoUrl = companyInfo?.logoUrl ? `${origin}${companyInfo.logoUrl}` : '';
-    const embeddedData = JSON.stringify({ materials, labelFormats, companyInfo: {...companyInfo, logoUrl: absoluteLogoUrl } });
+    const embeddedData = JSON.stringify({ materials, labelFormats });
 
     return `
 <!DOCTYPE html>
@@ -197,7 +195,6 @@ export default function DownloadCalculatorPage() {
                             <h2 class="text-2xl font-bold">Etikettenrollen-Rechner</h2>
                             <p class="text-sm text-gray-500">Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.</p>
                         </div>
-                        \${this.data.companyInfo?.logoUrl ? \`<img src="\${this.data.companyInfo.logoUrl}" alt="Logo" class="h-16 object-contain"/>\` : ''}
                     </div>
                     <div class="p-6 pt-0">
                        <div class="mb-6 p-4 bg-gray-100 rounded-lg flex items-start gap-4">
@@ -284,7 +281,7 @@ export default function DownloadCalculatorPage() {
                          </div>
                     \` : ''}
                     <div class="p-6 text-right text-xs text-gray-400">
-                        <p>Rechner v1.0 by QontrolX © M.Schmidt</p>
+                        <p>powered by Ellerhold</p>
                     </div>
                 </div>
                 \`;
