@@ -28,11 +28,13 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;
 export type CorporationStatus = (typeof CORPORATION_STATUSES)[number];
 
+export const SERVICE_PROVIDER_TYPES = ['Kalibrierdienstleister', 'Reparaturdienstleister', 'Spedition', 'Kunde'] as const;
+export type ServiceProviderType = (typeof SERVICE_PROVIDER_TYPES)[number];
+
 export type ServiceProviderTypeObject = {
     id: string;
     name: string;
 }
-export type ServiceProviderType = string;
 
 export const PERMISSIONS = [
     'canCreateEditGauges',
