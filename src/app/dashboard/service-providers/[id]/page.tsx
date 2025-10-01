@@ -109,21 +109,6 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
             )}
-            {corporation.accreditationUrl && (
-                <>
-                <Separator />
-                <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
-                    <Button variant="outline" asChild>
-                        <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
-                          <Paperclip className="mr-2 h-4 w-4" />
-                           {i18n.viewPDF}
-                        </a>
-                      </Button>
-                </div>
-                <Separator />
-                </>
-             )}
             {corporation.contactPerson && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                     <User className="h-5 w-5 text-muted-foreground" />
@@ -183,6 +168,20 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
             )}
+            {corporation.accreditationUrl && (
+                <>
+                    <Separator />
+                    <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
+                        <Button variant="outline" asChild>
+                            <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
+                            <Paperclip className="mr-2 h-4 w-4" />
+                            {i18n.viewPDF}
+                            </a>
+                        </Button>
+                    </div>
+                </>
+             )}
           </CardContent>
         </Card>
       </main>
