@@ -1,5 +1,4 @@
 
-
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -111,6 +110,7 @@ export const de = {
   selectMaterial: 'Material auswählen',
   manualInput: 'Manuelle Eingabe',
   selectFormat: 'Format auswählen',
+  isRequired: ' ist ein Pflichtfeld.',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -732,6 +732,7 @@ export const en: I18n = {
   selectMaterial: 'Select material',
   manualInput: 'Manual Input',
   selectFormat: 'Select format',
+  isRequired: ' is a required field.',
 
 
   // Service Page
@@ -1244,6 +1245,3 @@ export const translations = {
     en,
     de,
 };
-
-
-    

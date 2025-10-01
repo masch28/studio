@@ -185,7 +185,7 @@ export default function CalculatorPage() {
         .btn-primary:hover { background-color: #1d4ed8; }
         .btn-outline { border: 1px solid #cbd5e1; background-color: white; }
         .btn-outline:hover { background-color: #f1f5f9; }
-        .btn-ghost { background-color: transparent; border-color: transparent; padding: 0; }
+        .btn-ghost { background-color: transparent; border-color: transparent; }
         .btn-ghost:hover { background-color: #f1f5f9; }
         .manual-input-highlight { background-color: #eff6ff !important; border-color: #60a5fa !important; }
         .table-container { position: relative; }
@@ -259,10 +259,10 @@ export default function CalculatorPage() {
 
             validate() {
                 const newErrors = {};
-                if (!this.data.outerDiameter) newErrors.outerDiameter = this.i18n.outerDiameter + ' ist ein Pflichtfeld.';
-                if (!this.data.coreDiameter) newErrors.coreDiameter = this.i18n.coreDiameter + ' ist ein Pflichtfeld.';
-                if (!this.data.materialThickness) newErrors.materialThickness = this.i18n.materialThickness + ' ist ein Pflichtfeld.';
-                if (!this.data.labelRepeat) newErrors.labelRepeat = this.i18n.labelRepeat + ' ist ein Pflichtfeld.';
+                if (!this.data.outerDiameter) newErrors.outerDiameter = this.i18n.outerDiameter + this.i18n.isRequired;
+                if (!this.data.coreDiameter) newErrors.coreDiameter = this.i18n.coreDiameter + this.i18n.isRequired;
+                if (!this.data.materialThickness) newErrors.materialThickness = this.i18n.materialThickness + this.i18n.isRequired;
+                if (!this.data.labelRepeat) newErrors.labelRepeat = this.i18n.labelRepeat + this.i18n.isRequired;
                 this.data.errors = newErrors;
                 return Object.keys(newErrors).length === 0;
             },
@@ -346,7 +346,7 @@ export default function CalculatorPage() {
                         this.data.materialThickness = '';
                     } else {
                         const mat = this.data.materials.find(m => m.id === e.target.value);
-                        this.data.materialThickness = String(mat.thickness).replace('.', ',');
+                        this.data.materialThickness = String(mat.thickness).replace('.', this.data.language === 'de' ? ',' : '.');
                          if (this.data.errors.materialThickness) {
                             delete this.data.errors.materialThickness;
                         }
@@ -362,7 +362,7 @@ export default function CalculatorPage() {
                         this.data.labelRepeat = '';
                     } else {
                         const format = this.data.labelFormats.find(f => f.id === e.target.value);
-                        this.data.labelRepeat = String(format.length).replace('.', ',');
+                        this.data.labelRepeat = String(format.length).replace('.', this.data.language === 'de' ? ',' : '.');
                          if (this.data.errors.labelRepeat) {
                             delete this.data.errors.labelRepeat;
                         }
@@ -384,6 +384,11 @@ export default function CalculatorPage() {
                 const isFormatManual = this.data.selectedLabelFormatId === 'manual';
                 const errors = this.data.errors;
                 const i18n = this.i18n;
+                const decimalSeparator = this.data.language === 'de' ? ',' : '.';
+                const odPlaceholder = this.data.language === 'de' ? 'z.B. 250' : 'e.g. 250';
+                const cdPlaceholder = this.data.language === 'de' ? 'z.B. 172,4' : 'e.g. 172.4';
+                const mtPlaceholder = this.data.language === 'de' ? 'z.B. 0,15' : 'e.g. 0.15';
+                const lrPlaceholder = this.data.language === 'de' ? 'z.B. 101,6' : 'e.g. 101.6';
 
                 const appRoot = document.getElementById('calculator-root');
                 appRoot.innerHTML = \`
@@ -393,7 +398,7 @@ export default function CalculatorPage() {
                             <h2 class="text-2xl font-bold">\${i18n.labelRollCalculator}</h2>
                             <p class="text-sm text-gray-500">\${i18n.labelRollCalculatorDescription}</p>
                         </div>
-                        <button id="lang-toggle" class="btn btn-ghost h-9 w-9 text-sm font-bold">\${this.data.language.toUpperCase()}</button>
+                        <button id="lang-toggle" class="btn btn-ghost h-9 w-9 text-sm font-bold flex items-center justify-center">\${this.data.language.toUpperCase()}</button>
                     </div>
                     <div class="p-6 pt-0">
                        <div class="mb-6 p-4 bg-gray-100 rounded-lg flex items-start gap-4">
@@ -406,12 +411,12 @@ export default function CalculatorPage() {
                              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label for="outerDiameter" class="form-label">\${i18n.outerDiameter} (mm) *</label>
-                                    <input id="outerDiameter" class="form-input" placeholder="z.B. 250" value="\${this.data.outerDiameter}" />
+                                    <input id="outerDiameter" class="form-input" placeholder="\${odPlaceholder}" value="\${this.data.outerDiameter}" />
                                     \${errors.outerDiameter ? \`<p class="form-error">\${errors.outerDiameter}</p>\` : ''}
                                 </div>
                                  <div>
                                     <label for="coreDiameter" class="form-label">\${i18n.coreDiameter} (mm) *</label>
-                                    <input id="coreDiameter" class="form-input" placeholder="z.B. 172,4" value="\${this.data.coreDiameter}" />
+                                    <input id="coreDiameter" class="form-input" placeholder="\${cdPlaceholder}" value="\${this.data.coreDiameter}" />
                                      \${errors.coreDiameter ? \`<p class="form-error">\${errors.coreDiameter}</p>\` : ''}
                                 </div>
                             </div>
@@ -425,7 +430,7 @@ export default function CalculatorPage() {
                                 </div>
                                 <div>
                                     <label for="materialThickness" class="form-label">\${i18n.materialThickness} (mm) *</label>
-                                    <input id="materialThickness" class="form-input \${isMaterialManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 0,15" step="0.001" value="\${this.data.materialThickness}" \${!isMaterialManual ? 'readonly' : ''} />
+                                    <input id="materialThickness" class="form-input \${isMaterialManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="\${mtPlaceholder}" step="0.001" value="\${this.data.materialThickness}" \${!isMaterialManual ? 'readonly' : ''} />
                                      \${errors.materialThickness ? \`<p class="form-error">\${errors.materialThickness}</p>\` : ''}
                                 </div>
                             </div>
@@ -439,7 +444,7 @@ export default function CalculatorPage() {
                                 </div>
                                 <div>
                                     <label for="labelRepeat" class="form-label">\${i18n.labelRepeat} (mm) *</label>
-                                    <input id="labelRepeat" class="form-input \${isFormatManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="z.B. 101,6" value="\${this.data.labelRepeat}" \${!isFormatManual ? 'readonly' : ''} />
+                                    <input id="labelRepeat" class="form-input \${isFormatManual ? 'manual-input-highlight' : 'bg-gray-100'}" placeholder="\${lrPlaceholder}" value="\${this.data.labelRepeat}" \${!isFormatManual ? 'readonly' : ''} />
                                      \${errors.labelRepeat ? \`<p class="form-error">\${errors.labelRepeat}</p>\` : ''}
                                 </div>
                             </div>
