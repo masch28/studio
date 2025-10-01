@@ -181,6 +181,9 @@ export default function DownloadCalculatorPage() {
                     } else {
                         const mat = this.data.materials.find(m => m.id === e.target.value);
                         this.data.materialThickness = String(mat.thickness).replace('.', ',');
+                        if (this.data.errors.materialThickness) {
+                            delete this.data.errors.materialThickness;
+                        }
                     }
                      this.data.result = null;
                      this.data.exampleData = null;
@@ -194,6 +197,9 @@ export default function DownloadCalculatorPage() {
                     } else {
                         const format = this.data.labelFormats.find(f => f.id === e.target.value);
                         this.data.labelRepeat = String(format.length).replace('.', ',');
+                         if (this.data.errors.labelRepeat) {
+                            delete this.data.errors.labelRepeat;
+                        }
                     }
                      this.data.result = null;
                      this.data.exampleData = null;
