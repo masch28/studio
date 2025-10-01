@@ -109,16 +109,19 @@ export default function ServiceProviderDetailPage() {
                 </div>
             )}
              {corporation.accreditationUrl && (
-                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <FileArchive className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">Akkreditierungsurkunde</p>
-                        <Button variant="link" asChild className="p-0 h-auto">
-                            <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
-                                Dokument anzeigen
-                            </a>
-                        </Button>
-                    </div>
+                <div className="space-y-1">
+                    <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
+                    <a
+                        href={corporation.accreditationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block p-3 rounded-lg border bg-background hover:bg-accent/50"
+                    >
+                        <div className="flex items-center gap-3">
+                            <FileArchive className="h-5 w-5 text-primary flex-shrink-0" />
+                            <span className="text-sm font-medium text-primary hover:underline">Akkreditierungsurkunde anzeigen</span>
+                        </div>
+                    </a>
                 </div>
              )}
             {corporation.contactPerson && (
