@@ -43,7 +43,7 @@ export default function DownloadCalculatorPage() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Etikettenrollen-Rechner</title>
+    <title>Ellerhold Etikettenrollen-Rechner</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: Inter, sans-serif; background-color: #f8fafc; }
@@ -192,7 +192,7 @@ export default function DownloadCalculatorPage() {
                 <div class="card">
                     <div class="p-6 flex justify-between items-start">
                         <div>
-                            <h2 class="text-2xl font-bold">Etikettenrollen-Rechner</h2>
+                            <h2 class="text-2xl font-bold">Ellerhold Etikettenrollen-Rechner</h2>
                             <p class="text-sm text-gray-500">Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.</p>
                         </div>
                     </div>
