@@ -15,6 +15,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 
 export default function ServiceProviderDetailPage() {
@@ -108,8 +109,10 @@ export default function ServiceProviderDetailPage() {
                     </div>
                 </div>
             )}
-             {corporation.accreditationUrl && (
-                <div className="space-y-1">
+            {corporation.accreditationUrl && (
+                <>
+                <Separator />
+                <div className="space-y-2">
                     <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
                     <Button variant="outline" asChild>
                         <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
@@ -118,6 +121,8 @@ export default function ServiceProviderDetailPage() {
                         </a>
                       </Button>
                 </div>
+                <Separator />
+                </>
              )}
             {corporation.contactPerson && (
                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
