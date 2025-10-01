@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus } from '@/lib/types';
@@ -111,17 +111,12 @@ export default function ServiceProviderDetailPage() {
              {corporation.accreditationUrl && (
                 <div className="space-y-1">
                     <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
-                    <a
-                        href={corporation.accreditationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block p-3 rounded-lg border bg-background hover:bg-accent/50"
-                    >
-                        <div className="flex items-center gap-3">
-                            <FileArchive className="h-5 w-5 text-primary flex-shrink-0" />
-                            <span className="text-sm font-medium text-primary hover:underline">Akkreditierungsurkunde anzeigen</span>
-                        </div>
-                    </a>
+                    <Button variant="outline" asChild>
+                        <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
+                          <Paperclip className="mr-2 h-4 w-4" />
+                           {i18n.viewPDF}
+                        </a>
+                      </Button>
                 </div>
              )}
             {corporation.contactPerson && (
