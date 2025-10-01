@@ -368,14 +368,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                         name="accreditationUrl"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Akkreditierungsurkunde (PDF)</FormLabel>
-                            <FormControl>
-                                <PdfDropzone
-                                onFileChange={field.onChange}
-                                initialFileUrl={field.value}
-                                />
-                            </FormControl>
-                            <FormMessage />
+                                <FormLabel>Akkreditierungsurkunde (PDF)</FormLabel>
+                                <FormControl>
+                                    <PdfDropzone
+                                        onFileChange={field.onChange}
+                                        initialFileUrl={field.value}
+                                    />
+                                </FormControl>
+                                <FormMessage />
                             </FormItem>
                         )}
                     />
