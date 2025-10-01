@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -311,7 +312,7 @@ export default function CalculatorPage() {
                     } else {
                         const mat = this.data.materials.find(m => m.id === e.target.value);
                         this.data.materialThickness = String(mat.thickness).replace('.', ',');
-                        if (this.data.errors.materialThickness) {
+                         if (this.data.errors.materialThickness) {
                             delete this.data.errors.materialThickness;
                         }
                     }
@@ -668,3 +669,5 @@ export default function CalculatorPage() {
     </div>
   );
 }
+
+    
