@@ -281,7 +281,7 @@ export default function DownloadCalculatorPage() {
                          </div>
                     \` : ''}
                     <div class="p-6 text-right text-xs text-gray-400">
-                        <p>powered by Ellerhold</p>
+                        <p>Rechner v1.0 by QontrolX © M.Schmidt</p>
                     </div>
                 </div>
                 \`;
