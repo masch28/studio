@@ -371,7 +371,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                             <FormLabel>Akkreditierungsurkunde (PDF)</FormLabel>
                             <FormControl>
                                 <PdfDropzone
-                                onFileChange={(url) => form.setValue('accreditationUrl', url)}
+                                onFileChange={field.onChange}
                                 initialFileUrl={field.value}
                                 />
                             </FormControl>
