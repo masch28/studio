@@ -1,5 +1,4 @@
 
-
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
