@@ -29,8 +29,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Corporation, SupplierEvaluation, SupplierEvaluationFormData } from '@/lib/types';
 import { Textarea } from './ui/textarea';
-import { cn } from '@/lib/utils';
 import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/lib/actions';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const evaluationFormSchema = z.object({
   corporationId: z.string(),
@@ -38,10 +38,12 @@ const evaluationFormSchema = z.object({
   evaluatorId: z.string(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   scores: z.object({
-    quality: z.number().min(1, 'Quality score is required (1-5).').max(5),
-    delivery: z.number().min(1, 'Delivery score is required (1-5).').max(5),
-    price: z.number().min(1, 'Price score is required (1-5).').max(5),
-    communication: z.number().min(1, 'Communication score is required (1-5).').max(5),
+    quality: z.coerce.number().min(1, 'Score is required').max(10),
+    delivery: z.coerce.number().min(1, 'Score is required').max(10),
+    price: z.coerce.number().min(1, 'Score is required').max(10),
+    service: z.coerce.number().min(1, 'Score is required').max(10),
+    sustainability: z.coerce.number().min(1, 'Score is required').max(10),
+    foodSafety: z.coerce.number().min(1, 'Score is required').max(10),
   }),
 });
 
@@ -55,27 +57,37 @@ interface SupplierEvaluationFormProps {
   onSuccess?: () => void;
 }
 
-const StarRating = ({ value, onChange, disabled }: { value: number, onChange: (value: number) => void, disabled?: boolean }) => {
-  const [hoverValue, setHoverValue] = useState<number | undefined>(undefined);
-  return (
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((starValue) => (
-        <Star
-          key={starValue}
-          className={cn(
-            "h-6 w-6 cursor-pointer transition-colors",
-            (hoverValue || value) >= starValue ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground",
-            disabled && "cursor-not-allowed"
-          )}
-          onClick={() => !disabled && onChange(starValue)}
-          onMouseEnter={() => !disabled && setHoverValue(starValue)}
-          onMouseLeave={() => !disabled && setHoverValue(undefined)}
+const ScoreInput = ({ field, label, weight, disabled }: { field: any, label: string, weight: number, disabled?: boolean }) => {
+    return (
+        <FormField
+            control={field.control}
+            name={field.name}
+            render={({ field: innerField }) => (
+            <FormItem>
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                        <FormLabel>{label}</FormLabel>
+                        <FormDescription className="text-xs">Gewichtung: {weight}%</FormDescription>
+                    </div>
+                    <Select onValueChange={(value) => innerField.onChange(Number(value))} value={String(innerField.value || '')} disabled={disabled}>
+                        <FormControl>
+                        <SelectTrigger className="w-[120px]">
+                            <SelectValue placeholder="Punkte" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {Array.from({ length: 10 }, (_, i) => i + 1).map(num => (
+                            <SelectItem key={num} value={String(num)}>{num} {num === 1 ? 'Punkt' : 'Punkte'}</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <FormMessage className="pl-1" />
+            </FormItem>
+            )}
         />
-      ))}
-    </div>
-  );
-};
-
+    )
+}
 
 export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
   const { toast } = useToast();
@@ -90,10 +102,12 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       evaluatorId: 'person-1', // Mock current user
       notes: '',
       scores: {
-        quality: 0,
-        delivery: 0,
-        price: 0,
-        communication: 0,
+        quality: 10,
+        delivery: 10,
+        price: 10,
+        service: 10,
+        sustainability: 10,
+        foodSafety: 10,
       }
     },
   });
@@ -105,7 +119,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         date: evaluation ? new Date(evaluation.date) : new Date(),
         evaluatorId: 'person-1', // Mock current user
         notes: evaluation?.notes ?? '',
-        scores: evaluation?.scores ?? { quality: 0, delivery: 0, price: 0, communication: 0 }
+        scores: evaluation?.scores ?? { quality: 10, delivery: 10, price: 10, service: 10, sustainability: 10, foodSafety: 10 }
       });
     }
   }, [open, corporation.id, evaluation, form]);
@@ -139,64 +153,19 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         <SheetHeader>
           <SheetTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</SheetTitle>
           <SheetDescription>
-            Bewerten Sie den Lieferanten anhand der folgenden Kriterien.
+            Bewerten Sie den Lieferanten anhand der folgenden Kriterien von 1 (sehr schlecht) bis 10 (hervorragend).
           </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
-            <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
-              <FormField
-                  control={form.control}
-                  name="scores.quality"
-                  render={({ field }) => (
-                      <FormItem className="flex items-center justify-between">
-                      <FormLabel>Qualität der Produkte/Dienstleistungen</FormLabel>
-                      <FormControl>
-                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                      </FormControl>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-              />
-              <FormField
-                  control={form.control}
-                  name="scores.delivery"
-                  render={({ field }) => (
-                      <FormItem className="flex items-center justify-between">
-                      <FormLabel>Lieferzuverlässigkeit / Termintreue</FormLabel>
-                      <FormControl>
-                          <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                      </FormControl>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-              />
-              <FormField
-                  control={form.control}
-                  name="scores.price"
-                  render={({ field }) => (
-                      <FormItem className="flex items-center justify-between">
-                      <FormLabel>Preisgestaltung / Kosten-Nutzen</FormLabel>
-                      <FormControl>
-                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                      </FormControl>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-              />
-              <FormField
-                  control={form.control}
-                  name="scores.communication"
-                  render={({ field }) => (
-                      <FormItem className="flex items-center justify-between">
-                      <FormLabel>Kommunikation & Service</FormLabel>
-                      <FormControl>
-                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                      </FormControl>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-              />
+            <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+              <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={40} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={15} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} />
+              
               <FormField
                 control={form.control}
                 name="notes"
