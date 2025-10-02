@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -650,7 +651,13 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
         allSupplierEvaluations[corporationId] = {};
     }
     const newId = `eval-${uuidv4()}`;
-    const overallScore = (data.scores.quality * 0.4) + (data.scores.delivery * 0.3) + (data.scores.price * 0.1) + (data.scores.communication * 0.2);
+    const overallScore = 
+        (data.scores.quality * 0.4) + 
+        (data.scores.delivery * 0.2) + 
+        (data.scores.price * 0.15) + 
+        (data.scores.service * 0.15) + 
+        (data.scores.sustainability * 0.05) + 
+        (data.scores.foodSafety * 0.05);
 
     allSupplierEvaluations[corporationId][newId] = {
         ...data,
@@ -663,7 +670,14 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
 
 export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
-        const overallScore = (data.scores.quality * 0.4) + (data.scores.delivery * 0.3) + (data.scores.price * 0.1) + (data.scores.communication * 0.2);
+        const overallScore = 
+            (data.scores.quality * 0.4) + 
+            (data.scores.delivery * 0.2) + 
+            (data.scores.price * 0.15) + 
+            (data.scores.service * 0.15) + 
+            (data.scores.sustainability * 0.05) + 
+            (data.scores.foodSafety * 0.05);
+
         allSupplierEvaluations[corporationId][evaluationId] = {
             ...allSupplierEvaluations[corporationId][evaluationId],
             ...data,

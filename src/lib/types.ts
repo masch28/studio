@@ -83,7 +83,9 @@ export type SupplierEvaluation = {
     quality: number;
     delivery: number;
     price: number;
-    communication: number;
+    service: number;
+    sustainability: number;
+    foodSafety: number;
   };
   overallScore: number;
 };
