@@ -185,6 +185,11 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
               <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} />
               
+              <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg mt-4">
+                <span className="font-semibold">Gesamtpunktzahl:</span>
+                <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
+              </div>
+              
               <FormField
                 control={form.control}
                 name="notes"
@@ -201,11 +206,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
             </form>
           </Form>
         </div>
-        <SheetFooter className="mt-auto flex-col space-y-4 pt-4 border-t">
-          <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
-            <span className="font-semibold">Gesamtpunktzahl:</span>
-            <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
-          </div>
+        <SheetFooter className="mt-auto pt-4 border-t">
           <div className="flex justify-end gap-2">
             <SheetClose asChild>
               <Button type="button" variant="outline">
