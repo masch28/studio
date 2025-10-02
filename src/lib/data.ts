@@ -3,7 +3,7 @@
 'use server';
 // @ts-nocheck
 
-import { add as dateAdd, differenceInDays, isBefore } from 'date-fns';
+import { add as dateAdd, differenceInDays, isBefore, getYear } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
 import path from 'path';
@@ -222,12 +222,16 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     const averageScore = evaluations.length > 0
         ? evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length
         : 0;
+    
+    const currentYear = getYear(new Date());
+    const hasEvaluationForCurrentYear = evaluations.some(e => getYear(new Date(e.date)) === currentYear);
 
     return {
         ...corpData,
         id: corpId,
         evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         averageScore: averageScore,
+        evaluationStatusForCurrentYear: hasEvaluationForCurrentYear ? 'Evaluated' : 'Pending',
     };
 }
 
@@ -1411,5 +1415,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    

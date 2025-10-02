@@ -10,7 +10,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Loader2, Star } from 'lucide-react';
+import { Loader2, Star, CheckCircle, AlertTriangle } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -88,6 +88,8 @@ export default function SupplierEvaluationPage() {
                       <TableHead>Typ</TableHead>
                       <TableHead>Bewertungen</TableHead>
                       <TableHead>Durchschnittliche Bewertung</TableHead>
+                      <TableHead>Status (Dieses Jahr)</TableHead>
+                      <TableHead className="text-right">Aktion</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -109,6 +111,33 @@ export default function SupplierEvaluationPage() {
                                                 <span className="text-xs text-muted-foreground">({(corp.averageScore ?? 0).toFixed(2)})</span>
                                             </div>
                                         </TableCell>
+                                        <TableCell>
+                                          {corp.evaluationStatusForCurrentYear === 'Evaluated' ? (
+                                            <div className="flex items-center gap-2 text-green-600">
+                                              <CheckCircle className="h-4 w-4" />
+                                              <span className="text-sm font-medium">Bewertet</span>
+                                            </div>
+                                          ) : (
+                                            <div className="flex items-center gap-2 text-amber-600">
+                                              <AlertTriangle className="h-4 w-4" />
+                                              <span className="text-sm font-medium">Bewertung ausstehend</span>
+                                            </div>
+                                          )}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {corp.evaluationStatusForCurrentYear === 'Pending' && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleRowClick(corp.id);
+                                                    }}
+                                                >
+                                                    Bewerten
+                                                </Button>
+                                            )}
+                                        </TableCell>
                                     </TableRow>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -119,7 +148,7 @@ export default function SupplierEvaluationPage() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={4} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                           Keine Dienstleister zur Bewertung gefunden.
                         </TableCell>
                       </TableRow>
