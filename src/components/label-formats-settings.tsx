@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -35,7 +34,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { AccordionItem, AccordionTrigger, AccordionContent } from './ui/accordion';
 
 const labelFormatSchema = z.object({
   name: z.string().min(1, 'Format name is required.'),
@@ -116,14 +114,11 @@ export function LabelFormatsSettings() {
 
   return (
     <>
-      <AccordionItem value="item-3" className="border-none">
       <Card>
         <CardHeader>
              <div className="flex items-center justify-between">
                 <div className="flex-1 text-left">
-                    <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                        <CardTitle>Etikettenformate verwalten</CardTitle>
-                    </AccordionTrigger>
+                    <CardTitle>Etikettenformate verwalten</CardTitle>
                 </div>
                  <div className="flex items-center gap-2 pl-4">
                     <TooltipProvider>
@@ -143,8 +138,7 @@ export function LabelFormatsSettings() {
             </div>
             <CardDescription className="pt-2">Fügen Sie Standard-Etikettenformate für den Rechner hinzu oder bearbeiten Sie sie.</CardDescription>
         </CardHeader>
-        <AccordionContent>
-            <CardContent>
+        <CardContent>
             {isLoading ? (
                 <div className="flex justify-center items-center h-24">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -188,10 +182,8 @@ export function LabelFormatsSettings() {
                 </Table>
                 </div>
             )}
-            </CardContent>
-        </AccordionContent>
+        </CardContent>
       </Card>
-      </AccordionItem>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

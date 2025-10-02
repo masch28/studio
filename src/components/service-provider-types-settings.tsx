@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -35,7 +34,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-import { AccordionItem, AccordionTrigger, AccordionContent } from './ui/accordion';
 
 const typeFormSchema = z.object({
   name: z.string().min(1, 'Type name is required.'),
@@ -114,78 +112,72 @@ export function ServiceProviderTypesSettings() {
 
   return (
     <>
-      <AccordionItem value="item-4" className="border-none">
-        <Card>
-          <CardHeader>
-               <div className="flex items-center justify-between">
-                  <div className="flex-1 text-left">
-                      <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                          <CardTitle>Dienstleistertypen verwalten</CardTitle>
-                      </AccordionTrigger>
-                  </div>
-                   <div className="flex items-center gap-2 pl-4">
-                      <TooltipProvider>
-                          <Tooltip>
-                              <TooltipTrigger asChild>
-                                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleAddNew}>
-                                      <PlusCircle className="h-4 w-4" />
-                                      <span className="sr-only">Neuen Typ hinzufügen</span>
-                                  </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                  <p>Neuen Typ hinzufügen</p>
-                              </TooltipContent>
-                          </Tooltip>
-                      </TooltipProvider>
-                   </div>
-               </div>
-                <CardDescription className="pt-2">Fügen Sie Dienstleistertypen hinzu oder bearbeiten Sie sie (z.B. Kalibrierdienstleister, Spedition).</CardDescription>
-          </CardHeader>
-          <AccordionContent>
-              <CardContent>
-              {isLoading ? (
-                  <div className="flex justify-center items-center h-24">
-                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                  </div>
-              ) : (
-                  <div className="border rounded-md">
-                  <Table>
-                      <TableHeader>
-                      <TableRow>
-                          <TableHead>{i18n.name}</TableHead>
-                          <TableHead className="text-right">{i18n.actions}</TableHead>
-                      </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                      {types.length > 0 ? (
-                          types.map((type) => (
-                          <TableRow key={type.id}>
-                              <TableCell className="font-medium">{type.name}</TableCell>
-                              <TableCell className="text-right">
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
-                                  <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeletingType(type)}>
-                                  <Trash2 className="h-4 w-4" />
-                              </Button>
-                              </TableCell>
-                          </TableRow>
-                          ))
-                      ) : (
-                          <TableRow>
-                          <TableCell colSpan={2} className="text-center h-24">
-                              Keine Dienstleistertypen gefunden.
-                          </TableCell>
-                          </TableRow>
-                      )}
-                      </TableBody>
-                  </Table>
-                  </div>
-              )}
-              </CardContent>
-          </AccordionContent>
-        </Card>
-      </AccordionItem>
+      <Card>
+        <CardHeader>
+             <div className="flex items-center justify-between">
+                <div className="flex-1 text-left">
+                    <CardTitle>Dienstleistertypen verwalten</CardTitle>
+                </div>
+                 <div className="flex items-center gap-2 pl-4">
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleAddNew}>
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span className="sr-only">Neuen Typ hinzufügen</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Neuen Typ hinzufügen</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                 </div>
+             </div>
+              <CardDescription className="pt-2">Fügen Sie Dienstleistertypen hinzu oder bearbeiten Sie sie (z.B. Kalibrierdienstleister, Spedition).</CardDescription>
+        </CardHeader>
+        <CardContent>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-24">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+            ) : (
+                <div className="border rounded-md">
+                <Table>
+                    <TableHeader>
+                    <TableRow>
+                        <TableHead>{i18n.name}</TableHead>
+                        <TableHead className="text-right">{i18n.actions}</TableHead>
+                    </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {types.length > 0 ? (
+                        types.map((type) => (
+                        <TableRow key={type.id}>
+                            <TableCell className="font-medium">{type.name}</TableCell>
+                            <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(type)}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeletingType(type)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={2} className="text-center h-24">
+                            Keine Dienstleistertypen gefunden.
+                        </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+                </div>
+            )}
+        </CardContent>
+      </Card>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="sm:max-w-md">
