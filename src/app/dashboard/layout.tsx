@@ -19,7 +19,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database, Star } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -290,6 +290,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
+                             {hasPermission('canManageServiceProviders') && (
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/supplier-evaluation')} tooltip={i18n.supplierEvaluation} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                        <Link href="/dashboard/supplier-evaluation" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                        <Star />
+                                        <span>{i18n.supplierEvaluation}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )}
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/service-providers')} tooltip={i18n.serviceProviders} disabled={!isLicenseActive || proFeaturesDisabled}>
