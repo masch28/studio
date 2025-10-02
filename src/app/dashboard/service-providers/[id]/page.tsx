@@ -5,10 +5,10 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation, CorporationStatus } from '@/lib/types';
+import type { Corporation, CorporationStatus, SupplierEvaluation } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -16,6 +16,27 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
+import { format } from 'date-fns';
+
+
+const StarDisplay = ({ score }: { score: number }) => {
+  const fullStars = Math.floor(score);
+  const halfStar = score % 1 >= 0.5;
+  const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+
+  return (
+    <div className="flex items-center">
+      {[...Array(fullStars)].map((_, i) => (
+        <Star key={`full-${i}`} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+      ))}
+      {halfStar && <Star key="half" className="h-4 w-4 text-yellow-400" style={{ clipPath: 'inset(0 50% 0 0)' }} />}
+      {[...Array(emptyStars)].map((_, i) => (
+        <Star key={`empty-${i}`} className="h-4 w-4 text-muted-foreground/30" />
+      ))}
+    </div>
+  );
+};
 
 
 export default function ServiceProviderDetailPage() {
@@ -25,6 +46,7 @@ export default function ServiceProviderDetailPage() {
   const { i18n, language } = useI18n();
   const { refreshKey, triggerRefresh } = useRefresh();
   const [loading, setLoading] = useState(true);
+  const [isEvalFormOpen, setIsEvalFormOpen] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -52,8 +74,10 @@ export default function ServiceProviderDetailPage() {
   const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
+  const canBeEvaluated = corporation.type !== 'Kunde' && corporation.type !== 'Spedition';
 
   return (
+    <>
     <div className="flex h-full flex-col">
        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
@@ -184,7 +208,57 @@ export default function ServiceProviderDetailPage() {
              )}
           </CardContent>
         </Card>
+        {canBeEvaluated && (
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle>Bewertungen</CardTitle>
+                        <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
+                    </div>
+                    {hasPermission('canManageServiceProviders') && (
+                        <Button onClick={() => setIsEvalFormOpen(true)}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Bewertung hinzufügen
+                        </Button>
+                    )}
+                </CardHeader>
+                <CardContent>
+                    {corporation.evaluations && corporation.evaluations.length > 0 ? (
+                        <ul className="space-y-4">
+                            {corporation.evaluations.map(e => (
+                                <li key={e.id} className="p-4 border rounded-lg">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="font-semibold">Gesamtbewertung: <StarDisplay score={e.overallScore} /></p>
+                                            <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
+                                        </div>
+                                        <div className="text-right">
+                                             <p className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 5.00</p>
+                                        </div>
+                                    </div>
+                                    {e.notes && <p className="text-sm mt-2 pt-2 border-t">{e.notes}</p>}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                            <p>Für diesen Lieferanten wurden noch keine Bewertungen abgegeben.</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        )}
       </main>
     </div>
+    {canBeEvaluated && (
+        <SupplierEvaluationForm
+            corporation={corporation}
+            open={isEvalFormOpen}
+            onOpenChange={setIsEvalFormOpen}
+            onSuccess={triggerRefresh}
+        />
+    )}
+    </>
   );
 }
+

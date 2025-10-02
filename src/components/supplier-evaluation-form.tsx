@@ -38,10 +38,10 @@ const evaluationFormSchema = z.object({
   evaluatorId: z.string(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   scores: z.object({
-    quality: z.number().min(1).max(5),
-    delivery: z.number().min(1).max(5),
-    price: z.number().min(1).max(5),
-    communication: z.number().min(1).max(5),
+    quality: z.number().min(1, 'Quality score is required (1-5).').max(5),
+    delivery: z.number().min(1, 'Delivery score is required (1-5).').max(5),
+    price: z.number().min(1, 'Price score is required (1-5).').max(5),
+    communication: z.number().min(1, 'Communication score is required (1-5).').max(5),
   }),
 });
 
@@ -122,6 +122,7 @@ export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSucc
         description: `Die Bewertung für ${corporation.name} wurde erfolgreich gespeichert.`,
       });
       onSuccess?.();
+      onOpenChange(false);
     } else {
        toast({
         variant: 'destructive',
@@ -224,3 +225,4 @@ export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSucc
     </Dialog>
   );
 }
+
