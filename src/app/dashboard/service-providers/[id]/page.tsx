@@ -283,21 +283,23 @@ export default function ServiceProviderDetailPage() {
             {canBeEvaluated && (
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                             <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                                <CardTitle>Bewertungen</CardTitle>
-                             </AccordionTrigger>
-                            {hasPermission('canManageServiceProviders') && (
-                                <Button onClick={handleAddNew} size="sm">
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Bewertung hinzufügen
-                                </Button>
-                            )}
+                        <CardHeader>
+                            <div className="flex justify-between items-center">
+                                <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                                    <CardTitle>Bewertungen</CardTitle>
+                                </AccordionTrigger>
+                                {hasPermission('canManageServiceProviders') && (
+                                    <Button onClick={handleAddNew} size="sm" className="ml-4">
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Bewertung hinzufügen
+                                    </Button>
+                                )}
+                            </div>
+                             <CardDescription className="pt-2">Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                         </CardHeader>
-                         <CardDescription className="px-6 pb-2">Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                         <AccordionContent>
                         <CardContent>
-                            {corporation.evaluations && corporation.evaluations.length > 0 ? (
+                            {(corporation.evaluations || []).length > 0 ? (
                                 <ul className="space-y-4">
                                     {corporation.evaluations.map(e => (
                                         <li key={e.id} className="p-4 border rounded-lg">
