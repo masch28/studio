@@ -222,7 +222,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   };
   
   const evaluationYear = form.watch('evaluationYear');
-  const availableYears = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - i);
+  const availableYears = [2026, 2025, 2024, 2023];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
