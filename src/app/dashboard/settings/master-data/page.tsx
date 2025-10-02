@@ -1,6 +1,7 @@
+
 'use client';
 
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useState } from 'react';
 import { Loader2, Ruler, Beaker, Tag, Truck } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
@@ -52,7 +53,7 @@ function MasterDataContent() {
                 </div>
             </header>
             <main className="flex-1 overflow-auto p-4 sm:p-6">
-                <div className="grid md:grid-cols-[250px_1fr] gap-8 items-start">
+                <div className="grid md:grid-cols-[250px_1fr] gap-8">
                     <aside className="sticky top-20">
                         <nav className="flex flex-col space-y-1">
                             {navigationItems.map(item => (
