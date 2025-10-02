@@ -32,10 +32,10 @@ function MasterDataContent() {
     const { i18n } = useI18n();
 
     const navigationItems = [
-        { id: 'gauge-types', label: i18n.manageGaugeTypes, icon: Ruler, component: <GaugeTypesSettings /> },
-        { id: 'materials', label: 'Materialien verwalten', icon: Beaker, component: <MaterialsSettings /> },
-        { id: 'label-formats', label: 'Etikettenformate verwalten', icon: Tag, component: <LabelFormatsSettings /> },
-        { id: 'service-provider-types', label: 'Dienstleistertypen verwalten', icon: Truck, component: <ServiceProviderTypesSettings /> },
+        { id: 'gauge-types', label: i18n.gaugeTypes, icon: Ruler, component: <GaugeTypesSettings /> },
+        { id: 'materials', label: 'Materialien', icon: Beaker, component: <MaterialsSettings /> },
+        { id: 'label-formats', label: 'Etikettenformate', icon: Tag, component: <LabelFormatsSettings /> },
+        { id: 'service-provider-types', label: 'Dienstleistertypen', icon: Truck, component: <ServiceProviderTypesSettings /> },
     ];
     
     const handleSectionClick = (id: string) => {
@@ -54,7 +54,7 @@ function MasterDataContent() {
             </header>
             <main className="flex-1 overflow-auto p-4 sm:p-6">
                 <div className="grid md:grid-cols-[250px_1fr] gap-8">
-                    <aside className="sticky top-20">
+                    <aside>
                         <nav className="flex flex-col space-y-1">
                             {navigationItems.map(item => (
                                 <SettingsNavLink 
