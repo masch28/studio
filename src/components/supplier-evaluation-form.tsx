@@ -149,13 +149,12 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       
       let weightedSum = 0;
       applicableCriteria.forEach(c => {
-          const redistributedWeight = weightOfNaCriteria * (c.baseWeight / weightOfApplicableCriteria);
+          const redistributedWeight = weightOfApplicableCriteria > 0 ? weightOfNaCriteria * (c.baseWeight / weightOfApplicableCriteria) : 0;
           const finalWeight = c.baseWeight + redistributedWeight;
           weightedSum += Number(c.score) * finalWeight;
       });
 
-      const calculatedScore = weightedSum * 1; // The sum of final weights is 1, so no division needed.
-      setOverallScore(parseFloat(calculatedScore.toFixed(2)));
+      setOverallScore(parseFloat(weightedSum.toFixed(2)));
     }
   }, [watchedScores]);
   
