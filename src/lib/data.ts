@@ -641,7 +641,6 @@ export async function deleteCorporation(id: string) {
     });
     delete allCorporations[id];
     await writeData('corporations.json', allCorporations);
-    await writeData('gauges.json', allGauges);
 }
 
 // --- SUPPLIER EVALUATIONS ---
@@ -660,6 +659,19 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
     };
     await writeData('supplier-evaluations.json', allSupplierEvaluations);
     await createLogEntry({ user: 'Admin', action: 'Add Supplier Evaluation', details: `Added evaluation for corporation ${corporationId}` });
+}
+
+export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
+    if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
+        const overallScore = (data.scores.quality * 0.4) + (data.scores.delivery * 0.3) + (data.scores.price * 0.1) + (data.scores.communication * 0.2);
+        allSupplierEvaluations[corporationId][evaluationId] = {
+            ...allSupplierEvaluations[corporationId][evaluationId],
+            ...data,
+            overallScore: parseFloat(overallScore.toFixed(2)),
+        };
+        await writeData('supplier-evaluations.json', allSupplierEvaluations);
+        await createLogEntry({ user: 'Admin', action: 'Update Supplier Evaluation', details: `Updated evaluation ${evaluationId} for corporation ${corporationId}` });
+    }
 }
 
 export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string) {

@@ -1,1 +1,18 @@
-{}
+{
+  "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {
+    "eval-efdb8d0e-3fbf-4ea2-a8da-fec30c220fe9": {
+      "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
+      "date": "2025-10-02T08:38:00.064Z",
+      "evaluatorId": "person-1",
+      "notes": "",
+      "scores": {
+        "quality": 4,
+        "delivery": 3,
+        "price": 3,
+        "communication": 4
+      },
+      "id": "eval-efdb8d0e-3fbf-4ea2-a8da-fec30c220fe9",
+      "overallScore": 3.6
+    }
+  }
+}

@@ -68,6 +68,8 @@ import {
     deleteLabelFormat as deleteLabelFormatFromData,
     toggleLabelFormatActive as toggleLabelFormatActiveFromData,
     addSupplierEvaluation as addSupplierEvaluationFromData,
+    updateSupplierEvaluation as updateSupplierEvaluationFromData,
+    deleteSupplierEvaluation as deleteSupplierEvaluationFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData } from './types';
 import fs from 'fs/promises';
@@ -896,6 +898,25 @@ export async function addSupplierEvaluationAction(data: SupplierEvaluationFormDa
     }
 }
 
+export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
+    try {
+        await updateSupplierEvaluationFromData(corporationId, evaluationId, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update supplier evaluation.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string) {
+    try {
+        await deleteSupplierEvaluationFromData(corporationId, evaluationId);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete supplier evaluation.";
+        return { success: false, message };
+    }
+}
 
 // --- Carrier / Tracking ---
 

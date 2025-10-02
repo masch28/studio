@@ -27,10 +27,10 @@ import {
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { Corporation, SupplierEvaluationFormData } from '@/lib/types';
+import type { Corporation, SupplierEvaluation, SupplierEvaluationFormData } from '@/lib/types';
 import { Textarea } from './ui/textarea';
 import { cn } from '@/lib/utils';
-import { addSupplierEvaluationAction } from '@/lib/actions';
+import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/lib/actions';
 
 const evaluationFormSchema = z.object({
   corporationId: z.string(),
@@ -49,6 +49,7 @@ type EvaluationFormValues = z.infer<typeof evaluationFormSchema>;
 
 interface SupplierEvaluationFormProps {
   corporation: Corporation;
+  evaluation?: SupplierEvaluation | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -76,9 +77,10 @@ const StarRating = ({ value, onChange, disabled }: { value: number, onChange: (v
 };
 
 
-export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
+export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
   const { toast } = useToast();
   const { i18n } = useI18n();
+  const isEditMode = !!evaluation;
 
   const form = useForm<EvaluationFormValues>({
     resolver: zodResolver(evaluationFormSchema),
@@ -100,25 +102,24 @@ export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSucc
     if (open) {
       form.reset({
         corporationId: corporation.id,
-        date: new Date(),
+        date: evaluation ? new Date(evaluation.date) : new Date(),
         evaluatorId: 'person-1', // Mock current user
-        notes: '',
-        scores: {
-          quality: 0,
-          delivery: 0,
-          price: 0,
-          communication: 0,
-        }
+        notes: evaluation?.notes ?? '',
+        scores: evaluation?.scores ?? { quality: 0, delivery: 0, price: 0, communication: 0 }
       });
     }
-  }, [open, corporation.id, form]);
+  }, [open, corporation.id, evaluation, form]);
 
   const onSubmit = async (values: EvaluationFormValues) => {
-    const result = await addSupplierEvaluationAction(values);
+    const action = isEditMode 
+      ? updateSupplierEvaluationAction.bind(null, corporation.id, evaluation!.id)
+      : addSupplierEvaluationAction;
+    
+    const result = await action(values);
 
     if (result.success) {
       toast({
-        title: 'Bewertung hinzugefügt',
+        title: isEditMode ? 'Bewertung aktualisiert' : 'Bewertung hinzugefügt',
         description: `Die Bewertung für ${corporation.name} wurde erfolgreich gespeichert.`,
       });
       onSuccess?.();
@@ -136,7 +137,7 @@ export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSucc
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Neue Bewertung für {corporation.name}</DialogTitle>
+          <DialogTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</DialogTitle>
           <DialogDescription>
             Bewerten Sie den Lieferanten anhand der folgenden Kriterien.
           </DialogDescription>
@@ -225,4 +226,3 @@ export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSucc
     </Dialog>
   );
 }
-

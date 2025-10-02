@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation } from '@/lib/types';
@@ -18,6 +18,20 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
 import { format } from 'date-fns';
+import { deleteSupplierEvaluationAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -47,6 +61,10 @@ export default function ServiceProviderDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
   const [loading, setLoading] = useState(true);
   const [isEvalFormOpen, setIsEvalFormOpen] = useState(false);
+  const [editingEvaluation, setEditingEvaluation] = useState<SupplierEvaluation | null>(null);
+  const [deletingEvaluation, setDeletingEvaluation] = useState<SupplierEvaluation | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     async function fetchData() {
@@ -60,6 +78,30 @@ export default function ServiceProviderDetailPage() {
     }
     fetchData();
   }, [params.id, refreshKey]);
+
+  const handleEdit = (evaluation: SupplierEvaluation) => {
+    setEditingEvaluation(evaluation);
+    setIsEvalFormOpen(true);
+  };
+  
+  const handleAddNew = () => {
+    setEditingEvaluation(null);
+    setIsEvalFormOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deletingEvaluation) return;
+    setIsSubmitting(true);
+    const result = await deleteSupplierEvaluationAction(corporation!.id, deletingEvaluation.id);
+    if (result.success) {
+        toast({ title: 'Bewertung gelöscht', description: 'Die Bewertung wurde erfolgreich entfernt.' });
+        triggerRefresh();
+    } else {
+        toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Die Bewertung konnte nicht gelöscht werden.' });
+    }
+    setIsSubmitting(false);
+    setDeletingEvaluation(null);
+  }
 
 
   if (loading || !corporation) {
@@ -216,7 +258,7 @@ export default function ServiceProviderDetailPage() {
                         <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                     </div>
                     {hasPermission('canManageServiceProviders') && (
-                        <Button onClick={() => setIsEvalFormOpen(true)}>
+                        <Button onClick={handleAddNew}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Bewertung hinzufügen
                         </Button>
@@ -232,8 +274,25 @@ export default function ServiceProviderDetailPage() {
                                             <p className="font-semibold">Gesamtbewertung: <StarDisplay score={e.overallScore} /></p>
                                             <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
                                         </div>
-                                        <div className="text-right">
+                                        <div className="flex items-center gap-1">
                                              <p className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 5.00</p>
+                                             {hasPermission('canManageServiceProviders') && (
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-7 w-7">
+                                                            <MoreHorizontal className="h-4 w-4" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent>
+                                                        <DropdownMenuItem onSelect={() => handleEdit(e)}>
+                                                            <Pencil className="mr-2 h-4 w-4" /> Bearbeiten
+                                                        </DropdownMenuItem>
+                                                         <DropdownMenuItem onSelect={() => setDeletingEvaluation(e)} className="text-destructive focus:text-destructive">
+                                                            <Trash2 className="mr-2 h-4 w-4" /> Löschen
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                             )}
                                         </div>
                                     </div>
                                     {e.notes && <p className="text-sm mt-2 pt-2 border-t">{e.notes}</p>}
@@ -253,12 +312,28 @@ export default function ServiceProviderDetailPage() {
     {canBeEvaluated && (
         <SupplierEvaluationForm
             corporation={corporation}
+            evaluation={editingEvaluation}
             open={isEvalFormOpen}
             onOpenChange={setIsEvalFormOpen}
             onSuccess={triggerRefresh}
         />
     )}
+     <AlertDialog open={!!deletingEvaluation} onOpenChange={(open) => !open && setDeletingEvaluation(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sind Sie sicher?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Möchten Sie diese Bewertung wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
+              {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
-
