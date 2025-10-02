@@ -313,18 +313,16 @@ export default function ServiceProviderDetailPage() {
             {canBeEvaluated && (
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
-                        <CardHeader>
-                             <AccordionTrigger className="flex w-full items-center justify-between p-0 hover:no-underline">
-                                <div className="text-left">
-                                     <CardTitle>Bewertungen</CardTitle>
-                                </div>
-                                {hasPermission('canManageServiceProviders') && (
-                                    <Button onClick={(e) => { e.stopPropagation(); handleAddNew(); }} size="sm" className="ml-4 flex-shrink-0">
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Bewertung hinzufügen
-                                    </Button>
-                                )}
+                        <CardHeader className="flex flex-row items-start justify-between">
+                            <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
+                                <CardTitle>Bewertungen</CardTitle>
                             </AccordionTrigger>
+                            {hasPermission('canManageServiceProviders') && (
+                                <Button onClick={(e) => { e.stopPropagation(); handleAddNew(); }} size="sm" className="ml-4 flex-shrink-0">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Bewertung hinzufügen
+                                </Button>
+                            )}
                         </CardHeader>
                         <AccordionContent>
                         <CardContent>
