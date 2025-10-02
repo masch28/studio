@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -203,10 +204,10 @@ const getAuditStatus = (audit: Audit): AuditStatus => {
     return audit.status;
 }
 
-const getSupplierRating = (averageScore: number): SupplierRating => {
-    if (averageScore === 0) return 'N/A';
-    if (averageScore >= 8) return 'A';
-    if (averageScore >= 5) return 'B';
+const getSupplierRating = (score: number): SupplierRating => {
+    if (score === 0) return 'N/A';
+    if (score >= 8) return 'A';
+    if (score >= 5) return 'B';
     return 'C';
 }
 
@@ -226,9 +227,10 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
 
 const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(e.id, e));
-    const averageScore = evaluations.length > 0
-        ? evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length
-        : 0;
+    evaluations.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const latestEvaluation = evaluations.length > 0 ? evaluations[0] : null;
+    const ratingScore = latestEvaluation ? latestEvaluation.overallScore : 0;
     
     const evaluationYear = getYear(new Date()) - 1;
     const hasEvaluationForLastYear = evaluations.some(e => e.evaluationYear === evaluationYear);
@@ -237,10 +239,10 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         ...corpData,
         id: corpId,
         internalContact: allPeople[corpData.internalContactId] ? { id: corpData.internalContactId, ...allPeople[corpData.internalContactId] } : null,
-        evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-        averageScore: averageScore,
+        evaluations: evaluations,
+        averageScore: latestEvaluation ? latestEvaluation.overallScore : 0, // Keep this field for now, but it's based on latest
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
-        rating: getSupplierRating(averageScore),
+        rating: getSupplierRating(ratingScore),
     };
 }
 

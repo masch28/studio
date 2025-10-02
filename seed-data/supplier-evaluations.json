@@ -91,16 +91,16 @@
       "evaluatorId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
       "notes": "",
       "scores": {
-        "quality": 7,
-        "delivery": 9,
-        "price": 7,
-        "service": 7,
-        "sustainability": 7,
-        "foodSafety": 7
+        "quality": 8,
+        "delivery": 8,
+        "price": 8,
+        "service": 8,
+        "sustainability": 8,
+        "foodSafety": 8
       },
       "corporationId": "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f",
       "id": "eval-47a62a53-0620-430c-97ff-b42435af28d7",
-      "overallScore": 7.4
+      "overallScore": 8
     }
   }
 }
