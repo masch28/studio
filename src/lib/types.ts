@@ -221,6 +221,7 @@ export type LabelFormat = {
   name: string;
   length: number;
   height: number;
+  isActive: boolean;
 };
 
 
@@ -310,7 +311,4 @@ export type MaterialFormData = Omit<Material, 'id'> & {
     thickness: number | undefined;
 };
 
-export type LabelFormatFormData = Omit<LabelFormat, 'id'> & {
-    length: number | undefined;
-    height: number | undefined;
-};
+export type LabelFormatFormData = Omit<LabelFormat, 'id'|'isActive'>;

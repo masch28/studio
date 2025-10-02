@@ -75,7 +75,7 @@ export default function CalculatorPage() {
         getAllLabelFormats(),
       ]);
       setMaterials(materialData);
-      setLabelFormats(formatData);
+      setLabelFormats(formatData.filter(f => f.isActive));
       setLoading(false);
     }
     fetchData();

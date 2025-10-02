@@ -29,11 +29,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { LabelFormat, LabelFormatFormData } from '@/lib/types';
-import { getAllLabelFormats, addLabelFormat, updateLabelFormat, deleteLabelFormat } from '@/lib/actions';
+import { getAllLabelFormats, addLabelFormat, updateLabelFormat, deleteLabelFormat, toggleLabelFormatActive } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Switch } from './ui/switch';
 
 const labelFormatSchema = z.object({
   name: z.string().min(1, 'Format name is required.'),
@@ -94,6 +95,18 @@ export function LabelFormatsSettings() {
         setDeletingFormat(null);
     });
   }
+  
+  const handleToggleActive = (id: string, isActive: boolean) => {
+    startTransition(async () => {
+        const result = await toggleLabelFormatActive(id, isActive);
+        if (result.success) {
+            toast({ title: `Format ${isActive ? 'aktiviert' : 'deaktiviert'}` });
+            fetchFormats();
+        } else {
+            toast({ variant: 'destructive', title: i18n.error, description: result.message });
+        }
+    });
+  }
 
   const onSubmit = (values: LabelFormatFormValues) => {
     startTransition(async () => {
@@ -118,7 +131,7 @@ export function LabelFormatsSettings() {
         <CardHeader>
              <div className="flex items-center justify-between">
                 <div className="flex-1 text-left">
-                    <CardTitle>Etikettenformate verwalten</CardTitle>
+                    <CardTitle>Etikettenformate</CardTitle>
                 </div>
                  <div className="flex items-center gap-2 pl-4">
                     <TooltipProvider>
@@ -148,6 +161,7 @@ export function LabelFormatsSettings() {
                 <Table>
                     <TableHeader>
                     <TableRow>
+                        <TableHead className="w-[100px]">Aktiv</TableHead>
                         <TableHead>Name</TableHead>
                         <TableHead>Länge (mm)</TableHead>
                         <TableHead>Höhe (mm)</TableHead>
@@ -158,6 +172,13 @@ export function LabelFormatsSettings() {
                     {formats.length > 0 ? (
                         formats.map((format) => (
                         <TableRow key={format.id}>
+                            <TableCell>
+                                <Switch
+                                    checked={format.isActive}
+                                    onCheckedChange={(checked) => handleToggleActive(format.id, checked)}
+                                    disabled={isPending}
+                                />
+                            </TableCell>
                             <TableCell className="font-medium">{format.name}</TableCell>
                             <TableCell>{format.length}</TableCell>
                             <TableCell>{format.height}</TableCell>
@@ -173,7 +194,7 @@ export function LabelFormatsSettings() {
                         ))
                     ) : (
                         <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">
+                        <TableCell colSpan={5} className="text-center h-24">
                             Keine Etikettenformate gefunden.
                         </TableCell>
                         </TableRow>
