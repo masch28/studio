@@ -47,7 +47,7 @@ const StarDisplay = ({ score }: { score: number }) => {
         <Star key={`full-${i}`} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
       ))}
       {halfStar && <Star key="half" className="h-4 w-4 text-yellow-400" style={{ clipPath: 'inset(0 50% 0 0)' }} />}
-      {[...Array(emptyStars)].map((_, i) => (
+      {[...Array(emptyStars > 0 ? emptyStars : 0)].map((_, i) => (
         <Star key={`empty-${i}`} className="h-4 w-4 text-muted-foreground/30" />
       ))}
     </div>
@@ -120,8 +120,6 @@ export default function ServiceProviderDetailPage() {
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
   const canBeEvaluated = corporation.type !== 'Kunde' && corporation.type !== 'Spedition';
   
-  const currentYear = new Date().getFullYear();
-  const hasEvaluationForCurrentYear = corporation.evaluations?.some(e => new Date(e.date).getFullYear() === currentYear);
 
   return (
     <>
@@ -263,23 +261,10 @@ export default function ServiceProviderDetailPage() {
                         <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                     </div>
                     {hasPermission('canManageServiceProviders') && (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span tabIndex={0}>
-                                        <Button onClick={handleAddNew} disabled={hasEvaluationForCurrentYear}>
-                                            <PlusCircle className="mr-2 h-4 w-4" />
-                                            Bewertung hinzufügen
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                {hasEvaluationForCurrentYear && (
-                                <TooltipContent>
-                                    <p>Für dieses Jahr wurde bereits eine Bewertung abgegeben.</p>
-                                </TooltipContent>
-                                )}
-                            </Tooltip>
-                        </TooltipProvider>
+                        <Button onClick={handleAddNew}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Bewertung hinzufügen
+                        </Button>
                     )}
                 </CardHeader>
                 <CardContent>
