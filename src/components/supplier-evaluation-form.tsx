@@ -114,12 +114,12 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       evaluatorId: 'person-1', // Mock current user
       notes: '',
       scores: {
-        quality: 10,
-        delivery: 10,
-        price: 10,
-        service: 10,
-        sustainability: 10,
-        foodSafety: 10,
+        quality: 7,
+        delivery: 7,
+        price: 7,
+        service: 7,
+        sustainability: 7,
+        foodSafety: 7,
       }
     },
   });
@@ -179,7 +179,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         date: evaluation ? new Date(evaluation.date) : new Date(),
         evaluatorId: 'person-1', // Mock current user
         notes: evaluation?.notes ?? '',
-        scores: evaluation?.scores ?? { quality: 10, delivery: 10, price: 10, service: 10, sustainability: 10, foodSafety: 10 }
+        scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 }
       });
     }
   }, [open, corporation.id, evaluation, form]);
