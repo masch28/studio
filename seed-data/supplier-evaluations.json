@@ -83,6 +83,22 @@
       "corporationId": "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f",
       "id": "eval-0d9a937a-44ac-40ca-92af-c02e866ad823",
       "overallScore": 10
+    },
+    "eval-280069ec-c5a4-4852-99b2-35d0d8b09b90": {
+      "date": "2025-10-02T10:53:12.255Z",
+      "evaluatorId": "person-1",
+      "notes": "TEST",
+      "scores": {
+        "quality": 7,
+        "delivery": 7,
+        "price": 7,
+        "service": 9,
+        "sustainability": 7,
+        "foodSafety": 9
+      },
+      "corporationId": "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f",
+      "id": "eval-280069ec-c5a4-4852-99b2-35d0d8b09b90",
+      "overallScore": 7.4
     }
   }
 }

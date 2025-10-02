@@ -25,9 +25,9 @@ import {
   SheetFooter,
   SheetClose,
 } from '@/components/ui/sheet';
-import type { Corporation, CorporationFormData, ServiceProviderTypeObject } from '@/lib/types';
+import type { Corporation, CorporationFormData, ServiceProviderTypeObject, Person } from '@/lib/types';
 import { CORPORATION_STATUSES } from '@/lib/types';
-import { createCorporationAction, updateCorporationAction, getAllServiceProviderTypes } from '@/lib/actions';
+import { createCorporationAction, updateCorporationAction, getAllServiceProviderTypes, getAllPeople } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
@@ -38,6 +38,7 @@ import { PdfDropzone } from './pdf-dropzone';
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
   contactPerson: z.string().optional(),
+  internalContactId: z.string().optional(),
   email: z.string().email('Invalid email address.').optional().or(z.literal('')),
   website: z.string().url('Invalid URL.').optional().or(z.literal('')),
   phone: z.string().optional(),
@@ -75,12 +76,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
   const isEditMode = !!corporation;
   const [costDisplayValue, setCostDisplayValue] = useState('');
   const [serviceProviderTypes, setServiceProviderTypes] = useState<ServiceProviderTypeObject[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
 
   const form = useForm<CorporationFormValues>({
     resolver: zodResolver(corporationFormSchema),
     defaultValues: {
       name: '',
       contactPerson: '',
+      internalContactId: '',
       email: '',
       website: '',
       phone: '',
@@ -95,18 +98,23 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
     },
   });
 
-  const fetchTypes = useCallback(async () => {
-    const data = await getAllServiceProviderTypes();
-    data.sort((a,b) => a.name.localeCompare(b.name));
-    setServiceProviderTypes(data);
+  const fetchInitialData = useCallback(async () => {
+    const [typesData, peopleData] = await Promise.all([
+        getAllServiceProviderTypes(),
+        getAllPeople()
+    ]);
+    typesData.sort((a,b) => a.name.localeCompare(b.name));
+    setServiceProviderTypes(typesData);
+    setPeople(peopleData);
   }, []);
   
   useEffect(() => {
     if (open) {
-      fetchTypes();
+      fetchInitialData();
       const initialValues = {
         name: corporation?.name ?? '',
         contactPerson: corporation?.contactPerson ?? '',
+        internalContactId: corporation?.internalContactId ?? '',
         email: corporation?.email ?? '',
         website: corporation?.website ?? '',
         phone: corporation?.phone ?? '',
@@ -128,7 +136,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         setCostDisplayValue('');
       }
     }
-  }, [open, corporation, form, language, fetchTypes]);
+  }, [open, corporation, form, language, fetchInitialData]);
 
 
   const onSubmit = async (values: CorporationFormValues) => {
@@ -244,7 +252,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   name="contactPerson"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.contactPerson}</FormLabel>
+                      <FormLabel>Externer {i18n.contactPerson}</FormLabel>
                       <FormControl>
                         <Input placeholder={i18n.contactPersonPlaceholder} {...field} />
                       </FormControl>
@@ -252,15 +260,25 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
-                  name="phone"
+                  name="internalContactId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{i18n.phoneNumber}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={i18n.phonePlaceholder} {...field} />
-                      </FormControl>
+                      <FormLabel>Interner Ansprechpartner</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectPerson} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Kein</SelectItem>
+                          {people.map(person => (
+                            <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -294,6 +312,19 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   )}
                 />
               </div>
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{i18n.phoneNumber}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={i18n.phonePlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               <FormField
                 control={form.control}
                 name="address"

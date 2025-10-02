@@ -176,6 +176,8 @@ export type Corporation = {
   evaluations?: SupplierEvaluation[];
   averageScore?: number;
   evaluationStatusForCurrentYear: 'Evaluated' | 'Pending';
+  internalContactId?: string;
+  internalContact?: Person;
 }
 
 export type Person = {
@@ -329,7 +331,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear'>;
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'internalContact'>;
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;

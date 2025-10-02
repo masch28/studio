@@ -111,7 +111,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
     defaultValues: {
       corporationId: corporation.id,
       date: new Date(),
-      evaluatorId: 'person-1', // Mock current user
+      evaluatorId: corporation.internalContactId || '',
       notes: '',
       scores: {
         quality: 7,
@@ -177,12 +177,12 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       form.reset({
         corporationId: corporation.id,
         date: evaluation ? new Date(evaluation.date) : new Date(),
-        evaluatorId: 'person-1', // Mock current user
+        evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
         notes: evaluation?.notes ?? '',
         scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 }
       });
     }
-  }, [open, corporation.id, evaluation, form]);
+  }, [open, corporation, evaluation, form]);
 
   const onSubmit = async (values: EvaluationFormValues) => {
     const action = isEditMode 

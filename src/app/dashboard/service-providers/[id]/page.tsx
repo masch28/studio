@@ -185,15 +185,26 @@ export default function ServiceProviderDetailPage() {
                                     </div>
                                 </div>
                             )}
-                            {corporation.contactPerson && (
-                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                                    <User className="h-5 w-5 text-muted-foreground" />
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
-                                        <p className="font-medium">{corporation.contactPerson}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {corporation.contactPerson && (
+                                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                        <User className="h-5 w-5 text-muted-foreground" />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Externer {i18n.contactPerson}</p>
+                                            <p className="font-medium">{corporation.contactPerson}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                                {corporation.internalContact && (
+                                     <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                        <User className="h-5 w-5 text-muted-foreground" />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Interner Ansprechpartner</p>
+                                            <p className="font-medium">{corporation.internalContact.name}</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {corporation.email && (
                                     <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
@@ -283,19 +294,16 @@ export default function ServiceProviderDetailPage() {
             {canBeEvaluated && (
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
-                         <CardHeader>
-                            <AccordionTrigger className="flex w-full items-center justify-between p-0 hover:no-underline">
+                         <CardHeader className="flex-row items-start justify-between">
+                            <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
                                 <CardTitle>Bewertungen</CardTitle>
                             </AccordionTrigger>
-                            <div className="flex items-center justify-between pt-2">
-                                <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
-                                {hasPermission('canManageServiceProviders') && (
-                                    <Button onClick={handleAddNew} size="sm" className="ml-4 flex-shrink-0">
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Bewertung hinzufügen
-                                    </Button>
-                                )}
-                            </div>
+                            {hasPermission('canManageServiceProviders') && (
+                                <Button onClick={handleAddNew} size="sm" className="ml-4 flex-shrink-0">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Bewertung hinzufügen
+                                </Button>
+                            )}
                         </CardHeader>
                         <AccordionContent>
                         <CardContent>
@@ -305,8 +313,8 @@ export default function ServiceProviderDetailPage() {
                                         <li key={e.id} className="p-4 border rounded-lg">
                                             <div className="flex justify-between items-start">
                                                 <div>
-                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {getYear(new Date(e.date)) -1}</div>
-                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'P')}</p>
+                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {getYear(new Date(e.date)) - 1}</div>
+                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'P')} von {e.evaluator?.name || 'Unbekannt'}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
