@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Loader2, Ruler, Beaker, Tag, Truck } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Accordion } from '@/components/ui/accordion';
@@ -14,12 +14,8 @@ import { useI18n } from '@/hooks/use-i18n';
 
 const SettingsNavLink = ({ id, label, icon: Icon, activeSection, onSectionClick }: { id: string; label: string; icon: React.ElementType; activeSection: string, onSectionClick: (id: string) => void; }) => {
     return (
-      <a
-        href={`#${id}`}
-        onClick={(e) => {
-            e.preventDefault();
-            onSectionClick(id);
-        }}
+      <button
+        onClick={() => onSectionClick(id)}
         className={cn(
           "w-full flex items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
           activeSection === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -27,7 +23,7 @@ const SettingsNavLink = ({ id, label, icon: Icon, activeSection, onSectionClick 
       >
         <Icon className="h-5 w-5" />
         {label}
-      </a>
+      </button>
     );
 };
 
@@ -67,7 +63,8 @@ function MasterDataContent() {
                 if (section) observer.unobserve(section);
             });
         };
-    }, [navigationItems]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
 
     return (
@@ -80,8 +77,8 @@ function MasterDataContent() {
             </header>
             <main className="flex-1 overflow-auto p-4 sm:p-6">
                 <div className="grid md:grid-cols-[250px_1fr] gap-8">
-                    <aside className="hidden md:block">
-                        <nav className="flex flex-col space-y-1 sticky top-20">
+                    <aside>
+                        <nav className="sticky top-20 flex flex-col space-y-1">
                             {navigationItems.map(item => (
                                 <SettingsNavLink 
                                     key={item.id}
