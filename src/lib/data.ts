@@ -993,7 +993,7 @@ export async function getAllLabelFormats(): Promise<LabelFormat[]> {
 export async function addLabelFormat(data: LabelFormatFormData) {
     const newId = `lf-${uuidv4()}`;
     const formats = await readData('label-formats.json');
-    formats[newId] = { ...data };
+    formats[newId] = { ...data, isActive: true }; // New formats are active by default
     await writeData('label-formats.json', formats);
     await createLogEntry({ user: 'Admin', action: 'Create Label Format', details: `Created label format: ${data.name}` });
 }
@@ -1015,6 +1015,17 @@ export async function deleteLabelFormat(id: string) {
         await writeData('label-formats.json', formats);
         await createLogEntry({ user: 'Admin', action: 'Delete Label Format', details: `Deleted label format: ${formatName}` });
     }
+}
+
+export async function toggleLabelFormatActive(id: string, isActive: boolean) {
+    const formats = await readData('label-formats.json');
+    if (formats[id]) {
+        formats[id].isActive = isActive;
+        await writeData('label-formats.json', formats);
+        await createLogEntry({ user: 'Admin', action: 'Toggle Label Format', details: `Set format ${formats[id].name} to ${isActive ? 'active' : 'inactive'}` });
+        return { success: true };
+    }
+    return { success: false, message: 'Label format not found.' };
 }
 
 

@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -65,6 +66,7 @@ import {
     addLabelFormat as addLabelFormatFromData,
     updateLabelFormat as updateLabelFormatFromData,
     deleteLabelFormat as deleteLabelFormatFromData,
+    toggleLabelFormatActive as toggleLabelFormatActiveFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject } from './types';
 import fs from 'fs/promises';
@@ -828,6 +830,16 @@ export async function deleteLabelFormat(id: string) {
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete label format.";
+        return { success: false, message };
+    }
+}
+
+export async function toggleLabelFormatActive(id: string, isActive: boolean) {
+    try {
+        await toggleLabelFormatActiveFromData(id, isActive);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to toggle label format active state.";
         return { success: false, message };
     }
 }
