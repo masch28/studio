@@ -90,6 +90,8 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
       overallScore: e.overallScore,
     }))
     .reverse();
+    
+  const yAxisTicks = Array.from({ length: 21 }, (_, i) => i * 0.5);
 
   return (
     <Card>
@@ -137,7 +139,8 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                     tickMargin={8}
                     />
                     <YAxis
-                      domain={['dataMin - 0.5', 'dataMax + 0.5']}
+                      domain={[0, 10]}
+                      ticks={yAxisTicks}
                       tickFormatter={(value) => value.toFixed(1)}
                     />
                     <ChartTooltip
