@@ -646,21 +646,30 @@ export async function deleteCorporation(id: string) {
 
 // --- SUPPLIER EVALUATIONS ---
 export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
-    const { corporationId } = data;
+    const { corporationId, scores, ...rest } = data;
     if (!allSupplierEvaluations[corporationId]) {
         allSupplierEvaluations[corporationId] = {};
     }
     const newId = `eval-${uuidv4()}`;
-    const overallScore = 
-        (data.scores.quality * 0.4) + 
-        (data.scores.delivery * 0.2) + 
-        (data.scores.price * 0.15) + 
-        (data.scores.service * 0.15) + 
-        (data.scores.sustainability * 0.05) + 
-        (data.scores.foodSafety * 0.05);
+
+    const criteria = [
+      { score: scores.quality, weight: 0.40 },
+      { score: scores.delivery, weight: 0.20 },
+      { score: scores.price, weight: 0.15 },
+      { score: scores.service, weight: 0.15 },
+      { score: scores.sustainability, weight: 0.05 },
+      { score: scores.foodSafety, weight: 0.05 },
+    ];
+
+    const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
+    const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
+    const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
+    const overallScore = totalWeight > 0 ? (weightedSum / totalWeight) * 10 : 0;
 
     allSupplierEvaluations[corporationId][newId] = {
-        ...data,
+        ...rest,
+        scores,
+        corporationId,
         id: newId,
         overallScore: parseFloat(overallScore.toFixed(2)),
     };
@@ -670,17 +679,25 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
 
 export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
-        const overallScore = 
-            (data.scores.quality * 0.4) + 
-            (data.scores.delivery * 0.2) + 
-            (data.scores.price * 0.15) + 
-            (data.scores.service * 0.15) + 
-            (data.scores.sustainability * 0.05) + 
-            (data.scores.foodSafety * 0.05);
+        const { scores, ...rest } = data;
+        const criteria = [
+            { score: scores.quality, weight: 0.40 },
+            { score: scores.delivery, weight: 0.20 },
+            { score: scores.price, weight: 0.15 },
+            { score: scores.service, weight: 0.15 },
+            { score: scores.sustainability, weight: 0.05 },
+            { score: scores.foodSafety, weight: 0.05 },
+        ];
+        
+        const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
+        const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
+        const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
+        const overallScore = totalWeight > 0 ? (weightedSum / totalWeight) * 10 : 0;
 
         allSupplierEvaluations[corporationId][evaluationId] = {
             ...allSupplierEvaluations[corporationId][evaluationId],
-            ...data,
+            ...rest,
+            scores,
             overallScore: parseFloat(overallScore.toFixed(2)),
         };
         await writeData('supplier-evaluations.json', allSupplierEvaluations);

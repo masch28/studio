@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -83,8 +84,8 @@ export type SupplierEvaluation = {
     delivery: number;
     price: number;
     service: number;
-    sustainability: number;
-    foodSafety: number;
+    sustainability: number | null;
+    foodSafety: number | null;
   };
   overallScore: number;
 };

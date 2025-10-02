@@ -34,6 +34,8 @@ import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/l
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
 
+const scoreSchema = z.union([z.coerce.number().min(1).max(10), z.literal('N/A')]);
+
 const evaluationFormSchema = z.object({
   corporationId: z.string(),
   date: z.date(),
@@ -44,8 +46,8 @@ const evaluationFormSchema = z.object({
     delivery: z.coerce.number().min(1, 'Score is required').max(10),
     price: z.coerce.number().min(1, 'Score is required').max(10),
     service: z.coerce.number().min(1, 'Score is required').max(10),
-    sustainability: z.coerce.number().min(1, 'Score is required').max(10),
-    foodSafety: z.coerce.number().min(1, 'Score is required').max(10),
+    sustainability: scoreSchema,
+    foodSafety: scoreSchema,
   }),
 });
 
@@ -59,7 +61,7 @@ interface SupplierEvaluationFormProps {
   onSuccess?: () => void;
 }
 
-const ScoreInput = ({ field, label, weight, disabled }: { field: any, label: string, weight: number, disabled?: boolean }) => {
+const ScoreInput = ({ field, label, weight, disabled, allowNA = false }: { field: any, label: string, weight: number, disabled?: boolean, allowNA?: boolean }) => {
     return (
         <FormField
             control={field.control}
@@ -71,9 +73,9 @@ const ScoreInput = ({ field, label, weight, disabled }: { field: any, label: str
                         <FormLabel>{label}</FormLabel>
                         <FormDescription className="text-xs">Gewichtung: {weight}%</FormDescription>
                     </div>
-                    <Select onValueChange={(value) => innerField.onChange(Number(value))} value={String(innerField.value || '')} disabled={disabled}>
+                    <Select onValueChange={(value) => innerField.onChange(value === 'N/A' ? 'N/A' : Number(value))} value={String(innerField.value || '')} disabled={disabled}>
                         <FormControl>
-                        <SelectTrigger className="w-[120px]">
+                        <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Punkte" />
                         </SelectTrigger>
                         </FormControl>
@@ -81,6 +83,12 @@ const ScoreInput = ({ field, label, weight, disabled }: { field: any, label: str
                         {Array.from({ length: 10 }, (_, i) => 10 - i).map(num => (
                             <SelectItem key={num} value={String(num)}>{num} {num === 1 ? 'Punkt' : 'Punkte'}</SelectItem>
                         ))}
+                         {allowNA && (
+                            <>
+                                <Separator />
+                                <SelectItem value="N/A">Nicht anwendbar</SelectItem>
+                            </>
+                         )}
                         </SelectContent>
                     </Select>
                 </div>
@@ -119,17 +127,30 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
 
   useEffect(() => {
     if (watchedScores) {
-      const { quality, delivery, price, service, sustainability, foodSafety } = watchedScores;
-      const calculatedScore =
-        (quality * 0.4) +
-        (delivery * 0.2) +
-        (price * 0.15) +
-        (service * 0.15) +
-        (sustainability * 0.05) +
-        (foodSafety * 0.05);
+      const criteria = [
+        { score: watchedScores.quality, weight: 0.40 },
+        { score: watchedScores.delivery, weight: 0.20 },
+        { score: watchedScores.price, weight: 0.15 },
+        { score: watchedScores.service, weight: 0.15 },
+        { score: watchedScores.sustainability, weight: 0.05 },
+        { score: watchedScores.foodSafety, weight: 0.05 },
+      ];
+
+      const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined);
+      
+      const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
+
+      if (totalWeight === 0) {
+        setOverallScore(0);
+        return;
+      }
+      
+      const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
+
+      const calculatedScore = (weightedSum / totalWeight) * 10;
       setOverallScore(parseFloat(calculatedScore.toFixed(2)));
     }
-  }, [watchedScores, watchedScores.quality, watchedScores.delivery, watchedScores.price, watchedScores.service, watchedScores.sustainability, watchedScores.foodSafety]);
+  }, [watchedScores]);
   
    useEffect(() => {
     if (open) {
@@ -148,7 +169,18 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       ? updateSupplierEvaluationAction.bind(null, corporation.id, evaluation!.id)
       : addSupplierEvaluationAction;
     
-    const result = await action(values);
+    // Convert "N/A" strings to a format the backend can handle if needed, or handle in action
+    const submissionData = {
+        ...values,
+        scores: {
+            ...values.scores,
+            // The backend needs to know how to interpret "N/A" vs a number
+            sustainability: values.scores.sustainability === 'N/A' ? null : values.scores.sustainability,
+            foodSafety: values.scores.foodSafety === 'N/A' ? null : values.scores.foodSafety,
+        }
+    };
+    
+    const result = await action(submissionData as any); // Cast to any to bypass type mismatch on N/A
 
     if (result.success) {
       toast({
@@ -182,14 +214,16 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
               <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={15} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} allowNA />
+              <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} allowNA />
               
-              <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg mt-4">
-                <span className="font-semibold">Gesamtpunktzahl:</span>
-                <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
-              </div>
-              
+               <div className="pt-4">
+                <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
+                    <span className="font-semibold">Gesamtpunktzahl:</span>
+                    <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
+                </div>
+               </div>
+
               <FormField
                 control={form.control}
                 name="notes"

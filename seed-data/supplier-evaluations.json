@@ -11,26 +11,10 @@
         "price": 10,
         "service": 10,
         "sustainability": 10,
-        "foodSafety": 10
+        "foodSafety": 8
       },
       "id": "eval-ad289828-2be6-41bd-8116-e6d76f3dbb3e",
-      "overallScore": 10
-    },
-    "eval-cf563567-915b-493b-a2de-8204fc6bc8cb": {
-      "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
-      "date": "2025-10-02T09:18:17.591Z",
-      "evaluatorId": "person-1",
-      "notes": "",
-      "scores": {
-        "quality": 10,
-        "delivery": 10,
-        "price": 10,
-        "service": 10,
-        "sustainability": 10,
-        "foodSafety": 10
-      },
-      "id": "eval-cf563567-915b-493b-a2de-8204fc6bc8cb",
-      "overallScore": 10
+      "overallScore": 9.9
     }
   }
 }
