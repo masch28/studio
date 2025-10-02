@@ -129,7 +129,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         (foodSafety * 0.05);
       setOverallScore(parseFloat(calculatedScore.toFixed(2)));
     }
-  }, [watchedScores]);
+  }, [watchedScores.quality, watchedScores.delivery, watchedScores.price, watchedScores.service, watchedScores.sustainability, watchedScores.foodSafety]);
   
    useEffect(() => {
     if (open) {
