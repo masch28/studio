@@ -16,9 +16,11 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const StarDisplay = ({ score }: { score: number }) => {
-  const fullStars = Math.floor(score);
-  const halfStar = score % 1 >= 0.5;
-  const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+  // Scale score from 1-10 to 1-5 for star display
+  const scaledScore = score / 2;
+  const fullStars = Math.floor(scaledScore);
+  const halfStar = scaledScore % 1 >= 0.5;
+  const emptyStars = Math.max(0, 5 - fullStars - (halfStar ? 1 : 0));
 
   return (
     <div className="flex items-center">
