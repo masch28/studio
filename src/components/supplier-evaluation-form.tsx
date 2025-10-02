@@ -17,14 +17,14 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+  SheetClose,
+} from '@/components/ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Corporation, SupplierEvaluation, SupplierEvaluationFormData } from '@/lib/types';
@@ -134,95 +134,97 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-lg flex flex-col">
+        <SheetHeader>
+          <SheetTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</SheetTitle>
+          <SheetDescription>
             Bewerten Sie den Lieferanten anhand der folgenden Kriterien.
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
-            <FormField
-                control={form.control}
-                name="scores.quality"
-                render={({ field }) => (
-                    <FormItem className="flex items-center justify-between">
-                    <FormLabel>Qualität der Produkte/Dienstleistungen</FormLabel>
-                    <FormControl>
-                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
-                control={form.control}
-                name="scores.delivery"
-                render={({ field }) => (
-                    <FormItem className="flex items-center justify-between">
-                    <FormLabel>Lieferzuverlässigkeit / Termintreue</FormLabel>
-                    <FormControl>
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
+          <Form {...form}>
+            <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+              <FormField
+                  control={form.control}
+                  name="scores.quality"
+                  render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                      <FormLabel>Qualität der Produkte/Dienstleistungen</FormLabel>
+                      <FormControl>
                         <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              <FormField
+                  control={form.control}
+                  name="scores.delivery"
+                  render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                      <FormLabel>Lieferzuverlässigkeit / Termintreue</FormLabel>
+                      <FormControl>
+                          <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              <FormField
+                  control={form.control}
+                  name="scores.price"
+                  render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                      <FormLabel>Preisgestaltung / Kosten-Nutzen</FormLabel>
+                      <FormControl>
+                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              <FormField
+                  control={form.control}
+                  name="scores.communication"
+                  render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                      <FormLabel>Kommunikation & Service</FormLabel>
+                      <FormControl>
+                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              <FormField
                 control={form.control}
-                name="scores.price"
+                name="notes"
                 render={({ field }) => (
-                    <FormItem className="flex items-center justify-between">
-                    <FormLabel>Preisgestaltung / Kosten-Nutzen</FormLabel>
+                  <FormItem>
+                    <FormLabel>Notizen</FormLabel>
                     <FormControl>
-                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                      <Textarea placeholder="Fügen Sie relevante Kommentare zur Bewertung hinzu..." {...field} />
                     </FormControl>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-            />
-            <FormField
-                control={form.control}
-                name="scores.communication"
-                render={({ field }) => (
-                    <FormItem className="flex items-center justify-between">
-                    <FormLabel>Kommunikation & Service</FormLabel>
-                    <FormControl>
-                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Notizen</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Fügen Sie relevante Kommentare zur Bewertung hinzu..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-        <DialogFooter>
-          <DialogClose asChild>
+              />
+            </form>
+          </Form>
+        </div>
+        <SheetFooter className="mt-auto">
+          <SheetClose asChild>
             <Button type="button" variant="outline">
               {i18n.cancel}
             </Button>
-          </DialogClose>
+          </SheetClose>
           <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {i18n.save}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
