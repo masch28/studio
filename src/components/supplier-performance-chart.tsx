@@ -116,7 +116,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
           </TabsList>
           <TabsContent value="latest">
             <ChartContainer config={chartConfig} className="mx-auto aspect-square h-64">
-              <RadarChart data={radarChartData}>
+              <RadarChart data={radarChartData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                 <ChartTooltip
                   cursor={false}
                   content={<ChartTooltipContent indicator="dot" />}
