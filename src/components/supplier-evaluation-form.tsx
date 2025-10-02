@@ -32,6 +32,7 @@ import type { Corporation, SupplierEvaluation, SupplierEvaluationFormData } from
 import { Textarea } from './ui/textarea';
 import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/lib/actions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Separator } from './ui/separator';
 
 const evaluationFormSchema = z.object({
   corporationId: z.string(),
@@ -94,6 +95,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   const { toast } = useToast();
   const { i18n } = useI18n();
   const isEditMode = !!evaluation;
+  const [overallScore, setOverallScore] = useState(0);
 
   const form = useForm<EvaluationFormValues>({
     resolver: zodResolver(evaluationFormSchema),
@@ -112,6 +114,22 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       }
     },
   });
+  
+  const watchedScores = form.watch('scores');
+
+  useEffect(() => {
+    if (watchedScores) {
+      const { quality, delivery, price, service, sustainability, foodSafety } = watchedScores;
+      const calculatedScore =
+        (quality * 0.4) +
+        (delivery * 0.2) +
+        (price * 0.15) +
+        (service * 0.15) +
+        (sustainability * 0.05) +
+        (foodSafety * 0.05);
+      setOverallScore(parseFloat(calculatedScore.toFixed(2)));
+    }
+  }, [watchedScores]);
   
    useEffect(() => {
     if (open) {
@@ -183,16 +201,22 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
             </form>
           </Form>
         </div>
-        <SheetFooter className="mt-auto">
-          <SheetClose asChild>
-            <Button type="button" variant="outline">
-              {i18n.cancel}
+        <SheetFooter className="mt-auto flex-col space-y-4 pt-4 border-t">
+          <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
+            <span className="font-semibold">Gesamtpunktzahl:</span>
+            <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
+          </div>
+          <div className="flex justify-end gap-2">
+            <SheetClose asChild>
+              <Button type="button" variant="outline">
+                {i18n.cancel}
+              </Button>
+            </SheetClose>
+            <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {i18n.save}
             </Button>
-          </SheetClose>
-          <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {i18n.save}
-          </Button>
+          </div>
         </SheetFooter>
       </SheetContent>
     </Sheet>
