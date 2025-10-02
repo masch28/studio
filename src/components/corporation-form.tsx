@@ -142,7 +142,12 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
   const onSubmit = async (values: CorporationFormValues) => {
     const action = isEditMode ? updateCorporationAction.bind(null, corporation!.id) : createCorporationAction;
     
-    const result = await action(values);
+    const submissionValues: CorporationFormData = {
+        ...values,
+        internalContactId: values.internalContactId === 'none' ? undefined : values.internalContactId,
+    }
+
+    const result = await action(submissionValues);
 
     if (result.success) {
       toast({
@@ -266,14 +271,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Interner Ansprechpartner</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value || 'none'}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={i18n.selectPerson} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Kein</SelectItem>
+                          <SelectItem value="none">Kein</SelectItem>
                           {people.map(person => (
                             <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
                           ))}
