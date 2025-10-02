@@ -271,7 +271,7 @@ export default function ServiceProviderDetailPage() {
                                 <li key={e.id} className="p-4 border rounded-lg">
                                     <div className="flex justify-between items-start">
                                         <div>
-                                            <p className="font-semibold">Gesamtbewertung: <StarDisplay score={e.overallScore} /></p>
+                                            <div className="font-semibold flex items-center gap-2">Gesamtbewertung: <StarDisplay score={e.overallScore} /></div>
                                             <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
                                         </div>
                                         <div className="flex items-center gap-1">
