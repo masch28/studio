@@ -653,19 +653,19 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
     const newId = `eval-${uuidv4()}`;
 
     const criteria = [
-      { score: scores.quality, weight: 0.40 },
-      { score: scores.delivery, weight: 0.20 },
-      { score: scores.price, weight: 0.15 },
-      { score: scores.service, weight: 0.15 },
-      { score: scores.sustainability, weight: 0.05 },
-      { score: scores.foodSafety, weight: 0.05 },
+      { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
+      { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
+      { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
+      { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
+      { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
+      { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
     ];
-
+    
     const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
-    const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
-    const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
-    const overallScore = totalWeight > 0 ? (weightedSum / totalWeight) * 10 : 0;
-
+    const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+    const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
+    const overallScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
+    
     allSupplierEvaluations[corporationId][newId] = {
         ...rest,
         scores,
@@ -680,19 +680,20 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
 export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
         const { scores, ...rest } = data;
+        
         const criteria = [
-            { score: scores.quality, weight: 0.40 },
-            { score: scores.delivery, weight: 0.20 },
-            { score: scores.price, weight: 0.15 },
-            { score: scores.service, weight: 0.15 },
-            { score: scores.sustainability, weight: 0.05 },
-            { score: scores.foodSafety, weight: 0.05 },
+          { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
+          { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
+          { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
+          { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
+          { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
+          { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
         ];
         
         const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
-        const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
-        const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
-        const overallScore = totalWeight > 0 ? (weightedSum / totalWeight) * 10 : 0;
+        const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+        const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
+        const overallScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
 
         allSupplierEvaluations[corporationId][evaluationId] = {
             ...allSupplierEvaluations[corporationId][evaluationId],
@@ -704,6 +705,7 @@ export async function updateSupplierEvaluation(corporationId: string, evaluation
         await createLogEntry({ user: 'Admin', action: 'Update Supplier Evaluation', details: `Updated evaluation ${evaluationId} for corporation ${corporationId}` });
     }
 }
+
 
 export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
@@ -1409,3 +1411,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
