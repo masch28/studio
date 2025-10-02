@@ -222,7 +222,12 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   };
   
   const evaluationYear = form.watch('evaluationYear');
-  const availableYears = [2026, 2025, 2024, 2023];
+  
+  const existingYears = corporation.evaluations?.map(e => e.evaluationYear) || [];
+  const maxYear = getYear(new Date()) - 1;
+  const availableYears = Array.from({length: maxYear - 2022}, (_, i) => maxYear - i)
+    .filter(year => !existingYears.includes(year) || (isEditMode && year === evaluation.evaluationYear));
+  
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
