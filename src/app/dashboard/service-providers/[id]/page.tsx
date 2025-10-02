@@ -9,7 +9,7 @@ import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknot
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation } from '@/lib/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -284,18 +284,18 @@ export default function ServiceProviderDetailPage() {
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
                         <CardHeader>
-                            <div className="flex justify-between items-center">
-                                <AccordionTrigger className="p-0 hover:no-underline flex-1">
-                                    <CardTitle>Bewertungen</CardTitle>
-                                </AccordionTrigger>
+                            <AccordionTrigger className="flex w-full items-center justify-between p-0 hover:no-underline">
+                                <CardTitle>Bewertungen</CardTitle>
+                            </AccordionTrigger>
+                            <div className="flex items-center justify-between pt-2">
+                                <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                                 {hasPermission('canManageServiceProviders') && (
-                                    <Button onClick={handleAddNew} size="sm" className="ml-4">
+                                    <Button onClick={handleAddNew} size="sm" className="ml-4 flex-shrink-0">
                                         <PlusCircle className="mr-2 h-4 w-4" />
                                         Bewertung hinzufügen
                                     </Button>
                                 )}
                             </div>
-                             <CardDescription className="pt-2">Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                         </CardHeader>
                         <AccordionContent>
                         <CardContent>
