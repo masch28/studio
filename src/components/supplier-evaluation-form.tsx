@@ -128,26 +128,33 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   useEffect(() => {
     if (watchedScores) {
       const criteria = [
-        { score: watchedScores.quality, weight: 0.40 },
-        { score: watchedScores.delivery, weight: 0.20 },
-        { score: watchedScores.price, weight: 0.15 },
-        { score: watchedScores.service, weight: 0.15 },
-        { score: watchedScores.sustainability, weight: 0.05 },
-        { score: watchedScores.foodSafety, weight: 0.05 },
+        { key: 'quality', score: watchedScores.quality, baseWeight: 0.40, isOptional: false },
+        { key: 'delivery', score: watchedScores.delivery, baseWeight: 0.20, isOptional: false },
+        { key: 'price', score: watchedScores.price, baseWeight: 0.15, isOptional: false },
+        { key: 'service', score: watchedScores.service, baseWeight: 0.15, isOptional: false },
+        { key: 'sustainability', score: watchedScores.sustainability, baseWeight: 0.05, isOptional: true },
+        { key: 'foodSafety', score: watchedScores.foodSafety, baseWeight: 0.05, isOptional: true },
       ];
 
-      const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined);
-      
-      const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.weight, 0);
+      const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined && !isNaN(Number(c.score)));
+      const naCriteria = criteria.filter(c => c.score === 'N/A' && c.isOptional);
 
-      if (totalWeight === 0) {
+      if (applicableCriteria.length === 0) {
         setOverallScore(0);
         return;
       }
       
-      const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.weight), 0);
+      const weightOfNaCriteria = naCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+      const weightOfApplicableCriteria = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+      
+      let weightedSum = 0;
+      applicableCriteria.forEach(c => {
+          const redistributedWeight = weightOfNaCriteria * (c.baseWeight / weightOfApplicableCriteria);
+          const finalWeight = c.baseWeight + redistributedWeight;
+          weightedSum += Number(c.score) * finalWeight;
+      });
 
-      const calculatedScore = (weightedSum / totalWeight) * 10;
+      const calculatedScore = weightedSum * 1; // The sum of final weights is 1, so no division needed.
       setOverallScore(parseFloat(calculatedScore.toFixed(2)));
     }
   }, [watchedScores]);
