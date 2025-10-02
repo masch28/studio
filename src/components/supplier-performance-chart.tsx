@@ -89,7 +89,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
 
   const lineChartData = evaluations
     .map(e => ({
-      date: format(new Date(e.date), 'dd.MM.yy'),
+      year: e.evaluationYear.toString(),
       overallScore: e.overallScore,
       quality: e.scores.quality,
       delivery: e.scores.delivery,
@@ -116,7 +116,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
           </TabsList>
           <TabsContent value="latest">
             <ChartContainer config={chartConfig} className="mx-auto aspect-square h-64">
-              <RadarChart data={radarChartData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
+              <RadarChart data={radarChartData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
                 <ChartTooltip
                   cursor={false}
                   content={<ChartTooltipContent indicator="dot" />}
@@ -154,7 +154,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                 >
                     <CartesianGrid vertical={false} />
                     <XAxis
-                    dataKey="date"
+                    dataKey="year"
                     tickLine={false}
                     axisLine={false}
                     tickMargin={8}
