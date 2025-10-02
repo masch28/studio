@@ -959,7 +959,7 @@ export async function getAllMaterials(): Promise<Material[]> {
 export async function addMaterial(data: MaterialFormData) {
     const newId = `mat-${uuidv4()}`;
     const materials = await readData('materials.json');
-    materials[newId] = { ...data };
+    materials[newId] = { ...data, isActive: true };
     await writeData('materials.json', materials);
     await createLogEntry({ user: 'Admin', action: 'Create Material', details: `Created material: ${data.name}` });
 }
@@ -982,6 +982,18 @@ export async function deleteMaterial(id: string) {
         await createLogEntry({ user: 'Admin', action: 'Delete Material', details: `Deleted material: ${materialName}` });
     }
 }
+
+export async function toggleMaterialActive(id: string, isActive: boolean) {
+    const materials = await readData('materials.json');
+    if (materials[id]) {
+        materials[id].isActive = isActive;
+        await writeData('materials.json', materials);
+        await createLogEntry({ user: 'Admin', action: 'Toggle Material', details: `Set material ${materials[id].name} to ${isActive ? 'active' : 'inactive'}` });
+        return { success: true };
+    }
+    return { success: false, message: 'Material not found.' };
+}
+
 
 // --- LABEL FORMATS ---
 export async function getAllLabelFormats(): Promise<LabelFormat[]> {
@@ -1027,7 +1039,6 @@ export async function toggleLabelFormatActive(id: string, isActive: boolean) {
     }
     return { success: false, message: 'Label format not found.' };
 }
-
 
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
@@ -1280,7 +1291,7 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
 
 export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
   try {
-    const data = await readDataFileFromData(fileName);
+    const data = await readDataFile(fileName);
     return { success: true, data };
   } catch (error) {
     console.error(`Failed to read backup file ${fileName}:`, error);
@@ -1292,7 +1303,7 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
     try {
         const parsedData = JSON.parse(fileContent);
-        await writeDataFileFromData(fileName, parsedData);
+        await writeDataFile(fileName, parsedData);
         return { success: true };
     } catch (error) {
         console.error(`Failed to import backup file ${fileName}:`, error);

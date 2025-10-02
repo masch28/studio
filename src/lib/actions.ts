@@ -62,6 +62,7 @@ import {
     addMaterial as addMaterialFromData,
     updateMaterial as updateMaterialFromData,
     deleteMaterial as deleteMaterialFromData,
+    toggleMaterialActive as toggleMaterialActiveFromData,
     getAllLabelFormats as getAllLabelFormatsFromData,
     addLabelFormat as addLabelFormatFromData,
     updateLabelFormat as updateLabelFormatFromData,
@@ -804,6 +805,17 @@ export async function deleteMaterial(id: string) {
     }
 }
 
+export async function toggleMaterialActive(id: string, isActive: boolean) {
+    try {
+        await toggleMaterialActiveFromData(id, isActive);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to toggle material active state.";
+        return { success: false, message };
+    }
+}
+
+
 export async function addLabelFormat(data: LabelFormatFormData) {
     try {
         await addLabelFormatFromData(data);
@@ -1021,7 +1033,7 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
 
 export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
   try {
-    const data = await readDataFileFromData(fileName);
+    const data = await readDataFile(fileName);
     return { success: true, data };
   } catch (error) {
     console.error(`Failed to read backup file ${fileName}:`, error);
@@ -1033,7 +1045,7 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
     try {
         const parsedData = JSON.parse(fileContent);
-        await writeDataFileFromData(fileName, parsedData);
+        await writeDataFile(fileName, parsedData);
         return { success: true };
     } catch (error) {
         console.error(`Failed to import backup file ${fileName}:`, error);
