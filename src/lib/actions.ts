@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -68,8 +67,9 @@ import {
     updateLabelFormat as updateLabelFormatFromData,
     deleteLabelFormat as deleteLabelFormatFromData,
     toggleLabelFormatActive as toggleLabelFormatActiveFromData,
+    addSupplierEvaluation as addSupplierEvaluationFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -693,7 +693,7 @@ export async function cancelServiceAction(gaugeId: string) {
     }
 }
 
-export async function returnGaugeFromServiceAction(gaugeId: string) {
+export async function returnGaugeFromServiceAction(gaugeId: string, userName: string) {
      try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -882,6 +882,16 @@ export async function deleteServiceProviderType(id: string) {
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete service provider type.";
+        return { success: false, message };
+    }
+}
+
+export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData) {
+    try {
+        await addSupplierEvaluationFromData(data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add supplier evaluation.";
         return { success: false, message };
     }
 }

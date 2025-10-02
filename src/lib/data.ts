@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -226,7 +225,7 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     return {
         ...corpData,
         id: corpId,
-        evaluations: evaluations,
+        evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         averageScore: averageScore,
     };
 }
