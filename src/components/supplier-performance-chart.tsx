@@ -11,6 +11,8 @@ import {
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
@@ -27,7 +29,6 @@ import {
   PolarRadiusAxis,
   Radar,
   RadarChart,
-  Rectangle,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -40,7 +41,7 @@ interface SupplierPerformanceChartProps {
 const chartConfig = {
   overallScore: {
     label: 'Gesamtpunktzahl',
-    color: 'hsl(var(--chart-1))',
+    color: 'hsl(var(--foreground))',
   },
   quality: {
     label: 'Qualität',
@@ -64,7 +65,7 @@ const chartConfig = {
   },
   foodSafety: {
     label: 'Lebensmittelsicherheit',
-    color: 'hsl(var(--chart-2))',
+    color: 'hsl(210 80% 60%)',
   },
 } satisfies ChartConfig;
 
@@ -88,6 +89,12 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
     .map(e => ({
       date: format(new Date(e.date), 'dd.MM.yy'),
       overallScore: e.overallScore,
+      quality: e.scores.quality,
+      delivery: e.scores.delivery,
+      price: e.scores.price,
+      service: e.scores.service,
+      sustainability: e.scores.sustainability,
+      foodSafety: e.scores.foodSafety,
     }))
     .reverse();
     
@@ -126,10 +133,10 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
             </ChartContainer>
           </TabsContent>
           <TabsContent value="history">
-            <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+            <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
                 <LineChart
                     data={lineChartData}
-                    margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
+                    margin={{ top: 5, right: 10, left: -20, bottom: 20 }}
                 >
                     <CartesianGrid vertical={false} />
                     <XAxis
@@ -147,13 +154,26 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                         cursor={false}
                         content={<ChartTooltipContent indicator="line" />}
                     />
+                    <ChartLegend content={<ChartLegendContent />} />
                     <Line
+                        name={chartConfig.overallScore.label}
                         dataKey="overallScore"
                         type="monotone"
-                        stroke="hsl(var(--chart-1))"
-                        strokeWidth={2}
+                        stroke={chartConfig.overallScore.color}
+                        strokeWidth={3}
                         dot={true}
                     />
+                     {Object.keys(latestEvaluation.scores).map((key) => (
+                        <Line
+                            key={key}
+                            name={chartConfig[key as keyof typeof chartConfig]?.label || key}
+                            dataKey={key}
+                            type="monotone"
+                            stroke={chartConfig[key as keyof typeof chartConfig]?.color}
+                            strokeWidth={1.5}
+                            dot={false}
+                        />
+                    ))}
                 </LineChart>
             </ChartContainer>
           </TabsContent>
