@@ -1,14 +1,18 @@
+
 {
   "mat-1": {
     "name": "OPP weiß 38my",
-    "thickness": 0.044
+    "thickness": 0.044,
+    "isActive": true
   },
   "mat-3": {
     "name": "OPP transparent 35my",
-    "thickness": 0.041
+    "thickness": 0.041,
+    "isActive": true
   },
   "mat-aa1ac321-25bd-4e91-a60d-18070f405616": {
     "name": "OPP TEST",
-    "thickness": 0.046
+    "thickness": 0.046,
+    "isActive": false
   }
 }

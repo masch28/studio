@@ -27,6 +27,6 @@
     "name": "TEST 3",
     "length": 225,
     "height": 51,
-    "isActive": true
+    "isActive": false
   }
 }

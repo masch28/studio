@@ -29,11 +29,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Material, MaterialFormData } from '@/lib/types';
-import { getAllMaterials, addMaterial, updateMaterial, deleteMaterial } from '@/lib/actions';
+import { getAllMaterials, addMaterial, updateMaterial, deleteMaterial, toggleMaterialActive } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Switch } from './ui/switch';
 
 const materialFormSchema = z.object({
   name: z.string().min(1, 'Material name is required.'),
@@ -94,6 +95,18 @@ export function MaterialsSettings() {
     });
   }
 
+  const handleToggleActive = (id: string, isActive: boolean) => {
+    startTransition(async () => {
+        const result = await toggleMaterialActive(id, isActive);
+        if (result.success) {
+            toast({ title: `Material ${isActive ? 'aktiviert' : 'deaktiviert'}` });
+            fetchMaterials();
+        } else {
+            toast({ variant: 'destructive', title: i18n.error, description: result.message });
+        }
+    });
+  }
+
   const onSubmit = (values: MaterialFormValues) => {
     startTransition(async () => {
       const action = editingMaterial
@@ -117,7 +130,7 @@ export function MaterialsSettings() {
         <CardHeader>
             <div className="flex items-center justify-between">
                 <div className="flex-1 text-left">
-                    <CardTitle>Materialien verwalten</CardTitle>
+                    <CardTitle>Materialien</CardTitle>
                 </div>
                  <div className="flex items-center gap-2 pl-4">
                     <TooltipProvider>
@@ -147,6 +160,7 @@ export function MaterialsSettings() {
                 <Table>
                     <TableHeader>
                     <TableRow>
+                        <TableHead className="w-[100px]">Aktiv</TableHead>
                         <TableHead>Name</TableHead>
                         <TableHead>Dicke (mm)</TableHead>
                         <TableHead className="text-right">{i18n.actions}</TableHead>
@@ -156,6 +170,13 @@ export function MaterialsSettings() {
                     {materials.length > 0 ? (
                         materials.map((material) => (
                         <TableRow key={material.id}>
+                            <TableCell>
+                                <Switch
+                                    checked={material.isActive}
+                                    onCheckedChange={(checked) => handleToggleActive(material.id, checked)}
+                                    disabled={isPending}
+                                />
+                            </TableCell>
                             <TableCell className="font-medium">{material.name}</TableCell>
                             <TableCell>{material.thickness}</TableCell>
                             <TableCell className="text-right">
@@ -170,7 +191,7 @@ export function MaterialsSettings() {
                         ))
                     ) : (
                         <TableRow>
-                        <TableCell colSpan={3} className="text-center h-24">
+                        <TableCell colSpan={4} className="text-center h-24">
                             Keine Materialien gefunden.
                         </TableCell>
                         </TableRow>

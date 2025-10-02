@@ -74,7 +74,7 @@ export default function CalculatorPage() {
         getAllMaterials(),
         getAllLabelFormats(),
       ]);
-      setMaterials(materialData);
+      setMaterials(materialData.filter(m => m.isActive));
       setLabelFormats(formatData.filter(f => f.isActive));
       setLoading(false);
     }
@@ -425,7 +425,7 @@ export default function CalculatorPage() {
                                     <label for="material-select" class="form-label">\${i18n.material} *</label>
                                     <select id="material-select" class="form-input">
                                         <option value="manual">\${i18n.manualInput}</option>
-                                        \${this.data.materials.map(mat => \`<option value="\${mat.id}" \${this.data.selectedMaterialId === mat.id ? 'selected' : ''}>\${mat.name}</option>\`).join('')}
+                                        \${this.data.materials.filter(m => m.isActive).map(mat => \`<option value="\${mat.id}" \${this.data.selectedMaterialId === mat.id ? 'selected' : ''}>\${mat.name}</option>\`).join('')}
                                     </select>
                                 </div>
                                 <div>
@@ -439,7 +439,7 @@ export default function CalculatorPage() {
                                     <label for="format-select" class="form-label">\${i18n.labelFormat} *</label>
                                     <select id="format-select" class="form-input">
                                         <option value="manual">\${i18n.manualInput}</option>
-                                        \${this.data.labelFormats.map(f => \`<option value="\${f.id}" \${this.data.selectedLabelFormatId === f.id ? 'selected' : ''}>\${f.name}</option>\`).join('')}
+                                        \${this.data.labelFormats.filter(f => f.isActive).map(f => \`<option value="\${f.id}" \${this.data.selectedLabelFormatId === f.id ? 'selected' : ''}>\${f.name}</option>\`).join('')}
                                     </select>
                                 </div>
                                 <div>

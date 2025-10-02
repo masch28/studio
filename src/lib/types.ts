@@ -214,6 +214,7 @@ export type Material = {
   id: string;
   name: string;
   thickness: number;
+  isActive: boolean;
 };
 
 export type LabelFormat = {
@@ -307,7 +308,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
 
 export type CorporationFormData = Omit<Corporation, 'id'>;
 
-export type MaterialFormData = Omit<Material, 'id'> & {
+export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;
 };
 
