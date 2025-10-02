@@ -136,7 +136,10 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                     axisLine={false}
                     tickMargin={8}
                     />
-                    <YAxis domain={[0, 10]} />
+                    <YAxis
+                      domain={['dataMin - 0.5', 'dataMax + 0.5']}
+                      tickFormatter={(value) => value.toFixed(1)}
+                    />
                     <ChartTooltip
                         cursor={false}
                         content={<ChartTooltipContent indicator="line" />}
