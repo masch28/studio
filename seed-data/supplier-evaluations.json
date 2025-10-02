@@ -6,15 +6,15 @@
       "evaluatorId": "person-1",
       "notes": "",
       "scores": {
-        "quality": 6,
-        "delivery": 9,
-        "price": 6,
-        "service": 5,
-        "sustainability": 7,
-        "foodSafety": 8
+        "quality": 5,
+        "delivery": 1,
+        "price": 1,
+        "service": 1,
+        "sustainability": 1,
+        "foodSafety": 1
       },
       "id": "eval-ad289828-2be6-41bd-8116-e6d76f3dbb3e",
-      "overallScore": 6.6
+      "overallScore": 2.6
     }
   }
 }

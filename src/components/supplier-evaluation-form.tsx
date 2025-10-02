@@ -78,7 +78,7 @@ const ScoreInput = ({ field, label, weight, disabled }: { field: any, label: str
                         </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                        {Array.from({ length: 10 }, (_, i) => i + 1).map(num => (
+                        {Array.from({ length: 10 }, (_, i) => 10 - i).map(num => (
                             <SelectItem key={num} value={String(num)}>{num} {num === 1 ? 'Punkt' : 'Punkte'}</SelectItem>
                         ))}
                         </SelectContent>
@@ -129,7 +129,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         (foodSafety * 0.05);
       setOverallScore(parseFloat(calculatedScore.toFixed(2)));
     }
-  }, [watchedScores.quality, watchedScores.delivery, watchedScores.price, watchedScores.service, watchedScores.sustainability, watchedScores.foodSafety]);
+  }, [watchedScores, watchedScores.quality, watchedScores.delivery, watchedScores.price, watchedScores.service, watchedScores.sustainability, watchedScores.foodSafety]);
   
    useEffect(() => {
     if (open) {
