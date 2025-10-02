@@ -17,7 +17,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
-import { format } from 'date-fns';
+import { format, getYear } from 'date-fns';
 import { deleteSupplierEvaluationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -253,6 +254,9 @@ export default function ServiceProviderDetailPage() {
              )}
           </CardContent>
         </Card>
+        {canBeEvaluated && (
+            <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
+        )}
         {canBeEvaluated && (
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
