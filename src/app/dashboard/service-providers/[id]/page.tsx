@@ -29,9 +29,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -119,6 +119,9 @@ export default function ServiceProviderDetailPage() {
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
   const canBeEvaluated = corporation.type !== 'Kunde' && corporation.type !== 'Spedition';
+  
+  const currentYear = new Date().getFullYear();
+  const hasEvaluationForCurrentYear = corporation.evaluations?.some(e => new Date(e.date).getFullYear() === currentYear);
 
   return (
     <>
@@ -260,10 +263,23 @@ export default function ServiceProviderDetailPage() {
                         <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
                     </div>
                     {hasPermission('canManageServiceProviders') && (
-                        <Button onClick={handleAddNew}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Bewertung hinzufügen
-                        </Button>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span tabIndex={0}>
+                                        <Button onClick={handleAddNew} disabled={hasEvaluationForCurrentYear}>
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Bewertung hinzufügen
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                {hasEvaluationForCurrentYear && (
+                                <TooltipContent>
+                                    <p>Für dieses Jahr wurde bereits eine Bewertung abgegeben.</p>
+                                </TooltipContent>
+                                )}
+                            </Tooltip>
+                        </TooltipProvider>
                     )}
                 </CardHeader>
                 <CardContent>
@@ -277,7 +293,7 @@ export default function ServiceProviderDetailPage() {
                                             <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
                                         </div>
                                         <div className="flex items-center gap-1">
-                                             <p className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</p>
+                                             <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
                                              {hasPermission('canManageServiceProviders') && (
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
