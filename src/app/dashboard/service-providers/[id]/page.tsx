@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation, CorporationStatus, SupplierEvaluation } from '@/lib/types';
+import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating } from '@/lib/types';
 import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -34,6 +34,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { cn } from '@/lib/utils';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -55,6 +56,23 @@ const StarDisplay = ({ score }: { score: number }) => {
     </div>
   );
 };
+
+const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
+    const getVariant = () => {
+        switch (rating) {
+            case 'A': return 'secondary';
+            case 'B': return 'default';
+            case 'C': return 'destructive';
+            default: return 'outline';
+        }
+    }
+    return <Badge variant={getVariant()} className={cn(
+        'text-lg',
+        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800',
+        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
+        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
+    )}>{rating}</Badge>
+}
 
 
 export default function ServiceProviderDetailPage() {
@@ -139,6 +157,7 @@ export default function ServiceProviderDetailPage() {
                 <div className="flex items-center gap-3">
                     <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
                     <Badge variant={variant}>{translatedStatus}</Badge>
+                    {corporation.rating !== 'N/A' && <RatingBadge rating={corporation.rating} />}
                 </div>
                 <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
@@ -294,16 +313,18 @@ export default function ServiceProviderDetailPage() {
             {canBeEvaluated && (
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
-                         <CardHeader className="flex-row items-start justify-between">
-                            <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                                <CardTitle>Bewertungen</CardTitle>
+                        <CardHeader>
+                             <AccordionTrigger className="flex w-full items-center justify-between p-0 hover:no-underline">
+                                <div className="text-left">
+                                     <CardTitle>Bewertungen</CardTitle>
+                                </div>
+                                {hasPermission('canManageServiceProviders') && (
+                                    <Button onClick={(e) => { e.stopPropagation(); handleAddNew(); }} size="sm" className="ml-4 flex-shrink-0">
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Bewertung hinzufügen
+                                    </Button>
+                                )}
                             </AccordionTrigger>
-                            {hasPermission('canManageServiceProviders') && (
-                                <Button onClick={handleAddNew} size="sm" className="ml-4 flex-shrink-0">
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Bewertung hinzufügen
-                                </Button>
-                            )}
                         </CardHeader>
                         <AccordionContent>
                         <CardContent>

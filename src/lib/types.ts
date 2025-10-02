@@ -76,6 +76,7 @@ export type SupplierEvaluation = {
   id: string;
   corporationId: string;
   date: string; // ISO String
+  evaluationYear: number;
   evaluatorId: string;
   evaluator?: Person;
   notes?: string;
@@ -90,7 +91,11 @@ export type SupplierEvaluation = {
   overallScore: number;
 };
 
-export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore'>;
+export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore' | 'corporationId' | 'date'> & {
+    evaluatorId: string;
+};
+
+export type SupplierRating = 'A' | 'B' | 'C' | 'N/A';
 
 export type TestPlan = {
     id: string;
@@ -176,6 +181,7 @@ export type Corporation = {
   evaluations?: SupplierEvaluation[];
   averageScore?: number;
   evaluationStatusForCurrentYear: 'Evaluated' | 'Pending';
+  rating: SupplierRating;
   internalContactId?: string;
   internalContact?: Person;
 }
@@ -331,7 +337,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'internalContact'>;
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact'>;
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;

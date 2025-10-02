@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAllCorporations } from '@/lib/actions';
-import type { Corporation } from '@/lib/types';
+import type { Corporation, SupplierRating } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +14,7 @@ import { Loader2, Star, CheckCircle, AlertTriangle } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
 
 const StarDisplay = ({ score }: { score: number }) => {
   // Scale score from 1-10 to 1-5 for star display
@@ -28,12 +29,28 @@ const StarDisplay = ({ score }: { score: number }) => {
         <Star key={`full-${i}`} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
       ))}
       {halfStar && <Star key="half" className="h-4 w-4 text-yellow-400" style={{ clipPath: 'inset(0 50% 0 0)' }} />}
-      {[...Array(emptyStars)].map((_, i) => (
+      {[...Array(emptyStars > 0 ? emptyStars : 0)].map((_, i) => (
         <Star key={`empty-${i}`} className="h-4 w-4 text-muted-foreground/30" />
       ))}
     </div>
   );
 };
+
+const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
+    const getVariant = () => {
+        switch (rating) {
+            case 'A': return 'secondary';
+            case 'B': return 'default';
+            case 'C': return 'destructive';
+            default: return 'outline';
+        }
+    }
+    return <Badge variant={getVariant()} className={cn(
+        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800',
+        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
+        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
+    )}>{rating}</Badge>
+}
 
 export default function SupplierEvaluationPage() {
   const { i18n } = useI18n();
@@ -85,10 +102,10 @@ export default function SupplierEvaluationPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Dienstleister</TableHead>
+                      <TableHead>Einstufung</TableHead>
                       <TableHead>Typ</TableHead>
-                      <TableHead>Bewertungen</TableHead>
-                      <TableHead>Durchschnittliche Bewertung</TableHead>
-                      <TableHead>Status (Dieses Jahr)</TableHead>
+                      <TableHead>Durchschnitt</TableHead>
+                      <TableHead>Status (für {new Date().getFullYear() - 1})</TableHead>
                       <TableHead className="text-right">Aktion</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -103,8 +120,10 @@ export default function SupplierEvaluationPage() {
                                         onClick={() => handleRowClick(corp.id)}
                                     >
                                         <TableCell className="font-medium">{corp.name}</TableCell>
+                                        <TableCell>
+                                            <RatingBadge rating={corp.rating} />
+                                        </TableCell>
                                         <TableCell>{corp.type}</TableCell>
-                                        <TableCell>{corp.evaluations?.length ?? 0}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-2">
                                                 <StarDisplay score={corp.averageScore ?? 0} />

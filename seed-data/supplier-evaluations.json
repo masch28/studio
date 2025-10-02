@@ -67,5 +67,40 @@
       "overallScore": 10
     }
   },
-  "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {}
+  "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
+    "eval-96806a31-abcd-46e6-81d2-71d368362221": {
+      "date": "2025-10-02T11:21:56.681Z",
+      "evaluationYear": 2023,
+      "evaluatorId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+      "notes": "",
+      "scores": {
+        "quality": 7,
+        "delivery": 7,
+        "price": 7,
+        "service": 7,
+        "sustainability": 7,
+        "foodSafety": 7
+      },
+      "corporationId": "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f",
+      "id": "eval-96806a31-abcd-46e6-81d2-71d368362221",
+      "overallScore": 7
+    },
+    "eval-47a62a53-0620-430c-97ff-b42435af28d7": {
+      "date": "2025-10-02T11:22:34.361Z",
+      "evaluationYear": 2024,
+      "evaluatorId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+      "notes": "",
+      "scores": {
+        "quality": 7,
+        "delivery": 9,
+        "price": 7,
+        "service": 7,
+        "sustainability": 7,
+        "foodSafety": 7
+      },
+      "corporationId": "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f",
+      "id": "eval-47a62a53-0620-430c-97ff-b42435af28d7",
+      "overallScore": 7.4
+    }
+  }
 }

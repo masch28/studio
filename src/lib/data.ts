@@ -46,6 +46,7 @@ import type {
   ServiceProviderTypeObject,
   SupplierEvaluation,
   SupplierEvaluationFormData,
+  SupplierRating,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -202,6 +203,13 @@ const getAuditStatus = (audit: Audit): AuditStatus => {
     return audit.status;
 }
 
+const getSupplierRating = (averageScore: number): SupplierRating => {
+    if (averageScore === 0) return 'N/A';
+    if (averageScore >= 8) return 'A';
+    if (averageScore >= 5) return 'B';
+    return 'C';
+}
+
 const enrichAudit = (auditId: string, auditData: any): Audit => {
     const enriched: any = {
         ...auditData,
@@ -222,8 +230,6 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         ? evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length
         : 0;
     
-    // An evaluation is for the previous year.
-    // e.g., an evaluation in Jan 2025 is for the year 2024.
     const evaluationYear = getYear(new Date()) - 1;
     const hasEvaluationForLastYear = evaluations.some(e => e.evaluationYear === evaluationYear);
 
@@ -234,6 +240,7 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         averageScore: averageScore,
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
+        rating: getSupplierRating(averageScore),
     };
 }
 
