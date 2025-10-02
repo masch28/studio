@@ -2,6 +2,7 @@
   "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {
     "eval-c0c8049a-aae4-460a-ac66-f365755af70d": {
       "date": "2025-10-02T10:05:10.083Z",
+      "evaluationYear": 2024,
       "evaluatorId": "person-1",
       "notes": "",
       "scores": {
@@ -18,6 +19,7 @@
     },
     "eval-cbd0432b-6657-4757-8254-c074df8a97e5": {
       "date": "2025-10-02T10:40:56.541Z",
+      "evaluationYear": 2023,
       "evaluatorId": "person-1",
       "notes": "",
       "scores": {
@@ -36,6 +38,7 @@
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "eval-33c564d9-0c0d-4611-b89e-96285147e3db": {
       "date": "2025-10-02T10:43:14.820Z",
+      "evaluationYear": 2024,
       "evaluatorId": "person-1",
       "notes": "",
       "scores": {
@@ -52,6 +55,7 @@
     },
     "eval-cc805bdb-b692-413e-9c0c-14ec9ce172b2": {
       "date": "2025-10-02T10:49:05.935Z",
+      "evaluationYear": 2023,
       "evaluatorId": "person-1",
       "notes": "",
       "scores": {
