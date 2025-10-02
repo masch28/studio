@@ -123,17 +123,17 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
     },
   });
   
-  const watchedScores = form.watch('scores');
+  const watchedScores = form.watch();
 
   useEffect(() => {
-    if (watchedScores) {
+    if (watchedScores.scores) {
       const criteria = [
-        { key: 'quality', score: watchedScores.quality, baseWeight: 0.40, isOptional: false },
-        { key: 'delivery', score: watchedScores.delivery, baseWeight: 0.20, isOptional: false },
-        { key: 'price', score: watchedScores.price, baseWeight: 0.15, isOptional: false },
-        { key: 'service', score: watchedScores.service, baseWeight: 0.15, isOptional: false },
-        { key: 'sustainability', score: watchedScores.sustainability, baseWeight: 0.05, isOptional: true },
-        { key: 'foodSafety', score: watchedScores.foodSafety, baseWeight: 0.05, isOptional: true },
+        { key: 'quality', score: watchedScores.scores.quality, baseWeight: 0.40, isOptional: false },
+        { key: 'delivery', score: watchedScores.scores.delivery, baseWeight: 0.20, isOptional: false },
+        { key: 'price', score: watchedScores.scores.price, baseWeight: 0.15, isOptional: false },
+        { key: 'service', score: watchedScores.scores.service, baseWeight: 0.15, isOptional: false },
+        { key: 'sustainability', score: watchedScores.scores.sustainability, baseWeight: 0.05, isOptional: true },
+        { key: 'foodSafety', score: watchedScores.scores.foodSafety, baseWeight: 0.05, isOptional: true },
       ];
 
       const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined && !isNaN(Number(c.score)));
@@ -145,18 +145,31 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       }
       
       const weightOfNaCriteria = naCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
-      const weightOfApplicableCriteria = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
       
       let weightedSum = 0;
+      let totalWeightForApplicable = 0;
       applicableCriteria.forEach(c => {
-          const redistributedWeight = weightOfApplicableCriteria > 0 ? weightOfNaCriteria * (c.baseWeight / weightOfApplicableCriteria) : 0;
-          const finalWeight = c.baseWeight + redistributedWeight;
-          weightedSum += Number(c.score) * finalWeight;
+          totalWeightForApplicable += c.baseWeight;
       });
+
+      if (totalWeightForApplicable > 0) {
+          applicableCriteria.forEach(c => {
+              const redistributedWeight = weightOfNaCriteria * (c.baseWeight / totalWeightForApplicable);
+              const finalWeight = c.baseWeight + redistributedWeight;
+              weightedSum += Number(c.score) * finalWeight;
+          });
+      }
 
       setOverallScore(parseFloat(weightedSum.toFixed(2)));
     }
-  }, [watchedScores]);
+  }, [
+      watchedScores.scores.quality,
+      watchedScores.scores.delivery,
+      watchedScores.scores.price,
+      watchedScores.scores.service,
+      watchedScores.scores.sustainability,
+      watchedScores.scores.foodSafety
+  ]);
   
    useEffect(() => {
     if (open) {

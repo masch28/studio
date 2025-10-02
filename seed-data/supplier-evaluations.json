@@ -1,3 +1,20 @@
 {
-  "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {}
+  "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {
+    "eval-9eb12b0c-e398-4533-8a08-8bf1ce2ec69e": {
+      "date": "2025-10-02T09:47:44.892Z",
+      "evaluatorId": "person-1",
+      "notes": "",
+      "scores": {
+        "quality": 10,
+        "delivery": 10,
+        "price": 3,
+        "service": 6,
+        "sustainability": 10,
+        "foodSafety": 6
+      },
+      "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
+      "id": "eval-9eb12b0c-e398-4533-8a08-8bf1ce2ec69e",
+      "overallScore": 81.5
+    }
+  }
 }
