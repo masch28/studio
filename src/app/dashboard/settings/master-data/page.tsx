@@ -1,10 +1,8 @@
-
 'use client';
 
 import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Loader2, Ruler, Beaker, Tag, Truck } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { Accordion } from '@/components/ui/accordion';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { MaterialsSettings } from '@/components/materials-settings';
 import { LabelFormatsSettings } from '@/components/label-formats-settings';
@@ -33,39 +31,17 @@ function MasterDataContent() {
     const { i18n } = useI18n();
 
     const navigationItems = [
-        { id: 'gauge-types', label: i18n.manageGaugeTypes, icon: Ruler },
-        { id: 'materials', label: 'Materialien verwalten', icon: Beaker },
-        { id: 'label-formats', label: 'Etikettenformate verwalten', icon: Tag },
-        { id: 'service-provider-types', label: 'Dienstleistertypen verwalten', icon: Truck },
+        { id: 'gauge-types', label: i18n.manageGaugeTypes, icon: Ruler, component: <GaugeTypesSettings /> },
+        { id: 'materials', label: 'Materialien verwalten', icon: Beaker, component: <MaterialsSettings /> },
+        { id: 'label-formats', label: 'Etikettenformate verwalten', icon: Tag, component: <LabelFormatsSettings /> },
+        { id: 'service-provider-types', label: 'Dienstleistertypen verwalten', icon: Truck, component: <ServiceProviderTypesSettings /> },
     ];
     
     const handleSectionClick = (id: string) => {
         setActiveSection(id);
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    useEffect(() => {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    setActiveSection(entry.target.id);
-                }
-            });
-        }, { rootMargin: "-50% 0px -50% 0px", threshold: 0 });
-
-        const sections = navigationItems.map(item => document.getElementById(item.id));
-        sections.forEach(section => {
-            if (section) observer.observe(section);
-        });
-
-        return () => {
-            sections.forEach(section => {
-                if (section) observer.unobserve(section);
-            });
-        };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
+    const activeComponent = navigationItems.find(item => item.id === activeSection)?.component;
 
     return (
         <div className="flex h-full flex-col">
@@ -76,9 +52,9 @@ function MasterDataContent() {
                 </div>
             </header>
             <main className="flex-1 overflow-auto p-4 sm:p-6">
-                <div className="grid md:grid-cols-[250px_1fr] gap-8">
-                    <aside>
-                        <nav className="sticky top-20 flex flex-col space-y-1">
+                <div className="grid md:grid-cols-[250px_1fr] gap-8 items-start">
+                    <aside className="sticky top-20">
+                        <nav className="flex flex-col space-y-1">
                             {navigationItems.map(item => (
                                 <SettingsNavLink 
                                     key={item.id}
@@ -92,12 +68,7 @@ function MasterDataContent() {
                         </nav>
                     </aside>
                     <div className="min-w-0">
-                         <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']} className="w-full space-y-4">
-                            <div id="gauge-types"><GaugeTypesSettings /></div>
-                            <div id="materials"><MaterialsSettings /></div>
-                            <div id="label-formats"><LabelFormatsSettings /></div>
-                            <div id="service-provider-types"><ServiceProviderTypesSettings /></div>
-                        </Accordion>
+                         {activeComponent}
                     </div>
                 </div>
             </main>
