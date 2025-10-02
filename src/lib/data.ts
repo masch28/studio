@@ -225,11 +225,12 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     // An evaluation is for the previous year.
     // e.g., an evaluation in Jan 2025 is for the year 2024.
     const evaluationYear = getYear(new Date()) - 1;
-    const hasEvaluationForLastYear = evaluations.some(e => getYear(new Date(e.date)) === evaluationYear + 1);
+    const hasEvaluationForLastYear = evaluations.some(e => e.evaluationYear === evaluationYear);
 
     return {
         ...corpData,
         id: corpId,
+        internalContact: allPeople[corpData.internalContactId] ? { id: corpData.internalContactId, ...allPeople[corpData.internalContactId] } : null,
         evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         averageScore: averageScore,
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',

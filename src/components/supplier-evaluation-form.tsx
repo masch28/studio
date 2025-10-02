@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Loader2, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { getYear } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +40,7 @@ const scoreSchema = z.union([z.coerce.number().min(1).max(10), z.literal('N/A')]
 const evaluationFormSchema = z.object({
   corporationId: z.string(),
   date: z.date(),
+  evaluationYear: z.coerce.number().min(2000, "Year must be valid."),
   evaluatorId: z.string(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   scores: z.object({
@@ -104,13 +106,13 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   const { i18n } = useI18n();
   const isEditMode = !!evaluation;
   const [overallScore, setOverallScore] = useState(0);
-  const evaluationYear = new Date().getFullYear() - 1;
 
   const form = useForm<EvaluationFormValues>({
     resolver: zodResolver(evaluationFormSchema),
     defaultValues: {
       corporationId: corporation.id,
       date: new Date(),
+      evaluationYear: getYear(new Date()) -1,
       evaluatorId: corporation.internalContactId || '',
       notes: '',
       scores: {
@@ -177,6 +179,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       form.reset({
         corporationId: corporation.id,
         date: evaluation ? new Date(evaluation.date) : new Date(),
+        evaluationYear: evaluation?.evaluationYear || getYear(new Date()) - 1,
         evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
         notes: evaluation?.notes ?? '',
         scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 }
@@ -217,6 +220,9 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
       });
     }
   };
+  
+  const evaluationYear = form.watch('evaluationYear');
+  const availableYears = Array.from({ length: 10 }, (_, i) => getYear(new Date()) - i);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -230,6 +236,28 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
             <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+              <FormField
+                  control={form.control}
+                  name="evaluationYear"
+                  render={({ field }) => (
+                  <FormItem>
+                      <FormLabel>Bewertungsjahr</FormLabel>
+                       <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Jahr auswählen" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {availableYears.map(year => (
+                            <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                      <FormMessage />
+                  </FormItem>
+                  )}
+              />
               <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={40} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />

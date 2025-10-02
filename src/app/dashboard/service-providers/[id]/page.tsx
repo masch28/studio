@@ -313,7 +313,7 @@ export default function ServiceProviderDetailPage() {
                                         <li key={e.id} className="p-4 border rounded-lg">
                                             <div className="flex justify-between items-start">
                                                 <div>
-                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {getYear(new Date(e.date)) - 1}</div>
+                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {e.evaluationYear}</div>
                                                     <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'P')} von {e.evaluator?.name || 'Unbekannt'}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1">
