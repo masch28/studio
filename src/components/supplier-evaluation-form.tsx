@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,6 +32,7 @@ import { Textarea } from './ui/textarea';
 import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/lib/actions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
+import { FormDescription } from './ui/form';
 
 const scoreSchema = z.union([z.coerce.number().min(1).max(10), z.literal('N/A')]);
 

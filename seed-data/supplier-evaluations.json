@@ -10,11 +10,11 @@
         "delivery": 10,
         "price": 10,
         "service": 10,
-        "sustainability": 10,
-        "foodSafety": 8
+        "sustainability": null,
+        "foodSafety": null
       },
       "id": "eval-ad289828-2be6-41bd-8116-e6d76f3dbb3e",
-      "overallScore": 9.9
+      "overallScore": 100
     }
   }
 }
