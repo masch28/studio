@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -264,10 +265,13 @@ const ChartLegendContent = React.forwardRef<
     Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
       hideIcon?: boolean
       nameKey?: string
+    } & {
+      onMouseOver: (data: any) => void
+      onMouseLeave: (data: any) => void
     }
 >(
   (
-    { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey },
+    { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey, onMouseOver, onMouseLeave },
     ref
   ) => {
     const { config } = useChart()
@@ -292,8 +296,11 @@ const ChartLegendContent = React.forwardRef<
           return (
             <div
               key={item.value}
+              onMouseOver={() => onMouseOver(item)}
+              onMouseLeave={() => onMouseLeave(item)}
               className={cn(
-                "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
+                "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground",
+                "cursor-pointer"
               )}
             >
               {itemConfig?.icon && !hideIcon ? (

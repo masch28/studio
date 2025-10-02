@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import {
   Card,
   CardContent,
@@ -72,6 +73,7 @@ const chartConfig = {
 
 export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceChartProps) {
   const { i18n } = useI18n();
+  const [activeChart, setActiveChart] = React.useState<keyof typeof chartConfig | 'all'>('all');
 
   if (!evaluations || evaluations.length === 0) {
     return null;
@@ -129,11 +131,23 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                   fill="hsl(var(--chart-1))"
                   fillOpacity={0.6}
                 />
+                 <PolarRadiusAxis angle={90} domain={[0, 10]} />
+                 <Radar
+                  name="Target"
+                  dataKey="target"
+                  stroke="hsl(var(--border))"
+                  fill="none"
+                  strokeDasharray="4 4"
+                  data={radarChartData.map(d => ({ ...d, target: 7 }))}
+                />
               </RadarChart>
             </ChartContainer>
           </TabsContent>
           <TabsContent value="history">
-            <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
+             <ChartContainer
+                config={chartConfig}
+                className="aspect-auto h-[300px] w-full"
+                >
                 <LineChart
                     data={lineChartData}
                     margin={{ top: 5, right: 10, left: -20, bottom: 20 }}
@@ -154,26 +168,30 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                         cursor={false}
                         content={<ChartTooltipContent indicator="line" />}
                     />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    <Line
-                        name={chartConfig.overallScore.label}
-                        dataKey="overallScore"
-                        type="monotone"
-                        stroke={chartConfig.overallScore.color}
-                        strokeWidth={3}
-                        dot={true}
+                    <ChartLegend
+                        content={
+                            <ChartLegendContent
+                                onMouseOver={(chart) => setActiveChart(chart.dataKey as keyof typeof chartConfig)}
+                                onMouseLeave={() => setActiveChart('all')}
+                            />
+                        }
                     />
-                     {Object.keys(latestEvaluation.scores).map((key) => (
-                        <Line
-                            key={key}
-                            name={chartConfig[key as keyof typeof chartConfig]?.label || key}
-                            dataKey={key}
-                            type="monotone"
-                            stroke={chartConfig[key as keyof typeof chartConfig]?.color}
-                            strokeWidth={1.5}
-                            dot={false}
-                        />
-                    ))}
+                     {Object.keys(chartConfig).map((key) => {
+                        const config = chartConfig[key as keyof typeof chartConfig];
+                        return (
+                            <Line
+                                key={key}
+                                dataKey={key}
+                                type="monotone"
+                                stroke={config.color}
+                                strokeWidth={key === 'overallScore' ? 3 : 1.5}
+                                dot={key === 'overallScore'}
+                                hide={
+                                    activeChart !== 'all' && activeChart !== key
+                                }
+                            />
+                        );
+                    })}
                 </LineChart>
             </ChartContainer>
           </TabsContent>
