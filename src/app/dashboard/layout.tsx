@@ -14,7 +14,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarProvider,
   SidebarFooter,
   SidebarTrigger,
   SidebarInset,
@@ -275,8 +274,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuItem>
                             )}
                              <SidebarMenuItem>
-                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings') && pathname.includes('tab=master-data')} tooltip={i18n.masterData} disabled={!isLicenseActive || proFeaturesDisabled}>
-                                    <Link href="/dashboard/settings?tab=master-data" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings/master-data')} tooltip={i18n.masterData} disabled={!isLicenseActive}>
+                                    <Link href="/dashboard/settings/master-data" aria-disabled={!isLicenseActive}>
                                     <Database />
                                     <span>{i18n.masterData}</span>
                                     </Link>
@@ -335,7 +334,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
-                {licenseTier === 'Inactive' && pathname !== '/dashboard/settings' ? (
+                {licenseTier === 'Inactive' && !pathname.startsWith('/dashboard/settings') ? (
                      <LicenseLockScreen />
                 ) : (
                      children

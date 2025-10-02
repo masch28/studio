@@ -29,7 +29,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ImageDropzone } from '@/components/image-dropzone';
-import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Textarea } from '@/components/ui/textarea';
@@ -41,13 +40,8 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useSearchParams } from 'next/navigation';
 import { format, addYears } from 'date-fns';
-import { MaterialsSettings } from '@/components/materials-settings';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LabelFormatsSettings } from '@/components/label-formats-settings';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { ServiceProviderTypesSettings } from '@/components/service-provider-types-settings';
-
 
 function PermissionRow({ label, description, checked, onCheckedChange, disabled }: { label: string, description: string, checked?: boolean, onCheckedChange?: (checked: boolean) => void, disabled?: boolean }) {
   return (
@@ -965,17 +959,6 @@ const SettingsNavLink = ({ id, label, icon: Icon, activeTab, setActiveTab, disab
     );
 };
 
-function MasterDataSettings() {
-    return (
-        <Accordion type="multiple" className="w-full space-y-4" defaultValue={[]}>
-            <GaugeTypesSettings />
-            <MaterialsSettings />
-            <LabelFormatsSettings />
-            <ServiceProviderTypesSettings />
-        </Accordion>
-    )
-}
-
 function SettingsPageContent() {
     const { i18n } = useI18n();
     const { isLicenseActive, licenseTier } = usePermissions();
@@ -998,7 +981,6 @@ function SettingsPageContent() {
         { id: 'people', label: 'Benutzer & Kontakte', icon: Users, disabled: !isLicenseActive || proFeaturesDisabled },
         { id: 'company', label: i18n.company, icon: Building2, disabled: !isLicenseActive },
         { id: 'license', label: 'Lizenz', icon: KeyRound, disabled: false },
-        { id: 'master-data', label: 'Stammdaten', icon: Workflow, disabled: !isLicenseActive },
         { id: 'notifications', label: i18n.notifications, icon: Bell, disabled: !isLicenseActive || proFeaturesDisabled },
         { id: 'user-access', label: i18n.userAccess, icon: ShieldCheck, disabled: !isLicenseActive || proFeaturesDisabled },
         { id: 'activity-log', label: i18n.activityLog, icon: History, disabled: !isLicenseActive || proFeaturesDisabled },
@@ -1011,7 +993,6 @@ function SettingsPageContent() {
             case 'people': return <PeopleSettings />;
             case 'company': return <CompanySettings />;
             case 'license': return <LicenseSettings />;
-            case 'master-data': return <MasterDataSettings />;
             case 'notifications': return (
                 <Card>
                     <CardHeader>
