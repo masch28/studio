@@ -33,6 +33,7 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -149,171 +150,198 @@ export default function ServiceProviderDetailPage() {
             </div>
         )}
       </header>
-       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-       <Card>
-          <CardHeader>
-            <CardTitle>{i18n.contactInfo}</CardTitle>
-            <CardDescription>{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             {corporation.type && translatedType && (
-                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <Type className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.serviceProviderType}</p>
-                        <p className="font-medium">{translatedType}</p>
-                    </div>
-                </div>
-             )}
-            {corporation.type === 'Spedition' && corporation.standardInsuranceAmount && (
-                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <Banknote className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.standardInsuranceAmount}</p>
-                        <p className="font-medium">
-                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
-                                style: 'currency',
-                                currency: 'EUR',
-                            }).format(corporation.standardInsuranceAmount)}
-                        </p>
-                    </div>
-                </div>
-            )}
-            {corporation.contactPerson && (
-                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <User className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
-                        <p className="font-medium">{corporation.contactPerson}</p>
-                    </div>
-                </div>
-            )}
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {corporation.email && (
-                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                        <Mail className="h-5 w-5 text-muted-foreground" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
-                            <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
-                                {corporation.email}
-                            </a>
-                        </div>
-                    </div>
-                )}
-                {corporation.website && (
-                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                        <Globe className="h-5 w-5 text-muted-foreground" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">{i18n.website}</p>
-                            <a href={corporation.website} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
-                                {corporation.website}
-                            </a>
-                        </div>
-                    </div>
-                )}
-             </div>
-             {corporation.phone && (
-                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                    <Phone className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
-                        <p className="font-medium">{corporation.phone}</p>
-                    </div>
-                </div>
-            )}
-             <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
-                <Home className="h-5 w-5 text-muted-foreground" />
-                <div>
-                    <p className="text-sm text-muted-foreground">{i18n.address}</p>
-                    <p className="font-semibold">{corporation.zip} {corporation.city}</p>
-                    <p className="font-medium text-muted-foreground">{corporation.address}</p>
-                </div>
-            </div>
-             {corporation.notes && (
-                <div className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
-                    <Info className="h-5 w-5 text-muted-foreground mt-1" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">{i18n.notes}</p>
-                        <p className="font-medium whitespace-pre-wrap">{corporation.notes}</p>
-                    </div>
-                </div>
-            )}
-            {corporation.accreditationUrl && (
-                <>
-                    <Separator />
-                    <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
-                        <Button variant="outline" asChild>
-                            <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
-                            <Paperclip className="mr-2 h-4 w-4" />
-                            {i18n.viewPDF}
-                            </a>
-                        </Button>
-                    </div>
-                </>
-             )}
-          </CardContent>
-        </Card>
-        {canBeEvaluated && (
-            <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
-        )}
-        {canBeEvaluated && (
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                        <CardTitle>Bewertungen</CardTitle>
-                        <CardDescription>Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
-                    </div>
-                    {hasPermission('canManageServiceProviders') && (
-                        <Button onClick={handleAddNew}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Bewertung hinzufügen
-                        </Button>
-                    )}
-                </CardHeader>
-                <CardContent>
-                    {corporation.evaluations && corporation.evaluations.length > 0 ? (
-                        <ul className="space-y-4">
-                            {corporation.evaluations.map(e => (
-                                <li key={e.id} className="p-4 border rounded-lg">
-                                    <div className="flex justify-between items-start">
+       <main className="flex-1 space-y-4 overflow-auto p-4 sm:p-6">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full space-y-4">
+           <AccordionItem value="item-1" className="border-none">
+                <Card>
+                    <CardHeader>
+                        <AccordionTrigger className="p-0 hover:no-underline">
+                             <CardTitle>{i18n.contactInfo}</CardTitle>
+                        </AccordionTrigger>
+                        <CardDescription className="pt-2">{i18n.primaryContactAndLocation.replace('{corporationName}', corporation.name)}</CardDescription>
+                    </CardHeader>
+                    <AccordionContent>
+                        <CardContent className="space-y-4">
+                            {corporation.type && translatedType && (
+                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <Type className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">{i18n.serviceProviderType}</p>
+                                        <p className="font-medium">{translatedType}</p>
+                                    </div>
+                                </div>
+                            )}
+                            {corporation.type === 'Spedition' && corporation.standardInsuranceAmount && (
+                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <Banknote className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">{i18n.standardInsuranceAmount}</p>
+                                        <p className="font-medium">
+                                            {new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', {
+                                                style: 'currency',
+                                                currency: 'EUR',
+                                            }).format(corporation.standardInsuranceAmount)}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                            {corporation.contactPerson && (
+                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <User className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">{i18n.contactPerson}</p>
+                                        <p className="font-medium">{corporation.contactPerson}</p>
+                                    </div>
+                                </div>
+                            )}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {corporation.email && (
+                                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                        <Mail className="h-5 w-5 text-muted-foreground" />
                                         <div>
-                                            <div className="font-semibold flex items-center gap-2">Gesamtbewertung: <StarDisplay score={e.overallScore} /></div>
-                                            <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                             <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
-                                             {hasPermission('canManageServiceProviders') && (
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-7 w-7">
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent>
-                                                        <DropdownMenuItem onSelect={() => handleEdit(e)}>
-                                                            <Pencil className="mr-2 h-4 w-4" /> Bearbeiten
-                                                        </DropdownMenuItem>
-                                                         <DropdownMenuItem onSelect={() => setDeletingEvaluation(e)} className="text-destructive focus:text-destructive">
-                                                            <Trash2 className="mr-2 h-4 w-4" /> Löschen
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                             )}
+                                            <p className="text-sm text-muted-foreground">{i18n.emailAddress}</p>
+                                            <a href={`mailto:${corporation.email}`} className="font-medium text-primary hover:underline">
+                                                {corporation.email}
+                                            </a>
                                         </div>
                                     </div>
-                                    {e.notes && <p className="text-sm mt-2 pt-2 border-t">{e.notes}</p>}
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <div className="text-center py-8 text-muted-foreground">
-                            <p>Für diesen Lieferanten wurden noch keine Bewertungen abgegeben.</p>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
-        )}
+                                )}
+                                {corporation.website && (
+                                    <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                        <Globe className="h-5 w-5 text-muted-foreground" />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">{i18n.website}</p>
+                                            <a href={corporation.website} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+                                                {corporation.website}
+                                            </a>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            {corporation.phone && (
+                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <Phone className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">{i18n.phoneNumber}</p>
+                                        <p className="font-medium">{corporation.phone}</p>
+                                    </div>
+                                </div>
+                            )}
+                            <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                <Home className="h-5 w-5 text-muted-foreground" />
+                                <div>
+                                    <p className="text-sm text-muted-foreground">{i18n.address}</p>
+                                    <p className="font-semibold">{corporation.zip} {corporation.city}</p>
+                                    <p className="font-medium text-muted-foreground">{corporation.address}</p>
+                                </div>
+                            </div>
+                            {corporation.notes && (
+                                <div className="flex items-start gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <Info className="h-5 w-5 text-muted-foreground mt-1" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">{i18n.notes}</p>
+                                        <p className="font-medium whitespace-pre-wrap">{corporation.notes}</p>
+                                    </div>
+                                </div>
+                            )}
+                            {corporation.accreditationUrl && (
+                                <>
+                                    <Separator />
+                                    <div className="space-y-2">
+                                        <p className="text-sm text-muted-foreground pl-1">Akkreditierungsurkunde</p>
+                                        <Button variant="outline" asChild>
+                                            <a href={corporation.accreditationUrl} target="_blank" rel="noopener noreferrer">
+                                            <Paperclip className="mr-2 h-4 w-4" />
+                                            {i18n.viewPDF}
+                                            </a>
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
+                        </CardContent>
+                    </AccordionContent>
+                </Card>
+           </AccordionItem>
+
+           {canBeEvaluated && (
+                <AccordionItem value="item-2" className="border-none">
+                    <Card>
+                         <CardHeader>
+                            <AccordionTrigger className="p-0 hover:no-underline">
+                                <CardTitle>Performance</CardTitle>
+                            </AccordionTrigger>
+                        </CardHeader>
+                        <AccordionContent>
+                            <CardContent>
+                                <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
+                            </CardContent>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
+           )}
+
+            {canBeEvaluated && (
+                <AccordionItem value="item-3" className="border-none">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                             <AccordionTrigger className="p-0 hover:no-underline flex-1">
+                                <CardTitle>Bewertungen</CardTitle>
+                             </AccordionTrigger>
+                            {hasPermission('canManageServiceProviders') && (
+                                <Button onClick={handleAddNew} size="sm">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Bewertung hinzufügen
+                                </Button>
+                            )}
+                        </CardHeader>
+                         <CardDescription className="px-6 pb-2">Eine Historie der Leistungsbewertungen für diesen Lieferanten.</CardDescription>
+                        <AccordionContent>
+                        <CardContent>
+                            {corporation.evaluations && corporation.evaluations.length > 0 ? (
+                                <ul className="space-y-4">
+                                    {corporation.evaluations.map(e => (
+                                        <li key={e.id} className="p-4 border rounded-lg">
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <div className="font-semibold flex items-center gap-2">Gesamtbewertung: <StarDisplay score={e.overallScore} /></div>
+                                                    <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
+                                                    {hasPermission('canManageServiceProviders') && (
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                                                    <MoreHorizontal className="h-4 w-4" />
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent>
+                                                                <DropdownMenuItem onSelect={() => handleEdit(e)}>
+                                                                    <Pencil className="mr-2 h-4 w-4" /> Bearbeiten
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem onSelect={() => setDeletingEvaluation(e)} className="text-destructive focus:text-destructive">
+                                                                    <Trash2 className="mr-2 h-4 w-4" /> Löschen
+                                                                </DropdownMenuItem>
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            {e.notes && <p className="text-sm mt-2 pt-2 border-t">{e.notes}</p>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="text-center py-8 text-muted-foreground">
+                                    <p>Für diesen Lieferanten wurden noch keine Bewertungen abgegeben.</p>
+                                </div>
+                            )}
+                        </CardContent>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
+            )}
+        </Accordion>
       </main>
     </div>
     {canBeEvaluated && (

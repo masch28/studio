@@ -63,6 +63,22 @@
       "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
       "id": "eval-c0c8049a-aae4-460a-ac66-f365755af70d",
       "overallScore": 7.15
+    },
+    "eval-7bf2c2d1-cc62-43bc-9b1b-b10e636d8e38": {
+      "date": "2025-10-02T10:30:02.852Z",
+      "evaluatorId": "person-1",
+      "notes": "Nö war nix\n",
+      "scores": {
+        "quality": 10,
+        "delivery": 3,
+        "price": 10,
+        "service": 1,
+        "sustainability": 8,
+        "foodSafety": 8
+      },
+      "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
+      "id": "eval-7bf2c2d1-cc62-43bc-9b1b-b10e636d8e38",
+      "overallScore": 7.05
     }
   }
 }
