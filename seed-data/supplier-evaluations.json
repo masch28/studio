@@ -32,5 +32,23 @@
       "id": "eval-cbd0432b-6657-4757-8254-c074df8a97e5",
       "overallScore": 10
     }
+  },
+  "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
+    "eval-33c564d9-0c0d-4611-b89e-96285147e3db": {
+      "date": "2025-10-02T10:43:14.820Z",
+      "evaluatorId": "person-1",
+      "notes": "",
+      "scores": {
+        "quality": 10,
+        "delivery": 5,
+        "price": 9,
+        "service": 9,
+        "sustainability": 8,
+        "foodSafety": 10
+      },
+      "corporationId": "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf",
+      "id": "eval-33c564d9-0c0d-4611-b89e-96285147e3db",
+      "overallScore": 8.6
+    }
   }
 }

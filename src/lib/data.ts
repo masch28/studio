@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -223,15 +222,17 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         ? evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length
         : 0;
     
-    const currentYear = getYear(new Date());
-    const hasEvaluationForCurrentYear = evaluations.some(e => getYear(new Date(e.date)) === currentYear);
+    // An evaluation is for the previous year.
+    // e.g., an evaluation in Jan 2025 is for the year 2024.
+    const evaluationYear = getYear(new Date()) - 1;
+    const hasEvaluationForLastYear = evaluations.some(e => getYear(new Date(e.date)) === evaluationYear + 1);
 
     return {
         ...corpData,
         id: corpId,
         evaluations: evaluations.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
         averageScore: averageScore,
-        evaluationStatusForCurrentYear: hasEvaluationForCurrentYear ? 'Evaluated' : 'Pending',
+        evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
     };
 }
 

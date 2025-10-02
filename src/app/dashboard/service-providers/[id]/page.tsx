@@ -283,7 +283,7 @@ export default function ServiceProviderDetailPage() {
             {canBeEvaluated && (
                 <AccordionItem value="item-3" className="border-none">
                     <Card>
-                        <CardHeader>
+                         <CardHeader>
                             <AccordionTrigger className="flex w-full items-center justify-between p-0 hover:no-underline">
                                 <CardTitle>Bewertungen</CardTitle>
                             </AccordionTrigger>
@@ -305,8 +305,8 @@ export default function ServiceProviderDetailPage() {
                                         <li key={e.id} className="p-4 border rounded-lg">
                                             <div className="flex justify-between items-start">
                                                 <div>
-                                                    <div className="font-semibold flex items-center gap-2">Gesamtbewertung: <StarDisplay score={e.overallScore} /></div>
-                                                    <p className="text-xs text-muted-foreground">Bewertet von {e.evaluator?.name || 'N/A'} am {format(new Date(e.date), 'P')}</p>
+                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {getYear(new Date(e.date)) -1}</div>
+                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'P')}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>

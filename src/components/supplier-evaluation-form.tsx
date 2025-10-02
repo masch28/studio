@@ -104,6 +104,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   const { i18n } = useI18n();
   const isEditMode = !!evaluation;
   const [overallScore, setOverallScore] = useState(0);
+  const evaluationYear = new Date().getFullYear() - 1;
 
   const form = useForm<EvaluationFormValues>({
     resolver: zodResolver(evaluationFormSchema),
@@ -223,7 +224,7 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         <SheetHeader>
           <SheetTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</SheetTitle>
           <SheetDescription>
-            Bewerten Sie den Lieferanten anhand der folgenden Kriterien von 1 (sehr schlecht) bis 10 (hervorragend).
+            Bewerten Sie den Lieferanten für den Leistungszeitraum des Jahres {evaluationYear} anhand der folgenden Kriterien von 1 (sehr schlecht) bis 10 (hervorragend).
           </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
