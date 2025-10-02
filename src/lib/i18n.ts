@@ -111,6 +111,7 @@ export const de = {
   manualInput: 'Manuelle Eingabe',
   selectFormat: 'Format auswählen',
   isRequired: ' ist ein Pflichtfeld.',
+  masterData: 'Stammdaten',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -733,6 +734,7 @@ export const en: I18n = {
   manualInput: 'Manual Input',
   selectFormat: 'Select format',
   isRequired: ' is a required field.',
+  masterData: 'Master Data',
 
 
   // Service Page

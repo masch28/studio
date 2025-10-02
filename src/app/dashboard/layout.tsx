@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -274,6 +274,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             )}
+                             <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/settings') && pathname.includes('tab=master-data')} tooltip={i18n.masterData} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <Link href="/dashboard/settings?tab=master-data" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <Database />
+                                    <span>{i18n.masterData}</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/workflow')} tooltip={i18n.workflow} disabled={!isLicenseActive || proFeaturesDisabled}>
                                     <Link href="/dashboard/workflow" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
