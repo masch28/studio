@@ -1,0 +1,226 @@
+
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { Loader2, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import type { Corporation, SupplierEvaluationFormData } from '@/lib/types';
+import { Textarea } from './ui/textarea';
+import { cn } from '@/lib/utils';
+import { addSupplierEvaluationAction } from '@/lib/actions';
+
+const evaluationFormSchema = z.object({
+  corporationId: z.string(),
+  date: z.date(),
+  evaluatorId: z.string(),
+  notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
+  scores: z.object({
+    quality: z.number().min(1).max(5),
+    delivery: z.number().min(1).max(5),
+    price: z.number().min(1).max(5),
+    communication: z.number().min(1).max(5),
+  }),
+});
+
+type EvaluationFormValues = z.infer<typeof evaluationFormSchema>;
+
+interface SupplierEvaluationFormProps {
+  corporation: Corporation;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+const StarRating = ({ value, onChange, disabled }: { value: number, onChange: (value: number) => void, disabled?: boolean }) => {
+  const [hoverValue, setHoverValue] = useState<number | undefined>(undefined);
+  return (
+    <div className="flex items-center gap-1">
+      {[1, 2, 3, 4, 5].map((starValue) => (
+        <Star
+          key={starValue}
+          className={cn(
+            "h-6 w-6 cursor-pointer transition-colors",
+            (hoverValue || value) >= starValue ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground",
+            disabled && "cursor-not-allowed"
+          )}
+          onClick={() => !disabled && onChange(starValue)}
+          onMouseEnter={() => !disabled && setHoverValue(starValue)}
+          onMouseLeave={() => !disabled && setHoverValue(undefined)}
+        />
+      ))}
+    </div>
+  );
+};
+
+
+export function SupplierEvaluationForm({ corporation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
+  const { toast } = useToast();
+  const { i18n } = useI18n();
+
+  const form = useForm<EvaluationFormValues>({
+    resolver: zodResolver(evaluationFormSchema),
+    defaultValues: {
+      corporationId: corporation.id,
+      date: new Date(),
+      evaluatorId: 'person-1', // Mock current user
+      notes: '',
+      scores: {
+        quality: 0,
+        delivery: 0,
+        price: 0,
+        communication: 0,
+      }
+    },
+  });
+  
+   useEffect(() => {
+    if (open) {
+      form.reset({
+        corporationId: corporation.id,
+        date: new Date(),
+        evaluatorId: 'person-1', // Mock current user
+        notes: '',
+        scores: {
+          quality: 0,
+          delivery: 0,
+          price: 0,
+          communication: 0,
+        }
+      });
+    }
+  }, [open, corporation.id, form]);
+
+  const onSubmit = async (values: EvaluationFormValues) => {
+    const result = await addSupplierEvaluationAction(values);
+
+    if (result.success) {
+      toast({
+        title: 'Bewertung hinzugefügt',
+        description: `Die Bewertung für ${corporation.name} wurde erfolgreich gespeichert.`,
+      });
+      onSuccess?.();
+    } else {
+       toast({
+        variant: 'destructive',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
+      });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Neue Bewertung für {corporation.name}</DialogTitle>
+          <DialogDescription>
+            Bewerten Sie den Lieferanten anhand der folgenden Kriterien.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+            <FormField
+                control={form.control}
+                name="scores.quality"
+                render={({ field }) => (
+                    <FormItem className="flex items-center justify-between">
+                    <FormLabel>Qualität der Produkte/Dienstleistungen</FormLabel>
+                    <FormControl>
+                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="scores.delivery"
+                render={({ field }) => (
+                    <FormItem className="flex items-center justify-between">
+                    <FormLabel>Lieferzuverlässigkeit / Termintreue</FormLabel>
+                    <FormControl>
+                        <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="scores.price"
+                render={({ field }) => (
+                    <FormItem className="flex items-center justify-between">
+                    <FormLabel>Preisgestaltung / Kosten-Nutzen</FormLabel>
+                    <FormControl>
+                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="scores.communication"
+                render={({ field }) => (
+                    <FormItem className="flex items-center justify-between">
+                    <FormLabel>Kommunikation & Service</FormLabel>
+                    <FormControl>
+                       <StarRating value={field.value} onChange={field.onChange} disabled={form.formState.isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Notizen</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Fügen Sie relevante Kommentare zur Bewertung hinzu..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </form>
+        </Form>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {i18n.cancel}
+            </Button>
+          </DialogClose>
+          <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {i18n.save}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -12,7 +12,7 @@
   "mat-aa1ac321-25bd-4e91-a60d-18070f405616": {
     "name": "OPP TEST",
     "thickness": 0.046,
-    "isActive": true
+    "isActive": false
   },
   "mat-828e40e6-9d4e-4ace-ae22-5694e004b775": {
     "name": "TEST 3",

@@ -112,6 +112,7 @@ export const de = {
   selectFormat: 'Format auswählen',
   isRequired: ' ist ein Pflichtfeld.',
   masterData: 'Stammdaten',
+  supplierEvaluation: 'Lieferantenbewertung',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -239,7 +240,7 @@ export const de = {
   'duesoon': 'Bald fällig',
   'blocked': 'Gesperrt',
   'inservice': 'Im Service',
-
+  
   // Corporation Status
   'active': 'Aktiv',
   'inactive': 'Inaktiv',
@@ -735,7 +736,7 @@ export const en: I18n = {
   selectFormat: 'Select format',
   isRequired: ' is a required field.',
   masterData: 'Master Data',
-
+  supplierEvaluation: 'Supplier Evaluation',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',

@@ -13,7 +13,7 @@
     "version": "1.2",
     "status": "Draft",
     "testObject": "Gedrucktes DPG-Logo und GTIN auf Etiketten und Verpackungen",
-    "acceptanceCriteria": "* Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. \n* Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.\n* Beim Prüfergebnis \"Warnung\" ist drucktechnisch entsprechend gegenzusteuern.\n* Der Klartext-Zahlencode des GTIN ist mit dem Etikettenstamm auf Übereinstimmung zu prüfen.",
+    "acceptanceCriteria": "* Die Software der QSE-DPG-5 Einheit muss das Ergebnis 'OK' (Grünes Licht) anzeigen. \n* Alle gemessenen Parameter müssen innerhalb der im DPG-System hinterlegten Toleranzen liegen.\n* Beim Prüfergebnis \"Warnung\" ist akzeptabel, hier muss aber drucktechnisch entsprechend gegengesteuert werden.\n* Der Klartext-Zahlencode des GTIN ist mit dem Etikettenstamm auf Übereinstimmung zu prüfen.",
     "ootActions": "* Bei 'Nicht bestanden' (Rotes Licht) ist das Druckerzeugnis sofort zu sperren / abweichende Nutzen zu kennzeichnen. \n* Bei wiederholtem negativen Ergebnis ist die Produktionsleitung zu informieren und die betroffene Charge zu isolieren und zu sperren.",
     "referencedDocuments": "DPG-Zertifizierungsrichtlinie Stand: 31.08.2022\nISO/IEC 15415",
     "documentationRequirements": "Die Ergebnisse jeder Prüfung sind unter der entsprechenden Chargennummer zu erfassen und auszudrucken. Der Ausdruck ist den Rückstellmustern beizufügen. Die Aufbewahrungsfrist der digitalen Protokolle beträgt 10 Jahre. Rückstellmuster sind als Belegmaterial je Charge und Produktionsauftrag für mindestens 18 Monate zu archivieren. Sie müssen im Bedarfsfall für die Rückverfolgbarkeit von Druckwerten verfügbar sein."

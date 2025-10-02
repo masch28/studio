@@ -72,6 +72,24 @@ export type License = {
   activatedAt?: string; // ISO string
 };
 
+export type SupplierEvaluation = {
+  id: string;
+  corporationId: string;
+  date: string; // ISO String
+  evaluatorId: string;
+  evaluator?: Person;
+  notes?: string;
+  scores: {
+    quality: number;
+    delivery: number;
+    price: number;
+    communication: number;
+  };
+  overallScore: number;
+};
+
+export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore'>;
+
 export type TestPlan = {
     id: string;
     planId: string;
@@ -153,6 +171,8 @@ export type Corporation = {
   website?: string;
   standardInsuranceAmount?: number;
   accreditationUrl?: string;
+  evaluations?: SupplierEvaluation[];
+  averageScore?: number;
 }
 
 export type Person = {
@@ -306,7 +326,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'>;
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore'>;
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;

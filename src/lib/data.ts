@@ -45,6 +45,8 @@ import type {
   LabelFormat,
   LabelFormatFormData,
   ServiceProviderTypeObject,
+  SupplierEvaluation,
+  SupplierEvaluationFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -64,6 +66,7 @@ let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
+let allSupplierEvaluations = {};
 let companyInfo: CompanyInfo;
 let license: License;
 let rolePermissions: RolePermissions;
@@ -102,7 +105,7 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
     const allowedFiles = [
         "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
-        "gauge-history.json", "service-history.json", "contract-history.json",
+        "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -124,6 +127,7 @@ async function initData() {
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
     allServiceProviderTypes = await readData('service-provider-types.json');
+    allSupplierEvaluations = await readData('supplier-evaluations.json');
     companyInfo = await readData('company-info.json');
     license = await readData('license.json');
     allPasswordResetTokens = await readData('password-reset-tokens.json');
@@ -213,6 +217,20 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
     return enriched;
 }
 
+const enrichCorporation = (corpId: string, corpData: any): Corporation => {
+    const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(e.id, e));
+    const averageScore = evaluations.length > 0
+        ? evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length
+        : 0;
+
+    return {
+        ...corpData,
+        id: corpId,
+        evaluations: evaluations,
+        averageScore: averageScore,
+    };
+}
+
 const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const frequencyInDays = FREQUENCY_OPTIONS[gaugeData.calibrationFrequency as FrequencyOption];
     const lastCalibrationDate = new Date(gaugeData.lastCalibrationDate);
@@ -232,11 +250,11 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         imageUrl: gaugeData.imageUrl || companyInfo?.defaultGaugeImageUrl || null,
         nextCalibrationDate: nextCalibrationDate.toISOString(),
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
-        calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? { id: gaugeData.calibratingCorporationId, ...allCorporations[gaugeData.calibratingCorporationId] } : null,
-        preferredCarrier: allCorporations[gaugeData.preferredCarrierId] ? { id: gaugeData.preferredCarrierId, ...allCorporations[gaugeData.preferredCarrierId] } : null,
+        calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? enrichCorporation(gaugeData.calibratingCorporationId, allCorporations[gaugeData.calibratingCorporationId]) : null,
+        preferredCarrier: allCorporations[gaugeData.preferredCarrierId] ? enrichCorporation(gaugeData.preferredCarrierId, allCorporations[gaugeData.preferredCarrierId]) : null,
         calibrationHistory: calibrationHistory.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
         serviceHistory: serviceHistory,
-        serviceProvider: allCorporations[gaugeData.serviceProviderId] ? { id: gaugeData.serviceProviderId, ...allCorporations[gaugeData.serviceProviderId] } : null,
+        serviceProvider: allCorporations[gaugeData.serviceProviderId] ? enrichCorporation(gaugeData.serviceProviderId, allCorporations[gaugeData.serviceProviderId]) : null,
     };
 
     if (enriched.serviceContractId) {
@@ -273,9 +291,17 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
     return {
         ...contractData,
         id: contractId,
-        serviceProvider: allCorporations[contractData.serviceProviderId] ? { id: contractData.serviceProviderId, ...allCorporations[contractData.serviceProviderId] } : null,
+        serviceProvider: allCorporations[contractData.serviceProviderId] ? enrichCorporation(contractData.serviceProviderId, allCorporations[contractData.serviceProviderId]) : null,
         gauges: (contractData.gaugeIds || []).map(gid => ({id: gid, ...allGauges[gid]})),
         history: history,
+    }
+}
+
+const enrichEvaluation = (evalId: string, evalData: any): SupplierEvaluation => {
+    return {
+        ...evalData,
+        id: evalId,
+        evaluator: allPeople[evalData.evaluatorId] ? { id: evalData.evaluatorId, ...allPeople[evalData.evaluatorId] } : null,
     }
 }
 
@@ -587,13 +613,13 @@ export async function deletePerson(id: string) {
 
 export async function getAllCorporations(): Promise<Corporation[]> {
   await initData();
-  return Object.entries(allCorporations).map(([id, corp]) => ({ id, ...corp as any }));
+  return Object.entries(allCorporations).map(([id, corp]) => enrichCorporation(id, corp));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
     await initData();
     const corp = allCorporations[id];
-    return corp ? { id, ...corp as any } : undefined;
+    return corp ? enrichCorporation(id, corp) : undefined;
 }
 
 export async function addCorporation(data: CorporationFormData) {
@@ -618,6 +644,33 @@ export async function deleteCorporation(id: string) {
     await writeData('corporations.json', allCorporations);
     await writeData('gauges.json', allGauges);
 }
+
+// --- SUPPLIER EVALUATIONS ---
+export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
+    const { corporationId } = data;
+    if (!allSupplierEvaluations[corporationId]) {
+        allSupplierEvaluations[corporationId] = {};
+    }
+    const newId = `eval-${uuidv4()}`;
+    const overallScore = (data.scores.quality * 0.4) + (data.scores.delivery * 0.3) + (data.scores.price * 0.1) + (data.scores.communication * 0.2);
+
+    allSupplierEvaluations[corporationId][newId] = {
+        ...data,
+        id: newId,
+        overallScore: parseFloat(overallScore.toFixed(2)),
+    };
+    await writeData('supplier-evaluations.json', allSupplierEvaluations);
+    await createLogEntry({ user: 'Admin', action: 'Add Supplier Evaluation', details: `Added evaluation for corporation ${corporationId}` });
+}
+
+export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string) {
+    if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
+        delete allSupplierEvaluations[corporationId][evaluationId];
+        await writeData('supplier-evaluations.json', allSupplierEvaluations);
+        await createLogEntry({ user: 'Admin', action: 'Delete Supplier Evaluation', details: `Deleted evaluation ${evaluationId} for corporation ${corporationId}` });
+    }
+}
+
 
 // --- SERVICE CONTRACTS ---
 
