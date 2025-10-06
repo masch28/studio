@@ -85,10 +85,14 @@ export default function SupplierEvaluationPage() {
       const years = [...new Set(flatEvaluations.map(ev => ev.evaluationYear))].sort((a,b) => b - a);
       setAvailableYears(years);
 
+      if (years.length > 0 && selectedYear === 'all') {
+        setSelectedYear(String(years[0]));
+      }
+
       setLoading(false);
     }
     fetchData();
-  }, [refreshKey]);
+  }, [refreshKey, selectedYear]);
   
   const filteredEvaluations = useMemo(() => {
     if (selectedYear === 'all') {
