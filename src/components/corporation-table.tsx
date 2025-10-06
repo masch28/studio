@@ -13,7 +13,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, MoreHorizontal, X, Hash } from 'lucide-react';
+import { ArrowUpDown, Search, MoreHorizontal, X, Hash, AlertTriangle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -53,11 +53,25 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             </Button>
           ),
           cell: ({ row }) => (
-            <div>
-              <div className="font-medium">{row.original.name}</div>
-              {row.original.vendorNumber && (
-                <div className="text-xs text-muted-foreground font-mono">{row.original.vendorNumber}</div>
+            <div className="flex items-center gap-2">
+              {row.original.evaluationStatusForCurrentYear === 'Pending' && (
+                  <TooltipProvider>
+                      <Tooltip>
+                          <TooltipTrigger>
+                            <AlertTriangle className="h-4 w-4 text-amber-500" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Bewertung für das letzte Jahr steht aus.</p>
+                          </TooltipContent>
+                      </Tooltip>
+                  </TooltipProvider>
               )}
+              <div>
+                <div className="font-medium">{row.original.name}</div>
+                {row.original.vendorNumber && (
+                  <div className="text-xs text-muted-foreground font-mono">{row.original.vendorNumber}</div>
+                )}
+              </div>
             </div>
           ),
         },
