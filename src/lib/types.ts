@@ -72,6 +72,18 @@ export type License = {
   activatedAt?: string; // ISO string
 };
 
+export type SupplierCertificate = {
+  id: string;
+  type: string;
+  number: string;
+  issueDate: string; // ISO String
+  expiryDate: string; // ISO String
+  certifyingBody: string;
+  documentUrl: string;
+};
+
+export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id'> & { id?: string };
+
 export type SupplierEvaluation = {
   id: string;
   corporationId: string;
@@ -195,6 +207,7 @@ export type Corporation = {
   rating: SupplierRating;
   internalContactId?: string;
   internalContact?: Person;
+  certificates?: SupplierCertificate[];
 }
 
 export type Person = {
@@ -351,7 +364,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact'>;
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'>;
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;

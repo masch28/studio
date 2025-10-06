@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -25,7 +26,7 @@ import {
   SheetFooter,
   SheetClose,
 } from '@/components/ui/sheet';
-import type { Corporation, CorporationFormData, ServiceProviderTypeObject, Person } from '@/lib/types';
+import type { Corporation, CorporationFormData, ServiceProviderTypeObject, Person, SupplierCertificate } from '@/lib/types';
 import { CORPORATION_STATUSES } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction, getAllServiceProviderTypes, getAllPeople } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -52,6 +53,7 @@ const corporationFormSchema = z.object({
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   standardInsuranceAmount: z.coerce.number().optional().nullable(),
   accreditationUrl: z.string().optional(),
+  certificates: z.array(z.any()).optional(),
 }).superRefine((data, ctx) => {
     if (data.type === 'Spedition' && (data.standardInsuranceAmount === null || data.standardInsuranceAmount === undefined || data.standardInsuranceAmount <= 0)) {
         ctx.addIssue({
@@ -99,6 +101,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       notes: '',
       standardInsuranceAmount: undefined,
       accreditationUrl: '',
+      certificates: [],
     },
   });
 
@@ -133,6 +136,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         notes: corporation?.notes ?? '',
         standardInsuranceAmount: corporation?.standardInsuranceAmount ?? undefined,
         accreditationUrl: corporation?.accreditationUrl ?? '',
+        certificates: corporation?.certificates ?? [],
       };
 
       form.reset(initialValues);
