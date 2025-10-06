@@ -46,6 +46,7 @@ const corporationFormSchema = z.object({
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
+  country: z.string().optional(),
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
   type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
@@ -92,6 +93,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       address: '',
       city: '',
       zip: '',
+      country: 'Deutschland',
       status: 'Active',
       type: 'Kalibrierdienstleister',
       notes: '',
@@ -124,6 +126,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         address: corporation?.address ?? '',
         city: corporation?.city ?? '',
         zip: corporation?.zip ?? '',
+        country: corporation?.country ?? 'Deutschland',
         status: corporation?.status ?? 'Active',
         type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
@@ -377,10 +380,23 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   control={form.control}
                   name="city"
                   render={({ field }) => (
-                    <FormItem className="md:col-span-2">
+                    <FormItem>
                       <FormLabel>{i18n.city} *</FormLabel>
                       <FormControl>
                         <Input placeholder={i18n.cityPlaceholder} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="country"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Land</FormLabel>
+                      <FormControl>
+                        <Input placeholder="z.B. Deutschland" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

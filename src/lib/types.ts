@@ -172,6 +172,7 @@ export type Corporation = {
   address: string;
   city: string;
   zip: string;
+  country?: string;
   status: CorporationStatus;
   type?: string;
   notes?: string;

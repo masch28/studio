@@ -87,6 +87,7 @@ export default function ServiceProvidersPrintPage() {
                                     <TableCell>
                                         <div>{corp.address}</div>
                                         <div className="text-xs text-muted-foreground print:text-black">{corp.zip} {corp.city}</div>
+                                        {corp.country && <div className="text-xs text-muted-foreground print:text-black">{corp.country}</div>}
                                     </TableCell>
                                 </TableRow>
                             ))

@@ -11,7 +11,10 @@
     "notes": "Primärer Dienstleister für DPG QS Einheiten.",
     "website": "https://www.insensiv.de/",
     "type": "Kalibrierdienstleister",
-    "standardInsuranceAmount": null
+    "standardInsuranceAmount": null,
+    "vendorNumber": "759405400",
+    "internalContactId": "",
+    "accreditationUrl": ""
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",
@@ -25,7 +28,10 @@
     "notes": "",
     "website": "",
     "type": "Kalibrierdienstleister",
-    "standardInsuranceAmount": null
+    "standardInsuranceAmount": null,
+    "vendorNumber": "775031300",
+    "internalContactId": "",
+    "accreditationUrl": ""
   },
   "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe": {
     "name": "FedEx Express Deutschland GmbH",
@@ -39,7 +45,10 @@
     "notes": "",
     "website": "https://www.fedex.com/de-de/",
     "type": "Spedition",
-    "standardInsuranceAmount": 2500
+    "standardInsuranceAmount": 2500,
+    "vendorNumber": "756060600",
+    "internalContactId": "",
+    "accreditationUrl": ""
   },
   "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
     "name": "Innoform GmbH",
@@ -54,7 +63,8 @@
     "type": "Testservice",
     "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä.",
     "accreditationUrl": "/uploads/1759330266382-Innoform_A.pdf",
-    "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6"
+    "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+    "vendorNumber": "759954600"
   },
   "corp-98654b5c-5acb-4e15-b60a-5b679cc40aed": {
     "name": "FREWA Handels GmbH",
@@ -68,7 +78,7 @@
     "zip": "26180",
     "status": "Active",
     "type": "Reinigungsmittel",
-    "notes": "",
+    "notes": "Liefert Reinigungsmittel wie Handseife und Papiere (Handtuch, Toilettenpapier)",
     "accreditationUrl": "",
     "vendorNumber": "756015400"
   },

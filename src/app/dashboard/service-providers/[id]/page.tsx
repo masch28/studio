@@ -276,8 +276,11 @@ export default function ServiceProviderDetailPage() {
                                 <Home className="h-5 w-5 text-muted-foreground" />
                                 <div>
                                     <p className="text-sm text-muted-foreground">{i18n.address}</p>
-                                    <p className="font-semibold">{corporation.zip} {corporation.city}</p>
-                                    <p className="font-medium text-muted-foreground">{corporation.address}</p>
+                                    <address className="not-italic">
+                                        <p className="font-medium">{corporation.address}</p>
+                                        <p className="font-medium">{corporation.zip} {corporation.city}</p>
+                                        {corporation.country && <p className="font-medium">{corporation.country}</p>}
+                                    </address>
                                 </div>
                             </div>
                             {corporation.notes && (
