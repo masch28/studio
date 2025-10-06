@@ -44,7 +44,7 @@ const certificateFormSchema = z.object({
   number: z.string().optional(),
   issueDate: z.date({ required_error: 'Issue date is required.' }),
   expiryDate: z.date({ required_error: 'Expiry date is required.' }),
-  certifyingBody: z.string().min(1, 'Certifying body is required.'),
+  certifyingBody: z.string().optional(),
   documentUrl: z.string().min(1, 'A document upload is required.'),
 });
 
@@ -323,7 +323,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     name="certifyingBody"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Zertifizierungsstelle *</FormLabel>
+                        <FormLabel>Zertifizierungsstelle</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
@@ -331,6 +331,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
+                                    <SelectItem value="">Keine / Nicht zutreffend</SelectItem>
                                 {certifyingBodies.map(body => (
                                     <SelectItem key={body.id} value={body.name}>{body.name}</SelectItem>
                                 ))}
@@ -372,5 +373,3 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     </Dialog>
   );
 }
-
-    

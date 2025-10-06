@@ -1,4 +1,3 @@
-
 [
   {
     "id": "cb-1",
@@ -11,7 +10,13 @@
   {
     "id": "cb-3",
     "name": "Bureau Veritas"
+  },
+  {
+    "id": "cb-f99c5f41-0c79-4ea6-9e84-dff7745f2a8f",
+    "name": "TÜV Nord"
+  },
+  {
+    "id": "cb-bd287ab6-65d5-475c-80a7-bba1c4ed4e30",
+    "name": "Interface NRM Ltd."
   }
 ]
-
-    

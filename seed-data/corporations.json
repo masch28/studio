@@ -235,6 +235,24 @@
         "certifyingBody": "Bureau Veritas",
         "documentUrl": "/uploads/1759758084993-Cartiera_del_Chiese_ISO_9001_bis_16.02.2026.pdf",
         "id": "cert-dee7c547-42fa-4185-9942-26df94092498"
+      },
+      {
+        "type": "ISO 14001",
+        "number": "ITA-EMS-1003",
+        "issueDate": "2022-05-06T22:00:00.000Z",
+        "expiryDate": "2025-05-22T22:00:00.000Z",
+        "certifyingBody": "Interface NRM Ltd.",
+        "documentUrl": "/uploads/1759758772561-Cartiera_del_Chiese_ISO_14001_bis_23.05.2025.pdf",
+        "id": "cert-16ceba0d-d1a5-46d7-9ba2-47b82608af00"
+      },
+      {
+        "type": "PEFC",
+        "number": "INT-PEFC-COC-001041",
+        "issueDate": "2022-04-30T22:00:00.000Z",
+        "expiryDate": "2027-04-29T22:00:00.000Z",
+        "certifyingBody": "Interface NRM Ltd.",
+        "documentUrl": "/uploads/1759758836536-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
+        "id": "cert-56deee87-0c82-4990-b0b4-a981c291a8d4"
       }
     ]
   },

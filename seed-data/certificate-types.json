@@ -1,3 +1,4 @@
+
 [
   {
     "id": "cert-type-1",
@@ -73,5 +74,10 @@
     "id": "cert-type-29394591-94fe-4461-8ece-b0b25b28c43b",
     "name": "REACH-Statement",
     "description": "Chemikalien-Sicherheit, EU-Compliance"
+  },
+  {
+    "id": "cert-type-93d602a7-f847-4faa-979a-361d0511719c",
+    "name": "LLE",
+    "description": "Langzeit-Lieferantenerklärung für Waren mit Präferenzursprungseigenschaft"
   }
 ]
