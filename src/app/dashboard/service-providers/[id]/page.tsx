@@ -5,10 +5,10 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating } from '@/lib/types';
+import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate } from '@/lib/types';
 import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -19,7 +19,7 @@ import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
 import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { deleteSupplierEvaluationAction } from '@/lib/actions';
+import { deleteSupplierEvaluationAction, deleteSupplierCertificateAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -36,6 +36,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { SupplierCertificateForm } from '@/components/supplier-certificate-form';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -84,8 +85,11 @@ export default function ServiceProviderDetailPage() {
   const { refreshKey, triggerRefresh } = useRefresh();
   const [loading, setLoading] = useState(true);
   const [isEvalFormOpen, setIsEvalFormOpen] = useState(false);
+  const [isCertFormOpen, setIsCertFormOpen] = useState(false);
   const [editingEvaluation, setEditingEvaluation] = useState<SupplierEvaluation | null>(null);
+  const [editingCertificate, setEditingCertificate] = useState<SupplierCertificate | null>(null);
   const [deletingEvaluation, setDeletingEvaluation] = useState<SupplierEvaluation | null>(null);
+  const [deletingCertificate, setDeletingCertificate] = useState<SupplierCertificate | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const locale = language === 'de' ? de : enUS;
@@ -103,17 +107,28 @@ export default function ServiceProviderDetailPage() {
     fetchData();
   }, [params.id, refreshKey]);
 
-  const handleEdit = (evaluation: SupplierEvaluation) => {
+  const handleEditEval = (evaluation: SupplierEvaluation) => {
     setEditingEvaluation(evaluation);
     setIsEvalFormOpen(true);
   };
   
-  const handleAddNew = () => {
+  const handleAddNewEval = () => {
     setEditingEvaluation(null);
     setIsEvalFormOpen(true);
   };
+  
+  const handleEditCert = (certificate: SupplierCertificate) => {
+    setEditingCertificate(certificate);
+    setIsCertFormOpen(true);
+  };
 
-  const handleDelete = async () => {
+  const handleAddNewCert = () => {
+    setEditingCertificate(null);
+    setIsCertFormOpen(true);
+  };
+
+
+  const handleDeleteEval = async () => {
     if (!deletingEvaluation) return;
     setIsSubmitting(true);
     const result = await deleteSupplierEvaluationAction(corporation!.id, deletingEvaluation.id);
@@ -125,6 +140,20 @@ export default function ServiceProviderDetailPage() {
     }
     setIsSubmitting(false);
     setDeletingEvaluation(null);
+  }
+  
+  const handleDeleteCert = async () => {
+    if (!deletingCertificate) return;
+    setIsSubmitting(true);
+    const result = await deleteSupplierCertificateAction(corporation!.id, deletingCertificate.id);
+    if (result.success) {
+        toast({ title: 'Zertifikat gelöscht', description: 'Das Zertifikat wurde erfolgreich entfernt.' });
+        triggerRefresh();
+    } else {
+        toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Das Zertifikat konnte nicht gelöscht werden.' });
+    }
+    setIsSubmitting(false);
+    setDeletingCertificate(null);
   }
 
 
@@ -140,7 +169,7 @@ export default function ServiceProviderDetailPage() {
   const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
-  const canBeEvaluated = corporation.type !== 'Kunde';
+  const canBeEvaluated = true; // corporation.type !== 'Kunde';
   
 
   return (
@@ -178,7 +207,7 @@ export default function ServiceProviderDetailPage() {
         )}
       </header>
        <main className="flex-1 space-y-4 overflow-auto p-4 sm:p-6">
-        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full space-y-4">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']} className="w-full space-y-4">
            <AccordionItem value="item-1" className="border-none">
                 <Card>
                     <CardHeader>
@@ -312,6 +341,63 @@ export default function ServiceProviderDetailPage() {
                     </AccordionContent>
                 </Card>
            </AccordionItem>
+           
+           <AccordionItem value="item-4" className="border-none">
+                <Card>
+                    <CardHeader className="flex flex-row items-start justify-between">
+                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
+                            <CardTitle>Zertifikate</CardTitle>
+                        </AccordionTrigger>
+                        {hasPermission('canManageServiceProviders') && (
+                            <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Zertifikat hinzufügen
+                            </Button>
+                        )}
+                    </CardHeader>
+                    <AccordionContent>
+                        <CardContent>
+                             {(corporation.certificates || []).length > 0 ? (
+                                <ul className="space-y-3">
+                                    {corporation.certificates.map(cert => (
+                                        <li key={cert.id} className="p-3 border rounded-lg flex items-center justify-between gap-4">
+                                            <div className='flex items-center gap-3'>
+                                                <ShieldCheck className='h-6 w-6 text-primary' />
+                                                <div>
+                                                    <p className='font-semibold'>{cert.type}</p>
+                                                    <p className='text-xs text-muted-foreground'>Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Button variant="outline" size="sm" asChild>
+                                                    <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
+                                                        <FileArchive className="mr-2 h-4 w-4" />
+                                                        Anzeigen
+                                                    </a>
+                                                </Button>
+                                                {hasPermission('canManageServiceProviders') && (
+                                                    <>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditCert(cert)}>
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeletingCertificate(cert)}>
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="text-center py-8 text-muted-foreground">
+                                    <p>Für diesen Lieferanten wurden noch keine Zertifikate hinterlegt.</p>
+                                </div>
+                            )}
+                        </CardContent>
+                    </AccordionContent>
+                </Card>
+            </AccordionItem>
 
            {canBeEvaluated && (
                 <AccordionItem value="item-2" className="border-none">
@@ -338,7 +424,7 @@ export default function ServiceProviderDetailPage() {
                                 <CardTitle>Bewertungen</CardTitle>
                             </AccordionTrigger>
                             {hasPermission('canManageServiceProviders') && (
-                                <Button onClick={(e) => { e.stopPropagation(); handleAddNew(); }} size="sm" className="ml-4 flex-shrink-0">
+                                <Button onClick={(e) => { e.stopPropagation(); handleAddNewEval(); }} size="sm" className="ml-4 flex-shrink-0">
                                     <PlusCircle className="mr-2 h-4 w-4" />
                                     Bewertung hinzufügen
                                 </Button>
@@ -365,7 +451,7 @@ export default function ServiceProviderDetailPage() {
                                                                 </Button>
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent>
-                                                                <DropdownMenuItem onSelect={() => handleEdit(e)}>
+                                                                <DropdownMenuItem onSelect={() => handleEditEval(e)}>
                                                                     <Pencil className="mr-2 h-4 w-4" /> Bearbeiten
                                                                 </DropdownMenuItem>
                                                                 <DropdownMenuItem onSelect={() => setDeletingEvaluation(e)} className="text-destructive focus:text-destructive">
@@ -402,6 +488,13 @@ export default function ServiceProviderDetailPage() {
             onSuccess={triggerRefresh}
         />
     )}
+     <SupplierCertificateForm
+        corporationId={corporation.id}
+        certificate={editingCertificate}
+        open={isCertFormOpen}
+        onOpenChange={setIsCertFormOpen}
+        onSuccess={triggerRefresh}
+    />
      <AlertDialog open={!!deletingEvaluation} onOpenChange={(open) => !open && setDeletingEvaluation(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -412,7 +505,23 @@ export default function ServiceProviderDetailPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSubmitting}>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
+            <AlertDialogAction onClick={handleDeleteEval} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
+              {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+       <AlertDialog open={!!deletingCertificate} onOpenChange={(open) => !open && setDeletingCertificate(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sind Sie sicher?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Möchten Sie dieses Zertifikat wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteCert} disabled={isSubmitting} className="bg-destructive hover:bg-destructive/90">
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : i18n.delete}
             </AlertDialogAction>
           </AlertDialogFooter>

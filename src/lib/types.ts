@@ -84,6 +84,7 @@ export type SupplierCertificate = {
 
 export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id'> & { id?: string };
 
+
 export type SupplierEvaluation = {
   id: string;
   corporationId: string;
@@ -364,7 +365,9 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'>;
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'> & {
+    certificates?: SupplierCertificateFormData[];
+};
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;
