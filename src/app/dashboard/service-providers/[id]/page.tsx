@@ -1,6 +1,6 @@
 
-
 'use client';
+
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -39,6 +39,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { cn } from '@/lib/utils';
 import { SupplierCertificateForm } from '@/components/supplier-certificate-form';
 import { CertificateReminderButton } from '@/components/certificate-reminder-button';
+import { getCertificateStatus } from '@/lib/utils';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -373,27 +374,27 @@ export default function ServiceProviderDetailPage() {
                              {(corporation.certificates || []).length > 0 ? (
                                 <ul className="space-y-3">
                                     {corporation.certificates.sort((a, b) => a.type.localeCompare(b.type)).map(cert => {
-                                        const isExpired = isPast(new Date(cert.expiryDate));
-                                        const daysToExpiry = differenceInDays(new Date(cert.expiryDate), new Date());
-                                        const isExpiringSoon = !isExpired && daysToExpiry < 30;
+                                        const { status, days } = getCertificateStatus(cert.expiryDate);
+                                        const isExpired = status === 'expired';
+                                        const isExpiringSoon = status === 'expiringSoon';
 
                                         return (
                                         <li key={cert.id} className={cn("p-3 border rounded-lg", 
-                                            isExpired && 'bg-red-500/10 border-red-500/20',
+                                            isExpired && 'bg-destructive/10 border-destructive/20',
                                             isExpiringSoon && 'bg-amber-500/10 border-amber-500/20'
                                         )}>
                                             <div className="flex items-start justify-between gap-4">
                                                 <div className='flex items-start gap-3'>
-                                                    {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-red-500' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
+                                                    {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-destructive' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
                                                     <div className="space-y-1">
                                                         <p className='font-semibold'>{cert.type}</p>
                                                         <p className={cn('text-xs', 
-                                                            isExpired ? 'text-red-600 font-semibold' : 'text-muted-foreground',
+                                                            isExpired ? 'text-destructive font-semibold' : 'text-muted-foreground',
                                                             isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
                                                         )}>
                                                             Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} 
-                                                            {isExpired && ' (Abgelaufen)'}
-                                                            {isExpiringSoon && ` (Läuft in ${daysToExpiry} Tagen ab)`}
+                                                            {isExpired && ` (Seit ${days} Tagen abgelaufen)`}
+                                                            {isExpiringSoon && ` (Läuft in ${days} Tagen ab)`}
                                                         </p>
                                                         <p className="text-xs text-muted-foreground">
                                                             Zertifizierer: {cert.certifyingBody || 'N/A'}
