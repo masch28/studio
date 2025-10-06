@@ -80,7 +80,6 @@ export default function SupplierEvaluationPage() {
       );
 
       flatEvaluations.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      setAllEvaluations(flatEvaluations);
       
       const years = [...new Set(flatEvaluations.map(ev => ev.evaluationYear))].sort((a,b) => b - a);
       setAvailableYears(years);
@@ -90,7 +89,7 @@ export default function SupplierEvaluationPage() {
       } else {
         setSelectedYear('all');
       }
-
+      setAllEvaluations(flatEvaluations);
       setLoading(false);
     }
     fetchData();
@@ -166,7 +165,7 @@ export default function SupplierEvaluationPage() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <TableRow
-                                        className="cursor-pointer"
+                                        className="cursor-pointer hover:bg-accent/50"
                                         onClick={() => handleRowClick(evaluation.corporationId)}
                                     >
                                         <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
