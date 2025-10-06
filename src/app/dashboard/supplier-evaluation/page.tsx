@@ -86,7 +86,7 @@ export default function SupplierEvaluationPage() {
     async function fetchData() {
       setLoading(true);
       const data = await getAllCorporations();
-      const evaluatableSuppliers = data.filter(c => c.type !== 'Kunde' && c.type !== 'Spedition');
+      const evaluatableSuppliers = data.filter(c => c.type !== 'Kunde');
 
       const flatEvaluations = evaluatableSuppliers.flatMap(corp => 
         (corp.evaluations || []).map(ev => ({

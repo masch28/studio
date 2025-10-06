@@ -140,7 +140,7 @@ export default function ServiceProviderDetailPage() {
   const variant = status === 'Active' ? 'secondary' : status === 'Inactive' ? 'outline' : 'default';
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
-  const canBeEvaluated = corporation.type !== 'Kunde' && corporation.type !== 'Spedition';
+  const canBeEvaluated = corporation.type !== 'Kunde';
   
 
   return (
