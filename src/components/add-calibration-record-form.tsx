@@ -1,3 +1,4 @@
+
 'use client';
 
 import { z } from 'zod';
@@ -5,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { addCalibrationRecordAction, updateCalibrationRecordAction, analyzeCertificateAction } from '@/lib/actions';
+import { addCalibrationRecordAction, updateCalibrationRecordAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
@@ -89,7 +90,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [dateInputValue, setDateInputValue] = useState('');
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
 
   const form = useForm<CalibrationRecordFormValues>({
@@ -150,52 +150,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
     }
   }, [open, isEditMode, record, form, gauge, calibrationType, dateFormat]);
 
-  const handleAnalyze = async () => {
-    const certificateUrl = form.getValues('certificateUrl');
-    if (!certificateUrl) {
-        toast({
-            variant: 'destructive',
-            title: "No PDF Uploaded",
-            description: "Please upload a calibration certificate before analyzing.",
-        });
-        return;
-    }
-    setIsAnalyzing(true);
-    try {
-        const result = await analyzeCertificateAction(certificateUrl);
-        if (result.success && result.data) {
-            const data = result.data;
-            if (data.technician) form.setValue('technician', data.technician);
-            if (data.certificateNumber) form.setValue('certificateNumber', data.certificateNumber);
-            
-            if (data.calibrationDate) {
-              const parsedDate = new Date(data.calibrationDate);
-              if(isValid(parsedDate)) {
-                  form.setValue('date', parsedDate, { shouldValidate: true });
-                  setSelectedDate(parsedDate);
-                  setDateInputValue(format(parsedDate, dateFormat));
-              }
-            }
-
-            toast({
-                title: "Analyse erfolgreich",
-                description: "Die Formulardaten wurden mit den extrahierten Informationen aktualisiert.",
-            });
-        } else {
-            throw new Error(result.error || "Failed to analyze certificate.");
-        }
-    } catch (e) {
-        const error = e as Error;
-        toast({
-            variant: 'destructive',
-            title: "Analyse fehlgeschlagen",
-            description: error.message || "Could not extract data from the PDF.",
-        });
-    } finally {
-        setIsAnalyzing(false);
-    }
-  }
-
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode && record
@@ -247,10 +201,10 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
       }
       setDateInputValue(formattedValue.slice(0, 10));
 
@@ -447,12 +401,6 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                       </FormItem>
                     )}
                   />
-                   {form.getValues('certificateUrl') && (
-                     <Button type="button" onClick={handleAnalyze} disabled={isAnalyzing} className="w-full">
-                       {isAnalyzing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                       {i18n.analyzeCertificate}
-                     </Button>
-                   )}
                    <FormField
                       control={form.control}
                       name="certificateNumber"
