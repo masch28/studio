@@ -11,13 +11,24 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Loader2, Star, CheckCircle, AlertTriangle, Printer } from 'lucide-react';
+import { Loader2, Star, CheckCircle, AlertTriangle, Printer, ArrowUp, ArrowDown } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
+
+const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+    const isSorted = column.getIsSorted();
+    return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+            {children}
+            {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
+        </Button>
+    )
+}
 
 const StarDisplay = ({ score }: { score: number }) => {
   const scaledScore = score / 2;
@@ -64,6 +75,7 @@ export default function SupplierEvaluationPage() {
   const router = useRouter();
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [availableYears, setAvailableYears] = useState<number[]>([]);
+  const [sorting, setSorting] = useState<SortingState>([]);
 
   useEffect(() => {
     async function fetchData() {
@@ -105,6 +117,48 @@ export default function SupplierEvaluationPage() {
   const handleRowClick = (corporationId: string) => {
     router.push(`/dashboard/service-providers/${corporationId}`);
   };
+
+  const columns: ColumnDef<EnrichedEvaluation>[] = useMemo(() => [
+    {
+        accessorKey: 'corporationName',
+        header: ({ column }) => <SortableHeader column={column}>Dienstleister</SortableHeader>,
+        cell: ({ row }) => <div className="font-medium">{row.original.corporationName}</div>
+    },
+    {
+        accessorKey: 'evaluationYear',
+        header: ({ column }) => <SortableHeader column={column}>Bewertungsjahr</SortableHeader>,
+        cell: ({ row }) => row.original.evaluationYear,
+    },
+    {
+        accessorKey: 'corporationRating',
+        header: ({ column }) => <SortableHeader column={column}>Einstufung</SortableHeader>,
+        cell: ({ row }) => <RatingBadge rating={row.original.corporationRating} />
+    },
+    {
+        accessorKey: 'overallScore',
+        header: ({ column }) => <SortableHeader column={column}>Gesamtpunktzahl</SortableHeader>,
+        cell: ({ row }) => (
+            <div className="flex items-center gap-2">
+                <StarDisplay score={row.original.overallScore ?? 0} />
+                <span className="text-xs text-muted-foreground">({(row.original.overallScore ?? 0).toFixed(2)})</span>
+            </div>
+        )
+    },
+    {
+        accessorKey: 'date',
+        header: ({ column }) => <SortableHeader column={column}>Bewertet am</SortableHeader>,
+        cell: ({ row }) => format(new Date(row.original.date), 'P')
+    }
+  ], [i18n]);
+
+  const table = useReactTable({
+    data: filteredEvaluations,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
 
   return (
     <div className="flex h-full flex-col">
@@ -150,49 +204,42 @@ export default function SupplierEvaluationPage() {
               <div className="rounded-md border">
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Dienstleister</TableHead>
-                      <TableHead>Bewertungsjahr</TableHead>
-                      <TableHead>Einstufung</TableHead>
-                      <TableHead>Gesamtpunktzahl</TableHead>
-                      <TableHead>Bewertet am</TableHead>
-                    </TableRow>
+                    {table.getHeaderGroups().map(headerGroup => (
+                        <TableRow key={headerGroup.id}>
+                            {headerGroup.headers.map(header => (
+                                <TableHead key={header.id}>
+                                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                                </TableHead>
+                            ))}
+                        </TableRow>
+                    ))}
                   </TableHeader>
                   <TableBody>
-                    {filteredEvaluations.length > 0 ? (
-                      filteredEvaluations.map((evaluation) => (
-                         <TooltipProvider key={evaluation.id}>
+                    {table.getRowModel().rows?.length ? (
+                      table.getRowModel().rows.map((row) => (
+                         <TooltipProvider key={row.id}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <TableRow
                                         className="cursor-pointer hover:bg-accent/50"
-                                        onClick={() => handleRowClick(evaluation.corporationId)}
+                                        onClick={() => handleRowClick(row.original.corporationId)}
                                     >
-                                        <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
-                                        <TableCell>{evaluation.evaluationYear}</TableCell>
-                                        <TableCell>
-                                            <RatingBadge rating={evaluation.corporationRating} />
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <StarDisplay score={evaluation.overallScore ?? 0} />
-                                                <span className="text-xs text-muted-foreground">({(evaluation.overallScore ?? 0).toFixed(2)})</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            {format(new Date(evaluation.date), 'P')}
-                                        </TableCell>
+                                        {row.getVisibleCells().map(cell => (
+                                            <TableCell key={cell.id}>
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            </TableCell>
+                                        ))}
                                     </TableRow>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Details für {evaluation.corporationName} anzeigen und Bewertungen bearbeiten.</p>
+                                    <p>Details für {row.original.corporationName} anzeigen und Bewertungen bearbeiten.</p>
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={columns.length} className="h-24 text-center">
                           Keine Bewertungen für das ausgewählte Jahr gefunden.
                         </TableCell>
                       </TableRow>
