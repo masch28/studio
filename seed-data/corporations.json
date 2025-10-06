@@ -98,5 +98,39 @@
     "type": "Reinigungsdienstleister",
     "notes": "",
     "accreditationUrl": ""
+  },
+  "corp-b4fbdcd2-1e2e-4eb0-95c0-4e7e391e8463": {
+    "name": "CWS Workwear  Deutschland GmbH & Co.KG",
+    "vendorNumber": "753020600",
+    "contactPerson": "",
+    "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
+    "email": "workwear.langenhagen@cws.com",
+    "website": "https://www.cws-workwear.com/w",
+    "phone": "06103-309-3000",
+    "address": "Grovestr. 16",
+    "city": "Langenhagen",
+    "zip": "30853",
+    "country": "Deutschland",
+    "status": "Active",
+    "type": "Arbeitskleidung",
+    "notes": "",
+    "accreditationUrl": ""
+  },
+  "corp-23902840-5e1b-484e-a947-3e3df22bf6cf": {
+    "name": "Brigl & Bergmeister GmbH",
+    "vendorNumber": "852406000",
+    "contactPerson": "",
+    "internalContactId": "",
+    "email": "",
+    "website": "",
+    "phone": "",
+    "address": "Proleber Str. 10",
+    "city": "Niklasdorf",
+    "zip": "8712",
+    "country": "Österreich",
+    "status": "Active",
+    "type": "Bedruckstoff",
+    "notes": "Lieferant für Papierbedruckstoffe.",
+    "accreditationUrl": ""
   }
 }

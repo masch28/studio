@@ -109,6 +109,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
     ]);
     typesData.sort((a,b) => a.name.localeCompare(b.name));
     setServiceProviderTypes(typesData);
+    peopleData.sort((a, b) => a.name.localeCompare(b.name));
     setPeople(peopleData);
   }, []);
   
