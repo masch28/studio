@@ -1,12 +1,11 @@
-
 'use client';
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2 } from 'lucide-react';
+import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -33,7 +32,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { addCalibrationRecordAction, updateCalibrationRecordAction } from '@/lib/actions';
+import { addCalibrationRecordAction, updateCalibrationRecordAction, analyzeCertificateAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Textarea } from './ui/textarea';
@@ -62,6 +61,7 @@ const externalSchema = baseSchema.extend({
     asFound: z.coerce.number().optional().nullable(),
     asLeft: z.coerce.number().optional().nullable(),
     isOOT: z.boolean().optional().nullable(),
+    certificateNumber: z.string().optional(),
 });
 
 const calibrationRecordSchema = z.discriminatedUnion("type", [internalSchema, externalSchema]);
@@ -89,6 +89,8 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [dateInputValue, setDateInputValue] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
 
   const form = useForm<CalibrationRecordFormValues>({
     resolver: zodResolver(calibrationRecordSchema),
@@ -131,6 +133,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
         technician: gauge.serviceProvider?.name || gauge.calibratingCorporation?.name || '',
         notes: '',
         certificateUrl: '',
+        certificateNumber: '',
       } : {
         type: 'Internal',
         date: initialDate,
@@ -146,6 +149,53 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
       setDateInputValue(format(initialDate, dateFormat));
     }
   }, [open, isEditMode, record, form, gauge, calibrationType, dateFormat]);
+
+  const handleAnalyze = async () => {
+    const certificateUrl = form.getValues('certificateUrl');
+    if (!certificateUrl) {
+        toast({
+            variant: 'destructive',
+            title: "No PDF Uploaded",
+            description: "Please upload a calibration certificate before analyzing.",
+        });
+        return;
+    }
+    setIsAnalyzing(true);
+    try {
+        const result = await analyzeCertificateAction(certificateUrl);
+        if (result.success && result.data) {
+            const data = result.data;
+            if (data.technician) form.setValue('technician', data.technician);
+            if (data.certificateNumber) form.setValue('certificateNumber', data.certificateNumber);
+            
+            if (data.calibrationDate) {
+              const parsedDate = new Date(data.calibrationDate);
+              if(isValid(parsedDate)) {
+                  form.setValue('date', parsedDate, { shouldValidate: true });
+                  setSelectedDate(parsedDate);
+                  setDateInputValue(format(parsedDate, dateFormat));
+              }
+            }
+
+            toast({
+                title: "Analyse erfolgreich",
+                description: "Die Formulardaten wurden mit den extrahierten Informationen aktualisiert.",
+            });
+        } else {
+            throw new Error(result.error || "Failed to analyze certificate.");
+        }
+    } catch (e) {
+        const error = e as Error;
+        toast({
+            variant: 'destructive',
+            title: "Analyse fehlgeschlagen",
+            description: error.message || "Could not extract data from the PDF.",
+        });
+    } finally {
+        setIsAnalyzing(false);
+    }
+  }
+
 
   const onSubmit = async (values: CalibrationRecordFormValues) => {
     const action = isEditMode && record
@@ -397,58 +447,25 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                       </FormItem>
                     )}
                   />
-                  {form.watch('certificateUrl') && (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="asFound"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{i18n.asFound}</FormLabel>
-                              <FormControl>
-                                <Input type="number" step="any" placeholder={i18n.asFoundPlaceholder} {...field} value={field.value ?? ''} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="asLeft"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{i18n.asLeft}</FormLabel>
-                              <FormControl>
-                                <Input type="number" step="any" placeholder={i18n.asLeftPlaceholder} {...field} value={field.value ?? ''} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      <FormField
-                        control={form.control}
-                        name="isOOT"
-                        render={({ field }) => (
-                          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value as boolean}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                              <FormLabel>{i18n.outOfTolerance}</FormLabel>
-                              <FormDescription>
-                                {i18n.ootDescription}
-                              </FormDescription>
-                            </div>
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  )}
+                   {form.getValues('certificateUrl') && (
+                     <Button type="button" onClick={handleAnalyze} disabled={isAnalyzing} className="w-full">
+                       {isAnalyzing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                       {i18n.analyzeCertificate}
+                     </Button>
+                   )}
+                   <FormField
+                      control={form.control}
+                      name="certificateNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Zertifikatsnummer</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Falls zutreffend" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                 </>
               )}
 
