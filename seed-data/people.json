@@ -6,17 +6,17 @@
     "role": "Admin",
     "password": "$2b$10$gnlpW6JQb.dcjaSBVCSC9.TbY4xwsU/qwVWCJal1RDtDAZ14enA0a"
   },
-  "person-2": {
-    "name": "Anna Meier",
-    "email": "anna.meier@example.com",
-    "phone": "+49 160 87654321",
-    "role": "User",
-    "password": "$2b$10$w2C8SNOi62A.C3wr4htVb.pLpZ4NizcWp7F8M/.cl2ohGgK22y2/C"
-  },
   "person-d5dbf888-c321-4def-a647-5593c630f1a6": {
     "name": "Jochen Wellmann",
     "email": "jochen.wellmann@ellerhold.de",
     "role": "Contact",
     "phone": "0441-93029-118"
+  },
+  "person-93adc8d9-e4f9-4986-ad77-6f16177355d5": {
+    "name": "Bettina Ilgner",
+    "email": "bettina.ilgner@ellerhold.de",
+    "phone": "0441-93029-103",
+    "password": "$2b$10$Bd3wZQxG3ScHy4zpbOIaCexvMrtcbisbWkVDYzGN3wkSb/ErOya7y",
+    "role": "Contact"
   }
 }

@@ -42,7 +42,7 @@ const personFormSchema = z.object({
 });
 
 const newPersonFormSchema = personFormSchema.extend({
-    password: z.string().min(8, 'Password must be at least 8 characters.'),
+    password: z.string().min(8, 'Password must be at least 8 characters.').optional().or(z.literal('')),
 });
 
 interface PersonFormProps {
@@ -158,7 +158,6 @@ export function PersonForm({ person, open, onOpenChange, onSuccess }: PersonForm
                   <FormItem>
                     <FormLabel>
                         {isEditMode ? 'Neues Passwort' : 'Passwort'}
-                        {!isEditMode && ' *'}
                     </FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
