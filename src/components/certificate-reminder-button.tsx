@@ -8,6 +8,7 @@ import { Mail } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Corporation, SupplierCertificate } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { getCertificateStatus } from '@/lib/utils';
 
 interface CertificateReminderButtonProps {
     corporation: Corporation;
@@ -31,9 +32,15 @@ export function CertificateReminderButton({ corporation, certificate }: Certific
       });
       return;
     }
+    
+    const { status, days } = getCertificateStatus(certificate.expiryDate);
+    
+    let subject = '';
+    let body = '';
 
-    const subject = `Erinnerung: Abgelaufenes Zertifikat für Lieferant ${corporation.name}`;
-    const body = `
+    if (status === 'expired') {
+        subject = `Erinnerung: Abgelaufenes Zertifikat für Lieferant ${corporation.name}`;
+        body = `
 Hallo ${corporation.internalContact.name},
 
 hiermit erinnern wir daran, dass ein Zertifikat des Lieferanten "${corporation.name}" abgelaufen ist. Bitte fordern Sie ein neues, gültiges Zertifikat an.
@@ -46,6 +53,25 @@ Details zum Zertifikat:
 Vielen Dank,
 QontrolX System
     `.trim();
+    } else if (status === 'expiringSoon') {
+        subject = `Erinnerung: Zertifikat für Lieferant ${corporation.name} läuft bald ab`;
+        body = `
+Hallo ${corporation.internalContact.name},
+
+hiermit erinnern wir daran, dass ein Zertifikat des Lieferanten "${corporation.name}" bald abläuft. Bitte fordern Sie rechtzeitig ein neues, gültiges Zertifikat an.
+
+Details zum Zertifikat:
+- Zertifikatstyp: ${certificate.type}
+- Zertifikatsnummer: ${certificate.number || 'N/A'}
+- Läuft ab am: ${format(new Date(certificate.expiryDate), 'P', { locale })} (in ${days} Tagen)
+
+Vielen Dank,
+QontrolX System
+    `.trim();
+    } else {
+        // Should not happen as button is only shown for expired/expiring
+        return;
+    }
     
     const mailtoLink = `mailto:${corporation.internalContact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     
@@ -64,3 +90,4 @@ QontrolX System
     </Button>
   );
 }
+
