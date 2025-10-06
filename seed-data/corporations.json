@@ -47,8 +47,9 @@
     "type": "Spedition",
     "standardInsuranceAmount": 2500,
     "vendorNumber": "756060600",
-    "internalContactId": "",
-    "accreditationUrl": ""
+    "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
+    "accreditationUrl": "",
+    "country": "Deutschland"
   },
   "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
     "name": "Innoform GmbH",
@@ -179,6 +180,23 @@
     "city": "Bremen",
     "zip": "28307",
     "country": "Deutschland",
+    "status": "Active",
+    "type": "Bedruckstoff",
+    "notes": "",
+    "accreditationUrl": ""
+  },
+  "corp-c91604e1-fef0-441d-b31f-293e01318a28": {
+    "name": "Jindal JFE Virton SRL",
+    "vendorNumber": "JFE Virton SRL",
+    "contactPerson": "",
+    "internalContactId": "person-62f61831-8795-4fde-a835-d181dd8c1320",
+    "email": "",
+    "website": "",
+    "phone": "",
+    "address": "Zoning Industriel de Latour ",
+    "city": "Virton",
+    "zip": "6761",
+    "country": "Belgien",
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "",

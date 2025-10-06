@@ -1,0 +1,58 @@
+
+[
+  {
+    "id": "cert-type-1",
+    "name": "ISO 9001",
+    "description": "Qualitätsmanagementsysteme"
+  },
+  {
+    "id": "cert-type-2",
+    "name": "ISO 14001",
+    "description": "Umweltmanagementsysteme"
+  },
+  {
+    "id": "cert-type-3",
+    "name": "ISO 45001",
+    "description": "Managementsysteme für Sicherheit und Gesundheit bei der Arbeit"
+  },
+  {
+    "id": "cert-type-4",
+    "name": "ISO 27001",
+    "description": "Informationssicherheits-Managementsysteme"
+  },
+  {
+    "id": "cert-type-5",
+    "name": "FSC",
+    "description": "Forest Stewardship Council - Zertifizierung für nachhaltige Waldbewirtschaftung"
+  },
+  {
+    "id": "cert-type-6",
+    "name": "PEFC",
+    "description": "Programme for the Endorsement of Forest Certification Schemes - Zertifizierung für nachhaltige Waldbewirtschaftung"
+  },
+  {
+    "id": "cert-type-7",
+    "name": "DPG",
+    "description": "Deutsche Pfandsystem GmbH - Zertifizierung für das deutsche Einwegpfandsystem"
+  },
+  {
+    "id": "cert-type-8",
+    "name": "ISO 22000",
+    "description": "Managementsysteme für die Lebensmittelsicherheit"
+  },
+  {
+    "id": "cert-type-9",
+    "name": "SA 8000",
+    "description": "Sozial- und Ethik-Standard"
+  },
+  {
+    "id": "cert-type-10",
+    "name": "IFS",
+    "description": "International Featured Standards - Lebensmittelstandards"
+  },
+  {
+    "id": "cert-type-11",
+    "name": "BRC",
+    "description": "British Retail Consortium - Globale Standards für Lebensmittelsicherheit"
+  }
+]

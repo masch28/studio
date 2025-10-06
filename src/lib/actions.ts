@@ -70,8 +70,12 @@ import {
     addSupplierEvaluation as addSupplierEvaluationFromData,
     updateSupplierEvaluation as updateSupplierEvaluationFromData,
     deleteSupplierEvaluation as deleteSupplierEvaluationFromData,
+    getAllCertificateTypes as getAllCertificateTypesFromData,
+    addCertificateType as addCertificateTypeFromData,
+    updateCertificateType as updateCertificateTypeFromData,
+    deleteCertificateType as deleteCertificateTypeFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -275,6 +279,10 @@ export async function getAllLabelFormats(): Promise<LabelFormat[]> {
 }
 export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeObject[]> {
     return getAllServiceProviderTypesFromData();
+}
+
+export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]> {
+    return getAllCertificateTypesFromData();
 }
 
 // --- MUTATION ACTIONS ---
@@ -917,6 +925,38 @@ export async function deleteSupplierEvaluationAction(corporationId: string, eval
         return { success: false, message };
     }
 }
+
+
+export async function addCertificateType(data: CertificateTypeFormData) {
+    try {
+        await addCertificateTypeFromData(data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add certificate type.";
+        return { success: false, message };
+    }
+}
+
+export async function updateCertificateType(id: string, data: CertificateTypeFormData) {
+    try {
+        await updateCertificateTypeFromData(id, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update certificate type.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteCertificateType(id: string) {
+    try {
+        await deleteCertificateTypeFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete certificate type.";
+        return { success: false, message };
+    }
+}
+
 
 // --- Carrier / Tracking ---
 

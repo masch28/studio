@@ -97,6 +97,15 @@ export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evalua
 
 export type SupplierRating = 'A' | 'B' | 'C' | 'N/A';
 
+export type CertificateTypeObject = {
+  id: string;
+  name: string;
+  description: string;
+};
+
+export type CertificateTypeFormData = Omit<CertificateTypeObject, 'id'>;
+
+
 export type TestPlan = {
     id: string;
     planId: string;

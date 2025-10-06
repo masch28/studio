@@ -48,6 +48,8 @@ import type {
   SupplierEvaluation,
   SupplierEvaluationFormData,
   SupplierRating,
+  CertificateTypeObject,
+  CertificateTypeFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -67,6 +69,7 @@ let allTestPlans = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
+let allCertificateTypes: CertificateTypeObject[] = [];
 let allSupplierEvaluations = {};
 let companyInfo: CompanyInfo;
 let license: License;
@@ -128,6 +131,7 @@ async function initData() {
     allTestPlans = await readData('test-plans.json');
     allGaugeTypes = await readData('gauge-types.json');
     allServiceProviderTypes = await readData('service-provider-types.json');
+    allCertificateTypes = await readData('certificate-types.json');
     allSupplierEvaluations = await readData('supplier-evaluations.json');
     companyInfo = await readData('company-info.json');
     license = await readData('license.json');
@@ -1156,6 +1160,38 @@ export async function toggleLabelFormatActive(id: string, isActive: boolean) {
     return { success: false, message: 'Label format not found.' };
 }
 
+// --- CERTIFICATE TYPES ---
+export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]> {
+    await initData();
+    return allCertificateTypes;
+}
+
+export async function addCertificateType(data: CertificateTypeFormData) {
+    const newId = `cert-type-${uuidv4()}`;
+    allCertificateTypes.push({ id: newId, ...data });
+    await writeData('certificate-types.json', allCertificateTypes);
+    await createLogEntry({ user: 'Admin', action: 'Create Certificate Type', details: `Created certificate type: ${data.name}` });
+}
+
+export async function updateCertificateType(id: string, data: CertificateTypeFormData) {
+    const typeIndex = allCertificateTypes.findIndex(t => t.id === id);
+    if (typeIndex > -1) {
+        allCertificateTypes[typeIndex] = { ...allCertificateTypes[typeIndex], ...data };
+        await writeData('certificate-types.json', allCertificateTypes);
+        await createLogEntry({ user: 'Admin', action: 'Update Certificate Type', details: `Updated certificate type: ${data.name}` });
+    }
+}
+
+export async function deleteCertificateType(id: string) {
+    const typeToDelete = allCertificateTypes.find(t => t.id === id);
+    if (typeToDelete) {
+        allCertificateTypes = allCertificateTypes.filter(t => t.id !== id);
+        await writeData('certificate-types.json', allCertificateTypes);
+        await createLogEntry({ user: 'Admin', action: 'Delete Certificate Type', details: `Deleted certificate type: ${typeToDelete.name}` });
+    }
+}
+
+
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
 const VALID_BASIC_LICENSE_KEY = process.env.VALID_BASIC_LICENSE_KEY || 'QONTROLX-BAS-2025-V1-BETA';
@@ -1430,3 +1466,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
