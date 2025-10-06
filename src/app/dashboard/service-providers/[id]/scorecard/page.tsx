@@ -121,14 +121,11 @@ export default function SupplierScorecardPage() {
             <main className="space-y-6 not-prose">
                 {hasEvaluations ? (
                     <>
-                        <section>
-                            <h2 className="text-base font-semibold border-b pb-1 mb-2">Performance-Verlauf</h2>
-                            <div className="h-64">
-                                <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
-                            </div>
+                        <section className="page-break-inside-avoid">
+                            <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
                         </section>
                         
-                        <section>
+                        <section className="page-break-before">
                             <h2 className="text-base font-semibold border-b pb-1 mb-2">Detaillierte Bewertungen</h2>
                             <div className="border rounded-md">
                                 <Table>

@@ -17,7 +17,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useI18n } from '@/hooks/use-i18n';
 import type { SupplierEvaluation } from '@/lib/types';
 import { format } from 'date-fns';
@@ -103,18 +102,9 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
   const yAxisTicks = Array.from({ length: 21 }, (_, i) => i * 0.5);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Performance</CardTitle>
-        <CardDescription>Grafische Auswertung der Lieferantenbewertungen.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="latest" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="latest">Letzte Bewertung</TabsTrigger>
-            <TabsTrigger value="history" disabled={evaluations.length < 2}>Verlauf</TabsTrigger>
-          </TabsList>
-          <TabsContent value="latest">
+    <div className="w-full space-y-8">
+        <div>
+            <h4 className="text-md font-semibold mb-2">Letzte Bewertung ({latestEvaluation.evaluationYear})</h4>
             <ChartContainer config={chartConfig} className="mx-auto aspect-square h-64">
               <RadarChart data={radarChartData} margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
                 <ChartTooltip
@@ -142,61 +132,62 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                 />
               </RadarChart>
             </ChartContainer>
-          </TabsContent>
-          <TabsContent value="history">
-             <ChartContainer
-                config={chartConfig}
-                className="aspect-auto h-[300px] w-full"
-                >
-                <LineChart
-                    data={lineChartData}
-                    margin={{ top: 5, right: 10, left: -20, bottom: 20 }}
-                >
-                    <CartesianGrid vertical={false} />
-                    <XAxis
-                    dataKey="year"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    />
-                    <YAxis
-                      domain={[0, 10]}
-                      ticks={yAxisTicks}
-                      tickFormatter={(value) => value.toFixed(1)}
-                    />
-                    <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="line" />}
-                    />
-                    <ChartLegend
-                        content={
-                            <ChartLegendContent
-                                onMouseOver={(chart) => setActiveChart(chart.dataKey as keyof typeof chartConfig)}
-                                onMouseLeave={() => setActiveChart('all')}
-                            />
-                        }
-                    />
-                     {Object.keys(chartConfig).map((key) => {
-                        const config = chartConfig[key as keyof typeof chartConfig];
-                        return (
-                            <Line
-                                key={key}
-                                dataKey={key}
-                                type="monotone"
-                                stroke={config.color}
-                                strokeWidth={key === 'overallScore' ? 3 : 1.5}
-                                dot={key === 'overallScore'}
-                                hide={
-                                    activeChart !== 'all' && activeChart !== key
-                                }
-                            />
-                        );
-                    })}
-                </LineChart>
-            </ChartContainer>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+        </div>
+        {evaluations.length >= 2 && (
+            <div>
+                 <h4 className="text-md font-semibold mb-2">Performance-Verlauf</h4>
+                <ChartContainer
+                    config={chartConfig}
+                    className="aspect-auto h-[300px] w-full"
+                    >
+                    <LineChart
+                        data={lineChartData}
+                        margin={{ top: 5, right: 10, left: -20, bottom: 20 }}
+                    >
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                        dataKey="year"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        />
+                        <YAxis
+                        domain={[0, 10]}
+                        ticks={yAxisTicks}
+                        tickFormatter={(value) => value.toFixed(1)}
+                        />
+                        <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="line" />}
+                        />
+                        <ChartLegend
+                            content={
+                                <ChartLegendContent
+                                    onMouseOver={(chart) => setActiveChart(chart.dataKey as keyof typeof chartConfig)}
+                                    onMouseLeave={() => setActiveChart('all')}
+                                />
+                            }
+                        />
+                        {Object.keys(chartConfig).map((key) => {
+                            const config = chartConfig[key as keyof typeof chartConfig];
+                            return (
+                                <Line
+                                    key={key}
+                                    dataKey={key}
+                                    type="monotone"
+                                    stroke={config.color}
+                                    strokeWidth={key === 'overallScore' ? 3 : 1.5}
+                                    dot={key === 'overallScore'}
+                                    hide={
+                                        activeChart !== 'all' && activeChart !== key
+                                    }
+                                />
+                            );
+                        })}
+                    </LineChart>
+                </ChartContainer>
+            </div>
+        )}
+    </div>
   );
 }
