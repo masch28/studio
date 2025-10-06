@@ -11,9 +11,10 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ColumnFiltersState,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, MoreHorizontal, X, Hash, AlertTriangle } from 'lucide-react';
+import { ArrowUpDown, Search, MoreHorizontal, X, Hash, AlertTriangle, Filter } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,8 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Badge } from './ui/badge';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './ui/select';
+import { getCertificateStatus } from '@/lib/utils';
 
 
 export function CorporationTable({ corporations }: { corporations: Corporation[] }) {
@@ -36,6 +39,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
     { id: 'name', desc: false },
   ]);
   const [globalFilter, setGlobalFilter] = React.useState('');
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const router = useRouter();
   const { i18n } = useI18n();
   const { hasPermission } = usePermissions();
@@ -110,25 +114,17 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           header: i18n.contactPerson,
         },
         {
-          accessorKey: 'email',
-          header: i18n.contactInfo,
-          cell: ({ row }) => (
-            <div>
-              {row.original.email && <div>{row.original.email}</div>}
-              {row.original.phone && <div className="text-xs text-muted-foreground">{row.original.phone}</div>}
-               {row.original.website && (
-                <a 
-                    href={row.original.website} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="text-xs text-primary hover:underline"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {row.original.website}
-                </a>
-              )}
-            </div>
-          ),
+          id: 'certificateStatus',
+          accessorFn: (row) => {
+            const certs = row.certificates || [];
+            if (certs.some(c => getCertificateStatus(c.expiryDate).status === 'expired')) return 'expired';
+            if (certs.some(c => getCertificateStatus(c.expiryDate).status === 'expiringSoon')) return 'expiringSoon';
+            if (certs.length > 0) return 'valid';
+            return 'no_certs';
+          },
+          filterFn: (row, id, value) => {
+            return value.includes(row.getValue(id))
+          }
         },
         {
           accessorKey: 'address',
@@ -177,6 +173,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
     data: corporations,
     columns,
     onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -185,6 +182,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
     state: {
       sorting,
       globalFilter,
+      columnFilters,
     },
   });
   
@@ -195,7 +193,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
   return (
     <>
       <div className="w-full">
-        <div className="flex items-center py-4">
+        <div className="flex items-center py-4 gap-2">
               <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -215,6 +213,53 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                     </Button>
                 )}
               </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                        <Filter className="mr-2 h-4 w-4" />
+                        Zertifikatsstatus
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuCheckboxItem
+                        checked={!(table.getColumn('certificateStatus')?.getFilterValue() as string[])?.length}
+                        onCheckedChange={() => table.getColumn('certificateStatus')?.setFilterValue(undefined)}
+                    >
+                        Alle
+                    </DropdownMenuCheckboxItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuCheckboxItem
+                        checked={((table.getColumn('certificateStatus')?.getFilterValue() as string[]) ?? []).includes('valid')}
+                        onCheckedChange={(checked) => {
+                            const currentFilter = (table.getColumn('certificateStatus')?.getFilterValue() as string[] | undefined) || [];
+                            const newFilter = checked ? [...currentFilter, 'valid'] : currentFilter.filter(s => s !== 'valid');
+                            table.getColumn('certificateStatus')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                        }}
+                    >
+                        Gültig
+                    </DropdownMenuCheckboxItem>
+                     <DropdownMenuCheckboxItem
+                        checked={((table.getColumn('certificateStatus')?.getFilterValue() as string[]) ?? []).includes('expiringSoon')}
+                        onCheckedChange={(checked) => {
+                            const currentFilter = (table.getColumn('certificateStatus')?.getFilterValue() as string[] | undefined) || [];
+                            const newFilter = checked ? [...currentFilter, 'expiringSoon'] : currentFilter.filter(s => s !== 'expiringSoon');
+                            table.getColumn('certificateStatus')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                        }}
+                    >
+                        Läuft bald ab
+                    </DropdownMenuCheckboxItem>
+                    <DropdownMenuCheckboxItem
+                        checked={((table.getColumn('certificateStatus')?.getFilterValue() as string[]) ?? []).includes('expired')}
+                        onCheckedChange={(checked) => {
+                            const currentFilter = (table.getColumn('certificateStatus')?.getFilterValue() as string[] | undefined) || [];
+                            const newFilter = checked ? [...currentFilter, 'expired'] : currentFilter.filter(s => s !== 'expired');
+                            table.getColumn('certificateStatus')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                        }}
+                    >
+                        Abgelaufen
+                    </DropdownMenuCheckboxItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
         <div className="rounded-md border">
           <Table>
