@@ -1,7 +1,7 @@
-
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { getAllCorporations } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -34,13 +34,14 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
 
 type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; };
 
-export default function SupplierEvaluationPrintPage() {
+function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
-  const [selectedYear, setSelectedYear] = useState<string>('all');
-  const [availableYears, setAvailableYears] = useState<number[]>([]);
+  
+  const searchParams = useSearchParams();
+  const yearFromUrl = searchParams.get('year') || 'all';
 
   useEffect(() => {
     async function fetchData() {
@@ -57,21 +58,17 @@ export default function SupplierEvaluationPrintPage() {
 
         flatEvaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || a.corporationName.localeCompare(b.corporationName));
         setAllEvaluations(flatEvaluations);
-        
-        const years = [...new Set(flatEvaluations.map(ev => ev.evaluationYear))].sort((a,b) => b - a);
-        setAvailableYears(years);
-
         setLoading(false);
     }
     fetchData();
   }, []);
 
   const filteredEvaluations = useMemo(() => {
-    if (selectedYear === 'all') {
+    if (yearFromUrl === 'all') {
       return allEvaluations;
     }
-    return allEvaluations.filter(ev => ev.evaluationYear === parseInt(selectedYear, 10));
-  }, [allEvaluations, selectedYear]);
+    return allEvaluations.filter(ev => ev.evaluationYear === parseInt(yearFromUrl, 10));
+  }, [allEvaluations, yearFromUrl]);
   
   const handlePrint = () => {
     window.print();
@@ -102,29 +99,16 @@ export default function SupplierEvaluationPrintPage() {
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.supplierEvaluation}</h1>
-        <div className="flex items-center gap-2">
-            <Select value={selectedYear} onValueChange={setSelectedYear}>
-                <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Jahr filtern..." />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">Alle Jahre</SelectItem>
-                    {availableYears.map(year => (
-                        <SelectItem key={year} value={String(year)}>{year}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <Button onClick={handlePrint}>
-                <Printer className="mr-2 h-4 w-4" />
-                {i18n.printList}
-            </Button>
-        </div>
+        <Button onClick={handlePrint}>
+            <Printer className="mr-2 h-4 w-4" />
+            {i18n.printList}
+        </Button>
       </header>
        <div className="prose dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
                 <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(filteredEvaluations.length))}</p>
-                 {selectedYear !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {selectedYear}</p>}
+                 {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
             </div>
             <Card className="shadow-none border">
                 <CardContent className="p-0">
@@ -175,3 +159,13 @@ export default function SupplierEvaluationPrintPage() {
     </>
   );
 }
+
+export default function SupplierEvaluationPrintPage() {
+    return (
+        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
+            <SupplierEvaluationPrintPageContent />
+        </Suspense>
+    )
+}
+
+    

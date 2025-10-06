@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getAllCorporations } from '@/lib/actions';
-import type { Corporation, SupplierRating } from '@/lib/types';
+import type { Corporation, SupplierRating, SupplierEvaluation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,9 +15,10 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { getYear } from 'date-fns';
 
 const StarDisplay = ({ score }: { score: number }) => {
-  // Scale score from 1-10 to 1-5 for star display
   const scaledScore = score / 2;
   const fullStars = Math.floor(scaledScore);
   const halfStar = scaledScore % 1 >= 0.5;
@@ -52,27 +53,51 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     )}>{rating}</Badge>
 }
 
+type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; };
+
 export default function SupplierEvaluationPage() {
   const { i18n } = useI18n();
-  const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
   const { refreshKey } = useRefresh();
   const router = useRouter();
+  const [selectedYear, setSelectedYear] = useState<string>('all');
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
       const data = await getAllCorporations();
-      // Filter for suppliers who can be evaluated (not 'Kunde' or 'Spedition')
       const evaluatableSuppliers = data.filter(c => c.type !== 'Kunde' && c.type !== 'Spedition');
-      setCorporations(evaluatableSuppliers);
+
+      const flatEvaluations = evaluatableSuppliers.flatMap(corp => 
+        (corp.evaluations || []).map(ev => ({
+            ...ev,
+            corporationName: corp.name,
+            corporationRating: corp.rating,
+        }))
+      );
+
+      flatEvaluations.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      setAllEvaluations(flatEvaluations);
+      
+      const years = [...new Set(flatEvaluations.map(ev => ev.evaluationYear))].sort((a,b) => b - a);
+      setAvailableYears(years);
+
       setLoading(false);
     }
     fetchData();
   }, [refreshKey]);
+  
+  const filteredEvaluations = useMemo(() => {
+    if (selectedYear === 'all') {
+      return allEvaluations;
+    }
+    return allEvaluations.filter(ev => ev.evaluationYear === parseInt(selectedYear, 10));
+  }, [allEvaluations, selectedYear]);
 
-  const handleRowClick = (id: string) => {
-    router.push(`/dashboard/service-providers/${id}`);
+  const handleRowClick = (corporationId: string) => {
+    router.push(`/dashboard/service-providers/${corporationId}`);
   };
 
   return (
@@ -82,12 +107,25 @@ export default function SupplierEvaluationPage() {
           <SidebarTrigger />
           <h1 className="text-xl font-semibold">{i18n.supplierEvaluation}</h1>
         </div>
-         <Button variant="outline" asChild>
-            <Link href="/dashboard/supplier-evaluation/print" target="_blank">
-                <Printer className="mr-2 h-4 w-4" />
-                {i18n.printList}
-            </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Jahr filtern..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">Alle Jahre</SelectItem>
+                    {availableYears.map(year => (
+                        <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Button variant="outline" asChild>
+                <Link href={`/dashboard/supplier-evaluation/print?year=${selectedYear}`} target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    {i18n.printList}
+                </Link>
+            </Button>
+        </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         {loading ? (
@@ -97,9 +135,9 @@ export default function SupplierEvaluationPage() {
         ) : (
           <Card>
             <CardHeader>
-              <CardTitle>Lieferanten-Übersicht</CardTitle>
+              <CardTitle>Lieferanten-Bewertungen</CardTitle>
               <CardDescription>
-                Eine Liste aller bewertbaren Dienstleister und deren durchschnittliche Leistungsbewertung.
+                Eine Liste aller Bewertungen, sortiert nach Datum.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -108,73 +146,48 @@ export default function SupplierEvaluationPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Dienstleister</TableHead>
+                      <TableHead>Bewertungsjahr</TableHead>
                       <TableHead>Einstufung</TableHead>
-                      <TableHead>Typ</TableHead>
-                      <TableHead>Durchschnitt</TableHead>
-                      <TableHead>Status (für {new Date().getFullYear() - 1})</TableHead>
-                      <TableHead className="text-right">Aktion</TableHead>
+                      <TableHead>Gesamtpunktzahl</TableHead>
+                      <TableHead>Bewertet am</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {corporations.length > 0 ? (
-                      corporations.map((corp) => (
-                         <TooltipProvider key={corp.id}>
+                    {filteredEvaluations.length > 0 ? (
+                      filteredEvaluations.map((evaluation) => (
+                         <TooltipProvider key={evaluation.id}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <TableRow
                                         className="cursor-pointer"
-                                        onClick={() => handleRowClick(corp.id)}
+                                        onClick={() => handleRowClick(evaluation.corporationId)}
                                     >
-                                        <TableCell className="font-medium">{corp.name}</TableCell>
+                                        <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
+                                        <TableCell>{evaluation.evaluationYear}</TableCell>
                                         <TableCell>
-                                            <RatingBadge rating={corp.rating} />
+                                            <RatingBadge rating={evaluation.corporationRating} />
                                         </TableCell>
-                                        <TableCell>{corp.type}</TableCell>
                                         <TableCell>
                                             <div className="flex items-center gap-2">
-                                                <StarDisplay score={corp.averageScore ?? 0} />
-                                                <span className="text-xs text-muted-foreground">({(corp.averageScore ?? 0).toFixed(2)})</span>
+                                                <StarDisplay score={evaluation.overallScore ?? 0} />
+                                                <span className="text-xs text-muted-foreground">({(evaluation.overallScore ?? 0).toFixed(2)})</span>
                                             </div>
                                         </TableCell>
                                         <TableCell>
-                                          {corp.evaluationStatusForCurrentYear === 'Evaluated' ? (
-                                            <div className="flex items-center gap-2 text-green-600">
-                                              <CheckCircle className="h-4 w-4" />
-                                              <span className="text-sm font-medium">Bewertet</span>
-                                            </div>
-                                          ) : (
-                                            <div className="flex items-center gap-2 text-amber-600">
-                                              <AlertTriangle className="h-4 w-4" />
-                                              <span className="text-sm font-medium">Bewertung ausstehend</span>
-                                            </div>
-                                          )}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            {corp.evaluationStatusForCurrentYear === 'Pending' && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleRowClick(corp.id);
-                                                    }}
-                                                >
-                                                    Bewerten
-                                                </Button>
-                                            )}
+                                            {format(new Date(evaluation.date), 'P')}
                                         </TableCell>
                                     </TableRow>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Details für {corp.name} anzeigen und Bewertungen hinzufügen.</p>
+                                    <p>Details für {evaluation.corporationName} anzeigen und Bewertungen bearbeiten.</p>
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="h-24 text-center">
-                          Keine Dienstleister zur Bewertung gefunden.
+                        <TableCell colSpan={5} className="h-24 text-center">
+                          Keine Bewertungen für das ausgewählte Jahr gefunden.
                         </TableCell>
                       </TableRow>
                     )}
@@ -188,3 +201,4 @@ export default function SupplierEvaluationPage() {
     </div>
   );
 }
+    
