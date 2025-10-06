@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -13,12 +14,12 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Search, MoreHorizontal, X, Hash } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Corporation, CorporationStatus } from '@/lib/types';
-import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -43,7 +44,8 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
   const columns: ColumnDef<Corporation>[] = React.useMemo(() => {
     const cols: ColumnDef<Corporation>[] = [
         {
-          accessorKey: 'name',
+          id: 'name',
+          accessorFn: row => `${row.name} ${row.vendorNumber || ''}`,
           header: ({ column }) => (
             <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
               {i18n.name}
@@ -180,25 +182,25 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
     <>
       <div className="w-full">
         <div className="flex items-center py-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={i18n.searchAllColumns}
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              className="pl-10 pr-10"
-            />
-            {globalFilter && (
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                    onClick={() => setGlobalFilter('')}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
-            )}
-          </div>
+              <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                  placeholder={i18n.searchAllColumns}
+                  value={globalFilter}
+                  onChange={(event) => setGlobalFilter(event.target.value)}
+                  className="pl-10 pr-10"
+              />
+                {globalFilter && (
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                        onClick={() => setGlobalFilter('')}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
+              </div>
         </div>
         <div className="rounded-md border">
           <Table>
