@@ -346,7 +346,7 @@ export default function ServiceProviderDetailPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-start justify-between">
                         <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                            <CardTitle>Zertifikate</CardTitle>
+                            <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
                         </AccordionTrigger>
                         {hasPermission('canManageServiceProviders') && (
                             <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">

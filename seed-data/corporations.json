@@ -132,7 +132,27 @@
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "Lieferant für Papierbedruckstoffe.",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificates": [
+      {
+        "type": "GMP",
+        "number": "00131/0",
+        "issueDate": "2022-06-29T22:00:00.000Z",
+        "expiryDate": "2025-06-29T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759745336398-B_B_HACCP___GMP_bis_30.06.2025.PDF",
+        "id": "cert-149ad60f-38c6-4a97-844e-f44b6e4db7b7"
+      },
+      {
+        "type": "FSC",
+        "number": "FSC-STD-40-003",
+        "issueDate": "2023-12-31T23:00:00.000Z",
+        "expiryDate": "2028-12-30T23:00:00.000Z",
+        "certifyingBody": "Holzforschung Austria",
+        "documentUrl": "/uploads/1759745445198-B_B_FSC_bis_31.12.2028.pdf",
+        "id": "cert-24a80521-1c2d-4c28-9097-bac11b11fe4a"
+      }
+    ]
   },
   "corp-5d0d273b-07e8-44a4-8af2-8df79588c908": {
     "name": "Cartiera del Chiese S.p.A.",
