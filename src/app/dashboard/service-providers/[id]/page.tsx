@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
 import { format, getYear } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { deleteSupplierEvaluationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -87,6 +88,7 @@ export default function ServiceProviderDetailPage() {
   const [deletingEvaluation, setDeletingEvaluation] = useState<SupplierEvaluation | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
     async function fetchData() {
@@ -351,7 +353,7 @@ export default function ServiceProviderDetailPage() {
                                             <div className="flex justify-between items-start">
                                                 <div>
                                                     <div className="font-semibold flex items-center gap-2">Bewertung für {e.evaluationYear}</div>
-                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'P')} von {e.evaluator?.name || 'Unbekannt'}</p>
+                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'dd.MM.yyyy')} von {e.evaluator?.name || 'Unbekannt'}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
