@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState, getFilteredRowModel } from '@tanstack/react-table';
 import { Input } from '@/components/ui/input';
 
@@ -69,7 +70,7 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
 type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; };
 
 export default function SupplierEvaluationPage() {
-  const { i18n } = useI18n();
+  const { i18n, language } = useI18n();
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
   const { refreshKey } = useRefresh();
@@ -78,6 +79,7 @@ export default function SupplierEvaluationPage() {
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
+  const locale = language === 'de' ? de : enUS;
 
 
   useEffect(() => {
@@ -150,9 +152,9 @@ export default function SupplierEvaluationPage() {
     {
         accessorKey: 'date',
         header: ({ column }) => <SortableHeader column={column}>Bewertet am</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.date), 'P')
+        cell: ({ row }) => format(new Date(row.original.date), 'dd.MM.yyyy', { locale })
     }
-  ], [i18n]);
+  ], [i18n, locale]);
 
   const table = useReactTable({
     data: filteredEvaluations,
