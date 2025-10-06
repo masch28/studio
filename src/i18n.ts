@@ -1,5 +1,4 @@
 
-
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -91,6 +90,30 @@ export const de = {
   trackingNumberAddedDescription: 'Die Trackingnummer wurde für {gaugeName} gespeichert.',
   failedToAddTrackingNumber: 'Fehler beim Hinzufügen der Trackingnummer.',
   qualityfeed: 'Quality Feed',
+  calculator: 'Rechner',
+  labelRollCalculator: 'Etikettenrollen-Rechner',
+  labelRollCalculatorDescription: 'Berechnen Sie die verbleibende Anzahl von Etiketten auf einer Anbruchrolle.',
+  calculatorHint: 'Hinweis: Der angegebene Wert ist theoretisch, da Abweichungen aufgrund unterschiedlicher Farbschichtdicken oder Schwankungen in der Materialdicke auftreten können. Zum Messen des Außendurchmessers sollte das Maßband stets am äußeren Rand von außen nach außen angelegt werden.',
+  outerDiameter: 'Außendurchmesser',
+  coreDiameter: 'Kerndurchmesser',
+  materialThickness: 'Materialstärke',
+  labelRepeat: 'Etikettenrapport',
+  calculate: 'Berechnen',
+  calculatedNumberOfLabels: 'Berechnete Etikettenanzahl',
+  labels: 'Etiketten',
+  reset: 'Zurücksetzen',
+  exampleTable: 'Beispieltabelle',
+  exampleTableDescription: 'Basierend auf Ihren Angaben zu Kerndurchmesser, Materialstärke und Etikettenrapport.',
+  numberOfLabels: 'Etikettenanzahl',
+  material: 'Material',
+  labelFormat: 'Etikettenformat',
+  selectMaterial: 'Material auswählen',
+  manualInput: 'Manuelle Eingabe',
+  selectFormat: 'Format auswählen',
+  isRequired: ' ist ein Pflichtfeld.',
+  masterData: 'Stammdaten',
+  supplierEvaluation: 'Lieferantenbewertung',
+  certificateaudit: 'Zertifikats-Audit',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -182,6 +205,8 @@ export const de = {
   user: 'Benutzer',
   admin: 'Admin',
   contact: 'Kontakt',
+  customer: 'Kunde',
+  'audit-report': 'Audit-Bericht',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Übersicht',
@@ -217,7 +242,7 @@ export const de = {
   'duesoon': 'Bald fällig',
   'blocked': 'Gesperrt',
   'inservice': 'Im Service',
-
+  
   // Corporation Status
   'active': 'Aktiv',
   'inactive': 'Inaktiv',
@@ -242,7 +267,7 @@ export const de = {
   'zugprüfgerät': 'Zugprüfgerät',
   'glanzmessgerät': 'Glanzmessgerät',
   'längenmaßstab': 'Längenmaßstab',
-  'manageGaugeTypes': 'Prüfmitteltypen verwalten',
+  'manageGaugeTypes': 'Prüfmitteltypen',
   'addNewGaugeType': 'Neuen Typ hinzufügen',
   'addGaugeType': 'Typ hinzufügen',
   'editGaugeType': 'Prüfmitteltyp bearbeiten',
@@ -691,6 +716,30 @@ export const en: I18n = {
   trackingNumberAddedDescription: 'The tracking number for {gaugeName} has been saved.',
   failedToAddTrackingNumber: 'Failed to add tracking number.',
   qualityfeed: 'Quality Feed',
+  calculator: 'Calculator',
+  labelRollCalculator: 'Label Roll Calculator',
+  labelRollCalculatorDescription: 'Calculate the remaining number of labels on a partial roll.',
+  calculatorHint: 'Note: The calculated value is theoretical, as deviations may occur due to different ink layer thicknesses or variations in material thickness. To measure the outer diameter, the measuring tape should always be placed on the outer edge from outside to outside.',
+  outerDiameter: 'Outer Diameter',
+  coreDiameter: 'Core Diameter',
+  materialThickness: 'Material Thickness',
+  labelRepeat: 'Label Repeat',
+  calculate: 'Calculate',
+  calculatedNumberOfLabels: 'Calculated Number of Labels',
+  labels: 'Labels',
+  reset: 'Reset',
+  exampleTable: 'Example Table',
+  exampleTableDescription: 'Based on your entries for core diameter, material thickness, and label repeat.',
+  numberOfLabels: 'Number of Labels',
+  material: 'Material',
+  labelFormat: 'Label Format',
+  selectMaterial: 'Select material',
+  manualInput: 'Manual Input',
+  selectFormat: 'Select format',
+  isRequired: ' is a required field.',
+  masterData: 'Master Data',
+  supplierEvaluation: 'Supplier Evaluation',
+  certificateaudit: 'Certificate Audit',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
@@ -781,6 +830,8 @@ export const en: I18n = {
   user: 'User',
   admin: 'Admin',
   contact: 'Contact',
+  customer: 'Customer',
+  'audit-report': 'Audit Report',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Overview',
@@ -841,7 +892,7 @@ export const en: I18n = {
   'zugprüfgerät': 'Tensile Tester',
   'glanzmessgerät': 'Gloss Meter',
   'längenmaßstab': 'Length Gauge',
-  'manageGaugeTypes': 'Manage Gauge Types',
+  'manageGaugeTypes': 'Gauge Types',
   'addNewGaugeType': 'Add New Type',
   'addGaugeType': 'Add Type',
   'editGaugeType': 'Edit Gauge Type',
