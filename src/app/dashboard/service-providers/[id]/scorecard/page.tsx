@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Printer, Loader2 } from 'lucide-react';
+import { ArrowLeft, Printer, Loader2, ShieldCheck } from 'lucide-react';
 import type { Corporation, SupplierRating } from '@/lib/types';
 import { getCorporationById, getCompanyInfo } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -72,6 +72,7 @@ export default function SupplierScorecardPage() {
   }
   
   const hasEvaluations = corporation.evaluations && corporation.evaluations.length > 0;
+  const hasCertificates = corporation.certificates && corporation.certificates.length > 0;
 
   return (
     <>
@@ -164,6 +165,34 @@ export default function SupplierScorecardPage() {
                         Für diesen Lieferanten sind keine Bewertungsdaten verfügbar.
                     </div>
                 )}
+                
+                {hasCertificates && (
+                     <section className="page-break-before">
+                        <h2 className="text-base font-semibold border-b pb-1 mb-2">Zertifikate ({corporation.certificates?.length})</h2>
+                        <div className="border rounded-md">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Zertifikatstyp</TableHead>
+                                        <TableHead className="text-right">Gültig bis</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {corporation.certificates?.map(cert => (
+                                        <TableRow key={cert.id}>
+                                            <TableCell className="font-medium flex items-center gap-2">
+                                                <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                                                {cert.type}
+                                            </TableCell>
+                                            <TableCell className="text-right">{format(new Date(cert.expiryDate), 'P', { locale })}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </section>
+                )}
+
             </main>
             
             <footer className="not-prose text-center text-[10px] text-gray-500 pt-8 mt-8 border-t">
