@@ -46,7 +46,7 @@ const corporationFormSchema = z.object({
   address: z.string().min(1, 'Address is required.'),
   city: z.string().min(1, 'City is required.'),
   zip: z.string().min(1, 'ZIP code is required.'),
-  country: z.string().optional(),
+  country: z.string().min(1, 'Country is required.'),
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
   type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
@@ -394,7 +394,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   name="country"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Land</FormLabel>
+                      <FormLabel>Land *</FormLabel>
                       <FormControl>
                         <Input placeholder="z.B. Deutschland" {...field} />
                       </FormControl>
