@@ -127,7 +127,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
 
     const submissionValues = {
       ...values,
-      certifyingBody: values.certifyingBody,
+      certifyingBody: values.certifyingBody === '--none--' ? '' : values.certifyingBody,
     };
     const result = await action(submissionValues);
 
@@ -149,10 +149,9 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
-      if (value.length > 2) {
+      if (value.length > 2 && value.length <= 4) {
           formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
-      }
-      if (value.length > 4) {
+      } else if (value.length > 4) {
           formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
@@ -327,13 +326,14 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Zertifizierungsstelle</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value || '--none--'}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Zertifizierer auswählen" />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
+                                    <SelectItem value="--none--">Keine / Nicht zutreffend</SelectItem>
                                 {certifyingBodies.map(body => (
                                     <SelectItem key={body.id} value={body.name}>{body.name}</SelectItem>
                                 ))}

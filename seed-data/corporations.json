@@ -289,7 +289,54 @@
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificates": [
+      {
+        "type": "FSC",
+        "number": "DNV-COC-001050",
+        "issueDate": "2024-06-29T22:00:00.000Z",
+        "expiryDate": "2029-06-28T22:00:00.000Z",
+        "certifyingBody": "DNV, Sweden",
+        "documentUrl": "/uploads/1759759832802-Certificate_FSC_bis_29.06.2029.pdf",
+        "id": "cert-b8ec139d-bebe-4006-94aa-e22b59eef756"
+      },
+      {
+        "type": "PEFC",
+        "number": "DNVSE-PEFC-COC-134",
+        "issueDate": "2024-06-30T22:00:00.000Z",
+        "expiryDate": "2029-06-29T22:00:00.000Z",
+        "certifyingBody": "DNV, Sweden",
+        "documentUrl": "/uploads/1759759881772-Certificate_PEFC_bis_30.06.2029.pdf",
+        "id": "cert-c1be8aa1-63ed-40bf-821a-933235d40377"
+      },
+      {
+        "type": "ISO 9001",
+        "number": "44 100 160396",
+        "issueDate": "2022-06-30T22:00:00.000Z",
+        "expiryDate": "2025-06-29T22:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759759935601-Feldmuehle_ISO_9001_bis_30.06.2025.pdf",
+        "id": "cert-bc6ccffd-3e0b-4512-9753-ff714402015b"
+      },
+      {
+        "type": "ISO 14001",
+        "number": "44 104 160396",
+        "issueDate": "2022-06-30T22:00:00.000Z",
+        "expiryDate": "2025-06-29T22:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
+        "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec"
+      },
+      {
+        "type": "LLE",
+        "number": "",
+        "issueDate": "2023-12-31T23:00:00.000Z",
+        "expiryDate": "2025-12-30T23:00:00.000Z",
+        "certifyingBody": "",
+        "documentUrl": "/uploads/1759760028807-Feldmuehle_LLE_bis_31.12.2025.pdf",
+        "id": "cert-9e3102fc-89d6-46c3-ba70-26cf6202da34"
+      }
+    ]
   },
   "corp-8e759f0a-85b5-4122-839a-c1b28ef656fa": {
     "name": "HANSA GmbH & Co. KG  Großhandel",
