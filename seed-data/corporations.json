@@ -151,6 +151,24 @@
         "certifyingBody": "Holzforschung Austria",
         "documentUrl": "/uploads/1759745445198-B_B_FSC_bis_31.12.2028.pdf",
         "id": "cert-24a80521-1c2d-4c28-9097-bac11b11fe4a"
+      },
+      {
+        "type": "EN 15593",
+        "number": "00012/0",
+        "issueDate": "2022-06-29T22:00:00.000Z",
+        "expiryDate": "2025-06-29T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759746329776-B_B_HACCP_bis_30.06.2025.PDF",
+        "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a"
+      },
+      {
+        "type": "ISO 50001",
+        "number": "EM-00055/0",
+        "issueDate": "2023-06-27T22:00:00.000Z",
+        "expiryDate": "2026-06-29T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759746491165-B_B_ISO_50001_bis_30.06.2026.pdf",
+        "id": "cert-6e290a0c-a97f-4bd2-ac35-0365a266d482"
       }
     ]
   },

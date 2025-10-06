@@ -63,5 +63,10 @@
     "id": "cert-type-c5674c91-30c1-4f7e-8398-10c5b89681c4",
     "name": "GMP",
     "description": "General Principles of Food Hygiene"
+  },
+  {
+    "id": "cert-type-f1e767c7-5cd7-409f-8972-9ffda4d57845",
+    "name": "ISO 50001",
+    "description": "Energiemanagementsystem"
   }
 ]

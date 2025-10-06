@@ -367,10 +367,13 @@ export default function ServiceProviderDetailPage() {
                                             <div className="flex items-start justify-between gap-4">
                                                 <div className='flex items-start gap-3'>
                                                     {isExpired ? <AlertTriangle className='h-6 w-6 text-amber-500' /> : <ShieldCheck className='h-6 w-6 text-primary' />}
-                                                    <div>
+                                                    <div className="space-y-1">
                                                         <p className='font-semibold'>{cert.type}</p>
                                                         <p className={cn('text-xs', isExpired ? 'text-amber-600 font-semibold' : 'text-muted-foreground')}>
                                                             Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} {isExpired && '(Abgelaufen)'}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Zertifizierer: {cert.certifyingBody}
                                                         </p>
                                                     </div>
                                                 </div>
