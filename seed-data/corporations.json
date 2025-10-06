@@ -169,6 +169,15 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759746491165-B_B_ISO_50001_bis_30.06.2026.pdf",
         "id": "cert-6e290a0c-a97f-4bd2-ac35-0365a266d482"
+      },
+      {
+        "type": "PEFC",
+        "number": "HFA-PEFC-COC-0310",
+        "issueDate": "2023-12-31T23:00:00.000Z",
+        "expiryDate": "2028-12-30T23:00:00.000Z",
+        "certifyingBody": "Holzforschung Austria",
+        "documentUrl": "/uploads/1759746711276-B_B_PEFC_bis_31.12.2028.pdf",
+        "id": "cert-961f7dbd-2ae9-4bbc-97f8-b6c73bcb3f2f"
       }
     ]
   },

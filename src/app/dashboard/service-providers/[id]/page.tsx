@@ -360,7 +360,7 @@ export default function ServiceProviderDetailPage() {
                         <CardContent>
                              {(corporation.certificates || []).length > 0 ? (
                                 <ul className="space-y-3">
-                                    {corporation.certificates.map(cert => {
+                                    {corporation.certificates.sort((a, b) => a.type.localeCompare(b.type)).map(cert => {
                                         const isExpired = isPast(new Date(cert.expiryDate));
                                         return (
                                         <li key={cert.id} className={cn("p-3 border rounded-lg", isExpired && 'bg-amber-500/10 border-amber-500/20')}>
