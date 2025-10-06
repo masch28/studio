@@ -16,7 +16,8 @@
     "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
     "accreditationUrl": "",
     "country": "Deutschland",
-    "certificates": []
+    "certificates": [],
+    "certificateRelevance": "Medium"
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",
@@ -33,7 +34,8 @@
     "standardInsuranceAmount": null,
     "vendorNumber": "775031300",
     "internalContactId": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificateRelevance": "Medium"
   },
   "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe": {
     "name": "FedEx Express Deutschland GmbH",
@@ -51,7 +53,8 @@
     "vendorNumber": "756060600",
     "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
     "accreditationUrl": "",
-    "country": "Deutschland"
+    "country": "Deutschland",
+    "certificateRelevance": "Low"
   },
   "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
     "name": "Innoform GmbH",
@@ -67,7 +70,8 @@
     "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä.",
     "accreditationUrl": "/uploads/1759330266382-Innoform_A.pdf",
     "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
-    "vendorNumber": "759954600"
+    "vendorNumber": "759954600",
+    "certificateRelevance": "Medium"
   },
   "corp-98654b5c-5acb-4e15-b60a-5b679cc40aed": {
     "name": "FREWA Handels GmbH",
@@ -84,7 +88,8 @@
     "notes": "Liefert Reinigungsmittel wie Handseife und Papiere (Handtuchpapier, Toilettenpapier)",
     "accreditationUrl": "",
     "vendorNumber": "756015400",
-    "country": "Deutschland"
+    "country": "Deutschland",
+    "certificateRelevance": "Low"
   },
   "corp-e9dd6049-d274-4c9e-b51c-61a2774fcbbc": {
     "name": "Söffge GmbH",
@@ -100,7 +105,8 @@
     "status": "Active",
     "type": "Reinigungsdienstleister",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificateRelevance": "Low"
   },
   "corp-b4fbdcd2-1e2e-4eb0-95c0-4e7e391e8463": {
     "name": "CWS Workwear  Deutschland GmbH & Co.KG",
@@ -117,7 +123,8 @@
     "status": "Active",
     "type": "Arbeitskleidung",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificateRelevance": "Low"
   },
   "corp-23902840-5e1b-484e-a947-3e3df22bf6cf": {
     "name": "Brigl & Bergmeister GmbH",
@@ -199,7 +206,8 @@
         "documentUrl": "/uploads/1759747069715-Deutsch_ISO_14001_Niklasdorf_bis_09.07.2027.pdf",
         "id": "cert-1f76e080-7255-413a-a1f9-84eb0d4d6782"
       }
-    ]
+    ],
+    "certificateRelevance": "High"
   },
   "corp-5d0d273b-07e8-44a4-8af2-8df79588c908": {
     "name": "Cartiera del Chiese S.p.A.",
@@ -272,7 +280,8 @@
         "documentUrl": "/uploads/1759759529935-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
         "id": "cert-45738ec5-b673-4ee2-baa7-7793efc58dd9"
       }
-    ]
+    ],
+    "certificateRelevance": "High"
   },
   "corp-110edcb6-b3a4-4eb3-a0c5-f9e874cd2cd8": {
     "name": "Feldmuehle GmbH",
@@ -335,8 +344,18 @@
         "certifyingBody": "",
         "documentUrl": "/uploads/1759760028807-Feldmuehle_LLE_bis_31.12.2025.pdf",
         "id": "cert-9e3102fc-89d6-46c3-ba70-26cf6202da34"
+      },
+      {
+        "type": "ISO 50001",
+        "number": "Z 341",
+        "issueDate": "2024-09-23T22:00:00.000Z",
+        "expiryDate": "2027-09-24T22:00:00.000Z",
+        "certifyingBody": "Dr. Hans-Peter Wruk, Umweltgutachter",
+        "documentUrl": "/uploads/1759760361332-Zertifikat_deutsch_50001_2021_bis_25.09.2027.pdf",
+        "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e"
       }
-    ]
+    ],
+    "certificateRelevance": "High"
   },
   "corp-8e759f0a-85b5-4122-839a-c1b28ef656fa": {
     "name": "HANSA GmbH & Co. KG  Großhandel",
@@ -353,7 +372,8 @@
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificateRelevance": "High"
   },
   "corp-c91604e1-fef0-441d-b31f-293e01318a28": {
     "name": "Jindal JFE Virton SRL",
@@ -370,6 +390,7 @@
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificateRelevance": "High"
   }
 }

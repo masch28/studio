@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -26,7 +27,7 @@ import {
   SheetClose,
 } from '@/components/ui/sheet';
 import type { Corporation, CorporationFormData, ServiceProviderTypeObject, Person, SupplierCertificate } from '@/lib/types';
-import { CORPORATION_STATUSES } from '@/lib/types';
+import { CORPORATION_STATUSES, CERTIFICATE_RELEVANCE } from '@/lib/types';
 import { createCorporationAction, updateCorporationAction, getAllServiceProviderTypes, getAllPeople } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
@@ -51,6 +52,7 @@ const corporationFormSchema = z.object({
   type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   standardInsuranceAmount: z.coerce.number().optional().nullable(),
+  certificateRelevance: z.enum(CERTIFICATE_RELEVANCE).optional(),
   accreditationUrl: z.string().optional(),
   certificates: z.array(z.any()).optional(),
 }).superRefine((data, ctx) => {
@@ -99,6 +101,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       type: 'Kalibrierdienstleister',
       notes: '',
       standardInsuranceAmount: undefined,
+      certificateRelevance: undefined,
       accreditationUrl: '',
       certificates: [],
     },
@@ -134,6 +137,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
         standardInsuranceAmount: corporation?.standardInsuranceAmount ?? undefined,
+        certificateRelevance: corporation?.certificateRelevance ?? undefined,
         accreditationUrl: corporation?.accreditationUrl ?? '',
         certificates: corporation?.certificates ?? [],
       };
@@ -452,6 +456,30 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                         )}
                     />
                 )}
+
+                <FormField
+                    control={form.control}
+                    name="certificateRelevance"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Zertifikatrelevanz</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Relevanz auswählen" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="High">Hoch</SelectItem>
+                                    <SelectItem value="Medium">Mittel</SelectItem>
+                                    <SelectItem value="Low">Niedrig</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormDescription>Wie wichtig sind die Zertifikate dieses Lieferanten?</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
               <FormField
                   control={form.control}

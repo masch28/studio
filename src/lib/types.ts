@@ -28,6 +28,9 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const CORPORATION_STATUSES = ['Active', 'Inactive', 'Pending'] as const;
 export type CorporationStatus = (typeof CORPORATION_STATUSES)[number];
 
+export const CERTIFICATE_RELEVANCE = ['High', 'Medium', 'Low'] as const;
+export type CertificateRelevance = (typeof CERTIFICATE_RELEVANCE)[number];
+
 export type ServiceProviderTypeObject = {
     id: string;
     name: string;
@@ -206,6 +209,7 @@ export type Corporation = {
   notes?: string;
   website?: string;
   standardInsuranceAmount?: number;
+  certificateRelevance?: CertificateRelevance;
   accreditationUrl?: string;
   evaluations?: SupplierEvaluation[];
   latestScore?: number;

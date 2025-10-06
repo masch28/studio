@@ -1,14 +1,15 @@
 
+
 'use client';
 import { getCorporationById } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle, TrafficCone } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate } from '@/lib/types';
+import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate, CertificateRelevance } from '@/lib/types';
 import { useEffect, useState, useCallback } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -75,6 +76,16 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
         rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
         rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
     )}>{rating}</Badge>
+}
+
+const RelevanceBadge = ({ relevance }: { relevance: CertificateRelevance }) => {
+    const relevanceMap = {
+        'High': { label: 'Hoch', className: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800' },
+        'Medium': { label: 'Mittel', className: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800' },
+        'Low': { label: 'Niedrig', className: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800' },
+    }
+    const { label, className } = relevanceMap[relevance] || { label: relevance, className: '' };
+    return <Badge variant="outline" className={cn(className)}>{label}</Badge>
 }
 
 
@@ -190,6 +201,7 @@ export default function ServiceProviderDetailPage() {
                     <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
                     <Badge variant={variant}>{translatedStatus}</Badge>
                     {corporation.rating !== 'N/A' && <RatingBadge rating={corporation.rating} />}
+                    {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
                 </div>
                 <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
@@ -384,7 +396,7 @@ export default function ServiceProviderDetailPage() {
                                                             {isExpiringSoon && ` (Läuft in ${daysToExpiry} Tagen ab)`}
                                                         </p>
                                                         <p className="text-xs text-muted-foreground">
-                                                            Zertifizierer: {cert.certifyingBody}
+                                                            Zertifizierer: {cert.certifyingBody || 'N/A'}
                                                         </p>
                                                     </div>
                                                 </div>
