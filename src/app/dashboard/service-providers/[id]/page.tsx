@@ -17,7 +17,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
-import { format, getYear, isPast } from 'date-fns';
+import { format, getYear, isPast, differenceInDays } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { deleteSupplierEvaluationAction, deleteSupplierCertificateAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -362,15 +362,26 @@ export default function ServiceProviderDetailPage() {
                                 <ul className="space-y-3">
                                     {corporation.certificates.sort((a, b) => a.type.localeCompare(b.type)).map(cert => {
                                         const isExpired = isPast(new Date(cert.expiryDate));
+                                        const daysToExpiry = differenceInDays(new Date(cert.expiryDate), new Date());
+                                        const isExpiringSoon = !isExpired && daysToExpiry < 30;
+
                                         return (
-                                        <li key={cert.id} className={cn("p-3 border rounded-lg", isExpired && 'bg-amber-500/10 border-amber-500/20')}>
+                                        <li key={cert.id} className={cn("p-3 border rounded-lg", 
+                                            isExpired && 'bg-red-500/10 border-red-500/20',
+                                            isExpiringSoon && 'bg-amber-500/10 border-amber-500/20'
+                                        )}>
                                             <div className="flex items-start justify-between gap-4">
                                                 <div className='flex items-start gap-3'>
-                                                    {isExpired ? <AlertTriangle className='h-6 w-6 text-amber-500' /> : <ShieldCheck className='h-6 w-6 text-primary' />}
+                                                    {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-red-500' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
                                                     <div className="space-y-1">
                                                         <p className='font-semibold'>{cert.type}</p>
-                                                        <p className={cn('text-xs', isExpired ? 'text-amber-600 font-semibold' : 'text-muted-foreground')}>
-                                                            Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} {isExpired && '(Abgelaufen)'}
+                                                        <p className={cn('text-xs', 
+                                                            isExpired ? 'text-red-600 font-semibold' : 'text-muted-foreground',
+                                                            isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
+                                                        )}>
+                                                            Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} 
+                                                            {isExpired && ' (Abgelaufen)'}
+                                                            {isExpiringSoon && ` (Läuft in ${daysToExpiry} Tagen ab)`}
                                                         </p>
                                                         <p className="text-xs text-muted-foreground">
                                                             Zertifizierer: {cert.certifyingBody}
@@ -378,7 +389,7 @@ export default function ServiceProviderDetailPage() {
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-shrink-0">
-                                                    {isExpired && <CertificateReminderButton corporation={corporation} certificate={cert} />}
+                                                    {(isExpired || isExpiringSoon) && <CertificateReminderButton corporation={corporation} certificate={cert} />}
                                                     <Button variant="outline" size="sm" asChild>
                                                         <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
                                                             <FileArchive className="mr-2 h-4 w-4" />

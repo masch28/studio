@@ -178,6 +178,24 @@
         "certifyingBody": "Holzforschung Austria",
         "documentUrl": "/uploads/1759746711276-B_B_PEFC_bis_31.12.2028.pdf",
         "id": "cert-961f7dbd-2ae9-4bbc-97f8-b6c73bcb3f2f"
+      },
+      {
+        "type": "ISO 9001",
+        "number": "Q-00067/10",
+        "issueDate": "2024-06-24T22:00:00.000Z",
+        "expiryDate": "2027-07-08T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759746994626-Deutsch_ISO_9001.pdf",
+        "id": "cert-3e6ecd93-6706-456b-aca5-ead39ea00a42"
+      },
+      {
+        "type": "ISO 14001",
+        "number": "U-00736/0",
+        "issueDate": "2024-06-24T22:00:00.000Z",
+        "expiryDate": "2027-07-08T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759747069715-Deutsch_ISO_14001_Niklasdorf_bis_09.07.2027.pdf",
+        "id": "cert-1f76e080-7255-413a-a1f9-84eb0d4d6782"
       }
     ]
   },
