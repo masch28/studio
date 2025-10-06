@@ -67,6 +67,12 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   const [certificateTypes, setCertificateTypes] = useState<CertificateTypeObject[]>([]);
   const [issueDatePickerOpen, setIssueDatePickerOpen] = useState(false);
   const [expiryDatePickerOpen, setExpiryDatePickerOpen] = useState(false);
+  
+  const [selectedIssueDate, setSelectedIssueDate] = useState<Date | undefined>(undefined);
+  const [issueDateInputValue, setIssueDateInputValue] = useState('');
+  const [selectedExpiryDate, setSelectedExpiryDate] = useState<Date | undefined>(undefined);
+  const [expiryDateInputValue, setExpiryDateInputValue] = useState('');
+
 
   const form = useForm<CertificateFormValues>({
     resolver: zodResolver(certificateFormSchema),
@@ -88,16 +94,25 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     }
     if (open) {
       fetchTypes();
+      const initialIssueDate = certificate?.issueDate ? new Date(certificate.issueDate) : undefined;
+      const initialExpiryDate = certificate?.expiryDate ? new Date(certificate.expiryDate) : undefined;
+      
       form.reset({
         type: certificate?.type ?? '',
         number: certificate?.number ?? '',
-        issueDate: certificate ? new Date(certificate.issueDate) : undefined,
-        expiryDate: certificate ? new Date(certificate.expiryDate) : undefined,
+        issueDate: initialIssueDate,
+        expiryDate: initialExpiryDate,
         certifyingBody: certificate?.certifyingBody ?? '',
         documentUrl: certificate?.documentUrl ?? '',
       });
+
+      setSelectedIssueDate(initialIssueDate);
+      setIssueDateInputValue(initialIssueDate ? format(initialIssueDate, dateFormat) : '');
+      setSelectedExpiryDate(initialExpiryDate);
+      setExpiryDateInputValue(initialExpiryDate ? format(initialExpiryDate, dateFormat) : '');
+
     }
-  }, [open, certificate, form]);
+  }, [open, certificate, form, dateFormat]);
 
   const onSubmit = async (values: CertificateFormValues) => {
     const action = isEditMode
@@ -121,11 +136,25 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     }
   };
   
-  const handleDateSelect = (field: any, date: Date | undefined, setOpen: (open: boolean) => void) => {
-    if (date) {
-      field.onChange(date);
-    }
-    setOpen(false);
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+      }
+      setInputState(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              field.onChange(parsedDate);
+              setPickerDate(parsedDate);
+              setInputState(format(parsedDate, dateFormat));
+          }
+      }
   };
 
 
@@ -179,39 +208,51 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                    <FormField
+                     <FormField
                         control={form.control}
                         name="issueDate"
                         render={({ field }) => (
-                            <FormItem className="flex flex-col">
+                            <FormItem className="flex flex-col justify-end">
                             <FormLabel>Ausstellungsdatum *</FormLabel>
                             <Popover open={issueDatePickerOpen} onOpenChange={setIssueDatePickerOpen}>
-                                <PopoverTrigger asChild>
+                                <div className="relative">
                                 <FormControl>
-                                    <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                    )}
-                                    >
-                                    {field.value ? (
-                                        format(field.value, 'PPP', { locale })
-                                    ) : (
-                                        <span>Datum auswählen</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
+                                    <Input
+                                    value={issueDateInputValue}
+                                    onChange={(e) => handleDateInputChange(e, field, setIssueDateInputValue, setSelectedIssueDate)}
+                                    onBlur={(e) => {
+                                        const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                        if (!isNaN(parsedDate.getTime())) {
+                                            field.onChange(parsedDate);
+                                            setSelectedIssueDate(parsedDate);
+                                            setIssueDateInputValue(format(parsedDate, dateFormat));
+                                        } else if (!e.target.value) {
+                                            field.onChange(undefined);
+                                            setSelectedIssueDate(undefined);
+                                        }
+                                    }}
+                                    placeholder={dateFormat}
+                                    className="bg-input pr-10"
+                                    />
                                 </FormControl>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                    </Button>
                                 </PopoverTrigger>
+                                </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={field.value}
-                                    onSelect={(date) => handleDateSelect(field, date, setIssueDatePickerOpen)}
-                                    disabled={(date) => date > new Date()}
-                                    initialFocus
-                                />
+                                <Calendar mode="single" selected={selectedIssueDate} onSelect={setSelectedIssueDate} disabled={(date) => date > new Date()} initialFocus />
+                                <div className="flex justify-end gap-2 p-2 border-t">
+                                    <Button variant="ghost" size="sm" onClick={() => setIssueDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                    <Button size="sm" onClick={() => {
+                                        if (selectedIssueDate) {
+                                            field.onChange(selectedIssueDate);
+                                            setIssueDateInputValue(format(selectedIssueDate, dateFormat));
+                                        }
+                                        setIssueDatePickerOpen(false);
+                                    }}>{i18n.ok}</Button>
+                                </div>
                                 </PopoverContent>
                             </Popover>
                             <FormMessage />
@@ -222,34 +263,47 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                         control={form.control}
                         name="expiryDate"
                         render={({ field }) => (
-                            <FormItem className="flex flex-col">
+                            <FormItem className="flex flex-col justify-end">
                             <FormLabel>Gültigkeitsdatum *</FormLabel>
-                             <Popover open={expiryDatePickerOpen} onOpenChange={setExpiryDatePickerOpen}>
-                                <PopoverTrigger asChild>
+                            <Popover open={expiryDatePickerOpen} onOpenChange={setExpiryDatePickerOpen}>
+                                <div className="relative">
                                 <FormControl>
-                                    <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                    )}
-                                    >
-                                    {field.value ? (
-                                        format(field.value, 'PPP', { locale })
-                                    ) : (
-                                        <span>Datum auswählen</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
+                                    <Input
+                                    value={expiryDateInputValue}
+                                    onChange={(e) => handleDateInputChange(e, field, setExpiryDateInputValue, setSelectedExpiryDate)}
+                                    onBlur={(e) => {
+                                        const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                        if (!isNaN(parsedDate.getTime())) {
+                                            field.onChange(parsedDate);
+                                            setSelectedExpiryDate(parsedDate);
+                                            setExpiryDateInputValue(format(parsedDate, dateFormat));
+                                        } else if (!e.target.value) {
+                                            field.onChange(undefined);
+                                            setSelectedExpiryDate(undefined);
+                                        }
+                                    }}
+                                    placeholder={dateFormat}
+                                    className="bg-input pr-10"
+                                    />
                                 </FormControl>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                    </Button>
                                 </PopoverTrigger>
+                                </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={field.value}
-                                    onSelect={(date) => handleDateSelect(field, date, setExpiryDatePickerOpen)}
-                                    initialFocus
-                                />
+                                <Calendar mode="single" selected={selectedExpiryDate} onSelect={setSelectedExpiryDate} initialFocus />
+                                <div className="flex justify-end gap-2 p-2 border-t">
+                                    <Button variant="ghost" size="sm" onClick={() => setExpiryDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                    <Button size="sm" onClick={() => {
+                                        if (selectedExpiryDate) {
+                                            field.onChange(selectedExpiryDate);
+                                            setExpiryDateInputValue(format(selectedExpiryDate, dateFormat));
+                                        }
+                                        setExpiryDatePickerOpen(false);
+                                    }}>{i18n.ok}</Button>
+                                </div>
                                 </PopoverContent>
                             </Popover>
                             <FormMessage />
