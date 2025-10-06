@@ -74,8 +74,11 @@ import {
     addCertificateType as addCertificateTypeFromData,
     updateCertificateType as updateCertificateTypeFromData,
     deleteCertificateType as deleteCertificateTypeFromData,
+    addSupplierCertificate as addSupplierCertificateFromData,
+    updateSupplierCertificate as updateSupplierCertificateFromData,
+    deleteSupplierCertificate as deleteSupplierCertificateFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -957,6 +960,35 @@ export async function deleteCertificateType(id: string) {
     }
 }
 
+export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
+    try {
+        await addSupplierCertificateFromData(corporationId, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add certificate.";
+        return { success: false, message };
+    }
+}
+
+export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
+    try {
+        await updateSupplierCertificateFromData(corporationId, certificateId, data);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update certificate.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string) {
+    try {
+        await deleteSupplierCertificateFromData(corporationId, certificateId);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete certificate.";
+        return { success: false, message };
+    }
+}
 
 // --- Carrier / Tracking ---
 
@@ -1127,3 +1159,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    

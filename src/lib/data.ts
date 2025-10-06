@@ -50,6 +50,7 @@ import type {
   SupplierRating,
   CertificateTypeObject,
   CertificateTypeFormData,
+  SupplierCertificateFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -736,6 +737,43 @@ export async function deleteSupplierEvaluation(corporationId: string, evaluation
         await writeData('supplier-evaluations.json', allSupplierEvaluations);
         await createLogEntry({ user: 'Admin', action: 'Delete Supplier Evaluation', details: `Deleted evaluation ${evaluationId} for corporation ${corporationId}` });
     }
+}
+
+// --- SUPPLIER CERTIFICATES ---
+export async function addSupplierCertificate(corporationId: string, data: SupplierCertificateFormData) {
+    if (!allCorporations[corporationId]) {
+        throw new Error("Corporation not found.");
+    }
+    if (!allCorporations[corporationId].certificates) {
+        allCorporations[corporationId].certificates = [];
+    }
+    const newId = `cert-${uuidv4()}`;
+    allCorporations[corporationId].certificates.push({ ...data, id: newId });
+    await writeData('corporations.json', allCorporations);
+    await createLogEntry({ user: 'Admin', action: 'Add Certificate', details: `Added ${data.type} certificate to corporation ${corporationId}` });
+}
+
+export async function updateSupplierCertificate(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
+    if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
+        throw new Error("Corporation or certificates not found.");
+    }
+    const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
+    if (certIndex > -1) {
+        allCorporations[corporationId].certificates[certIndex] = { ...allCorporations[corporationId].certificates[certIndex], ...data };
+        await writeData('corporations.json', allCorporations);
+        await createLogEntry({ user: 'Admin', action: 'Update Certificate', details: `Updated certificate ${certificateId} for corporation ${corporationId}` });
+    } else {
+        throw new Error("Certificate not found.");
+    }
+}
+
+export async function deleteSupplierCertificate(corporationId: string, certificateId: string) {
+    if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
+        throw new Error("Corporation or certificates not found.");
+    }
+    allCorporations[corporationId].certificates = allCorporations[corporationId].certificates.filter(c => c.id !== certificateId);
+    await writeData('corporations.json', allCorporations);
+    await createLogEntry({ user: 'Admin', action: 'Delete Certificate', details: `Deleted certificate ${certificateId} from corporation ${corporationId}` });
 }
 
 

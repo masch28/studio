@@ -1,0 +1,303 @@
+
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { format, parse } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { CalendarIcon, Loader2 } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { addSupplierCertificateAction, updateSupplierCertificateAction, getAllCertificateTypes } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import type { SupplierCertificate, SupplierCertificateFormData, CertificateTypeObject } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { PdfDropzone } from './pdf-dropzone';
+
+const certificateFormSchema = z.object({
+  type: z.string().min(1, 'Certificate type is required.'),
+  number: z.string().optional(),
+  issueDate: z.date({ required_error: 'Issue date is required.' }),
+  expiryDate: z.date({ required_error: 'Expiry date is required.' }),
+  certifyingBody: z.string().min(1, 'Certifying body is required.'),
+  documentUrl: z.string().min(1, 'A document upload is required.'),
+});
+
+type CertificateFormValues = z.infer<typeof certificateFormSchema>;
+
+interface SupplierCertificateFormProps {
+  corporationId: string;
+  certificate?: SupplierCertificate | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export function SupplierCertificateForm({ corporationId, certificate, open, onOpenChange, onSuccess }: SupplierCertificateFormProps) {
+  const { toast } = useToast();
+  const { i18n, language } = useI18n();
+  const isEditMode = !!certificate;
+  const locale = language === 'de' ? de : enUS;
+  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
+
+  const [certificateTypes, setCertificateTypes] = useState<CertificateTypeObject[]>([]);
+  const [issueDatePickerOpen, setIssueDatePickerOpen] = useState(false);
+  const [expiryDatePickerOpen, setExpiryDatePickerOpen] = useState(false);
+
+  const form = useForm<CertificateFormValues>({
+    resolver: zodResolver(certificateFormSchema),
+    defaultValues: {
+        type: '',
+        number: '',
+        issueDate: undefined,
+        expiryDate: undefined,
+        certifyingBody: '',
+        documentUrl: '',
+    },
+  });
+  
+  useEffect(() => {
+    async function fetchTypes() {
+      const typesData = await getAllCertificateTypes();
+      setCertificateTypes(typesData);
+    }
+    if (open) {
+      fetchTypes();
+      form.reset({
+        type: certificate?.type ?? '',
+        number: certificate?.number ?? '',
+        issueDate: certificate ? new Date(certificate.issueDate) : undefined,
+        expiryDate: certificate ? new Date(certificate.expiryDate) : undefined,
+        certifyingBody: certificate?.certifyingBody ?? '',
+        documentUrl: certificate?.documentUrl ?? '',
+      });
+    }
+  }, [open, certificate, form]);
+
+  const onSubmit = async (values: CertificateFormValues) => {
+    const action = isEditMode
+      ? updateSupplierCertificateAction.bind(null, corporationId, certificate!.id)
+      : addSupplierCertificateAction.bind(null, corporationId);
+
+    const result = await action(values);
+
+    if (result.success) {
+      toast({
+        title: isEditMode ? 'Zertifikat aktualisiert' : 'Zertifikat hinzugefügt',
+        description: 'Das Zertifikat wurde erfolgreich gespeichert.',
+      });
+      onSuccess?.();
+    } else {
+       toast({
+        variant: 'destructive',
+        title: i18n.error,
+        description: result.message || i18n.genericError,
+      });
+    }
+  };
+  
+  const handleDateSelect = (field: any, date: Date | undefined, setOpen: (open: boolean) => void) => {
+    if (date) {
+      field.onChange(date);
+    }
+    setOpen(false);
+  };
+
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{isEditMode ? 'Zertifikat bearbeiten' : 'Neues Zertifikat hinzufügen'}</DialogTitle>
+          <DialogDescription>
+            Fügen Sie ein neues Zertifikat für diesen Lieferanten hinzu.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          <Form {...form}>
+            <form id="certificate-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="type"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Zertifikatstyp *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Typ auswählen" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {certificateTypes.map(type => (
+                                    <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="number"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Zertifikatsnummer</FormLabel>
+                            <FormControl>
+                                <Input placeholder="z.B. Z-12345" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="issueDate"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                            <FormLabel>Ausstellungsdatum *</FormLabel>
+                            <Popover open={issueDatePickerOpen} onOpenChange={setIssueDatePickerOpen}>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value ? (
+                                        format(field.value, 'PPP', { locale })
+                                    ) : (
+                                        <span>Datum auswählen</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={(date) => handleDateSelect(field, date, setIssueDatePickerOpen)}
+                                    disabled={(date) => date > new Date()}
+                                    initialFocus
+                                />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="expiryDate"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                            <FormLabel>Gültigkeitsdatum *</FormLabel>
+                             <Popover open={expiryDatePickerOpen} onOpenChange={setExpiryDatePickerOpen}>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value ? (
+                                        format(field.value, 'PPP', { locale })
+                                    ) : (
+                                        <span>Datum auswählen</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={(date) => handleDateSelect(field, date, setExpiryDatePickerOpen)}
+                                    initialFocus
+                                />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                 <FormField
+                    control={form.control}
+                    name="certifyingBody"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Zertifizierungsstelle *</FormLabel>
+                        <FormControl>
+                            <Input placeholder="z.B. TÜV SÜD" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="documentUrl"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Dokument (PDF) *</FormLabel>
+                        <FormControl>
+                          <PdfDropzone
+                            onFileChange={field.onChange}
+                            initialFileUrl={field.value}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+            </form>
+          </Form>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">{i18n.cancel}</Button>
+          </DialogClose>
+          <Button type="submit" form="certificate-form" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? i18n.saveChanges : 'Zertifikat hinzufügen'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
