@@ -4,11 +4,11 @@
 import { useEffect, useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { format, isPast, differenceInDays } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Printer, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Printer, Loader2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import type { Corporation, SupplierRating } from '@/lib/types';
 import { getCorporationById, getCompanyInfo } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -178,15 +178,27 @@ export default function SupplierScorecardPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {corporation.certificates?.map(cert => (
-                                        <TableRow key={cert.id}>
+                                    {corporation.certificates?.map(cert => {
+                                      const isExpired = isPast(new Date(cert.expiryDate));
+                                      const daysToExpiry = differenceInDays(new Date(cert.expiryDate), new Date());
+                                      const isExpiringSoon = !isExpired && daysToExpiry < 30;
+                                      return (
+                                        <TableRow key={cert.id} className={cn(
+                                            isExpired && 'bg-red-500/10',
+                                            isExpiringSoon && 'bg-amber-500/10'
+                                        )}>
                                             <TableCell className="font-medium flex items-center gap-2">
                                                 <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                                                 {cert.type}
                                             </TableCell>
-                                            <TableCell className="text-right">{format(new Date(cert.expiryDate), 'P', { locale })}</TableCell>
+                                            <TableCell className={cn("text-right", isExpired && 'text-red-600 font-bold', isExpiringSoon && 'text-amber-600 font-bold')}>
+                                                {format(new Date(cert.expiryDate), 'P', { locale })}
+                                                {isExpired && ' (Abgelaufen)'}
+                                                {isExpiringSoon && ` (in ${daysToExpiry} Tagen)`}
+                                            </TableCell>
                                         </TableRow>
-                                    ))}
+                                      )
+                                    })}
                                 </TableBody>
                             </Table>
                         </div>
