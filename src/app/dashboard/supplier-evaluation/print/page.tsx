@@ -18,6 +18,23 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; corporationType?: string; internalContactName?: string; };
 
+const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
+    const getVariant = () => {
+        switch (rating) {
+            case 'A': return 'secondary';
+            case 'B': return 'default';
+            case 'C': return 'destructive';
+            default: return 'outline';
+        }
+    }
+    return <Badge variant={getVariant()} className={cn(
+        'print:font-normal',
+        rating === 'A' && 'print:bg-green-100 print:text-green-800 print:border-green-200',
+        rating === 'B' && 'print:bg-yellow-100 print:text-yellow-800 print:border-yellow-200',
+        rating === 'C' && 'print:bg-red-100 print:text-red-800 print:border-red-200',
+    )}>{rating}</Badge>
+}
+
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,6 +125,7 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead>Typ</TableHead>
                                 <TableHead>Zuständig</TableHead>
                                 <TableHead>Bewertungsjahr</TableHead>
+                                <TableHead>Einstufung</TableHead>
                                 <TableHead className="text-center">Qualität</TableHead>
                                 <TableHead className="text-center">Lieferzuverlässigkeit</TableHead>
                                 <TableHead className="text-center">Preis</TableHead>
@@ -126,6 +144,9 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell>{evaluation.corporationType || 'N/A'}</TableCell>
                                     <TableCell>{evaluation.internalContactName || 'N/A'}</TableCell>
                                     <TableCell>{evaluation.evaluationYear}</TableCell>
+                                    <TableCell>
+                                      <RatingBadge rating={evaluation.corporationRating} />
+                                    </TableCell>
                                     <TableCell className="text-center">{evaluation.scores.quality ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.delivery ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.price ?? 'N/A'}</TableCell>
@@ -138,7 +159,7 @@ function SupplierEvaluationPrintPageContent() {
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={12} className="text-center h-24">
+                                <TableCell colSpan={13} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
