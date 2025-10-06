@@ -11,14 +11,15 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Loader2, Star, CheckCircle, AlertTriangle, Printer, ArrowUp, ArrowDown } from 'lucide-react';
+import { Loader2, Star, CheckCircle, AlertTriangle, Printer, ArrowUp, ArrowDown, Search, X } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState, getFilteredRowModel } from '@tanstack/react-table';
+import { Input } from '@/components/ui/input';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -76,6 +77,8 @@ export default function SupplierEvaluationPage() {
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+
 
   useEffect(() => {
     async function fetchData() {
@@ -154,10 +157,15 @@ export default function SupplierEvaluationPage() {
   const table = useReactTable({
     data: filteredEvaluations,
     columns,
-    state: { sorting },
+    state: { 
+        sorting,
+        globalFilter,
+    },
     onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
   });
 
   return (
@@ -201,6 +209,27 @@ export default function SupplierEvaluationPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+               <div className="flex items-center py-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Suche nach Lieferant, Jahr..."
+                    value={globalFilter}
+                    onChange={(event) => setGlobalFilter(event.target.value)}
+                    className="pl-10 pr-10"
+                  />
+                  {globalFilter && (
+                      <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                          onClick={() => setGlobalFilter('')}
+                      >
+                          <X className="h-4 w-4" />
+                      </Button>
+                  )}
+                </div>
+              </div>
               <div className="rounded-md border">
                 <Table>
                   <TableHeader>
@@ -240,7 +269,7 @@ export default function SupplierEvaluationPage() {
                     ) : (
                       <TableRow>
                         <TableCell colSpan={columns.length} className="h-24 text-center">
-                          Keine Bewertungen für das ausgewählte Jahr gefunden.
+                          Keine Bewertungen für die ausgewählte Filterung gefunden.
                         </TableCell>
                       </TableRow>
                     )}
