@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -60,6 +61,18 @@ export default function SupplierEvaluationPrintPage() {
   }
 
   return (
+    <>
+    <style jsx global>{`
+        @media print {
+          @page {
+            size: A4 landscape;
+            margin: 1cm;
+          }
+          .prose-sm {
+              font-size: 0.8rem;
+          }
+        }
+      `}</style>
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.supplierEvaluation}</h1>
@@ -78,39 +91,37 @@ export default function SupplierEvaluationPrintPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Dienstleister</TableHead>
+                                <TableHead className="w-[200px]">Dienstleister</TableHead>
                                 <TableHead>Einstufung</TableHead>
-                                <TableHead>Typ</TableHead>
-                                <TableHead>Letzte Punktzahl</TableHead>
-                                <TableHead>Status für {new Date().getFullYear() - 1}</TableHead>
+                                <TableHead>Letzte Gesamtpunktzahl</TableHead>
+                                <TableHead className="text-center">Qualität</TableHead>
+                                <TableHead className="text-center">Lieferung</TableHead>
+                                <TableHead className="text-center">Preis</TableHead>
+                                <TableHead className="text-center">Service</TableHead>
+                                <TableHead className="text-center">Nachhaltigkeit</TableHead>
+                                <TableHead className="text-center">LM-Sicherheit</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {corporations.length > 0 ? (
-                            corporations.map((corp) => (
+                            corporations.map((corp) => {
+                                const latestEval = corp.evaluations?.[0];
+                                return (
                                 <TableRow key={corp.id}>
                                     <TableCell className="font-medium">{corp.name}</TableCell>
                                     <TableCell><RatingBadge rating={corp.rating} /></TableCell>
-                                    <TableCell>{corp.type}</TableCell>
                                     <TableCell>{(corp.averageScore ?? 0).toFixed(2)}</TableCell>
-                                    <TableCell>
-                                        {corp.evaluationStatusForCurrentYear === 'Evaluated' ? (
-                                            <div className="flex items-center gap-2 text-green-600">
-                                            <CheckCircle className="h-4 w-4" />
-                                            <span>Bewertet</span>
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center gap-2 text-amber-600">
-                                            <AlertTriangle className="h-4 w-4" />
-                                            <span>Ausstehend</span>
-                                            </div>
-                                        )}
-                                    </TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.quality ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.delivery ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.price ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.service ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.sustainability ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{latestEval?.scores.foodSafety ?? 'N/A'}</TableCell>
                                 </TableRow>
-                            ))
+                            )})
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center h-24">
+                                <TableCell colSpan={9} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
@@ -121,5 +132,6 @@ export default function SupplierEvaluationPrintPage() {
             </Card>
         </div>
     </div>
+    </>
   );
 }
