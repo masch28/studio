@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
@@ -15,24 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
-    const getVariant = () => {
-        switch (rating) {
-            case 'A': return 'secondary';
-            case 'B': return 'default';
-            case 'C': return 'destructive';
-            default: return 'outline';
-        }
-    }
-    return <Badge variant={getVariant()} className={cn(
-        'print:border print:border-black',
-        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800',
-        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
-        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
-    )}>{rating}</Badge>
-}
-
-type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; };
+type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; corporationType?: string; internalContactName?: string; };
 
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
@@ -53,6 +37,8 @@ function SupplierEvaluationPrintPageContent() {
                 ...ev,
                 corporationName: corp.name,
                 corporationRating: corp.rating,
+                corporationType: corp.type,
+                internalContactName: corp.internalContact?.name,
             }))
         );
 
@@ -92,7 +78,10 @@ function SupplierEvaluationPrintPageContent() {
             margin: 1cm;
           }
           .prose-sm {
-              font-size: 0.8rem;
+              font-size: 0.7rem;
+          }
+          .prose-sm table th, .prose-sm table td {
+              padding: 4px 6px;
           }
         }
       `}</style>
@@ -104,7 +93,7 @@ function SupplierEvaluationPrintPageContent() {
             {i18n.printList}
         </Button>
       </header>
-       <div className="prose dark:prose-invert max-w-none">
+       <div className="prose-sm dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
                 <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(filteredEvaluations.length))}</p>
@@ -115,16 +104,18 @@ function SupplierEvaluationPrintPageContent() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[150px]">Dienstleister</TableHead>
-                                <TableHead>Jahr</TableHead>
-                                <TableHead>Einstufung</TableHead>
-                                <TableHead className="text-center">Gesamt</TableHead>
+                                <TableHead>Kreditor</TableHead>
+                                <TableHead>Typ</TableHead>
+                                <TableHead>Zuständig</TableHead>
+                                <TableHead>Bewertungsjahr</TableHead>
                                 <TableHead className="text-center">Qualität</TableHead>
-                                <TableHead className="text-center">Lieferung</TableHead>
+                                <TableHead className="text-center">Lieferzuverlässigkeit</TableHead>
                                 <TableHead className="text-center">Preis</TableHead>
                                 <TableHead className="text-center">Service</TableHead>
                                 <TableHead className="text-center">Nachhaltigkeit</TableHead>
                                 <TableHead className="text-center">LM-Sicherheit</TableHead>
+                                <TableHead className="text-center font-bold">Punktzahl</TableHead>
+                                <TableHead>Kommentare</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -132,20 +123,22 @@ function SupplierEvaluationPrintPageContent() {
                             filteredEvaluations.map((evaluation) => (
                                 <TableRow key={evaluation.id}>
                                     <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
+                                    <TableCell>{evaluation.corporationType || 'N/A'}</TableCell>
+                                    <TableCell>{evaluation.internalContactName || 'N/A'}</TableCell>
                                     <TableCell>{evaluation.evaluationYear}</TableCell>
-                                    <TableCell><RatingBadge rating={evaluation.corporationRating} /></TableCell>
-                                    <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.quality ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.delivery ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.price ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.service ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.sustainability ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.foodSafety ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
+                                    <TableCell className="max-w-[200px] truncate">{evaluation.notes}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={10} className="text-center h-24">
+                                <TableCell colSpan={12} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
@@ -167,5 +160,3 @@ export default function SupplierEvaluationPrintPage() {
         </Suspense>
     )
 }
-
-    
