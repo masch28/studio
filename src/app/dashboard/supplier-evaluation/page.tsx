@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getYear, format } from 'date-fns';
+import { format } from 'date-fns';
 
 const StarDisplay = ({ score }: { score: number }) => {
   const scaledScore = score / 2;
@@ -85,14 +85,16 @@ export default function SupplierEvaluationPage() {
       const years = [...new Set(flatEvaluations.map(ev => ev.evaluationYear))].sort((a,b) => b - a);
       setAvailableYears(years);
 
-      if (years.length > 0 && selectedYear === 'all') {
+      if (years.length > 0) {
         setSelectedYear(String(years[0]));
+      } else {
+        setSelectedYear('all');
       }
 
       setLoading(false);
     }
     fetchData();
-  }, [refreshKey, selectedYear]);
+  }, [refreshKey]);
   
   const filteredEvaluations = useMemo(() => {
     if (selectedYear === 'all') {
