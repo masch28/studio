@@ -18,5 +18,12 @@
     "phone": "0441-93029-103",
     "password": "$2b$10$Bd3wZQxG3ScHy4zpbOIaCexvMrtcbisbWkVDYzGN3wkSb/ErOya7y",
     "role": "Contact"
+  },
+  "person-d4dbd274-87f3-4316-acfc-39a83a1e9ab1": {
+    "name": "Mira Ledderbogen",
+    "email": "mira.ledderbogen@ellerhold.de",
+    "phone": "0441-93029-133",
+    "password": "$2b$10$QJKJJjHL9CBw7QINid5GGOh5Omx8d/HU4KEgVus49rBRbANZASRbG",
+    "role": "Contact"
   }
 }

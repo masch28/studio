@@ -575,21 +575,25 @@ export async function addPerson(data: PersonFormData) {
     if (emailExists) {
         throw new Error('Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.');
     }
-
-    if (!data.password) {
+    
+    const isUserRole = data.role === 'Admin' || data.role === 'User';
+    if (isUserRole && !data.password) {
         throw new Error('Password is required for new users.');
     }
 
     const newId = `person-${uuidv4()}`;
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(data.password, saltRounds);
+    let hashedPassword = null;
+    if(data.password) {
+        const saltRounds = 10;
+        hashedPassword = await bcrypt.hash(data.password, saltRounds);
+    }
 
     allPeople[newId] = { 
         name: data.name,
         email: data.email,
         phone: data.phone,
         password: hashedPassword,
-        role: data.role || 'User',
+        role: data.role || 'Contact',
      };
     await writeData('people.json', allPeople);
     await createLogEntry({ user: 'System', action: 'User Registered', details: `User ${data.name} (${data.email}) registered.` });
