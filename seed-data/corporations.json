@@ -67,6 +67,23 @@
     "city": "Rastede",
     "zip": "26180",
     "status": "Active",
+    "type": "Reinigungsmittel",
+    "notes": "",
+    "accreditationUrl": "",
+    "vendorNumber": "756015400"
+  },
+  "corp-e9dd6049-d274-4c9e-b51c-61a2774fcbbc": {
+    "name": "Söffge GmbH",
+    "vendorNumber": "769020500",
+    "contactPerson": "",
+    "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
+    "email": "",
+    "website": "",
+    "phone": "",
+    "address": "Holzweide 2",
+    "city": "Bremen",
+    "zip": "28307",
+    "status": "Active",
     "type": "Reinigungsdienstleister",
     "notes": "",
     "accreditationUrl": ""

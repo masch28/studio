@@ -50,16 +50,14 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           ),
-        },
-        {
-          accessorKey: 'vendorNumber',
-          header: ({ column }) => (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-              Kreditorennummer
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
+          cell: ({ row }) => (
+            <div>
+              <div className="font-medium">{row.original.name}</div>
+              {row.original.vendorNumber && (
+                <div className="text-xs text-muted-foreground font-mono">{row.original.vendorNumber}</div>
+              )}
+            </div>
           ),
-          cell: ({ row }) => row.original.vendorNumber || 'N/A',
         },
         {
           accessorKey: 'type',
