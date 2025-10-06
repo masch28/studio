@@ -253,6 +253,24 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759758836536-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
         "id": "cert-56deee87-0c82-4990-b0b4-a981c291a8d4"
+      },
+      {
+        "type": "LLE",
+        "number": "",
+        "issueDate": "2021-12-31T23:00:00.000Z",
+        "expiryDate": "2024-12-30T23:00:00.000Z",
+        "certifyingBody": "",
+        "documentUrl": "/uploads/1759759466101-Cartiera_del_Chiese_LLE_bis_31.12.2024.pdf",
+        "id": "cert-822aa832-f958-440e-81c2-c2fe2d2f4250"
+      },
+      {
+        "type": "PEFC",
+        "number": "INT-PEFC-COC-001041",
+        "issueDate": "2022-04-30T22:00:00.000Z",
+        "expiryDate": "2027-04-29T22:00:00.000Z",
+        "certifyingBody": "Interface NRM Ltd.",
+        "documentUrl": "/uploads/1759759529935-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
+        "id": "cert-45738ec5-b673-4ee2-baa7-7793efc58dd9"
       }
     ]
   },

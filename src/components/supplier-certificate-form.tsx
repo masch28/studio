@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -128,7 +127,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
 
     const submissionValues = {
       ...values,
-      certifyingBody: values.certifyingBody === '--none--' ? '' : values.certifyingBody,
+      certifyingBody: values.certifyingBody,
     };
     const result = await action(submissionValues);
 
@@ -328,14 +327,13 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Zertifizierungsstelle</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value || '--none--'}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Zertifizierer auswählen" />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    <SelectItem value="--none--">Keine / Nicht zutreffend</SelectItem>
                                 {certifyingBodies.map(body => (
                                     <SelectItem key={body.id} value={body.name}>{body.name}</SelectItem>
                                 ))}
