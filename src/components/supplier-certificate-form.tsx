@@ -83,6 +83,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   useEffect(() => {
     async function fetchTypes() {
       const typesData = await getAllCertificateTypes();
+      typesData.sort((a, b) => a.name.localeCompare(b.name));
       setCertificateTypes(typesData);
     }
     if (open) {

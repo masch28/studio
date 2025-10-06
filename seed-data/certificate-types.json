@@ -1,4 +1,3 @@
-
 [
   {
     "id": "cert-type-1",
@@ -54,5 +53,15 @@
     "id": "cert-type-11",
     "name": "BRC",
     "description": "British Retail Consortium - Globale Standards für Lebensmittelsicherheit"
+  },
+  {
+    "id": "cert-type-0495c685-d591-4b9b-bf6c-9c8af3f38477",
+    "name": "EN 15593",
+    "description": "Hygienemanagement bei der Herstellung von Lebensmittelverpackungen"
+  },
+  {
+    "id": "cert-type-c5674c91-30c1-4f7e-8398-10c5b89681c4",
+    "name": "GMP",
+    "description": "General Principles of Food Hygiene"
   }
 ]
