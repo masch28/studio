@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate } from '@/lib/types';
@@ -17,7 +17,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
-import { format, getYear } from 'date-fns';
+import { format, getYear, isPast } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { deleteSupplierEvaluationAction, deleteSupplierCertificateAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -359,13 +359,17 @@ export default function ServiceProviderDetailPage() {
                         <CardContent>
                              {(corporation.certificates || []).length > 0 ? (
                                 <ul className="space-y-3">
-                                    {corporation.certificates.map(cert => (
-                                        <li key={cert.id} className="p-3 border rounded-lg flex items-center justify-between gap-4">
+                                    {corporation.certificates.map(cert => {
+                                        const isExpired = isPast(new Date(cert.expiryDate));
+                                        return (
+                                        <li key={cert.id} className={cn("p-3 border rounded-lg flex items-center justify-between gap-4", isExpired && 'bg-amber-500/10 border-amber-500/20')}>
                                             <div className='flex items-center gap-3'>
-                                                <ShieldCheck className='h-6 w-6 text-primary' />
+                                                {isExpired ? <AlertTriangle className='h-6 w-6 text-amber-500' /> : <ShieldCheck className='h-6 w-6 text-primary' />}
                                                 <div>
                                                     <p className='font-semibold'>{cert.type}</p>
-                                                    <p className='text-xs text-muted-foreground'>Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })}</p>
+                                                    <p className={cn('text-xs', isExpired ? 'text-amber-600 font-semibold' : 'text-muted-foreground')}>
+                                                        Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} {isExpired && '(Abgelaufen)'}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2">
@@ -387,7 +391,7 @@ export default function ServiceProviderDetailPage() {
                                                 )}
                                             </div>
                                         </li>
-                                    ))}
+                                    )})}
                                 </ul>
                             ) : (
                                 <div className="text-center py-8 text-muted-foreground">
