@@ -131,10 +131,10 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
   useEffect(() => {
     if (watchedScores.scores) {
       const criteria = [
-        { key: 'quality', score: watchedScores.scores.quality, baseWeight: 0.40, isOptional: false },
+        { key: 'quality', score: watchedScores.scores.quality, baseWeight: 0.35, isOptional: false },
         { key: 'delivery', score: watchedScores.scores.delivery, baseWeight: 0.20, isOptional: false },
         { key: 'price', score: watchedScores.scores.price, baseWeight: 0.15, isOptional: false },
-        { key: 'service', score: watchedScores.scores.service, baseWeight: 0.15, isOptional: false },
+        { key: 'service', score: watchedScores.scores.service, baseWeight: 0.10, isOptional: false },
         { key: 'sustainability', score: watchedScores.scores.sustainability, baseWeight: 0.05, isOptional: true },
         { key: 'foodSafety', score: watchedScores.scores.foodSafety, baseWeight: 0.05, isOptional: true },
       ];
@@ -263,17 +263,17 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
                   </FormItem>
                   )}
               />
-              <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={40} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={35} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={15} disabled={form.formState.isSubmitting} />
+              <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={10} disabled={form.formState.isSubmitting} />
               <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} allowNA />
               <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} allowNA />
               
                <div className="pt-4">
                 <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
-                    <span className="font-semibold">Gesamtpunktzahl:</span>
-                    <span className="text-xl font-bold">{overallScore.toFixed(2)} / 10.00</span>
+                    <span className="font-semibold">Punkte aus Kriterien (90%):</span>
+                    <span className="text-xl font-bold">{overallScore.toFixed(2)} / 9.00</span>
                 </div>
                </div>
 

@@ -349,10 +349,10 @@ const enrichEvaluation = (corpId: string, evalId: string, evalData: any): Suppli
 
 const calculateEvaluationScore = (scores: SupplierEvaluation['scores']) => {
     const criteria = [
-      { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
+      { key: 'quality', score: scores.quality, baseWeight: 0.35, isOptional: false },
       { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
       { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
-      { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
+      { key: 'service', score: scores.service, baseWeight: 0.10, isOptional: false },
       { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
       { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
     ];
