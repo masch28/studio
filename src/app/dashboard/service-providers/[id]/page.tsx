@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating } from '@/lib/types';
@@ -164,6 +164,12 @@ export default function ServiceProviderDetailPage() {
         </div>
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
+                <Button variant="outline" asChild>
+                    <Link href={`/dashboard/service-providers/${corporation.id}/scorecard`} target="_blank">
+                        <Printer className="mr-2 h-4 w-4" />
+                        Scorecard drucken
+                    </Link>
+                </Button>
                 <EditServiceProviderButton serviceProvider={corporation} onActionSuccess={triggerRefresh} />
                 <DeleteServiceProviderButton serviceProviderId={corporation.id} onActionSuccess={triggerRefresh} redirectOnDelete />
             </div>
