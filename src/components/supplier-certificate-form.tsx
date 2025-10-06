@@ -151,10 +151,10 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -328,7 +328,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Zertifizierungsstelle</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value || '--none--'}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Zertifizierer auswählen" />
