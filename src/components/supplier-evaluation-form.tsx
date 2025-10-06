@@ -1,10 +1,11 @@
 
+
 'use client';
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Loader2, Star } from 'lucide-react';
+import { Loader2, Star, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getYear } from 'date-fns';
 
@@ -34,6 +35,8 @@ import { addSupplierEvaluationAction, updateSupplierEvaluationAction } from '@/l
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
 import { FormDescription } from './ui/form';
+import { Input } from './ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const scoreSchema = z.union([z.coerce.number().min(1).max(10), z.literal('N/A')]);
 
@@ -51,6 +54,7 @@ const evaluationFormSchema = z.object({
     sustainability: scoreSchema,
     foodSafety: scoreSchema,
   }),
+  manualCertificateScore: z.coerce.number().min(0).max(10).optional().nullable(),
 });
 
 type EvaluationFormValues = z.infer<typeof evaluationFormSchema>;
@@ -122,7 +126,8 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         service: 7,
         sustainability: 7,
         foodSafety: 7,
-      }
+      },
+      manualCertificateScore: null,
     },
   });
   
@@ -182,7 +187,8 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
         evaluationYear: evaluation?.evaluationYear || getYear(new Date()) - 1,
         evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
         notes: evaluation?.notes ?? '',
-        scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 }
+        scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 },
+        manualCertificateScore: evaluation?.manualCertificateScore ?? null,
       });
     }
   }, [open, corporation, evaluation, form]);
@@ -276,6 +282,38 @@ export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenCh
                     <span className="text-xl font-bold">{overallScore.toFixed(2)} / 9.00</span>
                 </div>
                </div>
+
+                <FormField
+                  control={form.control}
+                  name="manualCertificateScore"
+                  render={({ field }) => (
+                    <FormItem>
+                       <div className="flex items-center gap-2">
+                        <FormLabel>Manueller Zertifikate-Score (10%)</FormLabel>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger type="button" asChild><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Geben Sie hier einen Wert ein, um den automatisch berechneten<br /> Zertifikate-Score zu überschreiben. Leer lassen für Automatik.</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <FormControl>
+                        <Input
+                            type="number"
+                            min="0"
+                            max="10"
+                            step="0.1"
+                            placeholder="Automatisch berechnet"
+                            {...field}
+                            value={field.value ?? ''}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
               <FormField
                 control={form.control}

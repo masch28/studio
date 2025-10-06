@@ -111,11 +111,13 @@ export type SupplierEvaluation = {
   };
   evaluationScore: number;
   certificateScore: number;
+  manualCertificateScore?: number | null;
   overallScore: number;
 };
 
 export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore' | 'corporationId' | 'date' | 'evaluationScore' | 'certificateScore'> & {
     evaluatorId: string;
+    manualCertificateScore?: number | null;
 };
 
 export type SupplierRating = 'A' | 'B' | 'C' | 'N/A';

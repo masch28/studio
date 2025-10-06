@@ -201,6 +201,24 @@
       "overallScore": 6.4,
       "certificateScore": 10,
       "evaluationScore": 6
+    },
+    "eval-c630c506-1fde-4cdc-ab1b-adc9e716b862": {
+      "corporationId": "corp-23902840-5e1b-484e-a947-3e3df22bf6cf",
+      "date": "2025-10-06T15:16:33.284Z",
+      "evaluationYear": 2023,
+      "evaluatorId": "person-d4dbd274-87f3-4316-acfc-39a83a1e9ab1",
+      "notes": "",
+      "scores": {
+        "quality": 10,
+        "delivery": 10,
+        "price": 10,
+        "service": 10,
+        "sustainability": 10,
+        "foodSafety": 10
+      },
+      "id": "eval-c630c506-1fde-4cdc-ab1b-adc9e716b862",
+      "evaluationScore": 10,
+      "certificateScore": 0
     }
   },
   "corp-5d0d273b-07e8-44a4-8af2-8df79588c908": {
