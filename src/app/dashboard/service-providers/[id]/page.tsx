@@ -37,6 +37,7 @@ import { SupplierPerformanceChart } from '@/components/supplier-performance-char
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import { SupplierCertificateForm } from '@/components/supplier-certificate-form';
+import { CertificateReminderButton } from '@/components/certificate-reminder-button';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -346,7 +347,7 @@ export default function ServiceProviderDetailPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-start justify-between">
                         <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                            <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
+                             <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
                         </AccordionTrigger>
                         {hasPermission('canManageServiceProviders') && (
                             <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
@@ -362,33 +363,36 @@ export default function ServiceProviderDetailPage() {
                                     {corporation.certificates.map(cert => {
                                         const isExpired = isPast(new Date(cert.expiryDate));
                                         return (
-                                        <li key={cert.id} className={cn("p-3 border rounded-lg flex items-center justify-between gap-4", isExpired && 'bg-amber-500/10 border-amber-500/20')}>
-                                            <div className='flex items-center gap-3'>
-                                                {isExpired ? <AlertTriangle className='h-6 w-6 text-amber-500' /> : <ShieldCheck className='h-6 w-6 text-primary' />}
-                                                <div>
-                                                    <p className='font-semibold'>{cert.type}</p>
-                                                    <p className={cn('text-xs', isExpired ? 'text-amber-600 font-semibold' : 'text-muted-foreground')}>
-                                                        Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} {isExpired && '(Abgelaufen)'}
-                                                    </p>
+                                        <li key={cert.id} className={cn("p-3 border rounded-lg", isExpired && 'bg-amber-500/10 border-amber-500/20')}>
+                                            <div className="flex items-start justify-between gap-4">
+                                                <div className='flex items-start gap-3'>
+                                                    {isExpired ? <AlertTriangle className='h-6 w-6 text-amber-500' /> : <ShieldCheck className='h-6 w-6 text-primary' />}
+                                                    <div>
+                                                        <p className='font-semibold'>{cert.type}</p>
+                                                        <p className={cn('text-xs', isExpired ? 'text-amber-600 font-semibold' : 'text-muted-foreground')}>
+                                                            Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} {isExpired && '(Abgelaufen)'}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <Button variant="outline" size="sm" asChild>
-                                                    <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
-                                                        <FileArchive className="mr-2 h-4 w-4" />
-                                                        Anzeigen
-                                                    </a>
-                                                </Button>
-                                                {hasPermission('canManageServiceProviders') && (
-                                                    <>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditCert(cert)}>
-                                                            <Pencil className="h-4 w-4" />
-                                                        </Button>
-                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeletingCertificate(cert)}>
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
-                                                    </>
-                                                )}
+                                                <div className="flex items-center gap-2 flex-shrink-0">
+                                                    {isExpired && <CertificateReminderButton corporation={corporation} certificate={cert} />}
+                                                    <Button variant="outline" size="sm" asChild>
+                                                        <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
+                                                            <FileArchive className="mr-2 h-4 w-4" />
+                                                            Anzeigen
+                                                        </a>
+                                                    </Button>
+                                                    {hasPermission('canManageServiceProviders') && (
+                                                        <>
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditCert(cert)}>
+                                                                <Pencil className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeletingCertificate(cert)}>
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
                                         </li>
                                     )})}
