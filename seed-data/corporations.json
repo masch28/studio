@@ -13,8 +13,10 @@
     "type": "Kalibrierdienstleister",
     "standardInsuranceAmount": null,
     "vendorNumber": "759405400",
-    "internalContactId": "",
-    "accreditationUrl": ""
+    "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
+    "accreditationUrl": "",
+    "country": "Deutschland",
+    "certificates": []
   },
   "corp-9c2a49dd-2653-414e-afe2-a19b0865f7cf": {
     "name": "Waagen Dammaschke GmbH",

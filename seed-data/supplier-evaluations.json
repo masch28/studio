@@ -17,10 +17,10 @@
       "id": "eval-c0c8049a-aae4-460a-ac66-f365755af70d",
       "overallScore": 7.15
     },
-    "eval-cbd0432b-6657-4757-8254-c074df8a97e5": {
-      "date": "2025-10-02T10:40:56.541Z",
+    "eval-1524df33-b0c8-4339-be12-a0d5ba7a5acf": {
+      "date": "2025-10-06T11:09:15.100Z",
       "evaluationYear": 2023,
-      "evaluatorId": "person-1",
+      "evaluatorId": "",
       "notes": "",
       "scores": {
         "quality": 10,
@@ -31,7 +31,7 @@
         "foodSafety": 10
       },
       "corporationId": "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06",
-      "id": "eval-cbd0432b-6657-4757-8254-c074df8a97e5",
+      "id": "eval-1524df33-b0c8-4339-be12-a0d5ba7a5acf",
       "overallScore": 10
     }
   },

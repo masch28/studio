@@ -231,7 +231,8 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
 
 const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(e.id, e));
-    evaluations.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // Sort by year descending, then by date descending to get the absolute latest
+    evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(a.date).getTime());
 
     const latestEvaluation = evaluations.length > 0 ? evaluations[0] : null;
     const ratingScore = latestEvaluation ? latestEvaluation.overallScore : 0;
@@ -244,7 +245,7 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         id: corpId,
         internalContact: allPeople[corpData.internalContactId] ? { id: corpData.internalContactId, ...allPeople[corpData.internalContactId] } : null,
         evaluations: evaluations,
-        latestScore: latestEvaluation ? latestEvaluation.overallScore : 0,
+        latestScore: ratingScore,
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
         rating: getSupplierRating(ratingScore),
     };
