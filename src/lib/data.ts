@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -52,9 +53,10 @@ import type {
   SupplierCertificateFormData,
   CertifyingBody,
   CertificateRelevance,
+  SupplierCertificate,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
-import { getCertificateStatus } from './utils';
+import { calculateCertificateScore } from './utils';
 
 // --- MOCK DATA STORE ---
 
@@ -357,32 +359,6 @@ const calculateEvaluationScore = (scores: SupplierEvaluation['scores']) => {
     const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
     const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
     return totalWeight > 0 ? weightedSum / totalWeight : 0;
-};
-
-const calculateCertificateScore = (relevance: CertificateRelevance, certificates: SupplierCertificate[]): number => {
-    if (!relevance || certificates.length === 0) {
-        return 10; // No relevance or no certs means no penalty
-    }
-
-    const statuses = certificates.map(c => getCertificateStatus(c.expiryDate).status);
-    const hasExpired = statuses.includes('expired');
-    const hasExpiringSoon = statuses.includes('expiringSoon');
-
-    switch (relevance) {
-        case 'High':
-            if (hasExpired) return 0;
-            if (hasExpiringSoon) return 5;
-            return 10;
-        case 'Medium':
-            if (hasExpired) return 2;
-            if (hasExpiringSoon) return 7;
-            return 10;
-        case 'Low':
-            // No penalty for low relevance
-            return 10;
-        default:
-            return 10;
-    }
 };
 
 // --- DATA ACCESS FUNCTIONS (PUBLIC API) ---

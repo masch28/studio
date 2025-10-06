@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getCorporationById } from '@/lib/actions';
@@ -10,7 +11,7 @@ import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknot
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate, CertificateRelevance } from '@/lib/types';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -18,7 +19,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { SupplierEvaluationForm } from '@/components/supplier-evaluation-form';
-import { format, getYear, isPast, differenceInDays } from 'date-fns';
+import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { deleteSupplierEvaluationAction, deleteSupplierCertificateAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -39,7 +40,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { cn } from '@/lib/utils';
 import { SupplierCertificateForm } from '@/components/supplier-certificate-form';
 import { CertificateReminderButton } from '@/components/certificate-reminder-button';
-import { getCertificateStatus } from '@/lib/utils';
+import { getCertificateStatus, calculateCertificateScore } from '@/lib/utils';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -119,6 +120,13 @@ export default function ServiceProviderDetailPage() {
     }
     fetchData();
   }, [params.id, refreshKey]);
+
+  const certificateScore = useMemo(() => {
+    if (!corporation || !corporation.certificateRelevance || !corporation.certificates) {
+      return 10;
+    }
+    return calculateCertificateScore(corporation.certificateRelevance, corporation.certificates);
+  }, [corporation]);
 
   const handleEditEval = (evaluation: SupplierEvaluation) => {
     setEditingEvaluation(evaluation);
@@ -359,8 +367,12 @@ export default function ServiceProviderDetailPage() {
            <AccordionItem value="item-4" className="border-none">
                 <Card>
                     <CardHeader className="flex flex-row items-start justify-between">
-                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                             <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
+                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left space-y-1.5">
+                             <div className='flex items-center gap-4'>
+                                <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
+                                {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
+                            </div>
+                            <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
                         </AccordionTrigger>
                         {hasPermission('canManageServiceProviders') && (
                             <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
