@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -16,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getYear } from 'date-fns';
+import { getYear, format } from 'date-fns';
 
 const StarDisplay = ({ score }: { score: number }) => {
   const scaledScore = score / 2;
@@ -201,4 +202,3 @@ export default function SupplierEvaluationPage() {
     </div>
   );
 }
-    
