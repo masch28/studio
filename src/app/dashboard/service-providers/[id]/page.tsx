@@ -191,6 +191,7 @@ export default function ServiceProviderDetailPage() {
   const translatedStatus = i18n[status.toLowerCase() as keyof typeof i18n] || status;
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
   const canBeEvaluated = true; // corporation.type !== 'Kunde';
+  const latestEvaluation = corporation.evaluations?.[0];
   
 
   return (
@@ -455,8 +456,19 @@ export default function ServiceProviderDetailPage() {
                             </AccordionTrigger>
                         </CardHeader>
                         <AccordionContent>
-                            <CardContent>
+                            <CardContent className="space-y-6">
                                 <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
+                                {latestEvaluation && (
+                                    <div>
+                                        <h4 className="font-semibold mb-2">Letzte Bewertung ({latestEvaluation.evaluationYear})</h4>
+                                        <div className="p-4 border rounded-lg space-y-2">
+                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation.evaluationScore.toFixed(2)} / 10.00</span></div>
+                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (gewichtet mit 10%)</span><span className="font-medium">{latestEvaluation.certificateScore.toFixed(2)} / 10.00</span></div>
+                                            <Separator />
+                                            <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl</span><span className="font-bold text-lg">{latestEvaluation.overallScore.toFixed(2)} / 10.00</span></div>
+                                        </div>
+                                    </div>
+                                )}
                             </CardContent>
                         </AccordionContent>
                     </Card>

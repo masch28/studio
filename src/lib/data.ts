@@ -340,6 +340,8 @@ const enrichEvaluation = (corpId: string, evalId: string, evalData: any): Suppli
         ...evalData,
         id: evalId,
         evaluator: allPeople[evalData.evaluatorId] ? { id: evalData.evaluatorId, ...allPeople[evalData.evaluatorId] } : null,
+        evaluationScore,
+        certificateScore,
         overallScore: parseFloat(finalScore.toFixed(2)),
     };
 };

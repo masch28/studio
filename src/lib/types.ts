@@ -109,10 +109,12 @@ export type SupplierEvaluation = {
     sustainability: number | null;
     foodSafety: number | null;
   };
+  evaluationScore: number;
+  certificateScore: number;
   overallScore: number;
 };
 
-export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore' | 'corporationId' | 'date'> & {
+export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore' | 'corporationId' | 'date' | 'evaluationScore' | 'certificateScore'> & {
     evaluatorId: string;
 };
 

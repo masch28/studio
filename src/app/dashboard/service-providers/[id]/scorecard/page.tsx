@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -139,7 +140,8 @@ export default function SupplierScorecardPage() {
                                             <TableHead className="text-right">Service (15%)</TableHead>
                                             <TableHead className="text-right">Nachhaltigkeit (5%)</TableHead>
                                             <TableHead className="text-right">LM-Sicherheit (5%)</TableHead>
-                                            <TableHead className="text-right font-bold">Gesamt</TableHead>
+                                            <TableHead className="text-right">Zertifikate (10%)</TableHead>
+                                            <TableHead className="text-right font-bold">Gesamtpunktzahl (gewichtet)</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -152,6 +154,7 @@ export default function SupplierScorecardPage() {
                                                 <TableCell className="text-right">{e.scores.service}</TableCell>
                                                 <TableCell className="text-right">{e.scores.sustainability ?? 'N/A'}</TableCell>
                                                 <TableCell className="text-right">{e.scores.foodSafety ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-right">{e.certificateScore.toFixed(2)}</TableCell>
                                                 <TableCell className="text-right font-bold">{e.overallScore.toFixed(2)}</TableCell>
                                             </TableRow>
                                         ))}
