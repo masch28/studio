@@ -1,5 +1,4 @@
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -203,7 +202,7 @@ export type Corporation = {
   standardInsuranceAmount?: number;
   accreditationUrl?: string;
   evaluations?: SupplierEvaluation[];
-  averageScore?: number;
+  latestScore?: number;
   evaluationStatusForCurrentYear: 'Evaluated' | 'Pending';
   rating: SupplierRating;
   internalContactId?: string;
@@ -365,7 +364,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'averageScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'> & {
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'latestScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'> & {
     certificates?: SupplierCertificateFormData[];
 };
 

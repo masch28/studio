@@ -244,7 +244,7 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         id: corpId,
         internalContact: allPeople[corpData.internalContactId] ? { id: corpData.internalContactId, ...allPeople[corpData.internalContactId] } : null,
         evaluations: evaluations,
-        averageScore: latestEvaluation ? latestEvaluation.overallScore : 0, // Keep this field for now, but it's based on latest
+        latestScore: latestEvaluation ? latestEvaluation.overallScore : 0,
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
         rating: getSupplierRating(ratingScore),
     };
