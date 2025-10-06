@@ -48,7 +48,7 @@ const chartConfig = {
     color: 'hsl(var(--chart-1))',
   },
   delivery: {
-    label: 'Lieferzuverlässigkeit',
+    label: 'LZ',
     color: 'hsl(var(--chart-2))',
   },
   price: {

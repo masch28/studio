@@ -68,19 +68,20 @@
   },
   "corp-98654b5c-5acb-4e15-b60a-5b679cc40aed": {
     "name": "FREWA Handels GmbH",
-    "contactPerson": "",
+    "contactPerson": "Matthias Frey",
     "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
-    "email": "",
-    "website": "",
-    "phone": "",
+    "email": "frewa-handel@t-online.de",
+    "website": "https://www.frewa-handel.de",
+    "phone": "0171-2131430",
     "address": "Klinkerstr. 18",
     "city": "Rastede",
     "zip": "26180",
     "status": "Active",
     "type": "Reinigungsmittel",
-    "notes": "Liefert Reinigungsmittel wie Handseife und Papiere (Handtuch, Toilettenpapier)",
+    "notes": "Liefert Reinigungsmittel wie Handseife und Papiere (Handtuchpapier, Toilettenpapier)",
     "accreditationUrl": "",
-    "vendorNumber": "756015400"
+    "vendorNumber": "756015400",
+    "country": "Deutschland"
   },
   "corp-e9dd6049-d274-4c9e-b51c-61a2774fcbbc": {
     "name": "Söffge GmbH",
