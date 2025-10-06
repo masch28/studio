@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -52,8 +51,10 @@ import type {
   CertificateTypeFormData,
   SupplierCertificateFormData,
   CertifyingBody,
+  CertificateRelevance,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
+import { getCertificateStatus } from './utils';
 
 // --- MOCK DATA STORE ---
 
@@ -113,7 +114,8 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
         "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
         "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json",
-        "certifying-bodies.json"
+        "certifying-bodies.json", "certificate-types.json", "materials.json", "label-formats.json",
+        "service-provider-types.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -235,7 +237,7 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
 }
 
 const enrichCorporation = (corpId: string, corpData: any): Corporation => {
-    const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(e.id, e));
+    const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(corpId, e.id, e));
     // Sort by year descending, then by date descending to get the absolute latest
     evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -322,13 +324,66 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
     }
 }
 
-const enrichEvaluation = (evalId: string, evalData: any): SupplierEvaluation => {
+const enrichEvaluation = (corpId: string, evalId: string, evalData: any): SupplierEvaluation => {
+    const corp = allCorporations[corpId];
+    const relevance = corp?.certificateRelevance;
+    const certificates = corp?.certificates || [];
+    
+    const certificateScore = calculateCertificateScore(relevance, certificates);
+    const evaluationScore = calculateEvaluationScore(evalData.scores);
+    
+    const finalScore = (evaluationScore * 0.9) + (certificateScore * 0.1);
+
     return {
         ...evalData,
         id: evalId,
         evaluator: allPeople[evalData.evaluatorId] ? { id: evalData.evaluatorId, ...allPeople[evalData.evaluatorId] } : null,
+        overallScore: parseFloat(finalScore.toFixed(2)),
+    };
+};
+
+
+const calculateEvaluationScore = (scores: SupplierEvaluation['scores']) => {
+    const criteria = [
+      { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
+      { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
+      { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
+      { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
+      { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
+      { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
+    ];
+    
+    const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
+    const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+    const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
+    return totalWeight > 0 ? weightedSum / totalWeight : 0;
+};
+
+const calculateCertificateScore = (relevance: CertificateRelevance, certificates: SupplierCertificate[]): number => {
+    if (!relevance || certificates.length === 0) {
+        return 10; // No relevance or no certs means no penalty
     }
-}
+
+    const statuses = certificates.map(c => getCertificateStatus(c.expiryDate).status);
+    const hasExpired = statuses.includes('expired');
+    const hasExpiringSoon = statuses.includes('expiringSoon');
+
+    switch (relevance) {
+        case 'High':
+            if (hasExpired) return 0;
+            if (hasExpiringSoon) return 5;
+            return 10;
+        case 'Medium':
+            if (hasExpired) return 2;
+            if (hasExpiringSoon) return 7;
+            return 10;
+        case 'Low':
+            // No penalty for low relevance
+            return 10;
+        default:
+            return 10;
+    }
+};
 
 // --- DATA ACCESS FUNCTIONS (PUBLIC API) ---
 
@@ -675,66 +730,30 @@ export async function deleteCorporation(id: string) {
 
 // --- SUPPLIER EVALUATIONS ---
 export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
-    const { corporationId, scores, ...rest } = data;
+    const { corporationId } = data;
     if (!allSupplierEvaluations[corporationId]) {
         allSupplierEvaluations[corporationId] = {};
     }
     const newId = `eval-${uuidv4()}`;
-
-    const criteria = [
-      { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
-      { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
-      { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
-      { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
-      { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
-      { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
-    ];
-    
-    const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
-    const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
-    const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
-    const overallScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
-    
-    allSupplierEvaluations[corporationId][newId] = {
-        ...rest,
-        scores,
-        corporationId,
+    const newEvaluation = {
+        ...data,
         id: newId,
-        overallScore: parseFloat(overallScore.toFixed(2)),
     };
+    allSupplierEvaluations[corporationId][newId] = newEvaluation;
     await writeData('supplier-evaluations.json', allSupplierEvaluations);
     await createLogEntry({ user: 'Admin', action: 'Add Supplier Evaluation', details: `Added evaluation for corporation ${corporationId}` });
 }
 
 export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
-        const { scores, ...rest } = data;
-        
-        const criteria = [
-          { key: 'quality', score: scores.quality, baseWeight: 0.40, isOptional: false },
-          { key: 'delivery', score: scores.delivery, baseWeight: 0.20, isOptional: false },
-          { key: 'price', score: scores.price, baseWeight: 0.15, isOptional: false },
-          { key: 'service', score: scores.service, baseWeight: 0.15, isOptional: false },
-          { key: 'sustainability', score: scores.sustainability, baseWeight: 0.05, isOptional: true },
-          { key: 'foodSafety', score: scores.foodSafety, baseWeight: 0.05, isOptional: true },
-        ];
-        
-        const applicableCriteria = criteria.filter(c => c.score !== null && c.score !== undefined);
-        const totalWeight = applicableCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
-        const weightedSum = applicableCriteria.reduce((sum, c) => sum + (Number(c.score) * c.baseWeight), 0);
-        const overallScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
-
         allSupplierEvaluations[corporationId][evaluationId] = {
             ...allSupplierEvaluations[corporationId][evaluationId],
-            ...rest,
-            scores,
-            overallScore: parseFloat(overallScore.toFixed(2)),
+            ...data,
         };
         await writeData('supplier-evaluations.json', allSupplierEvaluations);
         await createLogEntry({ user: 'Admin', action: 'Update Supplier Evaluation', details: `Updated evaluation ${evaluationId} for corporation ${corporationId}` });
     }
 }
-
 
 export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
@@ -743,6 +762,7 @@ export async function deleteSupplierEvaluation(corporationId: string, evaluation
         await createLogEntry({ user: 'Admin', action: 'Delete Supplier Evaluation', details: `Deleted evaluation ${evaluationId} for corporation ${corporationId}` });
     }
 }
+
 
 // --- SUPPLIER CERTIFICATES ---
 export async function addSupplierCertificate(corporationId: string, data: SupplierCertificateFormData) {
@@ -1534,5 +1554,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    
