@@ -243,8 +243,11 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     // Sort by year descending, then by date descending to get the absolute latest
     evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(a.date).getTime());
 
-    const latestEvaluation = evaluations.length > 0 ? evaluations[0] : null;
-    const ratingScore = latestEvaluation ? latestEvaluation.overallScore : 0;
+    const latestEvaluationForRating = evaluations.length > 0 ? evaluations[0] : null;
+
+    // For the overall rating, we need a real-time certificate score
+    const realTimeCertScore = calculateCertificateScore(corpData.certificateRelevance, corpData.certificates || []);
+    const ratingScore = latestEvaluationForRating ? (latestEvaluationForRating.evaluationScore * 0.9) + (realTimeCertScore * 0.1) : 0;
     
     const evaluationYear = getYear(new Date()) - 1;
     const hasEvaluationForLastYear = evaluations.some(e => e.evaluationYear === evaluationYear);
@@ -327,12 +330,9 @@ const enrichServiceContract = (contractId: string, contractData: any): ServiceCo
 }
 
 const enrichEvaluation = (corpId: string, evalId: string, evalData: any): SupplierEvaluation => {
-    const corp = allCorporations[corpId];
-    const relevance = corp?.certificateRelevance;
-    const certificates = corp?.certificates || [];
-    
-    const certificateScore = calculateCertificateScore(relevance, certificates);
-    const evaluationScore = calculateEvaluationScore(evalData.scores);
+    // The scores are now stored directly in the evaluation data, so we use them.
+    const evaluationScore = evalData.evaluationScore || calculateEvaluationScore(evalData.scores);
+    const certificateScore = evalData.certificateScore || 0;
     
     const finalScore = (evaluationScore * 0.9) + (certificateScore * 0.1);
 
@@ -713,9 +713,16 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
         allSupplierEvaluations[corporationId] = {};
     }
     const newId = `eval-${uuidv4()}`;
+    
+    const corp = await getCorporationById(corporationId);
+    const certificateScore = calculateCertificateScore(corp.certificateRelevance, corp.certificates || []);
+    const evaluationScore = calculateEvaluationScore(data.scores);
+
     const newEvaluation = {
         ...data,
         id: newId,
+        evaluationScore: parseFloat(evaluationScore.toFixed(2)),
+        certificateScore: parseFloat(certificateScore.toFixed(2)),
     };
     allSupplierEvaluations[corporationId][newId] = newEvaluation;
     await writeData('supplier-evaluations.json', allSupplierEvaluations);
@@ -724,9 +731,15 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
 
 export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
+        const corp = await getCorporationById(corporationId);
+        const certificateScore = calculateCertificateScore(corp.certificateRelevance, corp.certificates || []);
+        const evaluationScore = calculateEvaluationScore(data.scores);
+
         allSupplierEvaluations[corporationId][evaluationId] = {
             ...allSupplierEvaluations[corporationId][evaluationId],
             ...data,
+            evaluationScore: parseFloat(evaluationScore.toFixed(2)),
+            certificateScore: parseFloat(certificateScore.toFixed(2)),
         };
         await writeData('supplier-evaluations.json', allSupplierEvaluations);
         await createLogEntry({ user: 'Admin', action: 'Update Supplier Evaluation', details: `Updated evaluation ${evaluationId} for corporation ${corporationId}` });
@@ -1532,3 +1545,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
