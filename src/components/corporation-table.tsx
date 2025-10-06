@@ -110,11 +110,8 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           }
         },
         {
-          accessorKey: 'contactPerson',
-          header: i18n.contactPerson,
-        },
-        {
           id: 'certificateStatus',
+          header: 'Zertifikatsstatus',
           accessorFn: (row) => {
             const certs = row.certificates || [];
             if (certs.some(c => getCertificateStatus(c.expiryDate).status === 'expired')) return 'expired';
@@ -122,19 +119,20 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             if (certs.length > 0) return 'valid';
             return 'no_certs';
           },
+          cell: ({ row }) => {
+            const status = row.getValue('certificateStatus') as string;
+            const statusMap: { [key: string]: { text: string; className: string } } = {
+                'expired': { text: 'Abgelaufen', className: 'text-destructive' },
+                'expiringSoon': { text: 'Läuft bald ab', className: 'text-amber-600' },
+                'valid': { text: 'Gültig', className: 'text-green-600' },
+                'no_certs': { text: 'Keine', className: 'text-muted-foreground' },
+            };
+            const { text, className } = statusMap[status] || { text: 'Unbekannt', className: ''};
+            return <span className={cn('font-medium', className)}>{text}</span>
+          },
           filterFn: (row, id, value) => {
             return value.includes(row.getValue(id))
           }
-        },
-        {
-          accessorKey: 'address',
-          header: 'Adresse',
-          cell: ({ row }) => (
-            <div>
-              <div className="font-semibold">{row.original.zip} {row.original.city}</div>
-              <div className="font-medium text-muted-foreground">{row.original.address}</div>
-            </div>
-          ),
         },
     ];
 
