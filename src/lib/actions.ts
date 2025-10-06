@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -74,11 +75,15 @@ import {
     addCertificateType as addCertificateTypeFromData,
     updateCertificateType as updateCertificateTypeFromData,
     deleteCertificateType as deleteCertificateTypeFromData,
+    getAllCertifyingBodies as getAllCertifyingBodiesFromData,
+    addCertifyingBody as addCertifyingBodyFromData,
+    updateCertifyingBody as updateCertifyingBodyFromData,
+    deleteCertifyingBody as deleteCertifyingBodyFromData,
     addSupplierCertificate as addSupplierCertificateFromData,
     updateSupplierCertificate as updateSupplierCertificateFromData,
     deleteSupplierCertificate as deleteSupplierCertificateFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -286,6 +291,9 @@ export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeO
 
 export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]> {
     return getAllCertificateTypesFromData();
+}
+export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
+    return getAllCertifyingBodiesFromData();
 }
 
 // --- MUTATION ACTIONS ---
@@ -960,6 +968,36 @@ export async function deleteCertificateType(id: string) {
     }
 }
 
+export async function addCertifyingBody(name: string) {
+    try {
+        await addCertifyingBodyFromData(name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add certifying body.";
+        return { success: false, message };
+    }
+}
+
+export async function updateCertifyingBody(id: string, name: string) {
+    try {
+        await updateCertifyingBodyFromData(id, name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update certifying body.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteCertifyingBody(id: string) {
+    try {
+        await deleteCertifyingBodyFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete certifying body.";
+        return { success: false, message };
+    }
+}
+
 export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
     try {
         await addSupplierCertificateFromData(corporationId, data);
@@ -1159,3 +1197,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    

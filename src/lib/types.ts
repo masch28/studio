@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -69,6 +70,11 @@ export type License = {
   key: string;
   tier: LicenseTier;
   activatedAt?: string; // ISO string
+};
+
+export type CertifyingBody = {
+  id: string;
+  name: string;
 };
 
 export type SupplierCertificate = {
@@ -373,3 +379,5 @@ export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
 };
 
 export type LabelFormatFormData = Omit<LabelFormat, 'id'|'isActive'>;
+
+    

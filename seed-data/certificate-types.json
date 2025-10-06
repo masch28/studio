@@ -68,5 +68,10 @@
     "id": "cert-type-f1e767c7-5cd7-409f-8972-9ffda4d57845",
     "name": "ISO 50001",
     "description": "Energiemanagementsystem"
+  },
+  {
+    "id": "cert-type-29394591-94fe-4461-8ece-b0b25b28c43b",
+    "name": "REACH-Statement",
+    "description": "Chemikalien-Sicherheit, EU-Compliance"
   }
 ]

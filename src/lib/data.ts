@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -50,6 +51,7 @@ import type {
   CertificateTypeObject,
   CertificateTypeFormData,
   SupplierCertificateFormData,
+  CertifyingBody,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 
@@ -70,6 +72,7 @@ let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
 let allCertificateTypes: CertificateTypeObject[] = [];
+let allCertifyingBodies: CertifyingBody[] = [];
 let allSupplierEvaluations = {};
 let companyInfo: CompanyInfo;
 let license: License;
@@ -109,7 +112,8 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
     const allowedFiles = [
         "gauges.json", "people.json", "corporations.json", "serviceContracts.json",
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
-        "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json"
+        "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json",
+        "certifying-bodies.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -132,6 +136,7 @@ async function initData() {
     allGaugeTypes = await readData('gauge-types.json');
     allServiceProviderTypes = await readData('service-provider-types.json');
     allCertificateTypes = await readData('certificate-types.json');
+    allCertifyingBodies = await readData('certifying-bodies.json');
     allSupplierEvaluations = await readData('supplier-evaluations.json');
     companyInfo = await readData('company-info.json');
     license = await readData('license.json');
@@ -1229,6 +1234,31 @@ export async function deleteCertificateType(id: string) {
     }
 }
 
+// --- CERTIFYING BODIES ---
+export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
+    await initData();
+    return allCertifyingBodies;
+}
+
+export async function addCertifyingBody(name: string) {
+    const newId = `cb-${uuidv4()}`;
+    allCertifyingBodies.push({ id: newId, name });
+    await writeData('certifying-bodies.json', allCertifyingBodies);
+}
+
+export async function updateCertifyingBody(id: string, name: string) {
+    const body = allCertifyingBodies.find(b => b.id === id);
+    if (body) {
+        body.name = name;
+        await writeData('certifying-bodies.json', allCertifyingBodies);
+    }
+}
+
+export async function deleteCertifyingBody(id: string) {
+    allCertifyingBodies = allCertifyingBodies.filter(b => b.id !== id);
+    await writeData('certifying-bodies.json', allCertifyingBodies);
+}
+
 
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
@@ -1504,3 +1534,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    

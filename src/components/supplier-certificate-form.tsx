@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -31,10 +32,10 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { addSupplierCertificateAction, updateSupplierCertificateAction, getAllCertificateTypes } from '@/lib/actions';
+import { addSupplierCertificateAction, updateSupplierCertificateAction, getAllCertificateTypes, getAllCertifyingBodies } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
-import type { SupplierCertificate, SupplierCertificateFormData, CertificateTypeObject } from '@/lib/types';
+import type { SupplierCertificate, SupplierCertificateFormData, CertificateTypeObject, CertifyingBody } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { PdfDropzone } from './pdf-dropzone';
 
@@ -65,6 +66,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
   const [certificateTypes, setCertificateTypes] = useState<CertificateTypeObject[]>([]);
+  const [certifyingBodies, setCertifyingBodies] = useState<CertifyingBody[]>([]);
   const [issueDatePickerOpen, setIssueDatePickerOpen] = useState(false);
   const [expiryDatePickerOpen, setExpiryDatePickerOpen] = useState(false);
   
@@ -87,13 +89,18 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   });
   
   useEffect(() => {
-    async function fetchTypes() {
-      const typesData = await getAllCertificateTypes();
-      typesData.sort((a, b) => a.name.localeCompare(b.name));
-      setCertificateTypes(typesData);
+    async function fetchData() {
+        const [typesData, bodiesData] = await Promise.all([
+            getAllCertificateTypes(),
+            getAllCertifyingBodies(),
+        ]);
+        typesData.sort((a, b) => a.name.localeCompare(b.name));
+        setCertificateTypes(typesData);
+        bodiesData.sort((a, b) => a.name.localeCompare(b.name));
+        setCertifyingBodies(bodiesData);
     }
     if (open) {
-      fetchTypes();
+      fetchData();
       const initialIssueDate = certificate?.issueDate ? new Date(certificate.issueDate) : undefined;
       const initialExpiryDate = certificate?.expiryDate ? new Date(certificate.expiryDate) : undefined;
       
@@ -317,9 +324,18 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Zertifizierungsstelle *</FormLabel>
-                        <FormControl>
-                            <Input placeholder="z.B. TÜV SÜD" {...field} />
-                        </FormControl>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Zertifizierer auswählen" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {certifyingBodies.map(body => (
+                                    <SelectItem key={body.id} value={body.name}>{body.name}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -356,3 +372,5 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     </Dialog>
   );
 }
+
+    

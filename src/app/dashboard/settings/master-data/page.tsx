@@ -1,14 +1,16 @@
 
+
 'use client';
 
 import { Suspense, useState } from 'react';
-import { Loader2, Ruler, Beaker, Tag, Truck, ShieldCheck } from 'lucide-react';
+import { Loader2, Ruler, Beaker, Tag, Truck, ShieldCheck, Award } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { MaterialsSettings } from '@/components/materials-settings';
 import { LabelFormatsSettings } from '@/components/label-formats-settings';
 import { ServiceProviderTypesSettings } from '@/components/service-provider-types-settings';
 import { CertificateTypesSettings } from '@/components/certificate-types-settings';
+import { CertifyingBodiesSettings } from '@/components/certifying-bodies-settings';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 
@@ -38,6 +40,7 @@ function MasterDataContent() {
         { id: 'label-formats', label: 'Etikettenformate', icon: Tag, component: <LabelFormatsSettings /> },
         { id: 'service-provider-types', label: 'Dienstleistertypen', icon: Truck, component: <ServiceProviderTypesSettings /> },
         { id: 'certificate-types', label: 'Zertifikatstypen', icon: ShieldCheck, component: <CertificateTypesSettings /> },
+        { id: 'certifying-bodies', label: 'Zertifizierer', icon: Award, component: <CertifyingBodiesSettings /> },
     ];
     
     const handleSectionClick = (id: string) => {
@@ -86,3 +89,5 @@ export default function MasterDataPage() {
         </Suspense>
     );
 }
+
+    

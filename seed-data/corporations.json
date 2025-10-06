@@ -216,7 +216,27 @@
     "status": "Active",
     "type": "Bedruckstoff",
     "notes": "",
-    "accreditationUrl": ""
+    "accreditationUrl": "",
+    "certificates": [
+      {
+        "type": "FSC",
+        "number": "INT-COC-001041",
+        "issueDate": "2022-04-30T22:00:00.000Z",
+        "expiryDate": "2027-04-29T22:00:00.000Z",
+        "certifyingBody": "Interface NRM Ltd.",
+        "documentUrl": "/uploads/1759758014089-Cartiera_del_Chiese_FSC_bis_30.04.2027.pdf",
+        "id": "cert-05f4a57e-af59-4534-a19f-a63a89e572b8"
+      },
+      {
+        "type": "ISO 9001",
+        "number": "IT321041",
+        "issueDate": "2023-02-13T23:00:00.000Z",
+        "expiryDate": "2026-02-15T23:00:00.000Z",
+        "certifyingBody": "Bureau Veritas",
+        "documentUrl": "/uploads/1759758084993-Cartiera_del_Chiese_ISO_9001_bis_16.02.2026.pdf",
+        "id": "cert-dee7c547-42fa-4185-9942-26df94092498"
+      }
+    ]
   },
   "corp-110edcb6-b3a4-4eb3-a0c5-f9e874cd2cd8": {
     "name": "Feldmuehle GmbH",
