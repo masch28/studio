@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -13,7 +12,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Search, MoreHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, Search, MoreHorizontal, X, Hash } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,6 +50,16 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           ),
+        },
+        {
+          accessorKey: 'vendorNumber',
+          header: ({ column }) => (
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+              Kreditorennummer
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+          ),
+          cell: ({ row }) => row.original.vendorNumber || 'N/A',
         },
         {
           accessorKey: 'type',

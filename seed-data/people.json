@@ -25,5 +25,47 @@
     "phone": "0441-93029-133",
     "password": "$2b$10$QJKJJjHL9CBw7QINid5GGOh5Omx8d/HU4KEgVus49rBRbANZASRbG",
     "role": "Contact"
+  },
+  "person-62f61831-8795-4fde-a835-d181dd8c1320": {
+    "name": "Thomas Müller",
+    "email": "thomas.mueller@ellerhold.de",
+    "phone": "0441-93029-141",
+    "password": null,
+    "role": "Contact"
+  },
+  "person-70328336-ab95-46af-b456-a59212d76f1f": {
+    "name": "Philipp Weber",
+    "email": "philipp.weber@ellerhold.de",
+    "phone": "0441-93029-225",
+    "password": null,
+    "role": "Contact"
+  },
+  "person-2c5a7199-2774-4296-8463-a946a4648340": {
+    "name": "Flor Kolbusch",
+    "email": "flor.kolbusch@ellerhold.de",
+    "phone": "0441-93029-134",
+    "password": null,
+    "role": "Contact"
+  },
+  "person-f99c8901-3bce-492c-8d36-f794b4ad4b85": {
+    "name": "Thomas Wichmann",
+    "email": "thomas.wichmann@ellerhold.de",
+    "phone": "0441-93029-210",
+    "password": null,
+    "role": "Contact"
+  },
+  "person-7c18b450-6156-4864-8a3d-e03fb0d5acb8": {
+    "name": "Carsten Pahnke",
+    "email": "carsten.pahnke@elllerhold.de",
+    "phone": "0441-93029-213",
+    "password": null,
+    "role": "Contact"
+  },
+  "person-32f09fe6-69e1-4196-9329-880dde33a9bb": {
+    "name": "Ingo Pauw",
+    "email": "ingo.pauw@ellerhold.de",
+    "phone": "0441-93029-128",
+    "password": null,
+    "role": "Contact"
   }
 }

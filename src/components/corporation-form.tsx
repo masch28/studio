@@ -37,6 +37,7 @@ import { PdfDropzone } from './pdf-dropzone';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
+  vendorNumber: z.string().optional(),
   contactPerson: z.string().optional(),
   internalContactId: z.string().optional(),
   email: z.string().email('Invalid email address.').optional().or(z.literal('')),
@@ -82,6 +83,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
     resolver: zodResolver(corporationFormSchema),
     defaultValues: {
       name: '',
+      vendorNumber: '',
       contactPerson: '',
       internalContactId: '',
       email: '',
@@ -113,6 +115,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       fetchInitialData();
       const initialValues = {
         name: corporation?.name ?? '',
+        vendorNumber: corporation?.vendorNumber ?? '',
         contactPerson: corporation?.contactPerson ?? '',
         internalContactId: corporation?.internalContactId ?? '',
         email: corporation?.email ?? '',
@@ -229,6 +232,22 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                 />
                  <FormField
                   control={form.control}
+                  name="vendorNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Kreditorennummer</FormLabel>
+                      <FormControl>
+                        <Input placeholder="z.B. 70012345" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <FormField
+                  control={form.control}
                   name="type"
                   render={({ field }) => (
                     <FormItem>
@@ -249,9 +268,6 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     </FormItem>
                   )}
                 />
-              </div>
-
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="contactPerson"
@@ -265,6 +281,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     </FormItem>
                   )}
                 />
+              </div>
                  <FormField
                   control={form.control}
                   name="internalContactId"
@@ -288,7 +305,6 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                     </FormItem>
                   )}
                 />
-              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}

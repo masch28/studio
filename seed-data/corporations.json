@@ -55,5 +55,20 @@
     "notes": "Service für Migrationsprüfungen und Konformitätsprüfung u.ä.",
     "accreditationUrl": "/uploads/1759330266382-Innoform_A.pdf",
     "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6"
+  },
+  "corp-98654b5c-5acb-4e15-b60a-5b679cc40aed": {
+    "name": "FREWA Handels GmbH",
+    "contactPerson": "",
+    "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
+    "email": "",
+    "website": "",
+    "phone": "",
+    "address": "Klinkerstr. 18",
+    "city": "Rastede",
+    "zip": "26180",
+    "status": "Active",
+    "type": "Reinigungsdienstleister",
+    "notes": "",
+    "accreditationUrl": ""
   }
 }

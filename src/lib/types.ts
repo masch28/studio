@@ -1,5 +1,4 @@
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -166,6 +165,7 @@ export type ServiceHistoryEntry = {
 export type Corporation = {
   id: string;
   name: string;
+  vendorNumber?: string;
   contactPerson?: string;
   email?: string;
   phone?: string;
@@ -330,7 +330,10 @@ export type ServiceFormData = {
   sendEmailNotification?: boolean;
 }
 
-export type PersonFormData = Omit<Person, 'id'>;
+export type PersonFormData = Omit<Person, 'id' | 'password'> & {
+  password?: string;
+};
+
 
 export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 'serviceProvider' | 'startDate' | 'endDate' | 'history'> & {
     startDate: Date;

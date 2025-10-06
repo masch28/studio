@@ -18,5 +18,57 @@
   {
     "id": "spt-611fed85-11fc-4f87-b168-229e7d9a73d6",
     "name": "Testservice"
+  },
+  {
+    "id": "spt-8bd72dd9-e420-431b-8bfd-d5aa0a61fee7",
+    "name": "Farbe"
+  },
+  {
+    "id": "spt-f69dcbac-f2d9-4bce-a014-597cc3633218",
+    "name": "Lack"
+  },
+  {
+    "id": "spt-2b30358c-12dc-4e2c-9a84-7ea9b3117f5b",
+    "name": "Lohndruck"
+  },
+  {
+    "id": "spt-88862220-c843-4526-8039-0e8efb5605bf",
+    "name": "Personaldienstleister"
+  },
+  {
+    "id": "spt-7a62bc5b-f83e-485f-a64d-6c99eba24c77",
+    "name": "Stanze"
+  },
+  {
+    "id": "spt-41d76c52-d370-4541-877f-8abbaa72b4cd",
+    "name": "Staplerservice"
+  },
+  {
+    "id": "spt-bbefe2e5-bc21-4ffc-ba2c-5632fb0d87c2",
+    "name": "Tech. Dienstleister"
+  },
+  {
+    "id": "spt-9e7da5b6-f763-4f9c-9796-868f5752d314",
+    "name": "Schädlingsbekämpfer"
+  },
+  {
+    "id": "spt-bbd44a8c-749b-45c5-8d7a-35eaa3fdda6b",
+    "name": "Reinigungsdienstleister"
+  },
+  {
+    "id": "spt-bf78ff83-7547-4a94-b2db-e5c426c0ec0c",
+    "name": "Bedruckstoff"
+  },
+  {
+    "id": "spt-99ef28a0-beea-4791-80ed-48b4b16b0463",
+    "name": "Verpackung"
+  },
+  {
+    "id": "spt-33c0385e-bbb3-4fd2-8c4c-c17684850436",
+    "name": "Arbeitskleidung"
+  },
+  {
+    "id": "spt-9c6bed81-a7b4-4deb-b775-e94c4eda8397",
+    "name": "Druckhilfsstoffe"
   }
 ]

@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating } from '@/lib/types';
@@ -187,6 +187,15 @@ export default function ServiceProviderDetailPage() {
                     </CardHeader>
                     <AccordionContent>
                         <CardContent className="space-y-4">
+                            {corporation.vendorNumber && (
+                                <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                                    <Hash className="h-5 w-5 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Kreditorennummer</p>
+                                        <p className="font-medium">{corporation.vendorNumber}</p>
+                                    </div>
+                                </div>
+                            )}
                             {corporation.type && translatedType && (
                                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
                                     <Type className="h-5 w-5 text-muted-foreground" />
