@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -148,7 +149,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Aktionen für ${serviceProvider.name}`}>
-                                    <span className="sr-only">Open menu</span>
+                                    <span className="sr-only">Menü öffnen</span>
                                     <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -290,7 +291,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                         </TableRow>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>Details</p>
+                        <p>Details anzeigen</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
