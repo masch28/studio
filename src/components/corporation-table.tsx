@@ -128,7 +128,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
         },
         {
           accessorKey: 'address',
-          header: i18n.address,
+          header: 'Adresse',
           cell: ({ row }) => (
             <div>
               <div className="font-semibold">{row.original.zip} {row.original.city}</div>
@@ -257,6 +257,16 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
                         }}
                     >
                         Abgelaufen
+                    </DropdownMenuCheckboxItem>
+                     <DropdownMenuCheckboxItem
+                        checked={((table.getColumn('certificateStatus')?.getFilterValue() as string[]) ?? []).includes('no_certs')}
+                        onCheckedChange={(checked) => {
+                            const currentFilter = (table.getColumn('certificateStatus')?.getFilterValue() as string[] | undefined) || [];
+                            const newFilter = checked ? [...currentFilter, 'no_certs'] : currentFilter.filter(s => s !== 'no_certs');
+                            table.getColumn('certificateStatus')?.setFilterValue(newFilter.length ? newFilter : undefined);
+                        }}
+                    >
+                        Keine Zertifikate
                     </DropdownMenuCheckboxItem>
                 </DropdownMenuContent>
             </DropdownMenu>
