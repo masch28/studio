@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import * as React from 'react';
@@ -19,7 +17,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database, Star } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database, Star, ShieldCheck as ShieldCheckIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -291,6 +289,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                              {hasPermission('canManageServiceProviders') && (
+                                <>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/supplier-evaluation')} tooltip={i18n.supplierEvaluation} disabled={!isLicenseActive || proFeaturesDisabled}>
                                         <Link href="/dashboard/supplier-evaluation" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
@@ -299,6 +298,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
+                                 <SidebarMenuItem>
+                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/certificate-audit')} tooltip={i18n.certificateaudit} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                        <Link href="/dashboard/certificate-audit" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                        <ShieldCheckIcon />
+                                        <span>{i18n.certificateaudit}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                </>
                             )}
                             {hasPermission('canManageServiceProviders') && (
                                 <SidebarMenuItem>

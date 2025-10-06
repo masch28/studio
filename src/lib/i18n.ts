@@ -1,4 +1,3 @@
-
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -113,6 +112,7 @@ export const de = {
   isRequired: ' ist ein Pflichtfeld.',
   masterData: 'Stammdaten',
   supplierEvaluation: 'Lieferantenbewertung',
+  certificateaudit: 'Zertifikats-Audit',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -737,6 +737,7 @@ export const en: I18n = {
   isRequired: ' is a required field.',
   masterData: 'Master Data',
   supplierEvaluation: 'Supplier Evaluation',
+  certificateaudit: 'Certificate Audit',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
