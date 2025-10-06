@@ -126,7 +126,11 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
       ? updateSupplierCertificateAction.bind(null, corporationId, certificate!.id)
       : addSupplierCertificateAction.bind(null, corporationId);
 
-    const result = await action(values);
+    const submissionValues = {
+      ...values,
+      certifyingBody: values.certifyingBody === '--none--' ? '' : values.certifyingBody,
+    };
+    const result = await action(submissionValues);
 
     if (result.success) {
       toast({
@@ -147,10 +151,10 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -331,7 +335,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    <SelectItem value="">Keine / Nicht zutreffend</SelectItem>
+                                    <SelectItem value="--none--">Keine / Nicht zutreffend</SelectItem>
                                 {certifyingBodies.map(body => (
                                     <SelectItem key={body.id} value={body.name}>{body.name}</SelectItem>
                                 ))}

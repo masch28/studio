@@ -155,7 +155,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
     
     const submissionValues: CorporationFormData = {
         ...values,
-        internalContactId: values.internalContactId === 'none' ? undefined : values.internalContactId,
+        internalContactId: values.internalContactId === '--none--' ? undefined : values.internalContactId,
     }
 
     const result = await action(submissionValues);
@@ -185,8 +185,8 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
 
     return parseFloat(
       stringNumber
-        .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
-        .replace(new RegExp(`\\${decimalSeparator}`), '.')
+        .replace(new RegExp(`\\${'thousandSeparator'}`, 'g'), '')
+        .replace(new RegExp(`\\${'decimalSeparator'}`), '.')
     );
   };
 
@@ -296,14 +296,14 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Interner Ansprechpartner</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value || 'none'}>
+                      <Select onValueChange={field.onChange} value={field.value || '--none--'}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={i18n.selectPerson} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="none">Kein</SelectItem>
+                          <SelectItem value="--none--">Kein</SelectItem>
                           {people.map(person => (
                             <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
                           ))}
