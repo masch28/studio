@@ -1,8 +1,8 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { getAllCorporations } from '@/lib/actions';
 import type { Corporation, SupplierRating } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -10,7 +10,7 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Loader2, Star, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Loader2, Star, CheckCircle, AlertTriangle, Printer } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -82,6 +82,12 @@ export default function SupplierEvaluationPage() {
           <SidebarTrigger />
           <h1 className="text-xl font-semibold">{i18n.supplierEvaluation}</h1>
         </div>
+         <Button variant="outline" asChild>
+            <Link href="/dashboard/supplier-evaluation/print" target="_blank">
+                <Printer className="mr-2 h-4 w-4" />
+                {i18n.printList}
+            </Link>
+        </Button>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         {loading ? (
