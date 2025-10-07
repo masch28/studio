@@ -150,7 +150,8 @@
         "expiryDate": "2025-06-29T22:00:00.000Z",
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759745336398-B_B_HACCP___GMP_bis_30.06.2025.PDF",
-        "id": "cert-149ad60f-38c6-4a97-844e-f44b6e4db7b7"
+        "id": "cert-149ad60f-38c6-4a97-844e-f44b6e4db7b7",
+        "reminderSentAt": "2025-10-07T07:19:13.575Z"
       },
       {
         "type": "FSC",
@@ -168,7 +169,8 @@
         "expiryDate": "2025-06-29T22:00:00.000Z",
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759746329776-B_B_HACCP_bis_30.06.2025.PDF",
-        "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a"
+        "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a",
+        "reminderSentAt": "2025-10-07T07:19:47.910Z"
       },
       {
         "type": "ISO 50001",

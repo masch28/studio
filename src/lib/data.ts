@@ -240,7 +240,7 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
 const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(corpId, e.id, e));
     // Sort by year descending, then by date descending to get the absolute latest
-    evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(a.date).getTime());
+    evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(b.date).getTime());
 
     const latestEvaluationForRating = evaluations.length > 0 ? evaluations[0] : null;
 
@@ -799,15 +799,16 @@ export async function deleteSupplierCertificate(corporationId: string, certifica
     await createLogEntry({ user: 'Admin', action: 'Delete Certificate', details: `Deleted certificate ${certificateId} from corporation ${corporationId}` });
 }
 
-export async function markCertificateReminderSentAction(corporationId: string, certificateId: string) {
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
     const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
     if (certIndex > -1) {
-        allCorporations[corporationId].certificates[certIndex].reminderSentAt = new Date().toISOString();
+        allCorporations[corporationId].certificates[certIndex].reminderSentAt = reset ? null : new Date().toISOString();
         await writeData('corporations.json', allCorporations);
-        await createLogEntry({ user: 'Admin', action: 'Certificate Reminder Sent', details: `Reminder sent for certificate ${certificateId} of corporation ${corporationId}` });
+        const action = reset ? 'Certificate Reminder Reset' : 'Certificate Reminder Sent';
+        await createLogEntry({ user: 'Admin', action: action, details: `Action for certificate ${certificateId} of corporation ${corporationId}` });
         return { success: true };
     } else {
         throw new Error("Certificate not found.");
@@ -1567,5 +1568,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    

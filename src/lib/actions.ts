@@ -1028,9 +1028,9 @@ export async function deleteSupplierCertificateAction(corporationId: string, cer
     }
 }
 
-export async function markCertificateReminderSentAction(corporationId: string, certificateId: string) {
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
     try {
-        await markCertificateReminderSentFromData(corporationId, certificateId);
+        await markCertificateReminderSentFromData(corporationId, certificateId, reset);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to mark reminder as sent.";
@@ -1208,5 +1208,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    
