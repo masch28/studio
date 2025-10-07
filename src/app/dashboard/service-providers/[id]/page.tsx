@@ -366,14 +366,14 @@ export default function ServiceProviderDetailPage() {
            
            <AccordionItem value="item-4" className="border-none">
                 <Card>
-                    <CardHeader className="flex flex-row items-start justify-between">
-                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left space-y-2.5">
-                             <div className='flex items-center gap-4'>
-                                <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
-                                {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
-                            </div>
-                            <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                         <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
+                            <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
                         </AccordionTrigger>
+                        <div className="flex items-center gap-4 text-center">
+                            {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
+                            <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
+                        </div>
                         {hasPermission('canManageServiceProviders') && (
                             <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
                                 <PlusCircle className="mr-2 h-4 w-4" />
@@ -588,3 +588,4 @@ export default function ServiceProviderDetailPage() {
     </>
   );
 }
+
