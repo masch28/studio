@@ -96,7 +96,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         type: system?.type ?? '',
         location: system?.location ?? '',
         manufacturer: system?.manufacturer ?? '',
-        operator: system?.operator ?? '',
+        operator: system?.operator ?? 'Ellerhold',
         manufacturerId: system?.manufacturerId ?? '',
         constructionYear: system?.constructionYear ?? undefined,
         commissioningDate: initialCommissioningDate,
@@ -110,9 +110,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         imageUrl: system?.imageUrl ?? '',
       });
       setSelectedCommissioningDate(initialCommissioningDate);
-      setSelectedLastInspectionDate(initialLastInspectionDate);
+      if (initialLastInspectionDate) {
+        setSelectedLastInspectionDate(initialLastInspectionDate);
+        setLastInspectionDateInputValue(format(initialLastInspectionDate, dateFormat));
+      } else {
+        setSelectedLastInspectionDate(undefined);
+        setLastInspectionDateInputValue('');
+      }
       setCommissioningDateInputValue(initialCommissioningDate ? format(initialCommissioningDate, dateFormat) : '');
-      setLastInspectionDateInputValue(initialLastInspectionDate ? format(initialLastInspectionDate, dateFormat) : '');
     }
   }, [system, open, form, fetchInitialData, dateFormat]);
 
@@ -140,10 +145,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
       }
       setInputState(formattedValue.slice(0, 10));
 
