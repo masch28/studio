@@ -74,8 +74,8 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialCommissioningDate = system ? new Date(system.commissioningDate) : new Date();
-      const initialLastInspectionDate = system ? new Date(system.lastInspectionDate) : new Date();
+      const initialCommissioningDate = system ? new Date(system.commissioningDate) : undefined;
+      const initialLastInspectionDate = system ? new Date(system.lastInspectionDate) : undefined;
       
       form.reset({
         internalId: system?.internalId ?? '',
@@ -92,8 +92,8 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       });
       setSelectedCommissioningDate(initialCommissioningDate);
       setSelectedLastInspectionDate(initialLastInspectionDate);
-      setCommissioningDateInputValue(format(initialCommissioningDate, dateFormat));
-      setLastInspectionDateInputValue(format(initialLastInspectionDate, dateFormat));
+      setCommissioningDateInputValue(initialCommissioningDate ? format(initialCommissioningDate, dateFormat) : '');
+      setLastInspectionDateInputValue(initialLastInspectionDate ? format(initialLastInspectionDate, dateFormat) : '');
     }
   }, [system, open, form, fetchInitialData, dateFormat]);
 
@@ -121,10 +121,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -137,6 +137,22 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
           }
       }
   };
+  
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+    const value = e.target.value;
+    if (!value) {
+        field.onChange(undefined);
+        setPickerDate(undefined);
+        return;
+    }
+    const parsedDate = parse(value, dateFormat, new Date());
+    if (!isNaN(parsedDate.getTime())) {
+      field.onChange(parsedDate);
+      setPickerDate(parsedDate);
+      setInputState(format(parsedDate, dateFormat));
+    }
+  };
+
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -186,17 +202,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                 <Input
                                 value={commissioningDateInputValue}
                                 onChange={(e) => handleDateInputChange(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
-                                onBlur={(e) => {
-                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                    if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedCommissioningDate(parsedDate);
-                                    setCommissioningDateInputValue(format(parsedDate, dateFormat));
-                                    } else if (!e.target.value) {
-                                    field.onChange(undefined);
-                                    setSelectedCommissioningDate(undefined);
-                                    }
-                                }}
+                                onBlur={(e) => handleDateInputBlur(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
                                 placeholder={dateFormat}
                                 className="bg-input pr-10"
                                 />
@@ -231,17 +237,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                 <Input
                                 value={lastInspectionDateInputValue}
                                 onChange={(e) => handleDateInputChange(e, field, setLastInspectionDateInputValue, setSelectedLastInspectionDate)}
-                                onBlur={(e) => {
-                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                    if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedLastInspectionDate(parsedDate);
-                                    setLastInspectionDateInputValue(format(parsedDate, dateFormat));
-                                    } else if (!e.target.value) {
-                                    field.onChange(undefined);
-                                    setSelectedLastInspectionDate(undefined);
-                                    }
-                                }}
+                                onBlur={(e) => handleDateInputBlur(e, field, setLastInspectionDateInputValue, setSelectedLastInspectionDate)}
                                 placeholder={dateFormat}
                                 className="bg-input pr-10"
                                 />
@@ -295,5 +291,3 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
-
-    
