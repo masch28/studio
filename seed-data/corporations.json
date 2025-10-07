@@ -364,7 +364,8 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "active"
+        "status": "inactive",
+        "replacedAt": "2025-10-07T10:46:58.433Z"
       },
       {
         "type": "LLE",
@@ -387,7 +388,27 @@
         "status": "active"
       }
     ],
-    "certificateRelevance": "High"
+    "certificateRelevance": "High",
+    "history": [
+      {
+        "id": "corp-hist-0dac39ad-adbf-44d2-92db-1c6841300e70",
+        "timestamp": "2025-10-07T10:46:58.434Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (vundefined)."
+      },
+      {
+        "id": "corp-hist-879fdb9b-9a2b-432a-b4d5-354d420eedda",
+        "timestamp": "2025-10-07T10:46:58.449Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-fd1ab39e-8c43-4634-8339-f8628478b8ed",
+        "timestamp": "2025-10-07T10:54:04.339Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted certificate ISO 14001 (v2.0)."
+      }
+    ]
   },
   "corp-8e759f0a-85b5-4122-839a-c1b28ef656fa": {
     "name": "HANSA GmbH & Co. KG  Großhandel",

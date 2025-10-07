@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -861,16 +860,37 @@ export async function deleteSupplierCertificate(corporationId: string, certifica
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
-    const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
+    const certs = allCorporations[corporationId].certificates;
+    const certIndex = certs.findIndex(c => c.id === certificateId);
+
     if (certIndex > -1) {
-        const certToDelete = allCorporations[corporationId].certificates[certIndex];
-        allCorporations[corporationId].certificates.splice(certIndex, 1);
-        await writeData('corporations.json', allCorporations);
+        const certToDelete = certs[certIndex];
+        
+        // Remove the certificate
+        certs.splice(certIndex, 1);
         await createCorporationHistoryEntry(corporationId, { user: userName, action: `Deleted certificate ${certToDelete.type} (v${certToDelete.version?.toFixed(1)}).` });
+        
+        // If the deleted certificate was active, find the most recent inactive one of the same type and restore it
+        if (certToDelete.status === 'active') {
+            const potentialRestoreCerts = certs
+                .filter(c => c.type === certToDelete.type && c.status === 'inactive')
+                .sort((a, b) => new Date(b.replacedAt).getTime() - new Date(a.replacedAt).getTime());
+
+            if (potentialRestoreCerts.length > 0) {
+                const certToRestore = potentialRestoreCerts[0];
+                certToRestore.status = 'active';
+                certToRestore.replacedAt = null;
+                certToRestore.reminderSentAt = null; // Also reset reminder status
+                 await createCorporationHistoryEntry(corporationId, { user: userName, action: `Restored previous version of certificate ${certToRestore.type} (v${certToRestore.version?.toFixed(1)}).` });
+            }
+        }
+        
+        await writeData('corporations.json', allCorporations);
     } else {
-        throw new Error("Certificate not found.");
+        throw new Error("Certificate not found to delete.");
     }
 }
+
 
 
 export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
@@ -1641,3 +1661,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
