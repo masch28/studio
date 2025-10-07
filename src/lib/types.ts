@@ -369,7 +369,7 @@ export type PlantSystem = {
     operator: string;
     manufacturerId?: string;
     constructionYear?: number;
-    commissioningDate: string; // ISO
+    commissioningDate?: string | null; // ISO
     lastInspectionDate: string; // ISO
     nextInspectionDate: string; // ISO
     inspectionInterval: FrequencyOption;
@@ -387,7 +387,7 @@ export type PlantSystem = {
 
 export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate'> & {
     responsibleId: string;
-    commissioningDate: Date;
+    commissioningDate?: Date | null;
     lastInspectionDate: Date;
 };
 

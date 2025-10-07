@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -35,8 +34,8 @@ const systemFormSchema = z.object({
   manufacturer: z.string().min(1, 'Hersteller ist erforderlich.'),
   operator: z.string().min(1, 'Betreiber ist erforderlich.'),
   manufacturerId: z.string().optional(),
-  constructionYear: z.coerce.number().optional(),
-  commissioningDate: z.date({ required_error: 'Inbetriebnahmedatum ist erforderlich.' }),
+  constructionYear: z.coerce.number().optional().nullable(),
+  commissioningDate: z.date().optional().nullable(),
   lastInspectionDate: z.date({ required_error: 'Letzte Prüfung ist erforderlich.' }),
   inspectionInterval: z.enum(GAUGE_FREQUENCIES, { required_error: 'Prüfintervall ist erforderlich.'}),
   inspectionType: z.enum(PLANT_INSPECTION_TYPES, { required_error: 'Prüftyp ist erforderlich.'}),
@@ -66,7 +65,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
 
   const [commissioningDatePickerOpen, setCommissioningDatePickerOpen] = useState(false);
   const [lastInspectionDatePickerOpen, setLastInspectionDatePickerOpen] = useState(false);
-  const [selectedCommissioningDate, setSelectedCommissioningDate] = useState<Date | undefined>();
+  const [selectedCommissioningDate, setSelectedCommissioningDate] = useState<Date | undefined | null>();
   const [selectedLastInspectionDate, setSelectedLastInspectionDate] = useState<Date | undefined>();
   const [commissioningDateInputValue, setCommissioningDateInputValue] = useState('');
   const [lastInspectionDateInputValue, setLastInspectionDateInputValue] = useState('');
@@ -137,7 +136,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     }
   };
 
-  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined>>) => {
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined | null>>) => {
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
@@ -160,11 +159,11 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       }
   };
   
-    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined>>) => {
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined | null>>) => {
         const value = e.target.value;
         if (!value) {
-            field.onChange(undefined);
-            setPickerDate(undefined);
+            field.onChange(null);
+            setPickerDate(null);
             return;
         }
         const parsedDate = parse(value, dateFormat, new Date());
@@ -231,10 +230,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                     </div>
                      <div className="grid grid-cols-2 gap-4">
                         <FormField control={form.control} name="constructionYear" render={({ field }) => (
-                            <FormItem><FormLabel>Baujahr</FormLabel><FormControl><Input type="number" placeholder="z.B. 2015" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Baujahr</FormLabel><FormControl><Input type="number" placeholder="z.B. 2015" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="commissioningDate" render={({ field }) => (
-                            <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme *</FormLabel>
+                            <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme</FormLabel>
                             <Popover open={commissioningDatePickerOpen} onOpenChange={setCommissioningDatePickerOpen}>
                                 <div className="relative">
                                 <FormControl>
@@ -253,13 +252,16 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                 </PopoverTrigger>
                                 </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar mode="single" selected={selectedCommissioningDate} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
+                                <Calendar mode="single" selected={selectedCommissioningDate || undefined} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
                                 <div className="flex justify-end gap-2 p-2 border-t">
                                     <Button variant="ghost" size="sm" onClick={() => setCommissioningDatePickerOpen(false)}>{i18n.cancel}</Button>
                                     <Button size="sm" onClick={() => {
                                     if (selectedCommissioningDate) {
                                         field.onChange(selectedCommissioningDate);
                                         setCommissioningDateInputValue(format(selectedCommissioningDate, dateFormat));
+                                    } else {
+                                        field.onChange(null);
+                                        setCommissioningDateInputValue('');
                                     }
                                     setCommissioningDatePickerOpen(false);
                                     }}>{i18n.ok}</Button>
@@ -373,13 +375,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Prüfer (Dienstleister)</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value || ''}>
                             <FormControl>
                                 <SelectTrigger>
                                 <SelectValue placeholder="Dienstleister auswählen" />
                                 </SelectTrigger>
                             </FormControl>
                             <SelectContent>
+                                <SelectItem value="">Kein</SelectItem>
                                 {corporations.map(c => (
                                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                                 ))}

@@ -261,12 +261,12 @@ const getSupplierRating = (score: number): SupplierRating => {
 const enrichSystem = (systemId: string, systemData: any): PlantSystem => {
     const { lastInspectionDate, inspectionInterval } = systemData;
     const frequencyInDays = FREQUENCY_OPTIONS[inspectionInterval as FrequencyOption] || 365;
-    const nextInspectionDate = dateAdd(new Date(lastInspectionDate), { days: frequencyInDays });
+    const nextInspectionDate = lastInspectionDate ? dateAdd(new Date(lastInspectionDate), { days: frequencyInDays }) : null;
 
     const enriched: any = {
         ...systemData,
         id: systemId,
-        nextInspectionDate: nextInspectionDate.toISOString(),
+        nextInspectionDate: nextInspectionDate?.toISOString(),
         responsible: allPeople[systemData.responsibleId] ? { id: systemData.responsibleId, ...allPeople[systemData.responsibleId] } : null,
         inspector: allCorporations[systemData.inspectorId] ? enrichCorporation(systemData.inspectorId, allCorporations[systemData.inspectorId]) : null,
         inspectionHistory: [], // Placeholder for now
