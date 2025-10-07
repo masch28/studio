@@ -223,8 +223,9 @@
         "certifyingBody": "",
         "documentUrl": "/uploads/1759821964603-B_B_LLE_bis_01.01.2025_Nik.pdf",
         "id": "cert-70b93240-8574-46bc-a4ad-6e0181b5e851",
-        "reminderSentAt": "2025-10-07T07:27:50.776Z",
-        "status": "inactive"
+        "reminderSentAt": null,
+        "status": "active",
+        "replacedAt": null
       }
     ],
     "certificateRelevance": "High"
@@ -294,7 +295,9 @@
         "certifyingBody": "",
         "documentUrl": "/uploads/1759759466101-Cartiera_del_Chiese_LLE_bis_31.12.2024.pdf",
         "id": "cert-822aa832-f958-440e-81c2-c2fe2d2f4250",
-        "status": "inactive"
+        "status": "active",
+        "replacedAt": null,
+        "reminderSentAt": null
       },
       {
         "type": "PEFC",
@@ -364,8 +367,9 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "inactive",
-        "replacedAt": "2025-10-07T10:46:58.433Z"
+        "status": "active",
+        "replacedAt": null,
+        "reminderSentAt": null
       },
       {
         "type": "LLE",
