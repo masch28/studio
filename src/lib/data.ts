@@ -814,7 +814,7 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
         oldCert.status = 'inactive';
         oldCert.replacedAt = new Date().toISOString();
         newVersion = (oldCert.version || 1.0) + 1.0;
-        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Archived certificate ${oldCert.type} (v${oldCert.version.toFixed(1)}).` });
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Archived certificate ${oldCert.type} (v${oldCert.version?.toFixed(1)}).` });
     }
 
     const newId = `cert-${uuidv4()}`;
@@ -839,13 +839,18 @@ export async function updateSupplierCertificate(corporationId: string, certifica
     if (certIndex > -1) {
         const oldCert = allCorporations[corporationId].certificates[certIndex];
         // Only log changes if something actually changed
-        const changes = Object.keys(data).filter(key => data[key] !== oldCert[key]).map(key => `${key} changed`);
+        const changes = Object.keys(data).filter(key => {
+            if (key.endsWith('Date')) {
+                return new Date(data[key]).getTime() !== new Date(oldCert[key]).getTime();
+            }
+            return data[key] !== oldCert[key];
+        }).map(key => `${key} changed`);
         
         allCorporations[corporationId].certificates[certIndex] = { ...oldCert, ...data };
         
         if (changes.length > 0) {
             await writeData('corporations.json', allCorporations);
-            await createCorporationHistoryEntry(corporationId, { user: userName, action: `Updated certificate ${data.type} (v${oldCert.version.toFixed(1)}): ${changes.join(', ')}.` });
+            await createCorporationHistoryEntry(corporationId, { user: userName, action: `Updated certificate ${data.type} (v${oldCert.version?.toFixed(1)}): ${changes.join(', ')}.` });
         }
     } else {
         throw new Error("Certificate not found.");
@@ -856,15 +861,17 @@ export async function deleteSupplierCertificate(corporationId: string, certifica
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
-    const certToDelete = allCorporations[corporationId].certificates.find(c => c.id === certificateId);
-    if (certToDelete) {
-        allCorporations[corporationId].certificates = allCorporations[corporationId].certificates.filter(c => c.id !== certificateId);
+    const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
+    if (certIndex > -1) {
+        const certToDelete = allCorporations[corporationId].certificates[certIndex];
+        allCorporations[corporationId].certificates.splice(certIndex, 1);
         await writeData('corporations.json', allCorporations);
-        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Deleted certificate ${certToDelete.type} (v${certToDelete.version.toFixed(1)}).` });
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Deleted certificate ${certToDelete.type} (v${certToDelete.version?.toFixed(1)}).` });
     } else {
-         throw new Error("Certificate not found.");
+        throw new Error("Certificate not found.");
     }
 }
+
 
 export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
@@ -1634,5 +1641,3 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
-
-    
