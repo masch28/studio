@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -17,8 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { PlantSystem, Person, PlantSystemFormData, Corporation } from '@/lib/types';
-import { createSystemAction, updateSystemAction, getAllPeople, getAllCorporations } from '@/lib/actions';
+import type { PlantSystem, Person, PlantSystemFormData, Corporation, InspectionMethodObject } from '@/lib/types';
+import { createSystemAction, updateSystemAction, getAllPeople, getAllCorporations, getAllInspectionMethods } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { Textarea } from './ui/textarea';
@@ -60,6 +61,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   const isEditMode = !!system;
   const [people, setPeople] = useState<Person[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
+  const [inspectionMethods, setInspectionMethods] = useState<InspectionMethodObject[]>([]);
   
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
@@ -76,18 +78,20 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   });
 
   const fetchInitialData = useCallback(async () => {
-    const [peopleData, corporationsData] = await Promise.all([
+    const [peopleData, corporationsData, inspectionMethodsData] = await Promise.all([
       getAllPeople(),
-      getAllCorporations()
+      getAllCorporations(),
+      getAllInspectionMethods(),
     ]);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
     setCorporations(corporationsData.sort((a, b) => a.name.localeCompare(b.name)));
+    setInspectionMethods(inspectionMethodsData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
 
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialCommissioningDate = system?.commissioningDate ? new Date(system.commissioningDate) : undefined;
+      const initialCommissioningDate = system?.commissioningDate ? new Date(system.commissioningDate) : null;
       const initialLastInspectionDate = system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined;
       
       form.reset({
@@ -145,10 +149,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -380,7 +384,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Prüfer (Dienstleister)</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value || ''}>
+                            <Select onValueChange={(value) => field.onChange(value === "" ? undefined : value)} value={field.value || ''}>
                             <FormControl>
                                 <SelectTrigger>
                                 <SelectValue placeholder="Dienstleister auswählen" />
@@ -397,9 +401,29 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         </FormItem>
                         )}
                      />
-                       <FormField control={form.control} name="inspectionMethod" render={({ field }) => (
-                        <FormItem><FormLabel>Prüfart</FormLabel><FormControl><Input placeholder="z.B. Sichtprüfung, Funktionsprüfung" {...field} /></FormControl><FormMessage /></FormItem>
-                       )} />
+                       <FormField
+                        control={form.control}
+                        name="inspectionMethod"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Prüfart</FormLabel>
+                            <Select onValueChange={(value) => field.onChange(value === "" ? undefined : value)} value={field.value || ''}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Prüfart auswählen" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                 <SelectItem value="">Keine</SelectItem>
+                                {inspectionMethods.map(method => (
+                                    <SelectItem key={method.id} value={method.name}>{method.name}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
                   </TabsContent>
               </Tabs>
                 <FormField control={form.control} name="notes" render={({ field }) => (

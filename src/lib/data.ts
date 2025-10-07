@@ -56,6 +56,7 @@ import type {
   SupplierCertificate,
   PlantSystem,
   PlantSystemFormData,
+  InspectionMethodObject,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 import { calculateCertificateScore } from './utils';
@@ -80,6 +81,7 @@ let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
 let allCertificateTypes: CertificateTypeObject[] = [];
 let allCertifyingBodies: CertifyingBody[] = [];
 let allSupplierEvaluations = {};
+let allInspectionMethods: InspectionMethodObject[] = [];
 let companyInfo: CompanyInfo;
 let license: License;
 let rolePermissions: RolePermissions;
@@ -120,7 +122,7 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
         "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json",
         "certifying-bodies.json", "certificate-types.json", "materials.json", "label-formats.json",
-        "service-provider-types.json", "systems.json"
+        "service-provider-types.json", "systems.json", "inspection-methods.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -146,6 +148,7 @@ async function initData() {
     allCertificateTypes = await readData('certificate-types.json');
     allCertifyingBodies = await readData('certifying-bodies.json');
     allSupplierEvaluations = await readData('supplier-evaluations.json');
+    allInspectionMethods = await readData('inspection-methods.json');
     companyInfo = await readData('company-info.json');
     license = await readData('license.json');
     allPasswordResetTokens = await readData('password-reset-tokens.json');
@@ -1418,6 +1421,35 @@ export async function updateCertifyingBody(id: string, name: string) {
 export async function deleteCertifyingBody(id: string) {
     allCertifyingBodies = allCertifyingBodies.filter(b => b.id !== id);
     await writeData('certifying-bodies.json', allCertifyingBodies);
+}
+
+// --- Inspection Methods ---
+export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
+    await initData();
+    return allInspectionMethods;
+}
+
+export async function addInspectionMethod(name: string) {
+    const newId = `im-${uuidv4()}`;
+    allInspectionMethods.push({ id: newId, name });
+    await writeData('inspection-methods.json', allInspectionMethods);
+}
+
+export async function updateInspectionMethod(id: string, name: string) {
+    const method = allInspectionMethods.find(m => m.id === id);
+    if (method) {
+        method.name = name;
+        await writeData('inspection-methods.json', allInspectionMethods);
+    }
+}
+
+export async function deleteInspectionMethod(id: string) {
+    const isUsed = Object.values(allSystems).some(system => system.inspectionMethod === allInspectionMethods.find(m => m.id === id)?.name);
+    if (isUsed) {
+        throw new Error('This inspection method is in use and cannot be deleted.');
+    }
+    allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
+    await writeData('inspection-methods.json', allInspectionMethods);
 }
 
 

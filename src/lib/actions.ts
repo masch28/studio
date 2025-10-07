@@ -86,8 +86,12 @@ import {
     getAllSystems as getAllSystemsFromData,
     createSystemAction as createSystemFromData,
     updateSystemAction as updateSystemFromData,
+    getAllInspectionMethods as getAllInspectionMethodsFromData,
+    addInspectionMethod as addInspectionMethodFromData,
+    updateInspectionMethod as updateInspectionMethodFromData,
+    deleteInspectionMethod as deleteInspectionMethodFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -301,6 +305,9 @@ export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
 }
 export async function getAllSystems() {
     return getAllSystemsFromData();
+}
+export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
+    return getAllInspectionMethodsFromData();
 }
 
 
@@ -561,10 +568,13 @@ export async function updateCorporationAction(id: string, formData: CorporationF
     }
 }
 
-export async function deleteCorporationAction(id: string) {
+export async function deleteCorporationAction(id: string, userName: string) {
+    const hasPermission = await checkPermissions('canManageServiceProviders');
+    if (!hasPermission) {
+        return { success: false, message: "Sie haben keine Berechtigung, Dienstleister zu löschen." };
+    }
+    
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await deleteCorporationData(id, userName);
         return { success: true };
     } catch (error) {
@@ -941,10 +951,8 @@ export async function deleteServiceProviderType(id: string) {
     }
 }
 
-export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData) {
+export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await addSupplierEvaluationFromData(data, userName);
         return { success: true };
     } catch (error) {
@@ -953,10 +961,8 @@ export async function addSupplierEvaluationAction(data: SupplierEvaluationFormDa
     }
 }
 
-export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
+export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await updateSupplierEvaluationFromData(corporationId, evaluationId, data, userName);
         return { success: true };
     } catch (error) {
@@ -965,10 +971,8 @@ export async function updateSupplierEvaluationAction(corporationId: string, eval
     }
 }
 
-export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string) {
+export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await deleteSupplierEvaluationFromData(corporationId, evaluationId, userName);
         return { success: true };
     } catch (error) {
@@ -1038,10 +1042,8 @@ export async function deleteCertifyingBody(id: string) {
     }
 }
 
-export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
+export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await addSupplierCertificateFromData(corporationId, data, userName);
         return { success: true };
     } catch (error) {
@@ -1050,10 +1052,8 @@ export async function addSupplierCertificateAction(corporationId: string, data: 
     }
 }
 
-export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
+export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await updateSupplierCertificateFromData(corporationId, certificateId, data, userName);
         return { success: true };
     } catch (error) {
@@ -1062,10 +1062,8 @@ export async function updateSupplierCertificateAction(corporationId: string, cer
     }
 }
 
-export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string) {
+export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string, userName: string) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
         await deleteSupplierCertificateFromData(corporationId, certificateId, userName);
         return { success: true };
     } catch (error) {
@@ -1251,6 +1249,37 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
             return { success: false, message: 'Invalid JSON format in the uploaded file.' };
         }
         const message = error instanceof Error ? error.message : 'Unknown server error during import.';
+        return { success: false, message };
+    }
+}
+
+// --- Inspection Methods ---
+export async function addInspectionMethod(name: string) {
+    try {
+        await addInspectionMethodFromData(name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add inspection method.";
+        return { success: false, message };
+    }
+}
+
+export async function updateInspectionMethod(id: string, name: string) {
+    try {
+        await updateInspectionMethodFromData(id, name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update inspection method.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteInspectionMethod(id: string) {
+    try {
+        await deleteInspectionMethodFromData(id);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete inspection method.";
         return { success: false, message };
     }
 }

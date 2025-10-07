@@ -36,6 +36,11 @@ export type ServiceProviderTypeObject = {
     name: string;
 }
 
+export type InspectionMethodObject = {
+  id: string;
+  name: string;
+}
+
 export const PERMISSIONS = [
     'canCreateEditGauges',
     'canDeleteGauges',

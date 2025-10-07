@@ -3,7 +3,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { Loader2, Ruler, Beaker, Tag, Truck, ShieldCheck, Award } from 'lucide-react';
+import { Loader2, Ruler, Beaker, Tag, Truck, ShieldCheck, Award, Workflow } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { GaugeTypesSettings } from '@/components/gauge-types-settings';
 import { MaterialsSettings } from '@/components/materials-settings';
@@ -11,6 +11,7 @@ import { LabelFormatsSettings } from '@/components/label-formats-settings';
 import { ServiceProviderTypesSettings } from '@/components/service-provider-types-settings';
 import { CertificateTypesSettings } from '@/components/certificate-types-settings';
 import { CertifyingBodiesSettings } from '@/components/certifying-bodies-settings';
+import { InspectionMethodsSettings } from '@/components/inspection-methods-settings';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 
@@ -36,6 +37,7 @@ function MasterDataContent() {
 
     const navigationItems = [
         { id: 'gauge-types', label: i18n.gaugeTypes, icon: Ruler, component: <GaugeTypesSettings /> },
+        { id: 'inspection-methods', label: 'Prüfarten (Anlagen)', icon: Workflow, component: <InspectionMethodsSettings /> },
         { id: 'materials', label: 'Materialien', icon: Beaker, component: <MaterialsSettings /> },
         { id: 'label-formats', label: 'Etikettenformate', icon: Tag, component: <LabelFormatsSettings /> },
         { id: 'service-provider-types', label: 'Dienstleistertypen', icon: Truck, component: <ServiceProviderTypesSettings /> },
@@ -89,5 +91,3 @@ export default function MasterDataPage() {
         </Suspense>
     );
 }
-
-    

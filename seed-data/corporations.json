@@ -779,5 +779,38 @@
     "notes": "",
     "accreditationUrl": "",
     "certificateRelevance": "High"
+  },
+  "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999": {
+    "name": "Bodo Ahlers Kälte- & Klimatechnik",
+    "vendorNumber": "751038500",
+    "contactPerson": "Bodo Ahlers",
+    "internalContactId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "email": "post@ahlers-kaeltetechnik.de",
+    "website": "https://www.ahlers-kaeltetechnik.de",
+    "phone": "0441-408108-50",
+    "address": "Ofenerfelder Str. 60",
+    "city": "Wiefelstede",
+    "zip": "26215",
+    "country": "Deutschland",
+    "status": "Active",
+    "type": "Kälte- & Klimatechnik",
+    "notes": "Wartet unsere Kälte/Klimatechnik",
+    "certificateRelevance": "Low",
+    "accreditationUrl": "",
+    "certificates": [],
+    "history": [
+      {
+        "id": "corp-hist-af35c171-1d78-4135-8f30-88ea92a1b585",
+        "timestamp": "2025-10-07T14:22:53.240Z",
+        "user": "Markus Schmidt",
+        "action": "Corporation \"Bodo Ahlers Kälte- & Klimatechnik\" created."
+      },
+      {
+        "id": "corp-hist-1eecc1cc-cbec-4029-b63a-c719718bfc49",
+        "timestamp": "2025-10-07T14:24:31.712Z",
+        "user": "Markus Schmidt",
+        "action": "Updated type from \"Kalibrierdienstleister\" to \"Kälte- & Klimatechnik\", Updated certificates from \"\" to \"\""
+      }
+    ]
   }
 }
