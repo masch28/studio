@@ -366,7 +366,7 @@ export type PlantSystem = {
     commissioningDate: string; // ISO
     lastInspectionDate: string; // ISO
     nextInspectionDate: string; // ISO
-    inspectionInterval: string;
+    inspectionInterval: FrequencyOption;
     status: GaugeStatus;
     notes?: string;
     imageUrl?: string;
@@ -377,6 +377,7 @@ export type PlantSystem = {
 
 export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible'> & {
     responsibleId: string;
+    commissioningDate: Date;
     lastInspectionDate: Date;
 };
 
@@ -427,3 +428,5 @@ export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
 };
 
 export type LabelFormatFormData = Omit<LabelFormat, 'id'|'isActive'>;
+
+  

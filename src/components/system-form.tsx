@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
+import { GAUGE_FREQUENCIES } from '@/lib/types';
 
 const systemFormSchema = z.object({
   internalId: z.string().min(1, 'Interne ID ist erforderlich.'),
@@ -32,7 +33,7 @@ const systemFormSchema = z.object({
   manufacturer: z.string().min(1, 'Hersteller ist erforderlich.'),
   commissioningDate: z.date({ required_error: 'Inbetriebnahmedatum ist erforderlich.' }),
   lastInspectionDate: z.date({ required_error: 'Letzte Prüfung ist erforderlich.' }),
-  inspectionInterval: z.string().min(1, 'Prüfintervall ist erforderlich.'),
+  inspectionInterval: z.enum(GAUGE_FREQUENCIES, { required_error: 'Prüfintervall ist erforderlich.'}),
   responsibleId: z.string().min(1, 'Verantwortlicher ist erforderlich.'),
   notes: z.string().optional(),
   imageUrl: z.string().optional(),
@@ -85,7 +86,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         manufacturer: system?.manufacturer ?? '',
         commissioningDate: initialCommissioningDate,
         lastInspectionDate: initialLastInspectionDate,
-        inspectionInterval: system?.inspectionInterval ?? 'Jährlich',
+        inspectionInterval: system?.inspectionInterval ?? 'Annually',
         responsibleId: system?.responsibleId ?? '',
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
@@ -121,10 +122,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -265,9 +266,28 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         <FormMessage /></FormItem>
                     )} />
                </div>
-                <FormField control={form.control} name="inspectionInterval" render={({ field }) => (
-                    <FormItem><FormLabel>Prüfintervall *</FormLabel><FormControl><Input placeholder="z.B. Jährlich" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
+                <FormField
+                    control={form.control}
+                    name="inspectionInterval"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Prüfintervall *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={i18n.selectFrequency} />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {GAUGE_FREQUENCIES.map(freq => (
+                                        <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <FormField control={form.control} name="responsibleId" render={({ field }) => (
                     <FormItem><FormLabel>{i18n.responsiblePerson} *</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder={i18n.selectPerson} /></SelectTrigger></FormControl><SelectContent>{people.map(person => (<SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>))}</SelectContent></Select><FormMessage /></FormItem>
                 )} />
@@ -291,3 +311,5 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
+
+  
