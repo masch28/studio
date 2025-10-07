@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -505,7 +506,9 @@ export async function deleteTestPlanAction(id: string) {
 
 export async function createCorporationAction(formData: CorporationFormData) {
     try {
-        await addCorporation(formData);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addCorporation(formData, userName);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -518,7 +521,9 @@ export async function createCorporationAction(formData: CorporationFormData) {
 
 export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     try {
-        await updateCorporation(id, formData);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateCorporation(id, formData, userName);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -531,7 +536,9 @@ export async function updateCorporationAction(id: string, formData: CorporationF
 
 export async function deleteCorporationAction(id: string) {
     try {
-        await deleteCorporationData(id);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteCorporationData(id, userName);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -909,7 +916,9 @@ export async function deleteServiceProviderType(id: string) {
 
 export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData) {
     try {
-        await addSupplierEvaluationFromData(data);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addSupplierEvaluationFromData(data, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to add supplier evaluation.";
@@ -919,7 +928,9 @@ export async function addSupplierEvaluationAction(data: SupplierEvaluationFormDa
 
 export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
     try {
-        await updateSupplierEvaluationFromData(corporationId, evaluationId, data);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateSupplierEvaluationFromData(corporationId, evaluationId, data, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to update supplier evaluation.";
@@ -929,7 +940,9 @@ export async function updateSupplierEvaluationAction(corporationId: string, eval
 
 export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string) {
     try {
-        await deleteSupplierEvaluationFromData(corporationId, evaluationId);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteSupplierEvaluationFromData(corporationId, evaluationId, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete supplier evaluation.";
@@ -1000,7 +1013,9 @@ export async function deleteCertifyingBody(id: string) {
 
 export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
     try {
-        await addSupplierCertificateFromData(corporationId, data);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addSupplierCertificateFromData(corporationId, data, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to add certificate.";
@@ -1010,7 +1025,9 @@ export async function addSupplierCertificateAction(corporationId: string, data: 
 
 export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
     try {
-        await updateSupplierCertificateFromData(corporationId, certificateId, data);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateSupplierCertificateFromData(corporationId, certificateId, data, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to update certificate.";
@@ -1020,7 +1037,9 @@ export async function updateSupplierCertificateAction(corporationId: string, cer
 
 export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string) {
     try {
-        await deleteSupplierCertificateFromData(corporationId, certificateId);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteSupplierCertificateFromData(corporationId, certificateId, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete certificate.";

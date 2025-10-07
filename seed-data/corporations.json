@@ -157,7 +157,7 @@
         "type": "FSC",
         "number": "FSC-STD-40-003",
         "issueDate": "2023-12-31T23:00:00.000Z",
-        "expiryDate": "2025-10-29T23:00:00.000Z",
+        "expiryDate": "2028-12-30T23:00:00.000Z",
         "certifyingBody": "Holzforschung Austria",
         "documentUrl": "/uploads/1759745445198-B_B_FSC_bis_31.12.2028.pdf",
         "id": "cert-24a80521-1c2d-4c28-9097-bac11b11fe4a"
@@ -170,7 +170,7 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759746329776-B_B_HACCP_bis_30.06.2025.PDF",
         "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a",
-        "reminderSentAt": "2025-10-07T07:19:47.910Z"
+        "reminderSentAt": "2025-10-07T07:24:11.389Z"
       },
       {
         "type": "ISO 50001",
@@ -207,6 +207,16 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759747069715-Deutsch_ISO_14001_Niklasdorf_bis_09.07.2027.pdf",
         "id": "cert-1f76e080-7255-413a-a1f9-84eb0d4d6782"
+      },
+      {
+        "type": "LLE",
+        "number": "",
+        "issueDate": "2023-12-31T23:00:00.000Z",
+        "expiryDate": "2024-12-31T23:00:00.000Z",
+        "certifyingBody": "",
+        "documentUrl": "/uploads/1759821964603-B_B_LLE_bis_01.01.2025_Nik.pdf",
+        "id": "cert-70b93240-8574-46bc-a4ad-6e0181b5e851",
+        "reminderSentAt": "2025-10-07T07:27:50.776Z"
       }
     ],
     "certificateRelevance": "High"

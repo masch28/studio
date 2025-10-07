@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -197,6 +198,14 @@ export type ServiceHistoryEntry = {
     details?: string;
 }
 
+export type CorporationHistoryEntry = {
+    id: string;
+    timestamp: string; // ISO string
+    user: string;
+    action: string;
+};
+
+
 export type Corporation = {
   id: string;
   name: string;
@@ -222,6 +231,7 @@ export type Corporation = {
   internalContactId?: string;
   internalContact?: Person;
   certificates?: SupplierCertificate[];
+  history?: CorporationHistoryEntry[];
 }
 
 export type Person = {
@@ -378,7 +388,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
     endDate?: Date | null;
 };
 
-export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'latestScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates'> & {
+export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'latestScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates' | 'history'> & {
     certificates?: SupplierCertificateFormData[];
 };
 

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getCorporationById } from '@/lib/actions';
@@ -6,10 +7,10 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle, TrafficCone, Check } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle, TrafficCone, Check, History } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
-import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate, CertificateRelevance } from '@/lib/types';
+import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate, CertificateRelevance, CorporationHistoryEntry } from '@/lib/types';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -32,6 +33,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
@@ -40,6 +49,7 @@ import { cn } from '@/lib/utils';
 import { SupplierCertificateForm } from '@/components/supplier-certificate-form';
 import { CertificateReminderButton } from '@/components/certificate-reminder-button';
 import { getCertificateStatus, calculateCertificateScore } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 const StarDisplay = ({ score }: { score: number }) => {
@@ -89,6 +99,57 @@ const RelevanceBadge = ({ relevance }: { relevance: CertificateRelevance }) => {
     return <Badge variant="outline" className={cn(className)}>{label}</Badge>
 }
 
+function HistoryDialog({ history, locale, disabled }: { history: CorporationHistoryEntry[], locale: Locale, disabled: boolean }) {
+    const { i18n } = useI18n();
+
+    return (
+        <Dialog>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" size="icon" disabled={disabled}>
+                                    <History className="h-4 w-4" />
+                                    <span className="sr-only">Historie anzeigen</span>
+                                </Button>
+                            </DialogTrigger>
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{disabled ? 'Kein Verlauf verfügbar' : 'Historie anzeigen'}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+
+            <DialogContent className="sm:max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>Änderungshistorie</DialogTitle>
+                </DialogHeader>
+                 <ScrollArea className="h-96">
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Datum</TableHead>
+                                <TableHead>Benutzer</TableHead>
+                                <TableHead>Aktion</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {history.map(entry => (
+                                <TableRow key={entry.id}>
+                                    <TableCell>{format(new Date(entry.timestamp), 'P p', { locale })}</TableCell>
+                                    <TableCell>{entry.user}</TableCell>
+                                    <TableCell>{entry.action}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                 </ScrollArea>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function ServiceProviderDetailPage() {
   const params = useParams<{ id: string }>();
@@ -191,6 +252,7 @@ export default function ServiceProviderDetailPage() {
   const translatedType = corporation.type ? (i18n[corporation.type.toLowerCase() as keyof typeof i18n] || corporation.type) : null;
   const canBeEvaluated = true; // corporation.type !== 'Kunde';
   const latestEvaluation = corporation.evaluations?.[0];
+  const hasHistory = corporation.history && corporation.history.length > 0;
   
 
   return (
@@ -216,6 +278,7 @@ export default function ServiceProviderDetailPage() {
         </div>
         {hasPermission('canManageServiceProviders') && (
             <div className='flex items-center gap-2'>
+                 <HistoryDialog history={corporation.history || []} locale={locale} disabled={!hasHistory} />
                 <Button variant="outline" asChild>
                     <Link href={`/dashboard/service-providers/${corporation.id}/scorecard`} target="_blank">
                         <Printer className="mr-2 h-4 w-4" />
