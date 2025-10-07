@@ -149,24 +149,29 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   };
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
-      let formattedValue = value;
-      if (value.length > 2 && value.length <= 4) {
-          formattedValue = `${"$"}{value.slice(0,2)}.${"$"}{value.slice(2)}`;
-      } else if (value.length > 4) {
-          formattedValue = `${"$"}{value.slice(0,2)}.${"$"}{value.slice(2,4)}.${"$"}{value.slice(4,8)}`;
-      }
-      setInputState(formattedValue.slice(0, 10));
+    const value = e.target.value;
+    setInputState(value);
 
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              field.onChange(parsedDate);
-              setPickerDate(parsedDate);
-              setInputState(format(parsedDate, dateFormat));
-          }
-      }
+    const parsedDate = parse(value, dateFormat, new Date());
+    if (!isNaN(parsedDate.getTime())) {
+        field.onChange(parsedDate);
+        setPickerDate(parsedDate);
+    }
   };
+
+  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+    const value = e.target.value;
+    const parsedDate = parse(value, dateFormat, new Date());
+    if (!isNaN(parsedDate.getTime())) {
+      field.onChange(parsedDate);
+      setPickerDate(parsedDate);
+      setInputState(format(parsedDate, dateFormat));
+    } else if (!value) {
+      field.onChange(undefined);
+      setPickerDate(undefined);
+    }
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -230,17 +235,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                     <Input
                                     value={issueDateInputValue}
                                     onChange={(e) => handleDateInputChange(e, field, setIssueDateInputValue, setSelectedIssueDate)}
-                                    onBlur={(e) => {
-                                        const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                        if (!isNaN(parsedDate.getTime())) {
-                                            field.onChange(parsedDate);
-                                            setSelectedIssueDate(parsedDate);
-                                            setIssueDateInputValue(format(parsedDate, dateFormat));
-                                        } else if (!e.target.value) {
-                                            field.onChange(undefined);
-                                            setSelectedIssueDate(undefined);
-                                        }
-                                    }}
+                                    onBlur={(e) => handleDateInputBlur(e, field, setIssueDateInputValue, setSelectedIssueDate)}
                                     placeholder={dateFormat}
                                     className="bg-input pr-10"
                                     />
@@ -259,8 +254,10 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                       field.onChange(date);
                                       if (date) {
                                         setIssueDateInputValue(format(date, dateFormat));
+                                        setSelectedIssueDate(date);
                                       } else {
                                         setIssueDateInputValue('');
+                                        setSelectedIssueDate(undefined);
                                       }
                                       setIssueDatePickerOpen(false);
                                     }}
@@ -285,17 +282,7 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                     <Input
                                     value={expiryDateInputValue}
                                     onChange={(e) => handleDateInputChange(e, field, setExpiryDateInputValue, setSelectedExpiryDate)}
-                                    onBlur={(e) => {
-                                        const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                        if (!isNaN(parsedDate.getTime())) {
-                                            field.onChange(parsedDate);
-                                            setSelectedExpiryDate(parsedDate);
-                                            setExpiryDateInputValue(format(parsedDate, dateFormat));
-                                        } else if (!e.target.value) {
-                                            field.onChange(undefined);
-                                            setSelectedExpiryDate(undefined);
-                                        }
-                                    }}
+                                    onBlur={(e) => handleDateInputBlur(e, field, setExpiryDateInputValue, setSelectedExpiryDate)}
                                     placeholder={dateFormat}
                                     className="bg-input pr-10"
                                     />
@@ -314,8 +301,10 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                       field.onChange(date);
                                       if (date) {
                                         setExpiryDateInputValue(format(date, dateFormat));
+                                        setSelectedExpiryDate(date);
                                       } else {
                                         setExpiryDateInputValue('');
+                                        setSelectedExpiryDate(undefined);
                                       }
                                       setExpiryDatePickerOpen(false);
                                     }}
@@ -383,5 +372,3 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     </Dialog>
   );
 }
-
-    
