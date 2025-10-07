@@ -254,6 +254,9 @@ export default function ServiceProviderDetailPage() {
   const latestEvaluation = corporation.evaluations?.[0];
   const hasHistory = corporation.history && corporation.history.length > 0;
   
+  const activeCertificates = (corporation.certificates || []).filter(c => c.status === 'active');
+  const inactiveCertificates = (corporation.certificates || []).filter(c => c.status !== 'active');
+
 
   return (
     <>
@@ -291,7 +294,7 @@ export default function ServiceProviderDetailPage() {
         )}
       </header>
        <main className="flex-1 space-y-4 overflow-auto p-4 sm:p-6">
-        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4']} className="w-full space-y-4">
+        <Accordion type="multiple" defaultValue={['item-1', 'item-4', 'item-2', 'item-3']} className="w-full space-y-4">
            <AccordionItem value="item-1" className="border-none">
                 <Card>
                     <CardHeader>
@@ -430,7 +433,7 @@ export default function ServiceProviderDetailPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                          <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                            <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
+                            <CardTitle>Zertifikate ({activeCertificates.length})</CardTitle>
                         </AccordionTrigger>
                         <div className="flex items-center justify-center flex-1 text-center">
                             <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
@@ -447,69 +450,102 @@ export default function ServiceProviderDetailPage() {
                     </CardHeader>
                     <AccordionContent>
                         <CardContent>
-                             {(corporation.certificates || []).length > 0 ? (
-                                <ul className="space-y-3">
-                                    {corporation.certificates.sort((a, b) => a.type.localeCompare(b.type)).map(cert => {
-                                        const { status, days } = getCertificateStatus(cert.expiryDate);
-                                        const isExpired = status === 'expired';
-                                        const isExpiringSoon = status === 'expiringSoon';
+                            {activeCertificates.length > 0 ? (
+                            <ul className="space-y-3">
+                                {activeCertificates.sort((a, b) => a.type.localeCompare(b.type)).map(cert => {
+                                    const { status, days } = getCertificateStatus(cert.expiryDate);
+                                    const isExpired = status === 'expired';
+                                    const isExpiringSoon = status === 'expiringSoon';
 
-                                        return (
-                                        <li key={cert.id} className={cn("p-3 border rounded-lg", 
-                                            isExpired && 'bg-destructive/10 border-destructive/20',
-                                            isExpiringSoon && 'bg-amber-500/10 border-amber-500/20'
-                                        )}>
-                                            <div className="flex items-start justify-between gap-4">
-                                                <div className='flex items-start gap-3'>
-                                                    {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-destructive' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
-                                                    <div className="space-y-1">
-                                                        <p className='font-semibold'>{cert.type}</p>
-                                                        <div className={cn('text-xs', 
-                                                            isExpired ? 'text-destructive font-semibold' : 'text-muted-foreground',
-                                                            isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
-                                                        )}>
-                                                            Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} 
-                                                            {isExpired && ` (Seit ${days} Tagen abgelaufen)`}
-                                                            {isExpiringSoon && ` (Läuft in ${days} Tagen ab)`}
-                                                        </div>
-                                                        <p className="text-xs text-muted-foreground">
-                                                            Zertifizierer: {cert.certifyingBody || 'N/A'}
-                                                        </p>
-                                                         {cert.reminderSentAt && (
-                                                            <p className="text-xs text-muted-foreground italic flex items-center gap-1">
-                                                                <Check className="h-3 w-3 text-green-600" />
-                                                                Erinnerung gesendet am {format(new Date(cert.reminderSentAt), 'P', { locale })}
-                                                            </p>
-                                                        )}
+                                    return (
+                                    <li key={cert.id} className={cn("p-3 border rounded-lg", 
+                                        isExpired && 'bg-destructive/10 border-destructive/20',
+                                        isExpiringSoon && 'bg-amber-500/10 border-amber-500/20'
+                                    )}>
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className='flex items-start gap-3'>
+                                                {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-destructive' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
+                                                <div className="space-y-1">
+                                                    <p className='font-semibold'>{cert.type}</p>
+                                                    <div className={cn('text-xs', 
+                                                        isExpired ? 'text-destructive font-semibold' : 'text-muted-foreground',
+                                                        isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
+                                                    )}>
+                                                        Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} 
+                                                        {isExpired && ` (Seit ${days} Tagen abgelaufen)`}
+                                                        {isExpiringSoon && ` (Läuft in ${days} Tagen ab)`}
                                                     </div>
-                                                </div>
-                                                <div className="flex items-center gap-2 flex-shrink-0">
-                                                    {(isExpired || isExpiringSoon) && <CertificateReminderButton corporation={corporation} certificate={cert} />}
-                                                    <Button variant="outline" size="sm" asChild>
-                                                        <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
-                                                            <FileArchive className="mr-2 h-4 w-4" />
-                                                            Anzeigen
-                                                        </a>
-                                                    </Button>
-                                                    {hasPermission('canManageServiceProviders') && (
-                                                        <>
-                                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditCert(cert)}>
-                                                                <Pencil className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeletingCertificate(cert)}>
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Zertifizierer: {cert.certifyingBody || 'N/A'}
+                                                    </p>
+                                                     {cert.reminderSentAt && (
+                                                        <p className="text-xs text-muted-foreground italic flex items-center gap-1">
+                                                            <Check className="h-3 w-3 text-green-600" />
+                                                            Erinnerung gesendet am {format(new Date(cert.reminderSentAt), 'P', { locale })}
+                                                        </p>
                                                     )}
                                                 </div>
                                             </div>
-                                        </li>
-                                    )})}
-                                </ul>
+                                            <div className="flex items-center gap-2 flex-shrink-0">
+                                                {(isExpired || isExpiringSoon) && <CertificateReminderButton corporation={corporation} certificate={cert} />}
+                                                <Button variant="outline" size="sm" asChild>
+                                                    <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
+                                                        <FileArchive className="mr-2 h-4 w-4" />
+                                                        Anzeigen
+                                                    </a>
+                                                </Button>
+                                                {hasPermission('canManageServiceProviders') && (
+                                                    <>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditCert(cert)}>
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeletingCertificate(cert)}>
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </li>
+                                )})}
+                            </ul>
                             ) : (
                                 <div className="text-center py-8 text-muted-foreground">
-                                    <p>Für diesen Lieferanten wurden noch keine Zertifikate hinterlegt.</p>
+                                    <p>Für diesen Lieferanten wurden noch keine aktiven Zertifikate hinterlegt.</p>
                                 </div>
+                            )}
+                            {inactiveCertificates.length > 0 && (
+                                <Accordion type="single" collapsible className="w-full mt-4">
+                                    <AccordionItem value="archived-certs" className="border-t">
+                                        <AccordionTrigger className="text-sm font-medium text-muted-foreground">
+                                            Archivierte Zertifikate anzeigen ({inactiveCertificates.length})
+                                        </AccordionTrigger>
+                                        <AccordionContent>
+                                            <ul className="space-y-3 pt-2">
+                                                {inactiveCertificates.sort((a,b) => new Date(b.expiryDate).getTime() - new Date(a.expiryDate).getTime()).map(cert => (
+                                                    <li key={cert.id} className="p-3 border rounded-lg bg-muted/40">
+                                                         <div className="flex items-start justify-between gap-4">
+                                                            <div className="flex items-start gap-3">
+                                                                <FileArchive className="h-6 w-6 text-muted-foreground" />
+                                                                <div className="space-y-1">
+                                                                    <p className="font-semibold text-muted-foreground">{cert.type} <span className="font-normal">(v{cert.version.toFixed(1)})</span></p>
+                                                                    <p className="text-xs text-muted-foreground">Ersetzt am: {cert.replacedAt ? format(new Date(cert.replacedAt), 'P', { locale }) : 'N/A'}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex items-center gap-2 flex-shrink-0">
+                                                                <Button variant="outline" size="sm" asChild>
+                                                                    <a href={cert.documentUrl} target="_blank" rel="noopener noreferrer">
+                                                                        Anzeigen
+                                                                    </a>
+                                                                </Button>
+                                                            </div>
+                                                         </div>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                </Accordion>
                             )}
                         </CardContent>
                     </AccordionContent>
@@ -658,3 +694,4 @@ export default function ServiceProviderDetailPage() {
     </>
   );
 }
+

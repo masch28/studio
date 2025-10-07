@@ -365,6 +365,16 @@
         "certifyingBody": "Dr. Hans-Peter Wruk, Umweltgutachter",
         "documentUrl": "/uploads/1759760361332-Zertifikat_deutsch_50001_2021_bis_25.09.2027.pdf",
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e"
+      },
+      {
+        "type": "ISO 14001",
+        "number": "",
+        "issueDate": "2024-12-31T23:00:00.000Z",
+        "expiryDate": "2025-12-30T23:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759832219952-Certificate_FSC_bis_29.06.2029.pdf",
+        "id": "cert-e699b1e1-a576-4ba3-864d-0fb26b6fea0b",
+        "reminderSentAt": null
       }
     ],
     "certificateRelevance": "High"
