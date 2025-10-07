@@ -1,10 +1,36 @@
 
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { PlusCircle, Loader2 } from 'lucide-react';
+import { useI18n } from '@/hooks/use-i18n';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
+import type { PlantSystem } from '@/lib/types';
+import { getAllSystems } from '@/lib/actions';
+import { SystemsTable } from '@/components/systems-table';
+import { AddSystemButton } from '@/components/add-system-button';
 
 export default function SystemsPage() {
+  const { i18n } = useI18n();
+  const [systems, setSystems] = useState<PlantSystem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
+  const { refreshKey, triggerRefresh } = useRefresh();
+
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      const data = await getAllSystems();
+      setSystems(data);
+      setLoading(false);
+    }
+    fetchData();
+  }, [refreshKey]);
+
+
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
@@ -12,19 +38,30 @@ export default function SystemsPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-semibold">Anlageninventar</h1>
         </div>
+         <div className="flex items-center gap-2">
+            {hasPermission('canCreateEditGauges') && ( // Assuming same permission for now
+                <AddSystemButton onSystemAdd={triggerRefresh} />
+            )}
+        </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Anlageninventar</CardTitle>
-                <CardDescription>
-                    Eine Übersicht über alle prüfpflichtigen Anlagen.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p>Dieses Modul befindet sich noch im Aufbau.</p>
-            </CardContent>
-        </Card>
+        {loading ? (
+            <div className="flex h-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+        ) : (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Anlageninventar</CardTitle>
+                    <CardDescription>
+                        Eine Übersicht über alle prüfpflichtigen Anlagen.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <SystemsTable systems={systems} onActionSuccess={triggerRefresh} />
+                </CardContent>
+            </Card>
+        )}
       </main>
     </div>
   );

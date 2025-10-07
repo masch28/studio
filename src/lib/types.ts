@@ -269,6 +269,7 @@ export type ContractHistoryEntry = {
     details?: string;
 };
 
+
 export type Document = {
   url: string;
   name: string;
@@ -373,6 +374,12 @@ export type PlantSystem = {
     responsible?: Person;
     inspectionHistory: any[];
 }
+
+export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible'> & {
+    responsibleId: string;
+    lastInspectionDate: Date;
+};
+
 
 export type CompanyInfo = {
   name: string;
