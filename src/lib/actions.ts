@@ -321,7 +321,9 @@ export async function getAllInspectionMethods(): Promise<InspectionMethodObject[
 // --- MUTATION ACTIONS ---
 export async function createSystemAction(formData: PlantSystemFormData) {
     try {
-        await createSystemFromData(formData);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await createSystemFromData(formData, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -331,7 +333,9 @@ export async function createSystemAction(formData: PlantSystemFormData) {
 
 export async function updateSystemAction(id: string, formData: PlantSystemFormData) {
     try {
-        await updateSystemFromData(id, formData);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateSystemFromData(id, formData, userName);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -441,7 +445,7 @@ export async function markSystemNotificationSentAction(id: string) {
 }
 
 
-export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1377,38 +1381,31 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
 }
 
 // --- Inspection Methods ---
-export async function addInspectionMethod(name: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addInspectionMethodFromData(name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add inspection method.";
-        return { success: false, message };
+export async function addInspectionMethod(name: string, userName: string) {
+    const newId = `im-${uuidv4()}`;
+    allInspectionMethods.push({ id: newId, name });
+    await writeData('inspection-methods.json', allInspectionMethods);
+    await createLogEntry({ user: userName, action: 'Create Inspection Method', details: `Created inspection method: ${name}` });
+}
+
+export async function updateInspectionMethod(id: string, name: string, userName: string) {
+    const method = allInspectionMethods.find(m => m.id === id);
+    if (method) {
+        method.name = name;
+        await writeData('inspection-methods.json', allInspectionMethods);
+        await createLogEntry({ user: userName, action: 'Update Inspection Method', details: `Updated inspection method: ${name}` });
     }
 }
 
-export async function updateInspectionMethod(id: string, name: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateInspectionMethodFromData(id, name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update inspection method.";
-        return { success: false, message };
+export async function deleteInspectionMethod(id: string, userName: string) {
+    const isUsed = Object.values(allSystems).some(system => system.inspectionMethod === allInspectionMethods.find(m => m.id === id)?.name);
+    if (isUsed) {
+        throw new Error('This inspection method is in use and cannot be deleted.');
     }
-}
-
-export async function deleteInspectionMethod(id: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteInspectionMethodFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete inspection method.";
-        return { success: false, message };
+    const methodToDelete = allInspectionMethods.find(m => m.id === id);
+    if (methodToDelete) {
+        allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
+        await writeData('inspection-methods.json', allInspectionMethods);
+        await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
     }
 }

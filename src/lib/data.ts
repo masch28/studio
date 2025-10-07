@@ -597,6 +597,7 @@ export async function markSystemNotificationSent(id: string, userName: string) {
     }
 }
 
+
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
     if (allGauges[id]) {
         allGauges[id].isBlocked = isBlocked;
@@ -1759,6 +1760,12 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
 }
 
 // --- Inspection Methods ---
+
+export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
+    await initData();
+    return allInspectionMethods;
+}
+
 export async function addInspectionMethod(name: string, userName: string) {
     const newId = `im-${uuidv4()}`;
     allInspectionMethods.push({ id: newId, name });
