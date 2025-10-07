@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -253,17 +252,21 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                 </PopoverTrigger>
                                 </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar mode="single" selected={selectedIssueDate} onSelect={setSelectedIssueDate} disabled={(date) => date > new Date()} initialFocus />
-                                <div className="flex justify-end gap-2 p-2 border-t">
-                                    <Button variant="ghost" size="sm" onClick={() => setIssueDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                    <Button size="sm" onClick={() => {
-                                        if (selectedIssueDate) {
-                                            field.onChange(selectedIssueDate);
-                                            setIssueDateInputValue(format(selectedIssueDate, dateFormat));
-                                        }
-                                        setIssueDatePickerOpen(false);
-                                    }}>{i18n.ok}</Button>
-                                </div>
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={(date) => {
+                                      field.onChange(date);
+                                      if (date) {
+                                        setIssueDateInputValue(format(date, dateFormat));
+                                      } else {
+                                        setIssueDateInputValue('');
+                                      }
+                                      setIssueDatePickerOpen(false);
+                                    }}
+                                    disabled={(date) => date > new Date()}
+                                    initialFocus
+                                />
                                 </PopoverContent>
                             </Popover>
                             <FormMessage />
@@ -304,17 +307,20 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
                                 </PopoverTrigger>
                                 </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar mode="single" selected={selectedExpiryDate} onSelect={setSelectedExpiryDate} initialFocus />
-                                <div className="flex justify-end gap-2 p-2 border-t">
-                                    <Button variant="ghost" size="sm" onClick={() => setExpiryDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                    <Button size="sm" onClick={() => {
-                                        if (selectedExpiryDate) {
-                                            field.onChange(selectedExpiryDate);
-                                            setExpiryDateInputValue(format(selectedExpiryDate, dateFormat));
-                                        }
-                                        setExpiryDatePickerOpen(false);
-                                    }}>{i18n.ok}</Button>
-                                </div>
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={(date) => {
+                                      field.onChange(date);
+                                      if (date) {
+                                        setExpiryDateInputValue(format(date, dateFormat));
+                                      } else {
+                                        setExpiryDateInputValue('');
+                                      }
+                                      setExpiryDatePickerOpen(false);
+                                    }}
+                                    initialFocus
+                                />
                                 </PopoverContent>
                             </Popover>
                             <FormMessage />
@@ -377,3 +383,5 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     </Dialog>
   );
 }
+
+    
