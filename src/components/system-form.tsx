@@ -148,10 +148,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `\${value.slice(0,2)}.\${value.slice(2)}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `\${value.slice(0,2)}.\${value.slice(2,4)}.\${value.slice(4,8)}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -383,14 +383,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Prüfer (Dienstleister)</FormLabel>
-                            <Select onValueChange={(value) => field.onChange(value === "" ? undefined : value)} value={field.value || ''}>
+                            <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
                             <FormControl>
                                 <SelectTrigger>
                                 <SelectValue placeholder="Dienstleister auswählen" />
                                 </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                                <SelectItem value="">Kein</SelectItem>
+                                <SelectItem value="--none--">Kein</SelectItem>
                                 {corporations.map(c => (
                                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                                 ))}
