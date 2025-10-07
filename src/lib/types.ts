@@ -89,9 +89,12 @@ export type SupplierCertificate = {
   certifyingBody: string;
   documentUrl: string;
   reminderSentAt?: string | null;
+  version: number;
+  status: 'active' | 'inactive';
+  replacedAt?: string | null; // ISO string
 };
 
-export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id'> & { id?: string };
+export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id' | 'version' | 'status' | 'replacedAt'> & { id?: string };
 
 
 export type SupplierEvaluation = {
@@ -397,5 +400,3 @@ export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
 };
 
 export type LabelFormatFormData = Omit<LabelFormat, 'id'|'isActive'>;
-
-    

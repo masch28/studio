@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -37,6 +38,8 @@ import { useI18n } from '@/hooks/use-i18n';
 import type { SupplierCertificate, SupplierCertificateFormData, CertificateTypeObject, CertifyingBody } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { PdfDropzone } from './pdf-dropzone';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { AlertTriangle } from 'lucide-react';
 
 const certificateFormSchema = z.object({
   type: z.string().min(1, 'Certificate type is required.'),
@@ -150,9 +153,9 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2 && value.length <= 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${"$"}{value.slice(0,2)}.${"$"}{value.slice(2)}`;
       } else if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${"$"}{value.slice(0,2)}.${"$"}{value.slice(2,4)}.${"$"}{value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -166,14 +169,13 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
       }
   };
 
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Zertifikat bearbeiten' : 'Neues Zertifikat hinzufügen'}</DialogTitle>
           <DialogDescription>
-            Fügen Sie ein neues Zertifikat für diesen Lieferanten hinzu.
+            {isEditMode ? "Aktualisieren Sie die Details des Zertifikats." : "Wenn Sie ein Zertifikat für einen bereits vorhandenen Typ hochladen, wird die alte Version automatisch archiviert."}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">

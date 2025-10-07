@@ -215,6 +215,12 @@
       "timestamp": "2025-09-30T14:08:39.643Z",
       "user": "Markus Schmidt",
       "action": "Sent to service at insensiv GmbH"
+    },
+    "sh-b7751b9a-b2bb-4db4-ba4f-5e4edddbfe45": {
+      "id": "sh-b7751b9a-b2bb-4db4-ba4f-5e4edddbfe45",
+      "timestamp": "2025-10-07T08:03:31.358Z",
+      "user": "Markus Schmidt",
+      "action": "Service status canceled"
     }
   }
 }
