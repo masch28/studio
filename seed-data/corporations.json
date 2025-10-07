@@ -152,8 +152,10 @@
         "documentUrl": "/uploads/1759745336398-B_B_HACCP___GMP_bis_30.06.2025.PDF",
         "id": "cert-149ad60f-38c6-4a97-844e-f44b6e4db7b7",
         "reminderSentAt": "2025-10-07T07:19:13.575Z",
-        "status": "active",
-        "version": 1
+        "status": "inactive",
+        "version": 1,
+        "replacedAt": "2025-10-07T12:57:33.498Z",
+        "replacedBy": "GMP v2.0"
       },
       {
         "type": "FSC",
@@ -175,8 +177,10 @@
         "documentUrl": "/uploads/1759746329776-B_B_HACCP_bis_30.06.2025.PDF",
         "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a",
         "reminderSentAt": "2025-10-07T07:24:11.389Z",
-        "status": "active",
-        "version": 1
+        "status": "inactive",
+        "version": 1,
+        "replacedAt": "2025-10-07T12:56:30.251Z",
+        "replacedBy": "EN 15593 v2.0"
       },
       {
         "type": "ISO 50001",
@@ -231,12 +235,93 @@
         "documentUrl": "/uploads/1759821964603-B_B_LLE_bis_01.01.2025_Nik.pdf",
         "id": "cert-70b93240-8574-46bc-a4ad-6e0181b5e851",
         "reminderSentAt": null,
+        "status": "inactive",
+        "replacedAt": "2025-10-07T12:59:12.251Z",
+        "version": 1,
+        "replacedBy": "LLE v2.0"
+      },
+      {
+        "type": "EN 15593",
+        "number": "HLV-00012/0",
+        "issueDate": "2025-08-07T22:00:00.000Z",
+        "expiryDate": "2028-06-29T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759841774482-B_B_HACCP___GMP_bis_30.06.2028.pdf",
+        "id": "cert-1b97121e-28ac-492b-b3e8-f4bd1ad02665",
+        "version": 2,
         "status": "active",
+        "reminderSentAt": null,
         "replacedAt": null,
-        "version": 1
+        "replacedBy": null
+      },
+      {
+        "type": "GMP",
+        "number": "H-00131/0",
+        "issueDate": "2025-08-07T22:00:00.000Z",
+        "expiryDate": "2028-06-29T22:00:00.000Z",
+        "certifyingBody": "Quality Austria",
+        "documentUrl": "/uploads/1759841849406-B_B_HACCP___GMP_bis_30.06.2028.pdf",
+        "id": "cert-14c9111b-1e77-40f8-a546-434e9389cfe0",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
+      },
+      {
+        "type": "LLE",
+        "number": "",
+        "issueDate": "2024-12-31T23:00:00.000Z",
+        "expiryDate": "2026-12-30T23:00:00.000Z",
+        "certifyingBody": "",
+        "documentUrl": "/uploads/1759841945390-B_B_LLE_bis_31.12.2026.pdf",
+        "id": "cert-13bfa80e-3bab-4e14-a70b-6d6dfb0f9b82",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
       }
     ],
-    "certificateRelevance": "High"
+    "certificateRelevance": "High",
+    "history": [
+      {
+        "id": "corp-hist-02e072da-c24a-4047-8cad-d6bef0bcc88e",
+        "timestamp": "2025-10-07T12:56:30.252Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate EN 15593 (v1.0)."
+      },
+      {
+        "id": "corp-hist-4a946b07-76d6-481c-85d1-e36659f9af1d",
+        "timestamp": "2025-10-07T12:56:30.264Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate EN 15593 (v2.0)."
+      },
+      {
+        "id": "corp-hist-c16b5273-1dfe-49f6-8054-87e76a719e43",
+        "timestamp": "2025-10-07T12:57:33.498Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate GMP (v1.0)."
+      },
+      {
+        "id": "corp-hist-955b6cb3-5f0a-4aab-9bae-faadf2f67a7d",
+        "timestamp": "2025-10-07T12:57:33.511Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate GMP (v2.0)."
+      },
+      {
+        "id": "corp-hist-a661d1dd-eddd-4bd4-b601-02ca0cb9ef19",
+        "timestamp": "2025-10-07T12:59:12.251Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate LLE (v1.0)."
+      },
+      {
+        "id": "corp-hist-d40cb3c7-deba-4ee2-ab46-31af0a61df17",
+        "timestamp": "2025-10-07T12:59:12.344Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate LLE (v2.0)."
+      }
+    ]
   },
   "corp-5d0d273b-07e8-44a4-8af2-8df79588c908": {
     "name": "Cartiera del Chiese S.p.A.",
@@ -384,11 +469,11 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "inactive",
-        "replacedAt": "2025-10-07T11:23:51.543Z",
+        "status": "active",
+        "replacedAt": null,
         "reminderSentAt": null,
         "version": 1,
-        "replacedBy": "ISO 14001 v2.0"
+        "replacedBy": null
       },
       {
         "type": "LLE",
@@ -411,20 +496,6 @@
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e",
         "status": "active",
         "version": 1
-      },
-      {
-        "type": "ISO 14001",
-        "number": "",
-        "issueDate": "2024-12-31T23:00:00.000Z",
-        "expiryDate": "2025-12-30T23:00:00.000Z",
-        "certifyingBody": "Holzforschung Austria",
-        "documentUrl": "/uploads/1759836227545-Certificate_FSC_bis_29.06.2029.pdf",
-        "id": "cert-2814f83f-ad26-4e13-8ab2-f344cd1b5585",
-        "version": 2,
-        "status": "active",
-        "reminderSentAt": null,
-        "replacedAt": null,
-        "replacedBy": null
       }
     ],
     "certificateRelevance": "High",
@@ -554,6 +625,18 @@
         "timestamp": "2025-10-07T11:23:51.651Z",
         "user": "Markus Schmidt",
         "action": "Added certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-d7b4c6cd-0b43-4e40-b24a-ea9344eb4838",
+        "timestamp": "2025-10-07T11:30:12.153Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-be90624e-0170-4983-89b5-a042196548b0",
+        "timestamp": "2025-10-07T11:30:12.158Z",
+        "user": "Markus Schmidt",
+        "action": "Restored previous version of certificate ISO 14001 (v1.0)."
       }
     ]
   },

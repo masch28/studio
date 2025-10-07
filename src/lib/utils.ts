@@ -23,11 +23,19 @@ export function getCertificateStatus(expiryDate: string): { status: 'expired' | 
 
 
 export const calculateCertificateScore = (relevance: CertificateRelevance, certificates: SupplierCertificate[]): number => {
-    if (!relevance || certificates.length === 0) {
-        return 10; // No relevance or no certs means no penalty
+    if (!relevance) {
+        return 10;
+    }
+    
+    const activeCertificates = certificates.filter(c => c.status === 'active');
+
+    if (activeCertificates.length === 0) {
+        // If there are no active certificates, check if there should be any based on relevance.
+        // For 'Low' relevance, no certificates are okay. For 'Medium' and 'High', it's a penalty.
+        return relevance === 'Low' ? 10 : 0;
     }
 
-    const statuses = certificates.map(c => getCertificateStatus(c.expiryDate).status);
+    const statuses = activeCertificates.map(c => getCertificateStatus(c.expiryDate).status);
     const hasExpired = statuses.includes('expired');
     const hasExpiringSoon = statuses.includes('expiringSoon');
 
@@ -41,7 +49,7 @@ export const calculateCertificateScore = (relevance: CertificateRelevance, certi
             if (hasExpiringSoon) return 7;
             return 10;
         case 'Low':
-            // No penalty for low relevance
+            // No penalty for low relevance, even if certs are expired.
             return 10;
         default:
             return 10;
