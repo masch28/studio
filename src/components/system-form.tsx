@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -55,6 +54,13 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
+  const [commissioningDatePickerOpen, setCommissioningDatePickerOpen] = useState(false);
+  const [lastInspectionDatePickerOpen, setLastInspectionDatePickerOpen] = useState(false);
+  const [selectedCommissioningDate, setSelectedCommissioningDate] = useState<Date | undefined>();
+  const [selectedLastInspectionDate, setSelectedLastInspectionDate] = useState<Date | undefined>();
+  const [commissioningDateInputValue, setCommissioningDateInputValue] = useState('');
+  const [lastInspectionDateInputValue, setLastInspectionDateInputValue] = useState('');
+
   const form = useForm<PlantSystemFormData>({
     resolver: zodResolver(systemFormSchema),
     defaultValues: {},
@@ -68,21 +74,28 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   useEffect(() => {
     if (open) {
       fetchInitialData();
+      const initialCommissioningDate = system ? new Date(system.commissioningDate) : new Date();
+      const initialLastInspectionDate = system ? new Date(system.lastInspectionDate) : new Date();
+      
       form.reset({
         internalId: system?.internalId ?? '',
         name: system?.name ?? '',
         type: system?.type ?? '',
         location: system?.location ?? '',
         manufacturer: system?.manufacturer ?? '',
-        commissioningDate: system ? new Date(system.commissioningDate) : new Date(),
-        lastInspectionDate: system ? new Date(system.lastInspectionDate) : new Date(),
+        commissioningDate: initialCommissioningDate,
+        lastInspectionDate: initialLastInspectionDate,
         inspectionInterval: system?.inspectionInterval ?? 'Jährlich',
         responsibleId: system?.responsibleId ?? '',
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
       });
+      setSelectedCommissioningDate(initialCommissioningDate);
+      setSelectedLastInspectionDate(initialLastInspectionDate);
+      setCommissioningDateInputValue(format(initialCommissioningDate, dateFormat));
+      setLastInspectionDateInputValue(format(initialLastInspectionDate, dateFormat));
     }
-  }, [system, open, form, fetchInitialData]);
+  }, [system, open, form, fetchInitialData, dateFormat]);
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
@@ -102,6 +115,27 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         description: result.message || i18n.genericError,
       });
     }
+  };
+
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+      const value = e.target.value.replace(/[^0-9]/g, '');
+      let formattedValue = value;
+      if (value.length > 2) {
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
+      }
+      if (value.length > 4) {
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
+      }
+      setInputState(formattedValue.slice(0, 10));
+
+      if (value.length === 8) {
+          const parsedDate = parse(value, 'ddMMyyyy', new Date());
+          if (!isNaN(parsedDate.getTime())) {
+              field.onChange(parsedDate);
+              setPickerDate(parsedDate);
+              setInputState(format(parsedDate, dateFormat));
+          }
+      }
   };
 
   return (
@@ -145,10 +179,94 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
               </div>
                <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="commissioningDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Inbetriebnahme *</FormLabel><Popover><PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}><CalendarIcon className="mr-2 h-4 w-4" />{field.value ? format(field.value, 'P', { locale }) : <span>Datum auswählen</span>}</Button></FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date()} initialFocus /></PopoverContent></Popover><FormMessage /></FormItem>
+                        <FormItem className="flex flex-col"><FormLabel>Inbetriebnahme *</FormLabel>
+                        <Popover open={commissioningDatePickerOpen} onOpenChange={setCommissioningDatePickerOpen}>
+                            <div className="relative">
+                            <FormControl>
+                                <Input
+                                value={commissioningDateInputValue}
+                                onChange={(e) => handleDateInputChange(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
+                                onBlur={(e) => {
+                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                    if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                    setSelectedCommissioningDate(parsedDate);
+                                    setCommissioningDateInputValue(format(parsedDate, dateFormat));
+                                    } else if (!e.target.value) {
+                                    field.onChange(undefined);
+                                    setSelectedCommissioningDate(undefined);
+                                    }
+                                }}
+                                placeholder={dateFormat}
+                                className="bg-input pr-10"
+                                />
+                            </FormControl>
+                            <PopoverTrigger asChild>
+                                <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            </PopoverTrigger>
+                            </div>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={selectedCommissioningDate} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
+                            <div className="flex justify-end gap-2 p-2 border-t">
+                                <Button variant="ghost" size="sm" onClick={() => setCommissioningDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                <Button size="sm" onClick={() => {
+                                if (selectedCommissioningDate) {
+                                    field.onChange(selectedCommissioningDate);
+                                    setCommissioningDateInputValue(format(selectedCommissioningDate, dateFormat));
+                                }
+                                setCommissioningDatePickerOpen(false);
+                                }}>{i18n.ok}</Button>
+                            </div>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Letzte Prüfung *</FormLabel><Popover><PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}><CalendarIcon className="mr-2 h-4 w-4" />{field.value ? format(field.value, 'P', { locale }) : <span>Datum auswählen</span>}</Button></FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date()} initialFocus /></PopoverContent></Popover><FormMessage /></FormItem>
+                        <FormItem className="flex flex-col"><FormLabel>Letzte Prüfung *</FormLabel>
+                          <Popover open={lastInspectionDatePickerOpen} onOpenChange={setLastInspectionDatePickerOpen}>
+                            <div className="relative">
+                            <FormControl>
+                                <Input
+                                value={lastInspectionDateInputValue}
+                                onChange={(e) => handleDateInputChange(e, field, setLastInspectionDateInputValue, setSelectedLastInspectionDate)}
+                                onBlur={(e) => {
+                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
+                                    if (!isNaN(parsedDate.getTime())) {
+                                    field.onChange(parsedDate);
+                                    setSelectedLastInspectionDate(parsedDate);
+                                    setLastInspectionDateInputValue(format(parsedDate, dateFormat));
+                                    } else if (!e.target.value) {
+                                    field.onChange(undefined);
+                                    setSelectedLastInspectionDate(undefined);
+                                    }
+                                }}
+                                placeholder={dateFormat}
+                                className="bg-input pr-10"
+                                />
+                            </FormControl>
+                            <PopoverTrigger asChild>
+                                <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            </PopoverTrigger>
+                            </div>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={selectedLastInspectionDate} onSelect={setSelectedLastInspectionDate} disabled={(date) => date > new Date()} initialFocus />
+                             <div className="flex justify-end gap-2 p-2 border-t">
+                                <Button variant="ghost" size="sm" onClick={() => setLastInspectionDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                <Button size="sm" onClick={() => {
+                                if (selectedLastInspectionDate) {
+                                    field.onChange(selectedLastInspectionDate);
+                                    setLastInspectionDateInputValue(format(selectedLastInspectionDate, dateFormat));
+                                }
+                                setLastInspectionDatePickerOpen(false);
+                                }}>{i18n.ok}</Button>
+                            </div>
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage /></FormItem>
                     )} />
                </div>
                 <FormField control={form.control} name="inspectionInterval" render={({ field }) => (
@@ -177,3 +295,5 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
+
+    
