@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.8] - 2024-09-15
+
+This release focuses on enhancing the supplier management module by adding a comprehensive audit trail and improving the transparency and flexibility of the scoring system.
+
+### Added
+- **Supplier History Tracking**: Implemented a complete change log for each supplier. A new "History" button on the supplier detail page opens a dialog showing all modifications to master data, certificates, and evaluations, including who made the change and when.
+- **Manual Certificate Score Override**: Added a new optional "Manueller Zertifikate-Score" field to the supplier evaluation form. This allows users to manually set the certificate score to handle special cases where a poor score is not the supplier's fault.
+
+### Changed
+- **Certificate Score Visibility**: The supplier detail page now clearly displays a breakdown of the latest evaluation, showing how the "Bewertungspunkte (Kriterien)" and "Zertifikate-Score" combine to form the final weighted "Gesamtpunktzahl". The printable scorecard has also been updated to include the certificate score for each historical evaluation.
+- **Certificate Reminder Tracking**: The system now tracks when a reminder email for an expiring or expired certificate has been sent. The "Send Reminder" button is disabled after use and a "Reset" button is available to allow a new reminder to be sent.
+
+### Fixed
+- **Incorrect Evaluation Weighting**: Corrected the weighting calculation in the supplier evaluation form. The criteria weights now correctly sum to 90%, with the certificate compliance score making up the remaining 10%, ensuring the total score does not exceed 100%.
+- **Historical Score Calculation**: The certificate score for past evaluations is now saved as a "snapshot" at the time of evaluation, preventing it from being recalculated with real-time data and ensuring historical accuracy.
+- **Certificate Reminder Reset**: Fixed a bug where the "Reset Reminder" button for supplier certificates was not functioning correctly.
+- **Build Error**: Resolved a build error in `add-calibration-record-form.tsx` by removing an import for a non-existent `analyzeCertificateAction`.
+
 ## [0.3.7] - 2024-09-14
 
 This release focuses on improving the user interface and overall application stability.
