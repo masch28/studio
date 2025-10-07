@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -149,10 +148,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `\${value.slice(0,2)}.\${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `\${value.slice(0,2)}.\${value.slice(2,4)}.\${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -407,14 +406,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Prüfart</FormLabel>
-                            <Select onValueChange={(value) => field.onChange(value === "" ? undefined : value)} value={field.value || ''}>
+                            <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Prüfart auswählen" />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                 <SelectItem value="">Keine</SelectItem>
+                                 <SelectItem value="--none--">Keine</SelectItem>
                                 {inspectionMethods.map(method => (
                                     <SelectItem key={method.id} value={method.name}>{method.name}</SelectItem>
                                 ))}
