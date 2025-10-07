@@ -529,7 +529,10 @@ export default function ServiceProviderDetailPage() {
                                                                 <FileArchive className="h-6 w-6 text-muted-foreground" />
                                                                 <div className="space-y-1">
                                                                     <p className="font-semibold text-muted-foreground">{cert.type} {cert.version && <span className="font-normal">(v{cert.version.toFixed(1)})</span>}</p>
-                                                                    <p className="text-xs text-muted-foreground">Ersetzt am: {cert.replacedAt ? format(new Date(cert.replacedAt), 'P', { locale }) : 'N/A'}</p>
+                                                                    <div className="text-xs text-muted-foreground">
+                                                                        {cert.replacedAt ? `Ersetzt am: ${format(new Date(cert.replacedAt), 'P', { locale })}` : 'Archiviert'}
+                                                                        {cert.replacedBy && `, durch: ${cert.replacedBy}`}
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                             <div className="flex items-center gap-2 flex-shrink-0">

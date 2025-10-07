@@ -384,8 +384,8 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "active",
-        "replacedAt": null,
+        "status": "inactive",
+        "replacedAt": "2025-10-07T11:10:52.660Z",
         "reminderSentAt": null,
         "version": 1
       },
@@ -410,6 +410,19 @@
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e",
         "status": "active",
         "version": 1
+      },
+      {
+        "type": "ISO 14001",
+        "number": "",
+        "issueDate": "2024-12-31T23:00:00.000Z",
+        "expiryDate": "2025-12-30T23:00:00.000Z",
+        "certifyingBody": "DNV, Sweden",
+        "documentUrl": "/uploads/1759835447981-Certificate_FSC_bis_29.06.2029.pdf",
+        "id": "cert-2a01d7ff-52e8-4c53-8d19-99ca3845c3fe",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null
       }
     ],
     "certificateRelevance": "High",
@@ -455,6 +468,42 @@
         "timestamp": "2025-10-07T11:05:21.785Z",
         "user": "Markus Schmidt",
         "action": "Restored previous version of certificate ISO 14001 (vundefined)."
+      },
+      {
+        "id": "corp-hist-bfaebf4e-354c-4e3c-8c60-48a1c3004c24",
+        "timestamp": "2025-10-07T11:08:24.366Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-faa04805-13b1-47b8-9149-73222443b6dc",
+        "timestamp": "2025-10-07T11:08:24.394Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-d1c90cf9-59c7-4b9b-8cc1-37e4ffa0cda4",
+        "timestamp": "2025-10-07T11:10:02.312Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-fa5c9375-eb4a-4f11-ab0e-fbc5c622c02f",
+        "timestamp": "2025-10-07T11:10:02.327Z",
+        "user": "Markus Schmidt",
+        "action": "Restored previous version of certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-dbae3259-395b-4742-a93b-2ed4f26ae3fc",
+        "timestamp": "2025-10-07T11:10:52.660Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-841821f1-48d5-4209-9073-f533b6219972",
+        "timestamp": "2025-10-07T11:10:52.773Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
       }
     ]
   },
@@ -495,4 +544,3 @@
     "certificateRelevance": "High"
   }
 }
-    

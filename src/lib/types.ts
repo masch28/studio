@@ -92,9 +92,10 @@ export type SupplierCertificate = {
   version: number;
   status: 'active' | 'inactive';
   replacedAt?: string | null; // ISO string
+  replacedBy?: string | null;
 };
 
-export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id' | 'version' | 'status' | 'replacedAt'> & { id?: string };
+export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id' | 'version' | 'status' | 'replacedAt' | 'replacedBy'> & { id?: string };
 
 
 export type SupplierEvaluation = {
