@@ -152,7 +152,8 @@
         "documentUrl": "/uploads/1759745336398-B_B_HACCP___GMP_bis_30.06.2025.PDF",
         "id": "cert-149ad60f-38c6-4a97-844e-f44b6e4db7b7",
         "reminderSentAt": "2025-10-07T07:19:13.575Z",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "FSC",
@@ -162,7 +163,8 @@
         "certifyingBody": "Holzforschung Austria",
         "documentUrl": "/uploads/1759745445198-B_B_FSC_bis_31.12.2028.pdf",
         "id": "cert-24a80521-1c2d-4c28-9097-bac11b11fe4a",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "EN 15593",
@@ -173,7 +175,8 @@
         "documentUrl": "/uploads/1759746329776-B_B_HACCP_bis_30.06.2025.PDF",
         "id": "cert-269faddd-35af-4576-b2c0-f546dde6cc1a",
         "reminderSentAt": "2025-10-07T07:24:11.389Z",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 50001",
@@ -183,7 +186,8 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759746491165-B_B_ISO_50001_bis_30.06.2026.pdf",
         "id": "cert-6e290a0c-a97f-4bd2-ac35-0365a266d482",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "PEFC",
@@ -193,7 +197,8 @@
         "certifyingBody": "Holzforschung Austria",
         "documentUrl": "/uploads/1759746711276-B_B_PEFC_bis_31.12.2028.pdf",
         "id": "cert-961f7dbd-2ae9-4bbc-97f8-b6c73bcb3f2f",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 9001",
@@ -203,7 +208,8 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759746994626-Deutsch_ISO_9001.pdf",
         "id": "cert-3e6ecd93-6706-456b-aca5-ead39ea00a42",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 14001",
@@ -213,7 +219,8 @@
         "certifyingBody": "Quality Austria",
         "documentUrl": "/uploads/1759747069715-Deutsch_ISO_14001_Niklasdorf_bis_09.07.2027.pdf",
         "id": "cert-1f76e080-7255-413a-a1f9-84eb0d4d6782",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "LLE",
@@ -225,7 +232,8 @@
         "id": "cert-70b93240-8574-46bc-a4ad-6e0181b5e851",
         "reminderSentAt": null,
         "status": "active",
-        "replacedAt": null
+        "replacedAt": null,
+        "version": 1
       }
     ],
     "certificateRelevance": "High"
@@ -255,7 +263,8 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759758014089-Cartiera_del_Chiese_FSC_bis_30.04.2027.pdf",
         "id": "cert-05f4a57e-af59-4534-a19f-a63a89e572b8",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 9001",
@@ -265,7 +274,8 @@
         "certifyingBody": "Bureau Veritas",
         "documentUrl": "/uploads/1759758084993-Cartiera_del_Chiese_ISO_9001_bis_16.02.2026.pdf",
         "id": "cert-dee7c547-42fa-4185-9942-26df94092498",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 14001",
@@ -275,7 +285,8 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759758772561-Cartiera_del_Chiese_ISO_14001_bis_23.05.2025.pdf",
         "id": "cert-16ceba0d-d1a5-46d7-9ba2-47b82608af00",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "PEFC",
@@ -285,7 +296,8 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759758836536-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
         "id": "cert-56deee87-0c82-4990-b0b4-a981c291a8d4",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "LLE",
@@ -297,7 +309,8 @@
         "id": "cert-822aa832-f958-440e-81c2-c2fe2d2f4250",
         "status": "active",
         "replacedAt": null,
-        "reminderSentAt": null
+        "reminderSentAt": null,
+        "version": 1
       },
       {
         "type": "PEFC",
@@ -307,7 +320,8 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759759529935-Cartiera_del_Chiese_PEFC_bis_30.04.2027.pdf",
         "id": "cert-45738ec5-b673-4ee2-baa7-7793efc58dd9",
-        "status": "active"
+        "status": "active",
+        "version": 1
       }
     ],
     "certificateRelevance": "High"
@@ -337,7 +351,8 @@
         "certifyingBody": "DNV, Sweden",
         "documentUrl": "/uploads/1759759832802-Certificate_FSC_bis_29.06.2029.pdf",
         "id": "cert-b8ec139d-bebe-4006-94aa-e22b59eef756",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "PEFC",
@@ -347,7 +362,8 @@
         "certifyingBody": "DNV, Sweden",
         "documentUrl": "/uploads/1759759881772-Certificate_PEFC_bis_30.06.2029.pdf",
         "id": "cert-c1be8aa1-63ed-40bf-821a-933235d40377",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 9001",
@@ -357,7 +373,8 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759935601-Feldmuehle_ISO_9001_bis_30.06.2025.pdf",
         "id": "cert-bc6ccffd-3e0b-4512-9753-ff714402015b",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 14001",
@@ -367,9 +384,10 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "inactive",
-        "replacedAt": "2025-10-07T11:01:25.441Z",
-        "reminderSentAt": null
+        "status": "active",
+        "replacedAt": null,
+        "reminderSentAt": null,
+        "version": 1
       },
       {
         "type": "LLE",
@@ -379,7 +397,8 @@
         "certifyingBody": "",
         "documentUrl": "/uploads/1759760028807-Feldmuehle_LLE_bis_31.12.2025.pdf",
         "id": "cert-9e3102fc-89d6-46c3-ba70-26cf6202da34",
-        "status": "active"
+        "status": "active",
+        "version": 1
       },
       {
         "type": "ISO 50001",
@@ -389,20 +408,8 @@
         "certifyingBody": "Dr. Hans-Peter Wruk, Umweltgutachter",
         "documentUrl": "/uploads/1759760361332-Zertifikat_deutsch_50001_2021_bis_25.09.2027.pdf",
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e",
-        "status": "active"
-      },
-      {
-        "type": "ISO 14001",
-        "number": "",
-        "issueDate": "2025-04-30T22:00:00.000Z",
-        "expiryDate": "2025-12-30T23:00:00.000Z",
-        "certifyingBody": "Holzforschung Austria",
-        "documentUrl": "/uploads/1759834880062-Feldmuehle_ISO_9001_bis_30.06.2025.pdf",
-        "id": "cert-64a00700-eb1f-41bb-b727-90dd395ce274",
-        "version": 2,
         "status": "active",
-        "reminderSentAt": null,
-        "replacedAt": null
+        "version": 1
       }
     ],
     "certificateRelevance": "High",
@@ -436,6 +443,18 @@
         "timestamp": "2025-10-07T11:01:25.470Z",
         "user": "Markus Schmidt",
         "action": "Added certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-438c20eb-8b2b-45b2-b383-130197d23a2b",
+        "timestamp": "2025-10-07T11:05:21.765Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-5c40cc4d-3b72-42f2-b2f4-aeaf3cff5672",
+        "timestamp": "2025-10-07T11:05:21.785Z",
+        "user": "Markus Schmidt",
+        "action": "Restored previous version of certificate ISO 14001 (vundefined)."
       }
     ]
   },
@@ -476,3 +495,4 @@
     "certificateRelevance": "High"
   }
 }
+    
