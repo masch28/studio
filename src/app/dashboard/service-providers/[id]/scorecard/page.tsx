@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -17,6 +16,8 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { SupplierPerformanceChart } from '@/components/supplier-performance-chart';
+import { calculateCertificateScore } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     const getVariant = () => {
@@ -74,6 +75,20 @@ export default function SupplierScorecardPage() {
   
   const hasEvaluations = corporation.evaluations && corporation.evaluations.length > 0;
   const hasCertificates = corporation.certificates && corporation.certificates.length > 0;
+  const latestEvaluation = hasEvaluations ? corporation.evaluations[0] : null;
+
+  // Real-time calculation for the latest evaluation display
+  const realTimeCertScore = calculateCertificateScore(corporation.certificateRelevance, corporation.certificates || []);
+  const realTimeOverallScore = latestEvaluation ? (latestEvaluation.evaluationScore * 0.9) + (realTimeCertScore * 0.1) : 0;
+  const realTimeRating = getSupplierRating(realTimeOverallScore);
+  
+  function getSupplierRating(score: number): SupplierRating {
+    if (score === 0) return 'N/A';
+    if (score >= 8) return 'A';
+    if (score >= 5) return 'B';
+    return 'C';
+  }
+
 
   return (
     <>
@@ -110,7 +125,7 @@ export default function SupplierScorecardPage() {
                         <p className="text-sm text-muted-foreground">{corporation.address}, {corporation.zip} {corporation.city}</p>
                     </div>
                      <div className='text-right'>
-                        {corporation.rating !== 'N/A' && <RatingBadge rating={corporation.rating} />}
+                        {realTimeRating !== 'N/A' && <RatingBadge rating={realTimeRating} />}
                         {companyInfo?.logoUrl && (
                             <div className="relative h-12 w-24 mt-2">
                                 <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
@@ -123,12 +138,22 @@ export default function SupplierScorecardPage() {
             <main className="space-y-6 not-prose">
                 {hasEvaluations ? (
                     <>
+                         <section>
+                             <h2 className="text-base font-semibold border-b pb-1 mb-2">Letzte Bewertung ({latestEvaluation?.evaluationYear})</h2>
+                            <div className="p-4 border rounded-lg space-y-2 bg-muted/50">
+                                <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation!.evaluationScore.toFixed(2)} / 9.00</span></div>
+                                <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (aktuell)</span><span className="font-medium">{realTimeCertScore.toFixed(2)} / 1.00</span></div>
+                                <Separator />
+                                <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl (aktuell)</span><span className="font-bold text-lg">{realTimeOverallScore.toFixed(2)} / 10.00</span></div>
+                            </div>
+                        </section>
                         <section className="page-break-inside-avoid">
+                             <h2 className="text-base font-semibold border-b pb-1 mb-2">Performance-Verlauf</h2>
                             <SupplierPerformanceChart evaluations={corporation.evaluations || []} />
                         </section>
                         
                         <section className="page-break-before">
-                            <h2 className="text-base font-semibold border-b pb-1 mb-2">Detaillierte Bewertungen</h2>
+                            <h2 className="text-base font-semibold border-b pb-1 mb-2">Historische Bewertungen</h2>
                             <div className="border rounded-md">
                                 <Table>
                                     <TableHeader>
@@ -137,11 +162,11 @@ export default function SupplierScorecardPage() {
                                             <TableHead className="text-right">Qualität (40%)</TableHead>
                                             <TableHead className="text-right">Lieferung (20%)</TableHead>
                                             <TableHead className="text-right">Preis (15%)</TableHead>
-                                            <TableHead className="text-right">Service (15%)</TableHead>
-                                            <TableHead className="text-right">Nachhaltigkeit (5%)</TableHead>
-                                            <TableHead className="text-right">LM-Sicherheit (5%)</TableHead>
+                                            <TableHead className="text-right">Service (10%)</TableHead>
+                                            <TableHead className="text-right">Nachh. (5%)</TableHead>
+                                            <TableHead className="text-right">LM (5%)</TableHead>
                                             <TableHead className="text-right">Zertifikate (10%)</TableHead>
-                                            <TableHead className="text-right font-bold">Gesamtpunktzahl (gewichtet)</TableHead>
+                                            <TableHead className="text-right font-bold">Gesamt (damals)</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -181,7 +206,7 @@ export default function SupplierScorecardPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {corporation.certificates?.map(cert => {
+                                    {corporation.certificates?.filter(c => c.status === 'active').map(cert => {
                                       const isExpired = isPast(new Date(cert.expiryDate));
                                       const daysToExpiry = differenceInDays(new Date(cert.expiryDate), new Date());
                                       const isExpiringSoon = !isExpired && daysToExpiry < 30;
