@@ -348,7 +348,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <ThemeToggle />
                     </div>
                      <div className="text-center text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-                        <div>Version 0.3.7 Prototype</div>
+                        <div>Version 0.3.8 Prototype</div>
                         <div className='text-[10px]'>(c) M.Schmidt</div>
                     </div>
                 </SidebarFooter>
