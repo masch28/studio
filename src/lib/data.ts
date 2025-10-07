@@ -54,6 +54,8 @@ import type {
   CertifyingBody,
   CertificateRelevance,
   SupplierCertificate,
+  PlantSystem,
+  PlantSystemFormData,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 import { calculateCertificateScore } from './utils';
@@ -71,6 +73,7 @@ let allServiceContracts = {};
 let allContractHistory = {};
 let allAudits = {};
 let allTestPlans = {};
+let allSystems = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
@@ -117,7 +120,7 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
         "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json",
         "certifying-bodies.json", "certificate-types.json", "materials.json", "label-formats.json",
-        "service-provider-types.json"
+        "service-provider-types.json", "systems.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -137,6 +140,7 @@ async function initData() {
     allContractHistory = await readData('contract-history.json');
     allAudits = await readData('audits.json');
     allTestPlans = await readData('test-plans.json');
+    allSystems = await readData('systems.json');
     allGaugeTypes = await readData('gauge-types.json');
     allServiceProviderTypes = await readData('service-provider-types.json');
     allCertificateTypes = await readData('certificate-types.json');
@@ -228,6 +232,19 @@ const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
   return 'OK';
 };
 
+const getSystemStatus = (system: Omit<PlantSystem, 'status'>): GaugeStatus => {
+  const nextInspectionDate = new Date(system.nextInspectionDate);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  
+  const daysUntilDue = differenceInDays(nextInspectionDate, today);
+
+  if (daysUntilDue < 0) return 'Overdue';
+  if (daysUntilDue <= 30) return 'Due Soon';
+  return 'OK';
+};
+
+
 const getAuditStatus = (audit: Audit): AuditStatus => {
     if (audit.status === 'Completed') return 'Completed';
     if (audit.dueDate && isBefore(new Date(audit.dueDate), new Date())) return 'Overdue';
@@ -240,6 +257,31 @@ const getSupplierRating = (score: number): SupplierRating => {
     if (score >= 5) return 'B';
     return 'C';
 }
+
+const enrichSystem = (systemId: string, systemData: any): PlantSystem => {
+    const { lastInspectionDate, inspectionInterval } = systemData;
+    let nextInspectionDate;
+    if (inspectionInterval.toLowerCase().includes('jährlich') || inspectionInterval.toLowerCase().includes('annually')) {
+        nextInspectionDate = dateAdd(new Date(lastInspectionDate), { years: 1 });
+    } else {
+        // Fallback for other intervals - assumes days for now
+        const days = parseInt(inspectionInterval, 10) || 365;
+        nextInspectionDate = dateAdd(new Date(lastInspectionDate), { days });
+    }
+
+    const enriched: any = {
+        ...systemData,
+        id: systemId,
+        nextInspectionDate: nextInspectionDate.toISOString(),
+        responsible: allPeople[systemData.responsibleId] ? { id: systemData.responsibleId, ...allPeople[systemData.responsibleId] } : null,
+        inspectionHistory: [], // Placeholder for now
+    };
+    
+    enriched.status = getSystemStatus(enriched);
+
+    return enriched;
+};
+
 
 const enrichAudit = (auditId: string, auditData: any): Audit => {
     const enriched: any = {
@@ -1488,6 +1530,27 @@ export async function getAllLogs(): Promise<LogEntry[]> {
     await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
+
+// --- SYSTEMS (ANLAGEN) ---
+
+export async function getAllSystems(): Promise<PlantSystem[]> {
+    await initData();
+    return Object.entries(allSystems).map(([id, system]) => enrichSystem(id, system));
+}
+
+export async function createSystemAction(formData: PlantSystemFormData) {
+    const newId = `sys-${uuidv4()}`;
+    allSystems[newId] = { ...formData, id: newId };
+    await writeData('systems.json', allSystems);
+    await createLogEntry({ user: 'Admin', action: 'Create System', details: `Created system ${formData.name}` });
+}
+
+export async function updateSystemAction(id: string, formData: PlantSystemFormData) {
+    allSystems[id] = { ...allSystems[id], ...formData };
+    await writeData('systems.json', allSystems);
+    await createLogEntry({ user: 'Admin', action: 'Update System', details: `Updated system ${formData.name}` });
+}
+
 
 // --- Carrier / Tracking ---
 

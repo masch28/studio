@@ -83,8 +83,11 @@ import {
     updateSupplierCertificate as updateSupplierCertificateFromData,
     deleteSupplierCertificate as deleteSupplierCertificateFromData,
     markCertificateReminderSentAction as markCertificateReminderSentFromData,
+    getAllSystems as getAllSystemsFromData,
+    createSystemAction as createSystemFromData,
+    updateSystemAction as updateSystemFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -296,8 +299,32 @@ export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]>
 export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
     return getAllCertifyingBodiesFromData();
 }
+export async function getAllSystems() {
+    return getAllSystemsFromData();
+}
+
 
 // --- MUTATION ACTIONS ---
+
+export async function createSystemAction(formData: PlantSystemFormData) {
+    try {
+        await createSystemFromData(formData);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function updateSystemAction(id: string, formData: PlantSystemFormData) {
+    try {
+        await updateSystemFromData(id, formData);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
 
 export async function updateLicenseKeyAction(key: string) {
     try {
@@ -1227,3 +1254,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
