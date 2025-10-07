@@ -588,6 +588,13 @@ export async function markNotificationSent(id: string) {
     await writeData('gauges.json', allGauges);
 }
 
+export async function markSystemNotificationSent(id: string) {
+    if (allSystems[id]) {
+        allSystems[id].notificationsSent = (allSystems[id].notificationsSent || 0) + 1;
+    }
+    await writeData('systems.json', allSystems);
+}
+
 export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
     if (allGauges[id]) {
         allGauges[id].isBlocked = isBlocked;
@@ -1423,36 +1430,6 @@ export async function deleteCertifyingBody(id: string) {
     await writeData('certifying-bodies.json', allCertifyingBodies);
 }
 
-// --- Inspection Methods ---
-export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
-    await initData();
-    return allInspectionMethods;
-}
-
-export async function addInspectionMethod(name: string) {
-    const newId = `im-${uuidv4()}`;
-    allInspectionMethods.push({ id: newId, name });
-    await writeData('inspection-methods.json', allInspectionMethods);
-}
-
-export async function updateInspectionMethod(id: string, name: string) {
-    const method = allInspectionMethods.find(m => m.id === id);
-    if (method) {
-        method.name = name;
-        await writeData('inspection-methods.json', allInspectionMethods);
-    }
-}
-
-export async function deleteInspectionMethod(id: string) {
-    const isUsed = Object.values(allSystems).some(system => system.inspectionMethod === allInspectionMethods.find(m => m.id === id)?.name);
-    if (isUsed) {
-        throw new Error('This inspection method is in use and cannot be deleted.');
-    }
-    allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
-    await writeData('inspection-methods.json', allInspectionMethods);
-}
-
-
 // --- LICENSE ---
 const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO-2025-V1-BETA';
 const VALID_BASIC_LICENSE_KEY = process.env.VALID_BASIC_LICENSE_KEY || 'QONTROLX-BAS-2025-V1-BETA';
@@ -1574,7 +1551,7 @@ export async function getSystemById(id: string): Promise<PlantSystem | undefined
 
 export async function createSystem(formData: PlantSystemFormData) {
     const newId = `sys-${uuidv4()}`;
-    allSystems[newId] = { ...formData, id: newId };
+    allSystems[newId] = { ...formData, id: newId, notificationsSent: 0 };
     await writeData('systems.json', allSystems);
     await createLogEntry({ user: 'Admin', action: 'Create System', details: `Created system ${formData.name}` });
 }
@@ -1761,4 +1738,33 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         const message = error instanceof Error ? error.message : 'Unknown server error during import.';
         return { success: false, message };
     }
+}
+
+// --- Inspection Methods ---
+export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
+    await initData();
+    return allInspectionMethods;
+}
+
+export async function addInspectionMethod(name: string) {
+    const newId = `im-${uuidv4()}`;
+    allInspectionMethods.push({ id: newId, name });
+    await writeData('inspection-methods.json', allInspectionMethods);
+}
+
+export async function updateInspectionMethod(id: string, name: string) {
+    const method = allInspectionMethods.find(m => m.id === id);
+    if (method) {
+        method.name = name;
+        await writeData('inspection-methods.json', allInspectionMethods);
+    }
+}
+
+export async function deleteInspectionMethod(id: string) {
+    const isUsed = Object.values(allSystems).some(system => system.inspectionMethod === allInspectionMethods.find(m => m.id === id)?.name);
+    if (isUsed) {
+        throw new Error('This inspection method is in use and cannot be deleted.');
+    }
+    allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
+    await writeData('inspection-methods.json', allInspectionMethods);
 }

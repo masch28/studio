@@ -1,14 +1,15 @@
 
+
 'use client';
 
 import { getSystemById, getAllCorporations, getAllPeople } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { PlantSystem, Corporation, Person } from '@/lib/types';
@@ -20,6 +21,8 @@ import { useRefresh } from '@/hooks/use-refresh';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { EditSystemButton } from '@/components/edit-system-button';
 import { DeleteSystemButton } from '@/components/delete-system-button';
+import { SystemEmailNotificationButton } from '@/components/system-email-notification-button';
+
 
 export default function SystemDetailPage() {
   const { i18n, language } = useI18n();
@@ -105,7 +108,7 @@ export default function SystemDetailPage() {
                     </Card>
                 </div>
                 
-                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="lg:col-span-1 space-y-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Details</CardTitle>
@@ -120,7 +123,8 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between"><span className="text-muted-foreground">Inbetriebnahme</span><span>{system.commissioningDate ? format(new Date(system.commissioningDate), 'P', { locale }) : 'N/A'}</span></div>
                         </CardContent>
                     </Card>
-
+                </div>
+                <div className="lg:col-span-1 space-y-6">
                     <Card className="flex flex-col">
                         <CardHeader>
                             <CardTitle>Prüfstatus</CardTitle>
@@ -134,7 +138,30 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
                              <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>
+                            {(system.status === 'Overdue' || system.status === 'Due Soon') && (
+                            <div className="flex justify-between items-center border-t pt-4 mt-2">
+                                <span className="text-muted-foreground">{i18n.notificationsSent}</span>
+                                <span className='flex items-center gap-2'>
+                                {system.notificationsSent > 0 ? (
+                                    <>
+                                    <Bell className="h-5 w-5 text-chart-2" />
+                                    <span>{system.notificationsSent}</span>
+                                    </>
+                                ) : (
+                                    <>
+                                    <BellOff className="h-5 w-5 text-destructive" />
+                                    <span>{i18n.none}</span>
+                                    </>
+                                )}
+                                </span>
+                            </div>
+                            )}
                         </CardContent>
+                          {(system.status === 'Overdue' || system.status === 'Due Soon') && (
+                            <CardFooter>
+                                <SystemEmailNotificationButton system={system} onActionSuccess={triggerRefresh} />
+                            </CardFooter>
+                        )}
                     </Card>
                 </div>
             </div>

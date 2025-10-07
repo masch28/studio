@@ -383,6 +383,7 @@ export type PlantSystem = {
     inspectionType: PlantInspectionType;
     inspectionMethod?: string;
     status: GaugeStatus;
+    notificationsSent: number;
     notes?: string;
     imageUrl?: string;
     responsibleId?: string;
@@ -392,7 +393,7 @@ export type PlantSystem = {
     inspectionHistory: any[];
 }
 
-export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate'> & {
+export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate' | 'notificationsSent'> & {
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
 };

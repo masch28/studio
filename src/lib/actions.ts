@@ -92,6 +92,7 @@ import {
     addInspectionMethod as addInspectionMethodFromData,
     updateInspectionMethod as updateInspectionMethodFromData,
     deleteInspectionMethod as deleteInspectionMethodFromData,
+    markSystemNotificationSent as markSystemNotificationSentData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem } from './types';
 import fs from 'fs/promises';
@@ -416,6 +417,17 @@ export async function markNotificationSentAction(id: string) {
     }
 }
 
+export async function markSystemNotificationSentAction(id: string) {
+    try {
+        await markSystemNotificationSentData(id);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to mark notification as sent. ${errorMessage}` };
+    }
+}
+
+
 export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
     try {
         const result = await setGaugeBlockedStatus(id, isBlocked, reason, blockedDate);
@@ -552,7 +564,7 @@ export async function deleteTestPlanAction(id: string) {
 }
 
 
-export async function createCorporationAction(formData: CorporationFormData) {
+export async function createCorporationAction(formData: CorporationFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -567,7 +579,7 @@ export async function createCorporationAction(formData: CorporationFormData) {
     }
 }
 
-export async function updateCorporationAction(id: string, formData: CorporationFormData) {
+export async function updateCorporationAction(id: string, formData: CorporationFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
