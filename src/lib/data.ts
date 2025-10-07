@@ -240,7 +240,7 @@ const enrichAudit = (auditId: string, auditData: any): Audit => {
 const enrichCorporation = (corpId: string, corpData: any): Corporation => {
     const evaluations = Object.values(allSupplierEvaluations[corpId] || {}).map(e => enrichEvaluation(corpId, e.id, e));
     // Sort by year descending, then by date descending to get the absolute latest
-    evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(b.date).getTime());
+    evaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || new Date(b.date).getTime() - new Date(a.date).getTime());
 
     const latestEvaluationForRating = evaluations.length > 0 ? evaluations[0] : null;
 
@@ -770,10 +770,29 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
     if (!allCorporations[corporationId].certificates) {
         allCorporations[corporationId].certificates = [];
     }
+
+    let newVersion = 1.0;
+    // Find and archive the old active certificate of the same type
+    const existingCertIndex = allCorporations[corporationId].certificates.findIndex(c => c.type === data.type && c.status === 'active');
+    if (existingCertIndex > -1) {
+        const oldCert = allCorporations[corporationId].certificates[existingCertIndex];
+        oldCert.status = 'inactive';
+        oldCert.replacedAt = new Date().toISOString();
+        newVersion = (oldCert.version || 1.0) + 1.0;
+    }
+
     const newId = `cert-${uuidv4()}`;
-    allCorporations[corporationId].certificates.push({ ...data, id: newId, reminderSentAt: null });
+    const newCertificate: SupplierCertificate = {
+        ...data,
+        id: newId,
+        version: newVersion,
+        status: 'active',
+        reminderSentAt: null,
+        replacedAt: null,
+    };
+    allCorporations[corporationId].certificates.push(newCertificate);
     await writeData('corporations.json', allCorporations);
-    await createLogEntry({ user: 'Admin', action: 'Add Certificate', details: `Added ${data.type} certificate to corporation ${corporationId}` });
+    await createLogEntry({ user: 'Admin', action: 'Add Certificate', details: `Added ${data.type} v${newVersion} certificate to corporation ${corporationId}` });
 }
 
 export async function updateSupplierCertificate(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {

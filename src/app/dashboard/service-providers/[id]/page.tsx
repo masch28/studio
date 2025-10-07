@@ -432,7 +432,7 @@ export default function ServiceProviderDetailPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                          <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                            <CardTitle>Zertifikate ({activeCertificates.length})</CardTitle>
+                            <CardTitle>Aktive Zertifikate ({activeCertificates.length})</CardTitle>
                         </AccordionTrigger>
                         <div className="flex items-center justify-center flex-1 text-center">
                             <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
@@ -517,7 +517,7 @@ export default function ServiceProviderDetailPage() {
                                 <Accordion type="single" collapsible className="w-full mt-4">
                                     <AccordionItem value="archived-certs" className="border-t">
                                         <AccordionTrigger className="text-sm font-medium text-muted-foreground">
-                                            Archivierte Zertifikate anzeigen ({inactiveCertificates.length})
+                                            Archivierte (Ersetzte) Zertifikate anzeigen ({inactiveCertificates.length})
                                         </AccordionTrigger>
                                         <AccordionContent>
                                             <ul className="space-y-3 pt-2">
