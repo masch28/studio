@@ -367,7 +367,7 @@ export default function ServiceProviderDetailPage() {
            <AccordionItem value="item-4" className="border-none">
                 <Card>
                     <CardHeader className="flex flex-row items-start justify-between">
-                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left space-y-1.5">
+                        <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left space-y-2.5">
                              <div className='flex items-center gap-4'>
                                 <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
                                 {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
@@ -461,8 +461,8 @@ export default function ServiceProviderDetailPage() {
                                     <div>
                                         <h4 className="font-semibold mb-2">Letzte Bewertung ({latestEvaluation.evaluationYear})</h4>
                                         <div className="p-4 border rounded-lg space-y-2">
-                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation.evaluationScore.toFixed(2)} / 10.00</span></div>
-                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (gewichtet mit 10%)</span><span className="font-medium">{latestEvaluation.certificateScore.toFixed(2)} / 10.00</span></div>
+                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation.evaluationScore.toFixed(2)} / 9.00</span></div>
+                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (10%)</span><span className="font-medium">{latestEvaluation.certificateScore.toFixed(2)} / 1.00</span></div>
                                             <Separator />
                                             <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl</span><span className="font-bold text-lg">{latestEvaluation.overallScore.toFixed(2)} / 10.00</span></div>
                                         </div>
