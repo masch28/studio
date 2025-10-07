@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -21,7 +22,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { Corporation, SupplierCertificate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
-import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { getAllCorporations } from '@/lib/actions';
@@ -53,30 +53,36 @@ export default function CertificateAuditPage() {
   const [globalFilter, setGlobalFilter] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [allCertificates, setAllCertificates] = React.useState<EnrichedCertificate[]>([]);
-  const { refreshKey } = useRefresh();
   const locale = language === 'de' ? de : enUS;
 
+  const fetchData = React.useCallback(async () => {
+    setLoading(true);
+    const corpData = await getAllCorporations();
+    const flatCertificates = corpData.flatMap(corp => {
+        return (corp.certificates || []).map(cert => {
+            const { status, days } = getCertificateStatus(cert.expiryDate);
+            return {
+                ...cert,
+                corporationId: corp.id,
+                corporationName: corp.name,
+                status: status,
+                days: days
+            }
+        })
+    });
+    setAllCertificates(flatCertificates);
+    setLoading(false);
+  }, []);
+
   React.useEffect(() => {
-    async function fetchData() {
-        setLoading(true);
-        const corpData = await getAllCorporations();
-        const flatCertificates = corpData.flatMap(corp => {
-            return (corp.certificates || []).map(cert => {
-                const { status, days } = getCertificateStatus(cert.expiryDate);
-                return {
-                    ...cert,
-                    corporationId: corp.id,
-                    corporationName: corp.name,
-                    status: status,
-                    days: days
-                }
-            })
-        });
-        setAllCertificates(flatCertificates);
-        setLoading(false);
-    }
     fetchData();
-  }, [refreshKey]);
+
+    const handleFocus = () => fetchData();
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [fetchData]);
 
 
   const columns: ColumnDef<EnrichedCertificate>[] = React.useMemo(() => [
