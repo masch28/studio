@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
@@ -30,15 +31,17 @@ function CertificateAuditPrintContent() {
     async function fetchData() {
         const corpData = await getAllCorporations();
         const flatCertificates = corpData.flatMap(corp => {
-            return (corp.certificates || []).map(cert => {
-                const { status, days } = getCertificateStatus(cert.expiryDate);
-                return {
-                    ...cert,
-                    corporationName: corp.name,
-                    status: status,
-                    days: days
-                }
-            })
+            return (corp.certificates || [])
+                .filter(cert => cert.status === 'active') // Only include active certificates
+                .map(cert => {
+                    const { status, days } = getCertificateStatus(cert.expiryDate);
+                    return {
+                        ...cert,
+                        corporationName: corp.name,
+                        status: status,
+                        days: days
+                    }
+                })
         });
         flatCertificates.sort((a,b) => a.days - b.days);
         setAllCertificates(flatCertificates);
@@ -86,7 +89,7 @@ function CertificateAuditPrintContent() {
       </header>
        <div className="prose-sm dark:prose-invert max-w-none">
              <div className="mb-8">
-                <h1 className="text-2xl font-bold">Zertifikats-Audit</h1>
+                <h1 className="text-2xl font-bold">Zertifikats-Audit (Aktive Zertifikate)</h1>
                 <p className="text-muted-foreground">Bericht erstellt am {format(new Date(), 'P', { locale })}. {allCertificates.length} Zertifikate gefunden.</p>
             </div>
             <Card className="shadow-none border">

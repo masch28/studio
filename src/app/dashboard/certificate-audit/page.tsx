@@ -59,16 +59,18 @@ export default function CertificateAuditPage() {
     setLoading(true);
     const corpData = await getAllCorporations();
     const flatCertificates = corpData.flatMap(corp => {
-        return (corp.certificates || []).map(cert => {
-            const { status, days } = getCertificateStatus(cert.expiryDate);
-            return {
-                ...cert,
-                corporationId: corp.id,
-                corporationName: corp.name,
-                status: status,
-                days: days
-            }
-        })
+        return (corp.certificates || [])
+            .filter(cert => cert.status === 'active') // Only include active certificates
+            .map(cert => {
+                const { status, days } = getCertificateStatus(cert.expiryDate);
+                return {
+                    ...cert,
+                    corporationId: corp.id,
+                    corporationName: corp.name,
+                    status: status,
+                    days: days
+                }
+            })
     });
     setAllCertificates(flatCertificates);
     setLoading(false);
@@ -179,7 +181,7 @@ export default function CertificateAuditPage() {
                 <CardHeader>
                     <CardTitle>Zertifikatsübersicht</CardTitle>
                     <CardDescription>
-                        Eine Liste aller Zertifikate von allen Lieferanten, sortiert nach Ablaufdatum.
+                        Eine Liste aller aktiven Zertifikate von allen Lieferanten, sortiert nach Ablaufdatum.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
