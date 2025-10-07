@@ -522,7 +522,7 @@ export async function getGaugeById(id: string): Promise<Gauge | undefined> {
   return gauge ? enrichGauge(id, gauge) : undefined;
 }
 
-export async function addGauge(gaugeData: GaugeFormData) {
+export async function addGauge(gaugeData: GaugeFormData, userName: string) {
   const itemNumberExists = Object.values(allGauges).some(
     (gauge: any) => gauge.itemNumber === gaugeData.itemNumber
   );
@@ -540,10 +540,10 @@ export async function addGauge(gaugeData: GaugeFormData) {
         allServiceContracts[gaugeData.serviceContractId].gaugeIds.push(newId);
     }
   await writeData('gauges.json', allGauges);
-  await createLogEntry({ user: 'Admin', action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newId})` });
+  await createLogEntry({ user: userName, action: 'Create Gauge', details: `Created gauge ${gaugeData.name} (${newId})` });
 }
 
-export async function updateGauge(id: string, gaugeData: GaugeFormData) {
+export async function updateGauge(id: string, gaugeData: GaugeFormData, userName: string) {
     const itemNumberExists = Object.entries(allGauges).some(
         ([gaugeId, gauge]: [string, any]) =>
         gaugeId !== id && gauge.itemNumber === gaugeData.itemNumber
@@ -567,10 +567,10 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData) {
         allServiceContracts[gaugeData.serviceContractId].gaugeIds.push(id);
     }
     await writeData('gauges.json', allGauges);
-    await createLogEntry({ user: 'Admin', action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
+    await createLogEntry({ user: userName, action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
 }
 
-export async function deleteGauge(id: string) {
+export async function deleteGauge(id: string, userName: string) {
   const gaugeName = allGauges[id]?.name;
   delete allGauges[id];
   delete allGaugeHistory[id];
@@ -578,24 +578,26 @@ export async function deleteGauge(id: string) {
   await writeData('gauges.json', allGauges);
   await writeData('gauge-history.json', allGaugeHistory);
   await writeData('service-history.json', allServiceHistory);
-  await createLogEntry({ user: 'Admin', action: 'Delete Gauge', details: `Deleted gauge ${gaugeName} (${id})` });
+  await createLogEntry({ user: userName, action: 'Delete Gauge', details: `Deleted gauge ${gaugeName} (${id})` });
 }
 
-export async function markNotificationSent(id: string) {
+export async function markNotificationSent(id: string, userName: string) {
     if (allGauges[id]) {
         allGauges[id].notificationsSent = (allGauges[id].notificationsSent || 0) + 1;
+        await writeData('gauges.json', allGauges);
+        await createLogEntry({ user: userName, action: 'Reminder Sent', details: `Sent calibration reminder for gauge ${allGauges[id].name} (${id})` });
     }
-    await writeData('gauges.json', allGauges);
 }
 
-export async function markSystemNotificationSent(id: string) {
+export async function markSystemNotificationSent(id: string, userName: string) {
     if (allSystems[id]) {
         allSystems[id].notificationsSent = (allSystems[id].notificationsSent || 0) + 1;
+        await writeData('systems.json', allSystems);
+        await createLogEntry({ user: userName, action: 'Reminder Sent', details: `Sent inspection reminder for system ${allSystems[id].name} (${id})` });
     }
-    await writeData('systems.json', allSystems);
 }
 
-export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason?: string, blockedDate?: Date) {
+export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
     if (allGauges[id]) {
         allGauges[id].isBlocked = isBlocked;
         allGauges[id].blockReason = reason || null;
@@ -603,6 +605,8 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
     }
     await writeData('gauges.json', allGauges);
     const updatedGauge = enrichGauge(id, allGauges[id]);
+    const action = isBlocked ? 'Gauge Blocked' : 'Gauge Unblocked';
+    await createLogEntry({ user: userName, action, details: `Gauge ${updatedGauge.name} (${id}) was ${isBlocked ? 'blocked' : 'unblocked'}` });
     return { success: true, newStatus: updatedGauge?.status };
 }
 
@@ -637,7 +641,7 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     await createLogEntry({ user: userName, action: 'Add Calibration Record', details: `Added record for gauge ID ${gaugeId}` });
 }
 
-export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
+export async function updateCalibrationRecord(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData, userName: string) {
     allGaugeHistory[gaugeId][recordId] = { ...allGaugeHistory[gaugeId][recordId], ...recordData };
     
     const records = Object.values(allGaugeHistory[gaugeId]) as any[];
@@ -648,9 +652,10 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
     
     await writeData('gauge-history.json', allGaugeHistory);
     await writeData('gauges.json', allGauges);
+    await createLogEntry({ user: userName, action: 'Update Calibration Record', details: `Updated record ${recordId} for gauge ID ${gaugeId}` });
 }
 
-export async function deleteCalibrationRecord(gaugeId: string, recordId: string) {
+export async function deleteCalibrationRecord(gaugeId: string, recordId: string, userName: string) {
     delete allGaugeHistory[gaugeId][recordId];
     await writeData('gauge-history.json', allGaugeHistory);
     // Recalculate latest calibration date
@@ -662,6 +667,7 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string)
         // Handle case with no records left if necessary, maybe reset to a default?
     }
     await writeData('gauges.json', allGauges);
+    await createLogEntry({ user: userName, action: 'Delete Calibration Record', details: `Deleted record ${recordId} for gauge ID ${gaugeId}` });
 }
 
 
@@ -678,7 +684,7 @@ export async function getPersonById(id: string): Promise<Person | undefined> {
     return person ? { id, ...person as any } : undefined;
 }
 
-export async function addPerson(data: PersonFormData) {
+export async function addPerson(data: PersonFormData, userName: string) {
     const emailExists = Object.values(allPeople).some(p => p.email === data.email);
     if (emailExists) {
         throw new Error('Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.');
@@ -704,10 +710,10 @@ export async function addPerson(data: PersonFormData) {
         role: data.role || 'Contact',
      };
     await writeData('people.json', allPeople);
-    await createLogEntry({ user: 'System', action: 'User Registered', details: `User ${data.name} (${data.email}) registered.` });
+    await createLogEntry({ user: userName, action: 'User Registered', details: `User ${data.name} (${data.email}) registered.` });
 }
 
-export async function updatePerson(id: string, data: PersonFormData) {
+export async function updatePerson(id: string, data: PersonFormData, userName: string) {
     const personToUpdate = allPeople[id];
     if (!personToUpdate) {
         throw new Error('User not found.');
@@ -725,15 +731,19 @@ export async function updatePerson(id: string, data: PersonFormData) {
     
     allPeople[id] = personToUpdate;
     await writeData('people.json', allPeople);
+    await createLogEntry({ user: userName, action: 'User Updated', details: `User ${data.name} (${data.email}) updated.` });
+
 }
 
-export async function deletePerson(id: string) {
+export async function deletePerson(id: string, userName: string) {
     const isResponsible = Object.values(allGauges).some(gauge => gauge.responsibleId === id);
     if (isResponsible) {
         throw new Error("Cannot delete person. They are assigned as responsible for one or more gauges.");
     }
+    const personName = allPeople[id]?.name;
     delete allPeople[id];
     await writeData('people.json', allPeople);
+    await createLogEntry({ user: userName, action: 'User Deleted', details: `User ${personName} (${id}) deleted.` });
 }
 
 // --- CORPORATIONS ---
@@ -783,7 +793,8 @@ export async function deleteCorporation(id: string, userName: string) {
     });
     delete allCorporations[id];
     await writeData('corporations.json', allCorporations);
-    // Note: No history entry for deletion as the history is deleted with the corporation.
+    await createLogEntry({ user: userName, action: 'Corporation Deleted', details: `Corporation ${corporationName} (${id}) deleted.` });
+
 }
 
 // --- SUPPLIER EVALUATIONS ---
@@ -937,7 +948,7 @@ export async function deleteSupplierCertificate(corporationId: string, certifica
 
 
 
-export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, userName: string, reset: boolean = false) {
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
@@ -946,7 +957,7 @@ export async function markCertificateReminderSentAction(corporationId: string, c
         allCorporations[corporationId].certificates[certIndex].reminderSentAt = reset ? null : new Date().toISOString();
         await writeData('corporations.json', allCorporations);
         const action = reset ? 'Certificate Reminder Reset' : 'Certificate Reminder Sent';
-        await createLogEntry({ user: 'Admin', action: action, details: `Action for certificate ${certificateId} of corporation ${corporationId}` });
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Reminder for certificate ${allCorporations[corporationId].certificates[certIndex].type} was ${reset ? 'reset' : 'sent'}.` });
         return { success: true };
     } else {
         throw new Error("Certificate not found.");
@@ -967,17 +978,17 @@ export async function getServiceContractById(id: string): Promise<ServiceContrac
     return contract ? enrichServiceContract(id, contract) : undefined;
 }
 
-export async function addServiceContract(data: ServiceContractFormData) {
+export async function addServiceContract(data: ServiceContractFormData, userName: string) {
     const newId = `contract-${uuidv4()}`;
     allServiceContracts[newId] = { ...data, id: newId };
     data.gaugeIds.forEach(gid => {
         allGauges[gid].serviceContractId = newId;
     });
     await writeData('serviceContracts.json', allServiceContracts);
-    await createContractHistoryEntry(newId, { user: 'Admin', action: 'Contract created' });
+    await createContractHistoryEntry(newId, { user: userName, action: 'Contract created' });
 }
 
-export async function updateServiceContract(id: string, data: ServiceContractFormData): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
+export async function updateServiceContract(id: string, data: ServiceContractFormData, userName: string): Promise<{ success: boolean; affectedGaugeIds: string[] }> {
     const oldContract = allServiceContracts[id];
     const oldGaugeIds = oldContract.gaugeIds || [];
     const newGaugeIds = data.gaugeIds || [];
@@ -1036,13 +1047,13 @@ export async function updateServiceContract(id: string, data: ServiceContractFor
     await writeData('gauges.json', allGauges);
     
     const historyAction = changes.length > 0 ? changes.join(' ') : 'Contract saved with no changes.';
-    await createContractHistoryEntry(id, { user: 'Admin', action: historyAction });
+    await createContractHistoryEntry(id, { user: userName, action: historyAction });
 
     return { success: true, affectedGaugeIds: allAffectedIds };
 }
 
 
-export async function deleteServiceContract(id: string) {
+export async function deleteServiceContract(id: string, userName: string) {
     const contract = allServiceContracts[id];
     if (contract && contract.gaugeIds) {
         contract.gaugeIds.forEach(gid => {
@@ -1056,6 +1067,7 @@ export async function deleteServiceContract(id: string) {
     await writeData('serviceContracts.json', allServiceContracts);
     await writeData('contract-history.json', allContractHistory);
     await writeData('gauges.json', allGauges);
+    await createLogEntry({ user: userName, action: 'Contract Deleted', details: `Contract ${contract.contractId} (${id}) deleted.` });
 }
 
 // --- SERVICE & REPLACEMENT ---
@@ -1136,7 +1148,7 @@ export async function getAuditById(id: string): Promise<Audit | undefined> {
 }
 
 
-export async function addAudit(auditData: AuditFormData) {
+export async function addAudit(auditData: AuditFormData, userName: string) {
     const newId = `audit-${uuidv4()}`;
     allAudits[newId] = {
         ...auditData,
@@ -1146,19 +1158,19 @@ export async function addAudit(auditData: AuditFormData) {
         dueDate: auditData.dueDate?.toISOString(),
     };
     await writeData('audits.json', allAudits);
-    await createLogEntry({ user: 'Admin', action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
+    await createLogEntry({ user: userName, action: 'Create Special Audit', details: `Created audit for gauge ID ${auditData.gaugeId}` });
 }
 
-export async function updateAudit(id: string, auditData: AuditFormData) {
+export async function updateAudit(id: string, auditData: AuditFormData, userName: string) {
     allAudits[id] = { ...allAudits[id], ...auditData };
     await writeData('audits.json', allAudits);
-    await createLogEntry({ user: 'Admin', action: 'Update Audit', details: `Updated audit ID ${id}` });
+    await createLogEntry({ user: userName, action: 'Update Audit', details: `Updated audit ID ${id}` });
 }
 
-export async function deleteAudit(id: string) {
+export async function deleteAudit(id: string, userName: string) {
     delete allAudits[id];
     await writeData('audits.json', allAudits);
-    await createLogEntry({ user: 'Admin', action: 'Delete Audit', details: `Deleted audit ID ${id}` });
+    await createLogEntry({ user: userName, action: 'Delete Audit', details: `Deleted audit ID ${id}` });
 }
 
 
@@ -1175,27 +1187,27 @@ export async function getTestPlanById(id: string): Promise<TestPlan | undefined>
     return plan ? enrichTestPlan(id, plan) : undefined;
 }
 
-export async function addTestPlan(testPlanData: TestPlanFormData) {
+export async function addTestPlan(testPlanData: TestPlanFormData, userName: string) {
     const newId = `testplan-${uuidv4()}`;
     allTestPlans[newId] = {
         ...testPlanData,
         id: newId,
     };
     await writeData('test-plans.json', allTestPlans);
-    await createLogEntry({ user: 'Admin', action: 'Create Test Plan', details: `Created test plan ${testPlanData.name}` });
+    await createLogEntry({ user: userName, action: 'Create Test Plan', details: `Created test plan ${testPlanData.name}` });
 }
 
-export async function updateTestPlan(id: string, testPlanData: TestPlanFormData) {
+export async function updateTestPlan(id: string, testPlanData: TestPlanFormData, userName: string) {
     allTestPlans[id] = { ...allTestPlans[id], ...testPlanData };
     await writeData('test-plans.json', allTestPlans);
-    await createLogEntry({ user: 'Admin', action: 'Update Test Plan', details: `Updated test plan ${testPlanData.name}` });
+    await createLogEntry({ user: userName, action: 'Update Test Plan', details: `Updated test plan ${testPlanData.name}` });
 }
 
-export async function deleteTestPlan(id: string) {
+export async function deleteTestPlan(id: string, userName: string) {
     const planName = allTestPlans[id]?.name;
     delete allTestPlans[id];
     await writeData('test-plans.json', allTestPlans);
-    await createLogEntry({ user: 'Admin', action: 'Delete Test Plan', details: `Deleted test plan ${planName}` });
+    await createLogEntry({ user: userName, action: 'Delete Test Plan', details: `Deleted test plan ${planName}` });
 }
 
 
@@ -1205,14 +1217,14 @@ export async function getAllGaugeTypes(): Promise<GaugeTypeObject[]> {
     return allGaugeTypes;
 }
 
-export async function addGaugeType(name: string) {
+export async function addGaugeType(name: string, userName: string) {
     const newId = `type-${uuidv4()}`;
     allGaugeTypes.push({ id: newId, name });
     await writeData('gauge-types.json', allGaugeTypes);
-    await createLogEntry({ user: 'Admin', action: 'Create Gauge Type', details: `Created gauge type: ${name}` });
+    await createLogEntry({ user: userName, action: 'Create Gauge Type', details: `Created gauge type: ${name}` });
 }
 
-export async function updateGaugeType(id: string, name: string) {
+export async function updateGaugeType(id: string, name: string, userName: string) {
     const type = allGaugeTypes.find(t => t.id === id);
     if (type) {
         const oldName = type.name;
@@ -1225,11 +1237,11 @@ export async function updateGaugeType(id: string, name: string) {
         });
         await writeData('gauge-types.json', allGaugeTypes);
         await writeData('gauges.json', allGauges);
-        await createLogEntry({ user: 'Admin', action: 'Update Gauge Type', details: `Updated gauge type ${oldName} to ${name}` });
+        await createLogEntry({ user: userName, action: 'Update Gauge Type', details: `Updated gauge type ${oldName} to ${name}` });
     }
 }
 
-export async function deleteGaugeType(id: string) {
+export async function deleteGaugeType(id: string, userName: string) {
     const typeToDelete = allGaugeTypes.find(t => t.id === id);
     if (!typeToDelete) return;
     const isUsed = Object.values(allGauges).some(gauge => gauge.type === typeToDelete.name);
@@ -1238,7 +1250,7 @@ export async function deleteGaugeType(id: string) {
     }
     allGaugeTypes = allGaugeTypes.filter(t => t.id !== id);
     await writeData('gauge-types.json', allGaugeTypes);
-    await createLogEntry({ user: 'Admin', action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
+    await createLogEntry({ user: userName, action: 'Delete Gauge Type', details: `Deleted gauge type: ${typeToDelete.name}` });
 }
 
 // --- SERVICE PROVIDER TYPES ---
@@ -1247,14 +1259,14 @@ export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeO
     return allServiceProviderTypes;
 }
 
-export async function addServiceProviderType(name: string) {
+export async function addServiceProviderType(name: string, userName: string) {
     const newId = `spt-${uuidv4()}`;
     allServiceProviderTypes.push({ id: newId, name });
     await writeData('service-provider-types.json', allServiceProviderTypes);
-    await createLogEntry({ user: 'Admin', action: 'Create Service Provider Type', details: `Created type: ${name}` });
+    await createLogEntry({ user: userName, action: 'Create Service Provider Type', details: `Created type: ${name}` });
 }
 
-export async function updateServiceProviderType(id: string, name: string) {
+export async function updateServiceProviderType(id: string, name: string, userName: string) {
     const type = allServiceProviderTypes.find(t => t.id === id);
     if (type) {
         const oldName = type.name;
@@ -1267,11 +1279,11 @@ export async function updateServiceProviderType(id: string, name: string) {
         });
         await writeData('service-provider-types.json', allServiceProviderTypes);
         await writeData('corporations.json', allCorporations);
-        await createLogEntry({ user: 'Admin', action: 'Update Service Provider Type', details: `Updated type ${oldName} to ${name}` });
+        await createLogEntry({ user: userName, action: 'Update Service Provider Type', details: `Updated type ${oldName} to ${name}` });
     }
 }
 
-export async function deleteServiceProviderType(id: string) {
+export async function deleteServiceProviderType(id: string, userName: string) {
     const typeToDelete = allServiceProviderTypes.find(t => t.id === id);
     if (!typeToDelete) return;
     const isUsed = Object.values(allCorporations).some(corp => corp.type === typeToDelete.name);
@@ -1280,7 +1292,7 @@ export async function deleteServiceProviderType(id: string) {
     }
     allServiceProviderTypes = allServiceProviderTypes.filter(t => t.id !== id);
     await writeData('service-provider-types.json', allServiceProviderTypes);
-    await createLogEntry({ user: 'Admin', action: 'Delete Service Provider Type', details: `Deleted type: ${typeToDelete.name}` });
+    await createLogEntry({ user: userName, action: 'Delete Service Provider Type', details: `Deleted type: ${typeToDelete.name}` });
 }
 
 // --- MATERIALS ---
@@ -1290,39 +1302,39 @@ export async function getAllMaterials(): Promise<Material[]> {
     return Object.entries(materialsObject).map(([id, mat]) => ({ id, ...(mat as any) }));
 }
 
-export async function addMaterial(data: MaterialFormData) {
+export async function addMaterial(data: MaterialFormData, userName: string) {
     const newId = `mat-${uuidv4()}`;
     const materials = await readData('materials.json');
     materials[newId] = { ...data, isActive: true };
     await writeData('materials.json', materials);
-    await createLogEntry({ user: 'Admin', action: 'Create Material', details: `Created material: ${data.name}` });
+    await createLogEntry({ user: userName, action: 'Create Material', details: `Created material: ${data.name}` });
 }
 
-export async function updateMaterial(id: string, data: MaterialFormData) {
+export async function updateMaterial(id: string, data: MaterialFormData, userName: string) {
     const materials = await readData('materials.json');
     if (materials[id]) {
         materials[id] = { ...materials[id], ...data };
         await writeData('materials.json', materials);
-        await createLogEntry({ user: 'Admin', action: 'Update Material', details: `Updated material: ${data.name}` });
+        await createLogEntry({ user: userName, action: 'Update Material', details: `Updated material: ${data.name}` });
     }
 }
 
-export async function deleteMaterial(id: string) {
+export async function deleteMaterial(id: string, userName: string) {
     const materials = await readData('materials.json');
     const materialName = materials[id]?.name;
     if (materialName) {
         delete materials[id];
         await writeData('materials.json', materials);
-        await createLogEntry({ user: 'Admin', action: 'Delete Material', details: `Deleted material: ${materialName}` });
+        await createLogEntry({ user: userName, action: 'Delete Material', details: `Deleted material: ${materialName}` });
     }
 }
 
-export async function toggleMaterialActive(id: string, isActive: boolean) {
+export async function toggleMaterialActive(id: string, isActive: boolean, userName: string) {
     const materials = await readData('materials.json');
     if (materials[id]) {
         materials[id].isActive = isActive;
         await writeData('materials.json', materials);
-        await createLogEntry({ user: 'Admin', action: 'Toggle Material', details: `Set material ${materials[id].name} to ${isActive ? 'active' : 'inactive'}` });
+        await createLogEntry({ user: userName, action: 'Toggle Material', details: `Set material ${materials[id].name} to ${isActive ? 'active' : 'inactive'}` });
         return { success: true };
     }
     return { success: false, message: 'Material not found.' };
@@ -1336,39 +1348,39 @@ export async function getAllLabelFormats(): Promise<LabelFormat[]> {
     return Object.entries(formatsObject).map(([id, format]) => ({ id, ...(format as any) }));
 }
 
-export async function addLabelFormat(data: LabelFormatFormData) {
+export async function addLabelFormat(data: LabelFormatFormData, userName: string) {
     const newId = `lf-${uuidv4()}`;
     const formats = await readData('label-formats.json');
     formats[newId] = { ...data, isActive: true }; // New formats are active by default
     await writeData('label-formats.json', formats);
-    await createLogEntry({ user: 'Admin', action: 'Create Label Format', details: `Created label format: ${data.name}` });
+    await createLogEntry({ user: userName, action: 'Create Label Format', details: `Created label format: ${data.name}` });
 }
 
-export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
+export async function updateLabelFormat(id: string, data: LabelFormatFormData, userName: string) {
     const formats = await readData('label-formats.json');
     if (formats[id]) {
         formats[id] = { ...formats[id], ...data };
         await writeData('label-formats.json', formats);
-        await createLogEntry({ user: 'Admin', action: 'Update Label Format', details: `Updated label format: ${data.name}` });
+        await createLogEntry({ user: userName, action: 'Update Label Format', details: `Updated label format: ${data.name}` });
     }
 }
 
-export async function deleteLabelFormat(id: string) {
+export async function deleteLabelFormat(id: string, userName: string) {
     const formats = await readData('label-formats.json');
     const formatName = formats[id]?.name;
     if (formatName) {
         delete formats[id];
         await writeData('label-formats.json', formats);
-        await createLogEntry({ user: 'Admin', action: 'Delete Label Format', details: `Deleted label format: ${formatName}` });
+        await createLogEntry({ user: userName, action: 'Delete Label Format', details: `Deleted label format: ${formatName}` });
     }
 }
 
-export async function toggleLabelFormatActive(id: string, isActive: boolean) {
+export async function toggleLabelFormatActive(id: string, isActive: boolean, userName: string) {
     const formats = await readData('label-formats.json');
     if (formats[id]) {
         formats[id].isActive = isActive;
         await writeData('label-formats.json', formats);
-        await createLogEntry({ user: 'Admin', action: 'Toggle Label Format', details: `Set format ${formats[id].name} to ${isActive ? 'active' : 'inactive'}` });
+        await createLogEntry({ user: userName, action: 'Toggle Label Format', details: `Set format ${formats[id].name} to ${isActive ? 'active' : 'inactive'}` });
         return { success: true };
     }
     return { success: false, message: 'Label format not found.' };
@@ -1380,28 +1392,28 @@ export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]>
     return allCertificateTypes;
 }
 
-export async function addCertificateType(data: CertificateTypeFormData) {
+export async function addCertificateType(data: CertificateTypeFormData, userName: string) {
     const newId = `cert-type-${uuidv4()}`;
     allCertificateTypes.push({ id: newId, ...data });
     await writeData('certificate-types.json', allCertificateTypes);
-    await createLogEntry({ user: 'Admin', action: 'Create Certificate Type', details: `Created certificate type: ${data.name}` });
+    await createLogEntry({ user: userName, action: 'Create Certificate Type', details: `Created certificate type: ${data.name}` });
 }
 
-export async function updateCertificateType(id: string, data: CertificateTypeFormData) {
+export async function updateCertificateType(id: string, data: CertificateTypeFormData, userName: string) {
     const typeIndex = allCertificateTypes.findIndex(t => t.id === id);
     if (typeIndex > -1) {
         allCertificateTypes[typeIndex] = { ...allCertificateTypes[typeIndex], ...data };
         await writeData('certificate-types.json', allCertificateTypes);
-        await createLogEntry({ user: 'Admin', action: 'Update Certificate Type', details: `Updated certificate type: ${data.name}` });
+        await createLogEntry({ user: userName, action: 'Update Certificate Type', details: `Updated certificate type: ${data.name}` });
     }
 }
 
-export async function deleteCertificateType(id: string) {
+export async function deleteCertificateType(id: string, userName: string) {
     const typeToDelete = allCertificateTypes.find(t => t.id === id);
     if (typeToDelete) {
         allCertificateTypes = allCertificateTypes.filter(t => t.id !== id);
         await writeData('certificate-types.json', allCertificateTypes);
-        await createLogEntry({ user: 'Admin', action: 'Delete Certificate Type', details: `Deleted certificate type: ${typeToDelete.name}` });
+        await createLogEntry({ user: userName, action: 'Delete Certificate Type', details: `Deleted certificate type: ${typeToDelete.name}` });
     }
 }
 
@@ -1411,23 +1423,29 @@ export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
     return allCertifyingBodies;
 }
 
-export async function addCertifyingBody(name: string) {
+export async function addCertifyingBody(name: string, userName: string) {
     const newId = `cb-${uuidv4()}`;
     allCertifyingBodies.push({ id: newId, name });
     await writeData('certifying-bodies.json', allCertifyingBodies);
+    await createLogEntry({ user: userName, action: 'Create Certifying Body', details: `Created body: ${name}` });
 }
 
-export async function updateCertifyingBody(id: string, name: string) {
+export async function updateCertifyingBody(id: string, name: string, userName: string) {
     const body = allCertifyingBodies.find(b => b.id === id);
     if (body) {
         body.name = name;
         await writeData('certifying-bodies.json', allCertifyingBodies);
+        await createLogEntry({ user: userName, action: 'Update Certifying Body', details: `Updated body: ${name}` });
     }
 }
 
-export async function deleteCertifyingBody(id: string) {
-    allCertifyingBodies = allCertifyingBodies.filter(b => b.id !== id);
-    await writeData('certifying-bodies.json', allCertifyingBodies);
+export async function deleteCertifyingBody(id: string, userName: string) {
+    const bodyToDelete = allCertifyingBodies.find(b => b.id === id);
+    if (bodyToDelete) {
+        allCertifyingBodies = allCertifyingBodies.filter(b => b.id !== id);
+        await writeData('certifying-bodies.json', allCertifyingBodies);
+        await createLogEntry({ user: userName, action: 'Delete Certifying Body', details: `Deleted body: ${bodyToDelete.name}` });
+    }
 }
 
 // --- LICENSE ---
@@ -1549,24 +1567,24 @@ export async function getSystemById(id: string): Promise<PlantSystem | undefined
 }
 
 
-export async function createSystem(formData: PlantSystemFormData) {
+export async function createSystem(formData: PlantSystemFormData, userName: string) {
     const newId = `sys-${uuidv4()}`;
     allSystems[newId] = { ...formData, id: newId, notificationsSent: 0 };
     await writeData('systems.json', allSystems);
-    await createLogEntry({ user: 'Admin', action: 'Create System', details: `Created system ${formData.name}` });
+    await createLogEntry({ user: userName, action: 'Create System', details: `Created system ${formData.name}` });
 }
 
-export async function updateSystem(id: string, formData: PlantSystemFormData) {
+export async function updateSystem(id: string, formData: PlantSystemFormData, userName: string) {
     allSystems[id] = { ...allSystems[id], ...formData };
     await writeData('systems.json', allSystems);
-    await createLogEntry({ user: 'Admin', action: 'Update System', details: `Updated system ${formData.name}` });
+    await createLogEntry({ user: userName, action: 'Update System', details: `Updated system ${formData.name}` });
 }
 
-export async function deleteSystem(id: string) {
+export async function deleteSystem(id: string, userName: string) {
     const systemName = allSystems[id]?.name;
     delete allSystems[id];
     await writeData('systems.json', allSystems);
-    await createLogEntry({ user: 'Admin', action: 'Delete System', details: `Deleted system ${systemName}` });
+    await createLogEntry({ user: userName, action: 'Delete System', details: `Deleted system ${systemName}` });
 }
 
 
@@ -1741,30 +1759,31 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
 }
 
 // --- Inspection Methods ---
-export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
-    await initData();
-    return allInspectionMethods;
-}
-
-export async function addInspectionMethod(name: string) {
+export async function addInspectionMethod(name: string, userName: string) {
     const newId = `im-${uuidv4()}`;
     allInspectionMethods.push({ id: newId, name });
     await writeData('inspection-methods.json', allInspectionMethods);
+    await createLogEntry({ user: userName, action: 'Create Inspection Method', details: `Created inspection method: ${name}` });
 }
 
-export async function updateInspectionMethod(id: string, name: string) {
+export async function updateInspectionMethod(id: string, name: string, userName: string) {
     const method = allInspectionMethods.find(m => m.id === id);
     if (method) {
         method.name = name;
         await writeData('inspection-methods.json', allInspectionMethods);
+        await createLogEntry({ user: userName, action: 'Update Inspection Method', details: `Updated inspection method: ${name}` });
     }
 }
 
-export async function deleteInspectionMethod(id: string) {
+export async function deleteInspectionMethod(id: string, userName: string) {
     const isUsed = Object.values(allSystems).some(system => system.inspectionMethod === allInspectionMethods.find(m => m.id === id)?.name);
     if (isUsed) {
         throw new Error('This inspection method is in use and cannot be deleted.');
     }
-    allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
-    await writeData('inspection-methods.json', allInspectionMethods);
+    const methodToDelete = allInspectionMethods.find(m => m.id === id);
+    if (methodToDelete) {
+        allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
+        await writeData('inspection-methods.json', allInspectionMethods);
+        await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
+    }
 }
