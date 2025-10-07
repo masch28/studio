@@ -149,15 +149,31 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   };
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-    const value = e.target.value;
-    setInputState(value);
+    const rawValue = e.target.value;
+    const justDigits = rawValue.replace(/[^0-9]/g, '');
 
-    const parsedDate = parse(value, dateFormat, new Date());
-    if (!isNaN(parsedDate.getTime())) {
+    let formattedValue = justDigits;
+    if (justDigits.length > 2) {
+      formattedValue = `${justDigits.slice(0, 2)}.${justDigits.slice(2)}`;
+    }
+    if (justDigits.length > 4) {
+      formattedValue = `${justDigits.slice(0, 2)}.${justDigits.slice(2, 4)}.${justDigits.slice(4, 8)}`;
+    }
+
+    setInputState(formattedValue);
+
+    if (justDigits.length === 8) {
+      const parsedDate = parse(formattedValue, dateFormat, new Date());
+      if (!isNaN(parsedDate.getTime())) {
         field.onChange(parsedDate);
         setPickerDate(parsedDate);
+      }
+    } else {
+      // Clear the form value if the input is not a full date to avoid partial submission
+      field.onChange(undefined);
     }
   };
+
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
     const value = e.target.value;
