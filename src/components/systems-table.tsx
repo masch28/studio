@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -53,6 +54,10 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
       {
         accessorKey: 'location',
         header: 'Standort',
+      },
+      {
+        accessorKey: 'operator',
+        header: 'Betreiber'
       },
       {
         accessorKey: 'status',

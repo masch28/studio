@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -17,13 +18,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { PlantSystem, Person, PlantSystemFormData } from '@/lib/types';
-import { createSystemAction, updateSystemAction, getAllPeople } from '@/lib/actions';
+import type { PlantSystem, Person, PlantSystemFormData, Corporation } from '@/lib/types';
+import { createSystemAction, updateSystemAction, getAllPeople, getAllCorporations } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
 import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
-import { GAUGE_FREQUENCIES } from '@/lib/types';
+import { GAUGE_FREQUENCIES, PLANT_INSPECTION_TYPES } from '@/lib/types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 const systemFormSchema = z.object({
   internalId: z.string().min(1, 'Interne ID ist erforderlich.'),
@@ -31,10 +33,16 @@ const systemFormSchema = z.object({
   type: z.string().min(1, 'Anlagentyp ist erforderlich.'),
   location: z.string().min(1, 'Standort ist erforderlich.'),
   manufacturer: z.string().min(1, 'Hersteller ist erforderlich.'),
+  operator: z.string().min(1, 'Betreiber ist erforderlich.'),
+  manufacturerId: z.string().optional(),
+  constructionYear: z.coerce.number().optional(),
   commissioningDate: z.date({ required_error: 'Inbetriebnahmedatum ist erforderlich.' }),
   lastInspectionDate: z.date({ required_error: 'Letzte Prüfung ist erforderlich.' }),
   inspectionInterval: z.enum(GAUGE_FREQUENCIES, { required_error: 'Prüfintervall ist erforderlich.'}),
+  inspectionType: z.enum(PLANT_INSPECTION_TYPES, { required_error: 'Prüftyp ist erforderlich.'}),
+  inspectionMethod: z.string().optional(),
   responsibleId: z.string().min(1, 'Verantwortlicher ist erforderlich.'),
+  inspectorId: z.string().optional(),
   notes: z.string().optional(),
   imageUrl: z.string().optional(),
 });
@@ -52,6 +60,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   const locale = language === 'de' ? de : enUS;
   const isEditMode = !!system;
   const [people, setPeople] = useState<Person[]>([]);
+  const [corporations, setCorporations] = useState<Corporation[]>([]);
   
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
 
@@ -68,15 +77,19 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   });
 
   const fetchInitialData = useCallback(async () => {
-    const peopleData = await getAllPeople();
+    const [peopleData, corporationsData] = await Promise.all([
+      getAllPeople(),
+      getAllCorporations()
+    ]);
     setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
+    setCorporations(corporationsData.sort((a, b) => a.name.localeCompare(b.name)));
   }, []);
 
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialCommissioningDate = system ? new Date(system.commissioningDate) : undefined;
-      const initialLastInspectionDate = system ? new Date(system.lastInspectionDate) : undefined;
+      const initialCommissioningDate = system?.commissioningDate ? new Date(system.commissioningDate) : undefined;
+      const initialLastInspectionDate = system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined;
       
       form.reset({
         internalId: system?.internalId ?? '',
@@ -84,10 +97,16 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         type: system?.type ?? '',
         location: system?.location ?? '',
         manufacturer: system?.manufacturer ?? '',
+        operator: system?.operator ?? '',
+        manufacturerId: system?.manufacturerId ?? '',
+        constructionYear: system?.constructionYear ?? undefined,
         commissioningDate: initialCommissioningDate,
         lastInspectionDate: initialLastInspectionDate,
         inspectionInterval: system?.inspectionInterval ?? 'Annually',
+        inspectionType: system?.inspectionType ?? undefined,
+        inspectionMethod: system?.inspectionMethod ?? '',
         responsibleId: system?.responsibleId ?? '',
+        inspectorId: system?.inspectorId ?? '',
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
       });
@@ -118,14 +137,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     }
   };
 
-  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined>>) => {
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
       }
       if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
+          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -136,22 +155,24 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
               setPickerDate(parsedDate);
               setInputState(format(parsedDate, dateFormat));
           }
+      } else {
+          field.onChange(undefined);
       }
   };
   
-    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-    const value = e.target.value;
-    if (!value) {
-        field.onChange(undefined);
-        setPickerDate(undefined);
-        return;
-    }
-    const parsedDate = parse(value, dateFormat, new Date());
-    if (!isNaN(parsedDate.getTime())) {
-      field.onChange(parsedDate);
-      setPickerDate(parsedDate);
-      setInputState(format(parsedDate, dateFormat));
-    }
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined>>) => {
+        const value = e.target.value;
+        if (!value) {
+            field.onChange(undefined);
+            setPickerDate(undefined);
+            return;
+        }
+        const parsedDate = parse(value, dateFormat, new Date());
+        if (!isNaN(parsedDate.getTime())) {
+          field.onChange(parsedDate);
+          setPickerDate(parsedDate);
+          setInputState(format(parsedDate, dateFormat));
+        }
   };
 
 
@@ -167,72 +188,131 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
             <form id="system-form-id" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Anlagenname *</FormLabel>
-                    <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField control={form.control} name="internalId" render={({ field }) => (
-                    <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="type" render={({ field }) => (
-                    <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-              </div>
-               <div className="grid grid-cols-2 gap-4">
-                <FormField control={form.control} name="location" render={({ field }) => (
-                    <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="manufacturer" render={({ field }) => (
-                    <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-              </div>
-               <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control} name="commissioningDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Inbetriebnahme *</FormLabel>
-                        <Popover open={commissioningDatePickerOpen} onOpenChange={setCommissioningDatePickerOpen}>
-                            <div className="relative">
-                            <FormControl>
-                                <Input
-                                value={commissioningDateInputValue}
-                                onChange={(e) => handleDateInputChange(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
-                                onBlur={(e) => handleDateInputBlur(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
-                                placeholder={dateFormat}
-                                className="bg-input pr-10"
-                                />
-                            </FormControl>
-                            <PopoverTrigger asChild>
-                                <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                </Button>
-                            </PopoverTrigger>
-                            </div>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={selectedCommissioningDate} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
-                            <div className="flex justify-end gap-2 p-2 border-t">
-                                <Button variant="ghost" size="sm" onClick={() => setCommissioningDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                <Button size="sm" onClick={() => {
-                                if (selectedCommissioningDate) {
-                                    field.onChange(selectedCommissioningDate);
-                                    setCommissioningDateInputValue(format(selectedCommissioningDate, dateFormat));
-                                }
-                                setCommissioningDatePickerOpen(false);
-                                }}>{i18n.ok}</Button>
-                            </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Letzte Prüfung *</FormLabel>
-                          <Popover open={lastInspectionDatePickerOpen} onOpenChange={setLastInspectionDatePickerOpen}>
+              <Tabs defaultValue="general">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="general">Allgemein</TabsTrigger>
+                    <TabsTrigger value="inspection">Prüfung</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="general" className="space-y-4 mt-4">
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Anlagenname *</FormLabel>
+                            <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="internalId" render={({ field }) => (
+                            <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="type" render={({ field }) => (
+                            <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="location" render={({ field }) => (
+                            <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="operator" render={({ field }) => (
+                            <FormItem><FormLabel>Betreiber *</FormLabel><FormControl><Input placeholder="z.B. Ellerhold" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="manufacturer" render={({ field }) => (
+                            <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="manufacturerId" render={({ field }) => (
+                            <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="constructionYear" render={({ field }) => (
+                            <FormItem><FormLabel>Baujahr</FormLabel><FormControl><Input type="number" placeholder="z.B. 2015" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="commissioningDate" render={({ field }) => (
+                            <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme *</FormLabel>
+                            <Popover open={commissioningDatePickerOpen} onOpenChange={setCommissioningDatePickerOpen}>
+                                <div className="relative">
+                                <FormControl>
+                                    <Input
+                                    value={commissioningDateInputValue}
+                                    onChange={(e) => handleDateInputChange(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
+                                    onBlur={(e) => handleDateInputBlur(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
+                                    placeholder={dateFormat}
+                                    className="bg-input pr-10"
+                                    />
+                                </FormControl>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
+                                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                    </Button>
+                                </PopoverTrigger>
+                                </div>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar mode="single" selected={selectedCommissioningDate} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
+                                <div className="flex justify-end gap-2 p-2 border-t">
+                                    <Button variant="ghost" size="sm" onClick={() => setCommissioningDatePickerOpen(false)}>{i18n.cancel}</Button>
+                                    <Button size="sm" onClick={() => {
+                                    if (selectedCommissioningDate) {
+                                        field.onChange(selectedCommissioningDate);
+                                        setCommissioningDateInputValue(format(selectedCommissioningDate, dateFormat));
+                                    }
+                                    setCommissioningDatePickerOpen(false);
+                                    }}>{i18n.ok}</Button>
+                                </div>
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage /></FormItem>
+                        )} />
+                     </div>
+                  </TabsContent>
+                  <TabsContent value="inspection" className="space-y-4 mt-4">
+                     <FormField
+                        control={form.control}
+                        name="inspectionType"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Prüftyp *</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Prüftyp auswählen" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    <SelectItem value="FF">durch Fachfirma zu prüfen (FF)</SelectItem>
+                                    <SelectItem value="ZÜS">Zuständige Überwachungsstelle (ZÜS)</SelectItem>
+                                </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                     <FormField
+                        control={form.control}
+                        name="inspectionInterval"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Prüfintervall *</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder={i18n.selectFrequency} />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {GAUGE_FREQUENCIES.map(freq => (
+                                            <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
+                        <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
+                            <Popover open={lastInspectionDatePickerOpen} onOpenChange={setLastInspectionDatePickerOpen}>
                             <div className="relative">
                             <FormControl>
                                 <Input
@@ -251,7 +331,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                             </div>
                             <PopoverContent className="w-auto p-0" align="start">
                             <Calendar mode="single" selected={selectedLastInspectionDate} onSelect={setSelectedLastInspectionDate} disabled={(date) => date > new Date()} initialFocus />
-                             <div className="flex justify-end gap-2 p-2 border-t">
+                                <div className="flex justify-end gap-2 p-2 border-t">
                                 <Button variant="ghost" size="sm" onClick={() => setLastInspectionDatePickerOpen(false)}>{i18n.cancel}</Button>
                                 <Button size="sm" onClick={() => {
                                 if (selectedLastInspectionDate) {
@@ -265,32 +345,55 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         </Popover>
                         <FormMessage /></FormItem>
                     )} />
-               </div>
-                <FormField
-                    control={form.control}
-                    name="inspectionInterval"
-                    render={({ field }) => (
+                     <FormField
+                        control={form.control}
+                        name="responsibleId"
+                        render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Prüfintervall *</FormLabel>
+                            <FormLabel>{i18n.responsiblePerson} *</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl>
+                            <FormControl>
                                 <SelectTrigger>
-                                    <SelectValue placeholder={i18n.selectFrequency} />
+                                <SelectValue placeholder={i18n.selectPerson} />
                                 </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {GAUGE_FREQUENCIES.map(freq => (
-                                        <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
-                                    ))}
-                                </SelectContent>
+                            </FormControl>
+                            <SelectContent>
+                                {people.map(person => (
+                                <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                                ))}
+                            </SelectContent>
                             </Select>
                             <FormMessage />
                         </FormItem>
-                    )}
-                />
-                <FormField control={form.control} name="responsibleId" render={({ field }) => (
-                    <FormItem><FormLabel>{i18n.responsiblePerson} *</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder={i18n.selectPerson} /></SelectTrigger></FormControl><SelectContent>{people.map(person => (<SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>))}</SelectContent></Select><FormMessage /></FormItem>
-                )} />
+                        )}
+                     />
+                      <FormField
+                        control={form.control}
+                        name="inspectorId"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Prüfer (Dienstleister)</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Dienstleister auswählen" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {corporations.map(c => (
+                                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                     />
+                       <FormField control={form.control} name="inspectionMethod" render={({ field }) => (
+                        <FormItem><FormLabel>Prüfart</FormLabel><FormControl><Input placeholder="z.B. Sichtprüfung, Funktionsprüfung" {...field} /></FormControl><FormMessage /></FormItem>
+                       )} />
+                  </TabsContent>
+              </Tabs>
                 <FormField control={form.control} name="notes" render={({ field }) => (
                     <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
@@ -311,5 +414,3 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
-
-  

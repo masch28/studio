@@ -356,6 +356,9 @@ export type Gauge = {
   serviceContract?: ServiceContract;
 };
 
+export const PLANT_INSPECTION_TYPES = ['FF', 'ZÜS'] as const;
+export type PlantInspectionType = (typeof PLANT_INSPECTION_TYPES)[number];
+
 export type PlantSystem = {
     id: string;
     internalId: string;
@@ -363,19 +366,26 @@ export type PlantSystem = {
     type: string;
     location: string;
     manufacturer: string;
+    operator: string;
+    manufacturerId?: string;
+    constructionYear?: number;
     commissioningDate: string; // ISO
     lastInspectionDate: string; // ISO
     nextInspectionDate: string; // ISO
     inspectionInterval: FrequencyOption;
+    inspectionType: PlantInspectionType;
+    inspectionMethod?: string;
     status: GaugeStatus;
     notes?: string;
     imageUrl?: string;
     responsibleId?: string;
     responsible?: Person;
+    inspectorId?: string;
+    inspector?: Corporation;
     inspectionHistory: any[];
 }
 
-export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible'> & {
+export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate'> & {
     responsibleId: string;
     commissioningDate: Date;
     lastInspectionDate: Date;

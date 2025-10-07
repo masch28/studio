@@ -260,20 +260,15 @@ const getSupplierRating = (score: number): SupplierRating => {
 
 const enrichSystem = (systemId: string, systemData: any): PlantSystem => {
     const { lastInspectionDate, inspectionInterval } = systemData;
-    let nextInspectionDate;
-    if (inspectionInterval.toLowerCase().includes('jährlich') || inspectionInterval.toLowerCase().includes('annually')) {
-        nextInspectionDate = dateAdd(new Date(lastInspectionDate), { years: 1 });
-    } else {
-        // Fallback for other intervals - assumes days for now
-        const days = parseInt(inspectionInterval, 10) || 365;
-        nextInspectionDate = dateAdd(new Date(lastInspectionDate), { days });
-    }
+    const frequencyInDays = FREQUENCY_OPTIONS[inspectionInterval as FrequencyOption] || 365;
+    const nextInspectionDate = dateAdd(new Date(lastInspectionDate), { days: frequencyInDays });
 
     const enriched: any = {
         ...systemData,
         id: systemId,
         nextInspectionDate: nextInspectionDate.toISOString(),
         responsible: allPeople[systemData.responsibleId] ? { id: systemData.responsibleId, ...allPeople[systemData.responsibleId] } : null,
+        inspector: allCorporations[systemData.inspectorId] ? enrichCorporation(systemData.inspectorId, allCorporations[systemData.inspectorId]) : null,
         inspectionHistory: [], // Placeholder for now
     };
     
