@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -18,7 +19,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from '@/components/ui/sidebar';
-import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database, Star, ShieldCheck as ShieldCheckIcon } from 'lucide-react';
+import { SlidersHorizontal, LayoutDashboard, Building, Calendar, Settings, Users, Wrench, FileText, Workflow, ClipboardCheck, Search, Loader2, ShieldAlert, Calculator, Download, Database, Star, ShieldCheck as ShieldCheckIcon, HardHat } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
@@ -216,6 +217,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             <span>{i18n.inventory}</span>
                             </Link>
                         </SidebarMenuButton>
+                        </SidebarMenuItem>
+                         <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/systems')} tooltip={"Anlageninventar"} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                <Link href="/dashboard/systems" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <HardHat />
+                                    <span>Anlageninventar</span>
+                                </Link>
+                            </SidebarMenuButton>
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                             <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/test-plans')} tooltip={i18n.testplans} disabled={!isLicenseActive || proFeaturesDisabled}>

@@ -355,6 +355,25 @@ export type Gauge = {
   serviceContract?: ServiceContract;
 };
 
+export type PlantSystem = {
+    id: string;
+    internalId: string;
+    name: string;
+    type: string;
+    location: string;
+    manufacturer: string;
+    commissioningDate: string; // ISO
+    lastInspectionDate: string; // ISO
+    nextInspectionDate: string; // ISO
+    inspectionInterval: string;
+    status: GaugeStatus;
+    notes?: string;
+    imageUrl?: string;
+    responsibleId?: string;
+    responsible?: Person;
+    inspectionHistory: any[];
+}
+
 export type CompanyInfo = {
   name: string;
   address: string;

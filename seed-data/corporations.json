@@ -370,8 +370,10 @@
         "certifyingBody": "Interface NRM Ltd.",
         "documentUrl": "/uploads/1759758772561-Cartiera_del_Chiese_ISO_14001_bis_23.05.2025.pdf",
         "id": "cert-16ceba0d-d1a5-46d7-9ba2-47b82608af00",
-        "status": "active",
-        "version": 1
+        "status": "inactive",
+        "version": 1,
+        "replacedAt": "2025-10-07T13:19:15.207Z",
+        "replacedBy": "ISO 14001 v2.0"
       },
       {
         "type": "PEFC",
@@ -407,9 +409,37 @@
         "id": "cert-45738ec5-b673-4ee2-baa7-7793efc58dd9",
         "status": "active",
         "version": 1
+      },
+      {
+        "type": "ISO 14001",
+        "number": "ITA-EMS-1003",
+        "issueDate": "2025-05-14T22:00:00.000Z",
+        "expiryDate": "2028-05-22T22:00:00.000Z",
+        "certifyingBody": "Interface NRM Ltd.",
+        "documentUrl": "/uploads/1759843151398-Cartiera_Del_Chiese_SRL_-_ISO_14001_bis_23.05.2028.pdf",
+        "id": "cert-7cd79693-30e4-4129-9865-3737faa64c15",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
       }
     ],
-    "certificateRelevance": "High"
+    "certificateRelevance": "High",
+    "history": [
+      {
+        "id": "corp-hist-2f0b7994-7b04-449b-a92b-389740744f39",
+        "timestamp": "2025-10-07T13:19:15.207Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-32fd712e-21a5-4d4f-aff8-bc38d1a94a43",
+        "timestamp": "2025-10-07T13:19:15.251Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
+      }
+    ]
   },
   "corp-110edcb6-b3a4-4eb3-a0c5-f9e874cd2cd8": {
     "name": "Feldmuehle GmbH",
