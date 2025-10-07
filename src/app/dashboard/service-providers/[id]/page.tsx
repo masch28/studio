@@ -370,16 +370,18 @@ export default function ServiceProviderDetailPage() {
                          <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
                             <CardTitle>Zertifikate ({corporation.certificates?.length || 0})</CardTitle>
                         </AccordionTrigger>
-                        <div className="flex items-center gap-4 text-center">
-                            {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
+                        <div className="flex items-center justify-center flex-1 text-center">
                             <CardDescription>Zertifikate-Score: <span className="font-bold text-foreground">{certificateScore.toFixed(2)} / 10.00</span></CardDescription>
                         </div>
-                        {hasPermission('canManageServiceProviders') && (
-                            <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Zertifikat hinzufügen
-                            </Button>
-                        )}
+                        <div className="flex items-center justify-end flex-1 gap-2 text-right">
+                             {corporation.certificateRelevance && <><span className="text-sm text-muted-foreground">Relevanz:</span><RelevanceBadge relevance={corporation.certificateRelevance} /></>}
+                            {hasPermission('canManageServiceProviders') && (
+                                <Button onClick={(e) => { e.stopPropagation(); handleAddNewCert(); }} size="sm" className="ml-4 flex-shrink-0">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Zertifikat hinzufügen
+                                </Button>
+                            )}
+                        </div>
                     </CardHeader>
                     <AccordionContent>
                         <CardContent>
@@ -588,4 +590,3 @@ export default function ServiceProviderDetailPage() {
     </>
   );
 }
-
