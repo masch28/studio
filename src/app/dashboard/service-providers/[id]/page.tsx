@@ -211,7 +211,6 @@ export default function ServiceProviderDetailPage() {
                     <h1 className="text-xl font-semibold tracking-tight">{corporation.name}</h1>
                     <Badge variant={variant}>{translatedStatus}</Badge>
                     {corporation.rating !== 'N/A' && <RatingBadge rating={corporation.rating} />}
-                    {corporation.certificateRelevance && <RelevanceBadge relevance={corporation.certificateRelevance} />}
                 </div>
                 <p className="text-sm text-muted-foreground">{i18n.corporationDetails}</p>
             </div>
