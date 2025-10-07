@@ -458,8 +458,10 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759935601-Feldmuehle_ISO_9001_bis_30.06.2025.pdf",
         "id": "cert-bc6ccffd-3e0b-4512-9753-ff714402015b",
-        "status": "active",
-        "version": 1
+        "status": "inactive",
+        "version": 1,
+        "replacedAt": "2025-10-07T13:14:42.433Z",
+        "replacedBy": "ISO 9001 v2.0"
       },
       {
         "type": "ISO 14001",
@@ -469,11 +471,11 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "active",
-        "replacedAt": null,
+        "status": "inactive",
+        "replacedAt": "2025-10-07T13:13:13.035Z",
         "reminderSentAt": null,
         "version": 1,
-        "replacedBy": null
+        "replacedBy": "ISO 14001 v2.0"
       },
       {
         "type": "LLE",
@@ -496,6 +498,48 @@
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e",
         "status": "active",
         "version": 1
+      },
+      {
+        "type": "IFS",
+        "number": "44 104 160396",
+        "issueDate": "2025-02-16T23:00:00.000Z",
+        "expiryDate": "2028-01-25T23:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759842721617-DIN_EN_ISO_14001_2015_gu_ltig_bis_26_Jan_2028.pdf",
+        "id": "cert-51a55a8e-44aa-4079-8067-138ba92a509e",
+        "version": 1,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
+      },
+      {
+        "type": "ISO 14001",
+        "number": "44 104 160396",
+        "issueDate": "2025-02-16T23:00:00.000Z",
+        "expiryDate": "2028-01-25T23:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759842789318-DIN_EN_ISO_14001_2015_gu_ltig_bis_26_Jan_2028.pdf",
+        "id": "cert-0ddb30d1-43ee-4380-8c34-5e58af1ab75a",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
+      },
+      {
+        "type": "ISO 9001",
+        "number": "44 100 160396",
+        "issueDate": "2025-02-16T23:00:00.000Z",
+        "expiryDate": "2028-01-25T23:00:00.000Z",
+        "certifyingBody": "TÜV Nord",
+        "documentUrl": "/uploads/1759842878537-DIN_EN_ISO_9001_2015_de_gu_ltig_bis_26_Jan_2028.pdf",
+        "id": "cert-f6478796-81c7-49f3-8948-b41f1094183f",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null,
+        "replacedBy": null
       }
     ],
     "certificateRelevance": "High",
@@ -637,6 +681,36 @@
         "timestamp": "2025-10-07T11:30:12.158Z",
         "user": "Markus Schmidt",
         "action": "Restored previous version of certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-4c5a7f5a-29a1-413d-8d69-e6f27089b371",
+        "timestamp": "2025-10-07T13:12:05.563Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate IFS (v1.0)."
+      },
+      {
+        "id": "corp-hist-285f0748-a114-4ff8-946f-79044f835d70",
+        "timestamp": "2025-10-07T13:13:13.036Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-6b80ff5d-3b0a-4529-9207-27c304ed77d6",
+        "timestamp": "2025-10-07T13:13:13.062Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-18f71e9b-2fb3-48c7-bf07-8245dec5dc2b",
+        "timestamp": "2025-10-07T13:14:42.433Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 9001 (v1.0)."
+      },
+      {
+        "id": "corp-hist-86acce57-cb29-442e-a9f4-6f00f2a55328",
+        "timestamp": "2025-10-07T13:14:42.460Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 9001 (v2.0)."
       }
     ]
   },

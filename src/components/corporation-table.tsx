@@ -114,10 +114,12 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           header: 'Zertifikatsstatus',
           accessorFn: (row) => {
             const certs = row.certificates || [];
-            if (certs.some(c => getCertificateStatus(c.expiryDate).status === 'expired')) return 'expired';
-            if (certs.some(c => getCertificateStatus(c.expiryDate).status === 'expiringSoon')) return 'expiringSoon';
-            if (certs.length > 0) return 'valid';
-            return 'no_certs';
+            const activeCerts = certs.filter(c => c.status === 'active');
+            if (activeCerts.length === 0) return 'no_certs';
+
+            if (activeCerts.some(c => getCertificateStatus(c.expiryDate).status === 'expired')) return 'expired';
+            if (activeCerts.some(c => getCertificateStatus(c.expiryDate).status === 'expiringSoon')) return 'expiringSoon';
+            return 'valid';
           },
           cell: ({ row }) => {
             const status = row.getValue('certificateStatus') as string;
@@ -314,7 +316,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
             </TableBody>
           </Table>
         </div>
-        <div className="flex items-center justify-end space-x-2 py-4">
+        <div className="flex items-center justify-between space-x-2 py-4">
             <div className="flex-1 text-sm text-muted-foreground">
               {i18n.showingServiceProviders.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
             </div>
