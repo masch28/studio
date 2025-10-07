@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getCorporationById } from '@/lib/actions';
@@ -528,7 +527,7 @@ export default function ServiceProviderDetailPage() {
                                                             <div className="flex items-start gap-3">
                                                                 <FileArchive className="h-6 w-6 text-muted-foreground" />
                                                                 <div className="space-y-1">
-                                                                    <p className="font-semibold text-muted-foreground">{cert.type} <span className="font-normal">(v{cert.version.toFixed(1)})</span></p>
+                                                                    <p className="font-semibold text-muted-foreground">{cert.type} {cert.version && <span className="font-normal">(v{cert.version.toFixed(1)})</span>}</p>
                                                                     <p className="text-xs text-muted-foreground">Ersetzt am: {cert.replacedAt ? format(new Date(cert.replacedAt), 'P', { locale }) : 'N/A'}</p>
                                                                 </div>
                                                             </div>
@@ -694,4 +693,3 @@ export default function ServiceProviderDetailPage() {
     </>
   );
 }
-
