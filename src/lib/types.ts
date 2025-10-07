@@ -1,5 +1,4 @@
 
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -88,6 +87,7 @@ export type SupplierCertificate = {
   expiryDate: string; // ISO String
   certifyingBody: string;
   documentUrl: string;
+  reminderSentAt?: string | null;
 };
 
 export type SupplierCertificateFormData = Omit<SupplierCertificate, 'id'> & { id?: string };

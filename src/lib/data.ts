@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -772,7 +771,7 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
         allCorporations[corporationId].certificates = [];
     }
     const newId = `cert-${uuidv4()}`;
-    allCorporations[corporationId].certificates.push({ ...data, id: newId });
+    allCorporations[corporationId].certificates.push({ ...data, id: newId, reminderSentAt: null });
     await writeData('corporations.json', allCorporations);
     await createLogEntry({ user: 'Admin', action: 'Add Certificate', details: `Added ${data.type} certificate to corporation ${corporationId}` });
 }
@@ -798,6 +797,21 @@ export async function deleteSupplierCertificate(corporationId: string, certifica
     allCorporations[corporationId].certificates = allCorporations[corporationId].certificates.filter(c => c.id !== certificateId);
     await writeData('corporations.json', allCorporations);
     await createLogEntry({ user: 'Admin', action: 'Delete Certificate', details: `Deleted certificate ${certificateId} from corporation ${corporationId}` });
+}
+
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string) {
+    if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
+        throw new Error("Corporation or certificates not found.");
+    }
+    const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
+    if (certIndex > -1) {
+        allCorporations[corporationId].certificates[certIndex].reminderSentAt = new Date().toISOString();
+        await writeData('corporations.json', allCorporations);
+        await createLogEntry({ user: 'Admin', action: 'Certificate Reminder Sent', details: `Reminder sent for certificate ${certificateId} of corporation ${corporationId}` });
+        return { success: true };
+    } else {
+        throw new Error("Certificate not found.");
+    }
 }
 
 

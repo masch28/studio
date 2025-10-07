@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { getCorporationById } from '@/lib/actions';
@@ -7,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle, TrafficCone } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, User, Home, Loader2, Info, Globe, Type, Banknote, FileArchive, Paperclip, Star, PlusCircle, Pencil, Trash2, MoreHorizontal, Printer, Hash, ShieldCheck, AlertTriangle, TrafficCone, Check } from 'lucide-react';
 import { EditServiceProviderButton } from '@/components/edit-service-provider-button';
 import { DeleteServiceProviderButton } from '@/components/delete-service-provider-button';
 import type { Corporation, CorporationStatus, SupplierEvaluation, SupplierRating, SupplierCertificate, CertificateRelevance } from '@/lib/types';
@@ -402,17 +401,23 @@ export default function ServiceProviderDetailPage() {
                                                     {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-destructive' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
                                                     <div className="space-y-1">
                                                         <p className='font-semibold'>{cert.type}</p>
-                                                        <p className={cn('text-xs', 
+                                                        <div className={cn('text-xs', 
                                                             isExpired ? 'text-destructive font-semibold' : 'text-muted-foreground',
                                                             isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
                                                         )}>
                                                             Gültig bis: {format(new Date(cert.expiryDate), 'P', { locale })} 
                                                             {isExpired && ` (Seit ${days} Tagen abgelaufen)`}
                                                             {isExpiringSoon && ` (Läuft in ${days} Tagen ab)`}
-                                                        </p>
+                                                        </div>
                                                         <p className="text-xs text-muted-foreground">
                                                             Zertifizierer: {cert.certifyingBody || 'N/A'}
                                                         </p>
+                                                         {cert.reminderSentAt && (
+                                                            <p className="text-xs text-muted-foreground italic flex items-center gap-1">
+                                                                <Check className="h-3 w-3 text-green-600" />
+                                                                Erinnerung gesendet am {format(new Date(cert.reminderSentAt), 'P', { locale })}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-shrink-0">

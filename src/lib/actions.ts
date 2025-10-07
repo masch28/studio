@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -82,6 +81,7 @@ import {
     addSupplierCertificate as addSupplierCertificateFromData,
     updateSupplierCertificate as updateSupplierCertificateFromData,
     deleteSupplierCertificate as deleteSupplierCertificateFromData,
+    markCertificateReminderSentAction as markCertificateReminderSentFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody } from './types';
 import fs from 'fs/promises';
@@ -1027,6 +1027,17 @@ export async function deleteSupplierCertificateAction(corporationId: string, cer
         return { success: false, message };
     }
 }
+
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string) {
+    try {
+        await markCertificateReminderSentFromData(corporationId, certificateId);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to mark reminder as sent.";
+        return { success: false, message };
+    }
+}
+
 
 // --- Carrier / Tracking ---
 
