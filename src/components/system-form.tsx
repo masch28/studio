@@ -148,10 +148,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const value = e.target.value.replace(/[^0-9]/g, '');
       let formattedValue = value;
       if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
       }
       if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
+          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
       }
       setInputState(formattedValue.slice(0, 10));
 
@@ -279,6 +279,12 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                             <FormMessage /></FormItem>
                         )} />
                      </div>
+                     <FormField control={form.control} name="notes" render={({ field }) => (
+                        <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
+                    )} />
                   </TabsContent>
                   <TabsContent value="inspection" className="space-y-4 mt-4">
                      <FormField
@@ -425,12 +431,6 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         />
                   </TabsContent>
               </Tabs>
-                <FormField control={form.control} name="notes" render={({ field }) => (
-                    <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                    <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
-                )} />
             </form>
           </Form>
         </div>
