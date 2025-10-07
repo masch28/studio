@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { getCorporationById } from '@/lib/actions';
@@ -227,10 +228,10 @@ export default function ServiceProviderDetailPage() {
     setIsSubmitting(true);
     const result = await deleteSupplierCertificateAction(corporation!.id, deletingCertificate.id);
     if (result.success) {
-        toast({ title: 'Zertifikat gelöscht', description: 'Das Zertifikat wurde erfolgreich entfernt.' });
-        triggerRefresh();
+      toast({ title: 'Zertifikat gelöscht', description: 'Das Zertifikat wurde erfolgreich entfernt.' });
+      triggerRefresh();
     } else {
-        toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Das Zertifikat konnte nicht gelöscht werden.' });
+      toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Das Zertifikat konnte nicht gelöscht werden.' });
     }
     setIsSubmitting(false);
     setDeletingCertificate(null);
@@ -465,7 +466,7 @@ export default function ServiceProviderDetailPage() {
                                             <div className='flex items-start gap-3'>
                                                 {isExpired || isExpiringSoon ? <AlertTriangle className={cn('h-6 w-6', isExpired ? 'text-destructive' : 'text-amber-500')} /> : <ShieldCheck className='h-6 w-6 text-primary' />}
                                                 <div className="space-y-1">
-                                                    <p className='font-semibold'>{cert.type}</p>
+                                                    <p className='font-semibold'>{cert.type} {cert.version && <span className="font-normal">(v{cert.version.toFixed(1)})</span>}</p>
                                                     <div className={cn('text-xs', 
                                                         isExpired ? 'text-destructive font-semibold' : 'text-muted-foreground',
                                                         isExpiringSoon ? 'text-amber-600 font-semibold' : 'text-muted-foreground'
@@ -521,7 +522,7 @@ export default function ServiceProviderDetailPage() {
                                         </AccordionTrigger>
                                         <AccordionContent>
                                             <ul className="space-y-3 pt-2">
-                                                {inactiveCertificates.sort((a,b) => new Date(b.expiryDate).getTime() - new Date(a.expiryDate).getTime()).map(cert => (
+                                                {inactiveCertificates.sort((a,b) => new Date(b.replacedAt || 0).getTime() - new Date(a.replacedAt || 0).getTime()).map(cert => (
                                                     <li key={cert.id} className="p-3 border rounded-lg bg-muted/40">
                                                          <div className="flex items-start justify-between gap-4">
                                                             <div className="flex items-start gap-3">

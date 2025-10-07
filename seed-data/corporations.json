@@ -367,8 +367,8 @@
         "certifyingBody": "TÜV Nord",
         "documentUrl": "/uploads/1759759981001-Feldmuehle_ISO_14001_bis_30.06.2025.pdf",
         "id": "cert-754d2776-b7d9-4fdb-ac66-dda55eee8dec",
-        "status": "active",
-        "replacedAt": null,
+        "status": "inactive",
+        "replacedAt": "2025-10-07T11:01:25.441Z",
         "reminderSentAt": null
       },
       {
@@ -390,6 +390,19 @@
         "documentUrl": "/uploads/1759760361332-Zertifikat_deutsch_50001_2021_bis_25.09.2027.pdf",
         "id": "cert-be6fe881-1b8f-4169-b368-65b8bedd925e",
         "status": "active"
+      },
+      {
+        "type": "ISO 14001",
+        "number": "",
+        "issueDate": "2025-04-30T22:00:00.000Z",
+        "expiryDate": "2025-12-30T23:00:00.000Z",
+        "certifyingBody": "Holzforschung Austria",
+        "documentUrl": "/uploads/1759834880062-Feldmuehle_ISO_9001_bis_30.06.2025.pdf",
+        "id": "cert-64a00700-eb1f-41bb-b727-90dd395ce274",
+        "version": 2,
+        "status": "active",
+        "reminderSentAt": null,
+        "replacedAt": null
       }
     ],
     "certificateRelevance": "High",
@@ -411,6 +424,18 @@
         "timestamp": "2025-10-07T10:54:04.339Z",
         "user": "Markus Schmidt",
         "action": "Deleted certificate ISO 14001 (v2.0)."
+      },
+      {
+        "id": "corp-hist-dc7c4ed9-2575-49dd-a473-621aca4888a3",
+        "timestamp": "2025-10-07T11:01:25.442Z",
+        "user": "Markus Schmidt",
+        "action": "Archived certificate ISO 14001 (vundefined)."
+      },
+      {
+        "id": "corp-hist-b657c82c-3de7-4c5a-91d6-ffa4ce84a25d",
+        "timestamp": "2025-10-07T11:01:25.470Z",
+        "user": "Markus Schmidt",
+        "action": "Added certificate ISO 14001 (v2.0)."
       }
     ]
   },
