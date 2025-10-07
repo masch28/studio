@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -194,6 +195,23 @@ const createContractHistoryEntry = async (contractId: string, data: Omit<Contrac
     await writeData('contract-history.json', allContractHistory);
 };
 
+const createCorporationHistoryEntry = async (corporationId: string, data: Omit<CorporationHistoryEntry, 'id' | 'timestamp'>) => {
+    if (!allCorporations[corporationId]) return;
+
+    if (!allCorporations[corporationId].history) {
+        allCorporations[corporationId].history = [];
+    }
+
+    const newEntry = {
+        id: `corp-hist-${uuidv4()}`,
+        timestamp: new Date().toISOString(),
+        ...data,
+    };
+    allCorporations[corporationId].history.push(newEntry);
+    // No need to write to a separate file, it's part of the corporation object now.
+    await writeData('corporations.json', allCorporations);
+}
+
 // --- HELPER FUNCTIONS ---
 const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
   if (gauge.isBlocked) return 'Blocked';
@@ -259,6 +277,7 @@ const enrichCorporation = (corpId: string, corpData: any): Corporation => {
         latestScore: ratingScore,
         evaluationStatusForCurrentYear: hasEvaluationForLastYear ? 'Evaluated' : 'Pending',
         rating: getSupplierRating(ratingScore),
+        history: corpData.history || [],
     };
 }
 
@@ -683,18 +702,32 @@ export async function getCorporationById(id: string): Promise<Corporation | unde
     return corp ? enrichCorporation(id, corp) : undefined;
 }
 
-export async function addCorporation(data: CorporationFormData) {
+export async function addCorporation(data: CorporationFormData, userName: string) {
     const newId = `corp-${uuidv4()}`;
     allCorporations[newId] = { ...data };
     await writeData('corporations.json', allCorporations);
+    await createCorporationHistoryEntry(newId, { user: userName, action: `Corporation "${data.name}" created.` });
 }
 
-export async function updateCorporation(id: string, data: CorporationFormData) {
-    allCorporations[id] = { ...allCorporations[id], ...data };
-    await writeData('corporations.json', allCorporations);
+export async function updateCorporation(id: string, data: CorporationFormData, userName: string) {
+    const oldData = allCorporations[id];
+    const changes: string[] = [];
+
+    Object.keys(data).forEach(key => {
+        if (data[key] !== oldData[key]) {
+            changes.push(`Updated ${key} from "${oldData[key]}" to "${data[key]}"`);
+        }
+    });
+
+    if (changes.length > 0) {
+        allCorporations[id] = { ...oldData, ...data };
+        await writeData('corporations.json', allCorporations);
+        await createCorporationHistoryEntry(id, { user: userName, action: changes.join(', ') });
+    }
 }
 
-export async function deleteCorporation(id: string) {
+export async function deleteCorporation(id: string, userName: string) {
+    const corporationName = allCorporations[id]?.name;
     Object.keys(allGauges).forEach(gaugeId => {
         if (allGauges[gaugeId].calibratingCorporationId === id) {
             allGauges[gaugeId].calibratingCorporationId = null;
@@ -703,10 +736,11 @@ export async function deleteCorporation(id: string) {
     });
     delete allCorporations[id];
     await writeData('corporations.json', allCorporations);
+    // Note: No history entry for deletion as the history is deleted with the corporation.
 }
 
 // --- SUPPLIER EVALUATIONS ---
-export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
+export async function addSupplierEvaluation(data: SupplierEvaluationFormData, userName: string) {
     const { corporationId } = data;
     if (!allSupplierEvaluations[corporationId]) {
         allSupplierEvaluations[corporationId] = {};
@@ -729,10 +763,10 @@ export async function addSupplierEvaluation(data: SupplierEvaluationFormData) {
     };
     allSupplierEvaluations[corporationId][newId] = newEvaluation;
     await writeData('supplier-evaluations.json', allSupplierEvaluations);
-    await createLogEntry({ user: 'Admin', action: 'Add Supplier Evaluation', details: `Added evaluation for corporation ${corporationId}` });
+    await createCorporationHistoryEntry(corporationId, { user: userName, action: `Added evaluation for year ${data.evaluationYear}.` });
 }
 
-export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
+export async function updateSupplierEvaluation(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData, userName: string) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
         const corp = await getCorporationById(corporationId);
         
@@ -749,21 +783,22 @@ export async function updateSupplierEvaluation(corporationId: string, evaluation
             manualCertificateScore: manualScore,
         };
         await writeData('supplier-evaluations.json', allSupplierEvaluations);
-        await createLogEntry({ user: 'Admin', action: 'Update Supplier Evaluation', details: `Updated evaluation ${evaluationId} for corporation ${corporationId}` });
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Updated evaluation for year ${data.evaluationYear}.` });
     }
 }
 
-export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string) {
+export async function deleteSupplierEvaluation(corporationId: string, evaluationId: string, userName: string) {
     if (allSupplierEvaluations[corporationId] && allSupplierEvaluations[corporationId][evaluationId]) {
+        const year = allSupplierEvaluations[corporationId][evaluationId].evaluationYear;
         delete allSupplierEvaluations[corporationId][evaluationId];
         await writeData('supplier-evaluations.json', allSupplierEvaluations);
-        await createLogEntry({ user: 'Admin', action: 'Delete Supplier Evaluation', details: `Deleted evaluation ${evaluationId} for corporation ${corporationId}` });
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Deleted evaluation for year ${year}.` });
     }
 }
 
 
 // --- SUPPLIER CERTIFICATES ---
-export async function addSupplierCertificate(corporationId: string, data: SupplierCertificateFormData) {
+export async function addSupplierCertificate(corporationId: string, data: SupplierCertificateFormData, userName: string) {
     if (!allCorporations[corporationId]) {
         throw new Error("Corporation not found.");
     }
@@ -779,6 +814,7 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
         oldCert.status = 'inactive';
         oldCert.replacedAt = new Date().toISOString();
         newVersion = (oldCert.version || 1.0) + 1.0;
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Archived certificate ${oldCert.type} (v${oldCert.version.toFixed(1)}).` });
     }
 
     const newId = `cert-${uuidv4()}`;
@@ -792,30 +828,42 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
     };
     allCorporations[corporationId].certificates.push(newCertificate);
     await writeData('corporations.json', allCorporations);
-    await createLogEntry({ user: 'Admin', action: 'Add Certificate', details: `Added ${data.type} v${newVersion} certificate to corporation ${corporationId}` });
+    await createCorporationHistoryEntry(corporationId, { user: userName, action: `Added certificate ${data.type} (v${newVersion.toFixed(1)}).` });
 }
 
-export async function updateSupplierCertificate(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
+export async function updateSupplierCertificate(corporationId: string, certificateId: string, data: SupplierCertificateFormData, userName: string) {
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
     const certIndex = allCorporations[corporationId].certificates.findIndex(c => c.id === certificateId);
     if (certIndex > -1) {
-        allCorporations[corporationId].certificates[certIndex] = { ...allCorporations[corporationId].certificates[certIndex], ...data };
-        await writeData('corporations.json', allCorporations);
-        await createLogEntry({ user: 'Admin', action: 'Update Certificate', details: `Updated certificate ${certificateId} for corporation ${corporationId}` });
+        const oldCert = allCorporations[corporationId].certificates[certIndex];
+        // Only log changes if something actually changed
+        const changes = Object.keys(data).filter(key => data[key] !== oldCert[key]).map(key => `${key} changed`);
+        
+        allCorporations[corporationId].certificates[certIndex] = { ...oldCert, ...data };
+        
+        if (changes.length > 0) {
+            await writeData('corporations.json', allCorporations);
+            await createCorporationHistoryEntry(corporationId, { user: userName, action: `Updated certificate ${data.type} (v${oldCert.version.toFixed(1)}): ${changes.join(', ')}.` });
+        }
     } else {
         throw new Error("Certificate not found.");
     }
 }
 
-export async function deleteSupplierCertificate(corporationId: string, certificateId: string) {
+export async function deleteSupplierCertificate(corporationId: string, certificateId: string, userName: string) {
     if (!allCorporations[corporationId] || !allCorporations[corporationId].certificates) {
         throw new Error("Corporation or certificates not found.");
     }
-    allCorporations[corporationId].certificates = allCorporations[corporationId].certificates.filter(c => c.id !== certificateId);
-    await writeData('corporations.json', allCorporations);
-    await createLogEntry({ user: 'Admin', action: 'Delete Certificate', details: `Deleted certificate ${certificateId} from corporation ${corporationId}` });
+    const certToDelete = allCorporations[corporationId].certificates.find(c => c.id === certificateId);
+    if (certToDelete) {
+        allCorporations[corporationId].certificates = allCorporations[corporationId].certificates.filter(c => c.id !== certificateId);
+        await writeData('corporations.json', allCorporations);
+        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Deleted certificate ${certToDelete.type} (v${certToDelete.version.toFixed(1)}).` });
+    } else {
+         throw new Error("Certificate not found.");
+    }
 }
 
 export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
@@ -855,7 +903,6 @@ export async function addServiceContract(data: ServiceContractFormData) {
         allGauges[gid].serviceContractId = newId;
     });
     await writeData('serviceContracts.json', allServiceContracts);
-    await writeData('gauges.json', allGauges);
     await createContractHistoryEntry(newId, { user: 'Admin', action: 'Contract created' });
 }
 
@@ -1587,3 +1634,5 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
         return { success: false, message };
     }
 }
+
+    
