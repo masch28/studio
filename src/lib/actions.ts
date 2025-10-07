@@ -84,14 +84,16 @@ import {
     deleteSupplierCertificate as deleteSupplierCertificateFromData,
     markCertificateReminderSentAction as markCertificateReminderSentFromData,
     getAllSystems as getAllSystemsFromData,
-    createSystemAction as createSystemFromData,
-    updateSystemAction as updateSystemFromData,
+    getSystemById as getSystemByIdFromData,
+    createSystem as createSystemFromData,
+    updateSystem as updateSystemFromData,
+    deleteSystem as deleteSystemFromData,
     getAllInspectionMethods as getAllInspectionMethodsFromData,
     addInspectionMethod as addInspectionMethodFromData,
     updateInspectionMethod as updateInspectionMethodFromData,
     deleteInspectionMethod as deleteInspectionMethodFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -306,13 +308,15 @@ export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
 export async function getAllSystems() {
     return getAllSystemsFromData();
 }
+export async function getSystemById(id: string): Promise<PlantSystem | undefined> {
+    return getSystemByIdFromData(id);
+}
 export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
     return getAllInspectionMethodsFromData();
 }
 
 
 // --- MUTATION ACTIONS ---
-
 export async function createSystemAction(formData: PlantSystemFormData) {
     try {
         await createSystemFromData(formData);
@@ -326,6 +330,16 @@ export async function createSystemAction(formData: PlantSystemFormData) {
 export async function updateSystemAction(id: string, formData: PlantSystemFormData) {
     try {
         await updateSystemFromData(id, formData);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function deleteSystemAction(id: string) {
+    try {
+        await deleteSystemFromData(id);
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -1283,5 +1297,3 @@ export async function deleteInspectionMethod(id: string) {
         return { success: false, message };
     }
 }
-
-    

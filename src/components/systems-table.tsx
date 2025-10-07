@@ -16,7 +16,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, MoreHorizontal, X, Search } from 'lucide-react';
+import { ArrowUpDown, MoreHorizontal, X, Search, FileText } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,9 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { GaugeStatusBadge } from './gauge-status-badge';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu';
+import { EditSystemButton } from './edit-system-button';
+import { DeleteSystemButton } from './delete-system-button';
 
 export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSystem[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -76,18 +79,38 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
       {
         id: 'actions',
         cell: ({ row }) => {
+            const system = row.original;
             return (
               <div className="text-right">
-                <Button variant="ghost" size="icon">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Aktionen für ${system.name}`}>
+                            <span className="sr-only">Menü öffnen</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => router.push(`/dashboard/systems/${system.id}`)}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Details anzeigen
+                        </DropdownMenuItem>
+                        {hasPermission('canCreateEditGauges') && (
+                        <>
+                            <DropdownMenuSeparator />
+                            <EditSystemButton system={system} onSystemUpdate={onActionSuccess} asMenuItem />
+                            <DeleteSystemButton systemId={system.id} onSuccess={onActionSuccess} asMenuItem />
+                        </>
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             )
         },
       }
     ];
     return cols;
-  }, [i18n, locale, hasPermission, onActionSuccess, language]);
+  }, [i18n, locale, hasPermission, onActionSuccess, language, router]);
 
   const table = useReactTable({
     data: systems,

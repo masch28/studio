@@ -1,0 +1,150 @@
+
+'use client';
+
+import { getSystemById, getAllCorporations, getAllPeople } from '@/lib/actions';
+import { notFound, useParams } from 'next/navigation';
+import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { GaugeStatusBadge } from '@/components/gauge-status-badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText } from 'lucide-react';
+import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import type { PlantSystem, Corporation, Person } from '@/lib/types';
+import { FREQUENCY_OPTIONS } from '@/lib/types';
+import { useI18n } from '@/hooks/use-i18n';
+import { useEffect, useState, useCallback } from 'react';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useRefresh } from '@/hooks/use-refresh';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { EditSystemButton } from '@/components/edit-system-button';
+import { DeleteSystemButton } from '@/components/delete-system-button';
+
+export default function SystemDetailPage() {
+  const { i18n, language } = useI18n();
+  const params = useParams<{ id: string }>();
+  const [system, setSystem] = useState<PlantSystem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { hasPermission } = usePermissions();
+  const locale = language === 'de' ? de : enUS;
+  const { refreshKey, triggerRefresh } = useRefresh();
+
+  useEffect(() => {
+    async function fetchData() {
+        if (!params.id) return;
+        setLoading(true);
+        try {
+            const systemData = await getSystemById(params.id);
+            if (!systemData) {
+                notFound();
+            }
+            setSystem(systemData);
+        } catch (e) {
+            notFound();
+        } finally {
+            setLoading(false);
+        }
+    }
+    fetchData();
+  }, [params.id, refreshKey]);
+
+  if (loading || !system) {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-8">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+  
+  const frequencyInDays = FREQUENCY_OPTIONS[system.inspectionInterval];
+  const translatedFrequency = i18n[system.inspectionInterval.toLowerCase().replace('-', '') as keyof typeof i18n] || system.inspectionInterval;
+
+  return (
+    <div className="flex h-full flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
+            <div className="flex items-center gap-4">
+                <SidebarTrigger />
+                <Button variant="outline" size="icon" asChild>
+                    <Link href="/dashboard/systems">
+                        <ArrowLeft className="h-4 w-4" />
+                        <span className="sr-only">Zurück zum Anlageninventar</span>
+                    </Link>
+                </Button>
+                <div>
+                    <h1 className="text-xl font-semibold tracking-tight">{system.name}</h1>
+                    <p className="text-sm text-muted-foreground">ID: {system.internalId}</p>
+                </div>
+            </div>
+            {hasPermission('canCreateEditGauges') && (
+                <div className='flex items-center gap-2'>
+                    <EditSystemButton system={system} onSystemUpdate={triggerRefresh} />
+                    <DeleteSystemButton systemId={system.id} redirectOnDelete />
+                </div>
+            )}
+        </header>
+
+        <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-1 space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Anlagenbild</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="aspect-[4/3] relative w-full">
+                            <Image
+                                src={system.imageUrl || "https://picsum.photos/seed/plant/600/400"}
+                                alt={system.name}
+                                fill
+                                className="rounded-md object-contain"
+                                data-ai-hint="industrial machine"
+                            />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                
+                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Details</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid gap-4 text-sm">
+                            <div className="flex justify-between"><span className="text-muted-foreground">Anlagentyp</span><span className="font-semibold">{system.type}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Standort</span><span>{system.location}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Hersteller</span><span>{system.manufacturer}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Hersteller-ID</span><span>{system.manufacturerId || 'N/A'}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Betreiber</span><span>{system.operator}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Baujahr</span><span>{system.constructionYear || 'N/A'}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Inbetriebnahme</span><span>{system.commissioningDate ? format(new Date(system.commissioningDate), 'P', { locale }) : 'N/A'}</span></div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="flex flex-col">
+                        <CardHeader>
+                            <CardTitle>Prüfstatus</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid gap-4 text-sm flex-grow">
+                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Status</span><GaugeStatusBadge status={system.status} /></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Letzte Prüfung</span><span>{format(new Date(system.lastInspectionDate), 'P', { locale })}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Nächste Prüfung</span><span>{format(new Date(system.nextInspectionDate), 'P', { locale })}</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Prüfintervall</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
+                            <div className="flex justify-between"><span className="text-muted-foreground">Prüftyp</span><span>{system.inspectionType}</span></div>
+                            <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
+                            <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
+                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+             {system.notes && (
+                <Card>
+                    <CardHeader><CardTitle>Notizen</CardTitle></CardHeader>
+                    <CardContent><p className="whitespace-pre-wrap">{system.notes}</p></CardContent>
+                </Card>
+             )}
+        </main>
+    </div>
+  );
+}

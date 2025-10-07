@@ -1565,17 +1565,31 @@ export async function getAllSystems(): Promise<PlantSystem[]> {
     return Object.entries(allSystems).map(([id, system]) => enrichSystem(id, system));
 }
 
-export async function createSystemAction(formData: PlantSystemFormData) {
+export async function getSystemById(id: string): Promise<PlantSystem | undefined> {
+    await initData();
+    const system = allSystems[id];
+    return system ? enrichSystem(id, system) : undefined;
+}
+
+
+export async function createSystem(formData: PlantSystemFormData) {
     const newId = `sys-${uuidv4()}`;
     allSystems[newId] = { ...formData, id: newId };
     await writeData('systems.json', allSystems);
     await createLogEntry({ user: 'Admin', action: 'Create System', details: `Created system ${formData.name}` });
 }
 
-export async function updateSystemAction(id: string, formData: PlantSystemFormData) {
+export async function updateSystem(id: string, formData: PlantSystemFormData) {
     allSystems[id] = { ...allSystems[id], ...formData };
     await writeData('systems.json', allSystems);
     await createLogEntry({ user: 'Admin', action: 'Update System', details: `Updated system ${formData.name}` });
+}
+
+export async function deleteSystem(id: string) {
+    const systemName = allSystems[id]?.name;
+    delete allSystems[id];
+    await writeData('systems.json', allSystems);
+    await createLogEntry({ user: 'Admin', action: 'Delete System', details: `Deleted system ${systemName}` });
 }
 
 

@@ -1,2 +1,22 @@
-
-{}
+{
+  "sys-73fa7723-b1c0-47dc-a093-bc2f631f6fe5": {
+    "internalId": "ANL-0051",
+    "name": "AxAir Beta Echos 8.2",
+    "type": "Kaltwassererzeuger",
+    "location": "Gebäude Nordseite Aussen",
+    "manufacturer": "AxAir",
+    "operator": "Ellerhold",
+    "manufacturerId": "BBOX082584",
+    "constructionYear": 2012,
+    "commissioningDate": "2014-09-30T22:00:00.000Z",
+    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "Dichtigkeit Funktion",
+    "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "20,2 kg, R-410 A - GWP 2090 - CO2-Äq 42218",
+    "imageUrl": "/uploads/1759848286025-1.jpg",
+    "id": "sys-73fa7723-b1c0-47dc-a093-bc2f631f6fe5"
+  }
+}

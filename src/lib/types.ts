@@ -12,6 +12,8 @@ export const CALIBRATION_TYPES = ['Internal', 'External'] as const;
 export type CalibrationType = (typeof CALIBRATION_TYPES)[number];
 
 export const FREQUENCY_OPTIONS = {
+  Daily: 1,
+  Weekly: 7,
   Monthly: 30,
   Quarterly: 90,
   'Semi-annually': 180,
@@ -391,7 +393,6 @@ export type PlantSystem = {
 }
 
 export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate'> & {
-    responsibleId: string;
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
 };
