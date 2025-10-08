@@ -151,11 +151,24 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     }
   };
   
-    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>) => {
-        setInputState(e.target.value);
-        const parsedDate = parse(e.target.value, dateFormat, new Date());
-        if (!isNaN(parsedDate.getTime())) {
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: Function) => {
+        let value = e.target.value.replace(/[^0-9]/g, '');
+
+        if (value.length > 2) {
+            value = `${value.slice(0, 2)}.${value.slice(2)}`;
+        }
+        if (value.length > 5) {
+            value = `${value.slice(0, 5)}.${value.slice(5, 9)}`;
+        }
+        
+        setInputState(value.slice(0,10));
+
+        const parsedDate = parse(value, dateFormat, new Date());
+        if (!isNaN(parsedDate.getTime()) && value.length === 10) {
             field.onChange(parsedDate);
+            setPickerDate(parsedDate);
+        } else {
+             field.onChange(undefined);
         }
     };
   
@@ -437,3 +450,5 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
+
+    
