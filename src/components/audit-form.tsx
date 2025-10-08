@@ -195,23 +195,45 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const category = form.watch('category');
   const notesWatch = form.watch('notes');
   
-  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
-    const rawValue = e.target.value;
-    setDateInputValue(rawValue);
-    const parsedDate = parse(rawValue, dateFormat, new Date());
-    if (isValid(parsedDate)) {
-        field.onChange(parsedDate);
-        setSelectedDate(parsedDate);
-    }
-  };
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+        const rawValue = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = rawValue;
 
-  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
+        if (language === 'de') {
+            if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2, 4)}.${rawValue.slice(4, 8)}`;
+            }
+        } else { // en-US format MM/dd/yyyy
+             if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`;
+            }
+        }
+        
+        setDateInputValue(formattedValue);
+
+        const parsedDate = parse(formattedValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            field.onChange(parsedDate);
+            setSelectedDate(parsedDate);
+        }
+    };
+
+   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
     const rawValue = e.target.value;
     const parsedDate = parse(rawValue, dateFormat, new Date());
     if (isValid(parsedDate)) {
       field.onChange(parsedDate);
       setSelectedDate(parsedDate);
       setDateInputValue(format(parsedDate, dateFormat));
+    } else if (!rawValue) {
+        field.onChange(null);
+        setSelectedDate(null);
+    } else {
+        setDateInputValue(rawValue);
     }
   };
 

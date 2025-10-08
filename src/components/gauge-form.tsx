@@ -251,9 +251,26 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     }
     
     const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-        const rawValue = e.target.value;
-        setInputState(rawValue);
-        const parsedDate = parse(rawValue, dateFormat, new Date());
+        const rawValue = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = rawValue;
+
+        if (language === 'de') {
+            if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2, 4)}.${rawValue.slice(4, 8)}`;
+            }
+        } else { // en-US format MM/dd/yyyy
+             if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`;
+            }
+        }
+        
+        setInputState(formattedValue);
+
+        const parsedDate = parse(formattedValue, dateFormat, new Date());
         if (isValid(parsedDate)) {
             field.onChange(parsedDate);
             setPickerDate(parsedDate);
@@ -270,6 +287,8 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         } else if (!rawValue) {
             field.onChange(null);
             setPickerDate(null);
+        } else {
+            setInputState(rawValue);
         }
     };
 
@@ -386,7 +405,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         </FormControl>
                                         <SelectContent>
                                         {gaugeTypes.map(type => (
-                                            <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
+                                            <SelectItem key={type.id} value={type.name}>{i18n[(type.name.replace(/\s+/g, '') as string).toLowerCase() as keyof typeof i18n] || type.name}</SelectItem>
                                         ))}
                                         </SelectContent>
                                     </Select>

@@ -148,29 +148,48 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
     }
   };
   
-  const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-    const rawValue = e.target.value;
-    setInputState(rawValue);
-    const parsedDate = parse(rawValue, dateFormat, new Date());
-    if (isValid(parsedDate)) {
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+        const rawValue = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = rawValue;
+
+        if (language === 'de') {
+            if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2, 4)}.${rawValue.slice(4, 8)}`;
+            }
+        } else { // en-US format MM/dd/yyyy
+             if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`;
+            }
+        }
+        
+        setInputState(formattedValue);
+
+        const parsedDate = parse(formattedValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            field.onChange(parsedDate);
+            setPickerDate(parsedDate);
+        }
+    };
+
+
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+        const rawValue = e.target.value;
+        const parsedDate = parse(rawValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
         field.onChange(parsedDate);
         setPickerDate(parsedDate);
-    }
-  };
-
-
-  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-    const rawValue = e.target.value;
-    const parsedDate = parse(rawValue, dateFormat, new Date());
-    if (isValid(parsedDate)) {
-      field.onChange(parsedDate);
-      setPickerDate(parsedDate);
-      setInputState(format(parsedDate, dateFormat));
-    } else if (!rawValue) {
-      field.onChange(undefined);
-      setPickerDate(undefined);
-    }
-  };
+        setInputState(format(parsedDate, dateFormat));
+        } else if (!rawValue) {
+        field.onChange(undefined);
+        setPickerDate(undefined);
+        } else {
+            setInputState(rawValue);
+        }
+    };
 
 
   return (

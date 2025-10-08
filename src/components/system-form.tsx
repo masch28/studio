@@ -71,16 +71,33 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
         setInputValue(value ? format(value, dateFormat) : '');
     }, [value, dateFormat]);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const rawValue = e.target.value;
-        setInputValue(rawValue);
-        const parsedDate = parse(rawValue, dateFormat, new Date());
+    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const rawValue = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = rawValue;
+
+        if (language === 'de') {
+            if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2, 4)}.${rawValue.slice(4, 8)}`;
+            }
+        } else { // en-US format MM/dd/yyyy
+             if (rawValue.length > 2 && rawValue.length <= 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2)}`;
+            } else if (rawValue.length > 4) {
+                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`;
+            }
+        }
+        
+        setInputValue(formattedValue);
+
+        const parsedDate = parse(formattedValue, dateFormat, new Date());
         if (isValid(parsedDate)) {
             onChange(parsedDate);
         }
     };
-
-    const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
         const rawValue = e.target.value;
         const parsedDate = parse(rawValue, dateFormat, new Date());
         if (isValid(parsedDate)) {
@@ -89,6 +106,8 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
         } else if (!rawValue) {
             onChange(null);
             setInputValue('');
+        } else {
+            setInputValue(rawValue);
         }
     };
     
@@ -97,8 +116,8 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
             <div className="relative">
                 <Input
                     value={inputValue}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
+                    onChange={handleDateInputChange}
+                    onBlur={handleDateInputBlur}
                     placeholder={dateFormat}
                     className="bg-input pr-10"
                     disabled={disabled}
