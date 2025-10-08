@@ -220,66 +220,6 @@ export type CorporationHistoryEntry = {
 };
 
 
-export type Corporation = {
-  id: string;
-  name: string;
-  vendorNumber?: string;
-  contactPerson?: string;
-  email?: string;
-  phone?: string;
-  address: string;
-  city: string;
-  zip: string;
-  country: string;
-  status: CorporationStatus;
-  type?: string;
-  notes?: string;
-  website?: string;
-  standardInsuranceAmount?: number;
-  certificateRelevance?: CertificateRelevance;
-  accreditationUrl?: string;
-  evaluations?: SupplierEvaluation[];
-  latestScore?: number;
-  evaluationStatusForCurrentYear: 'Evaluated' | 'Pending';
-  rating: SupplierRating;
-  internalContactId?: string;
-  internalContact?: Person;
-  certificates?: SupplierCertificate[];
-  history?: CorporationHistoryEntry[];
-}
-
-export type Person = {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  password?: string;
-  phone?: string;
-}
-
-export type PasswordResetToken = {
-    userId: string;
-    token: string;
-    expires: string; // ISO String
-}
-
-export type LogEntry = {
-    id: string;
-    timestamp: string; // ISO string
-    user: string;
-    action: string;
-    details: string;
-}
-
-export type ContractHistoryEntry = {
-    id: string;
-    timestamp: string; // ISO string
-    user: string;
-    action: string;
-    details?: string;
-};
-
-
 export type Document = {
   url: string;
   name: string;
@@ -466,6 +406,57 @@ export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
     thickness: number | undefined;
 };
 
-export type LabelFormatFormData = Omit<LabelFormat, 'id'|'isActive'>;
+export type LabelFormatFormData = Omit<LabelFormat, 'id' | 'isActive'>;
 
-  
+export type Person = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+  password?: string;
+};
+
+export type Corporation = {
+    id: string;
+    name: string;
+    vendorNumber?: string;
+    contactPerson?: string;
+    email?: string;
+    website?: string;
+    phone?: string;
+    address: string;
+    city: string;
+    zip: string;
+    country: string;
+    status: CorporationStatus;
+    type: string;
+    notes?: string;
+    standardInsuranceAmount?: number;
+    internalContactId?: string;
+    internalContact?: Person;
+    accreditationUrl?: string;
+    // Supplier Evaluation fields
+    evaluations?: SupplierEvaluation[];
+    latestScore: number;
+    evaluationStatusForCurrentYear: 'Evaluated' | 'Pending';
+    rating: SupplierRating;
+    // Certificates
+    certificates?: SupplierCertificate[];
+    certificateRelevance?: CertificateRelevance;
+    history?: CorporationHistoryEntry[];
+};
+
+export type LogEntry = {
+    id: string;
+    timestamp: string; // ISO string
+    user: string;
+    action: string;
+    details: string;
+};
+
+export type PasswordResetToken = {
+    userId: string;
+    token: string;
+    expires: string; // ISO string
+};

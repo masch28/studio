@@ -205,6 +205,7 @@ export const de = {
   admin: 'Admin',
   contact: 'Kontakt',
   customer: 'Kunde',
+  'audit-report': 'Audit-Bericht',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Übersicht',

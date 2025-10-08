@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, parse, add } from 'date-fns';
+import { format, parse, add, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -83,17 +83,22 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
             val = `${numbers.slice(0, 2)}.${numbers.slice(2, 4)}.${numbers.slice(4, 8)}`;
         }
         setInputValue(val);
+
+        if (numbers.length === 8) {
+          const parsedDate = parse(val, dateFormat, new Date());
+          if (isValid(parsedDate)) {
+            onChange(parsedDate);
+          }
+        }
     };
 
-    const handleInputBlur = () => {
-        const parsedDate = parse(inputValue, dateFormat, new Date());
+    const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        const parsedDate = parse(e.target.value, dateFormat, new Date());
         if (isValid(parsedDate)) {
             onChange(parsedDate);
-        } else if (inputValue === '') {
-            onChange(null);
         } else {
-            // Revert to original valid value if input is invalid
-            setInputValue(value ? format(value, dateFormat) : '');
+            onChange(null);
+            setInputValue('');
         }
     };
     
@@ -158,7 +163,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      form.reset({
+      
+      const defaultInspector = corporations.find(c => c.name === 'Instandhaltung')?.id;
+      
+      const initialValues = {
         internalId: system?.internalId ?? 'ANL-',
         name: system?.name ?? '',
         type: system?.type ?? '',
@@ -173,26 +181,27 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         inspectionType: system?.inspectionType ?? undefined,
         inspectionMethod: system?.inspectionMethod ?? '--none--',
         responsibleId: system?.responsibleId ?? '',
-        inspectorId: system?.inspectorId ?? '--none--',
+        inspectorId: system?.type === 'Druckbehälter' ? defaultInspector : (system?.inspectorId ?? '--none--'),
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
         pressureVesselInspections: {
             internal: { 
                 lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
-                interval: system?.pressureVesselInspections?.internal?.interval || 'Annually'
+                interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
             },
             external: { 
                 lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
-                interval: system?.pressureVesselInspections?.external?.interval || '5-annually'
+                interval: system?.pressureVesselInspections?.external?.interval || '2-annually'
             },
             strength: { 
                 lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
                 interval: system?.pressureVesselInspections?.strength?.interval || '10-annually'
             },
         }
-      });
+      }
+      form.reset(initialValues);
     }
-  }, [system, open, form, fetchInitialData]);
+  }, [system, open, form, fetchInitialData, corporations]);
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
@@ -300,18 +309,18 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                            <div className="space-y-2">
                                 <h4 className="font-semibold">Prüftermine für Druckbehälter</h4>
                                 <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                    <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
-                                        <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                    )} />
-                                    <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                    )} />
-                                </div>
-                                 <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
                                     <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
                                         <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
                                     )} />
                                     <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
                                         <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
