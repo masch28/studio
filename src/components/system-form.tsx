@@ -91,7 +91,7 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
       setInputValue(value.slice(0, 10));
 
       const parsedDate = parse(value, dateFormat, new Date());
-      if (isValid(parsedDate) && value.length === 10) {
+      if (isValid(parsedDate) && value.length >= 8) {
         onChange(parsedDate);
       }
     };
@@ -163,59 +163,69 @@ function SystemFormBody({
 
   const form = useForm<PlantSystemFormData>({
     resolver: zodResolver(systemFormSchema),
-    defaultValues: async () => {
-        setLoading(true);
-        const [peopleData, corporationsData, inspectionMethodsData] = await Promise.all([
-            getAllPeople(),
-            getAllCorporations(),
-            getAllInspectionMethods(),
-        ]);
-        peopleData.sort((a, b) => a.name.localeCompare(b.name));
-        corporationsData.sort((a, b) => a.name.localeCompare(b.name));
-        inspectionMethodsData.sort((a, b) => a.name.localeCompare(b.name));
-        setPeople(peopleData);
-        setCorporations(corporationsData);
-        setInspectionMethods(inspectionMethodsData);
-
-        const defaultInspector = corporationsData.find(c => c.name === 'Instandhaltung')?.id;
-
-        setLoading(false);
-        return {
-            internalId: system?.internalId ?? 'ANL-',
-            name: system?.name ?? '',
-            type: system?.type ?? '',
-            location: system?.location ?? '',
-            manufacturer: system?.manufacturer ?? '',
-            operator: system?.operator ?? 'Ellerhold',
-            manufacturerId: system?.manufacturerId ?? '',
-            constructionYear: system?.constructionYear ?? undefined,
-            commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
-            lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined,
-            inspectionInterval: system?.inspectionInterval ?? 'Annually',
-            inspectionType: system?.inspectionType ?? undefined,
-            inspectionMethod: system?.inspectionMethod ?? '--none--',
-            responsibleId: system?.responsibleId ?? '',
-            inspectorId: system?.inspectorId ?? defaultInspector,
-            notes: system?.notes ?? '',
-            imageUrl: system?.imageUrl ?? '',
-            pressureVesselInspections: {
-                external: { 
-                    lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.external?.interval || '2-annually',
-                    inspectorId: system?.pressureVesselInspections?.external?.inspectorId ?? defaultInspector,
-                },
-                internal: { 
-                    lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.internal?.interval || '5-annually',
-                },
-                strength: { 
-                    lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.strength?.interval || '10-annually',
-                },
-            }
-        };
-    },
   });
+
+  const fetchInitialData = useCallback(async () => {
+    setLoading(true);
+    const [peopleData, corporationsData, inspectionMethodsData] = await Promise.all([
+      getAllPeople(),
+      getAllCorporations(),
+      getAllInspectionMethods(),
+    ]);
+    peopleData.sort((a, b) => a.name.localeCompare(b.name));
+    corporationsData.sort((a, b) => a.name.localeCompare(b.name));
+    inspectionMethodsData.sort((a, b) => a.name.localeCompare(b.name));
+    setPeople(peopleData);
+    setCorporations(corporationsData);
+    setInspectionMethods(inspectionMethodsData);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchInitialData();
+  }, [fetchInitialData]);
+
+  useEffect(() => {
+    if (loading) return;
+
+    const instandhaltung = corporations.find(c => c.name === 'Instandhaltung');
+
+    form.reset({
+      internalId: system?.internalId ?? 'ANL-',
+      name: system?.name ?? '',
+      type: system?.type ?? '',
+      location: system?.location ?? '',
+      manufacturer: system?.manufacturer ?? '',
+      operator: system?.operator ?? 'Ellerhold',
+      manufacturerId: system?.manufacturerId ?? '',
+      constructionYear: system?.constructionYear ?? undefined,
+      commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
+      lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : new Date(),
+      inspectionInterval: system?.inspectionInterval ?? 'Annually',
+      inspectionType: system?.inspectionType ?? undefined,
+      inspectionMethod: system?.inspectionMethod ?? '--none--',
+      responsibleId: system?.responsibleId ?? '',
+      inspectorId: system?.inspectorId ?? instandhaltung?.id ?? '--none--',
+      notes: system?.notes ?? '',
+      imageUrl: system?.imageUrl ?? '',
+      pressureVesselInspections: {
+        external: { 
+          lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
+          interval: system?.pressureVesselInspections?.external?.interval || '2-annually',
+          inspectorId: system?.pressureVesselInspections?.external?.inspectorId ?? instandhaltung?.id ?? '--none--',
+        },
+        internal: { 
+          lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
+          interval: system?.pressureVesselInspections?.internal?.interval || '5-annually',
+        },
+        strength: { 
+          lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
+          interval: system?.pressureVesselInspections?.strength?.interval || '10-annually',
+        },
+      }
+    });
+  }, [system, form, loading, corporations]);
+
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
@@ -513,7 +523,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         {isEditMode ? 'Ändern Sie die Details der Anlage.' : 'Füllen Sie die Details für die neue Anlage aus.'}
                     </SheetDescription>
                 </SheetHeader>
-                {open && <SystemFormBody key={system?.id || 'new'} system={system} onSuccess={onSuccess} onOpenChange={onOpenChange} />}
+                <SystemFormBody key={system?.id || 'new'} system={system} onSuccess={onSuccess} onOpenChange={onOpenChange} />
             </SheetContent>
         </Sheet>
     )
