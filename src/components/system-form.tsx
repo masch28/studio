@@ -231,7 +231,6 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   
   const systemType = form.watch('type');
 
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-2xl flex flex-col">
