@@ -29,7 +29,7 @@ import { Label } from './ui/label';
 import { useI18n } from '@/hooks/use-i18n';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { Input } from './ui/input';
 
 interface BlockSystemButtonProps {
@@ -84,36 +84,23 @@ export function BlockSystemButton({ system, onActionSuccess }: BlockSystemButton
   };
 
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
-      let formattedValue = value;
-      if (value.length > 2) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2)}'}`;
-      }
-      if (value.length > 4) {
-          formattedValue = `${'${value.slice(0,2)}'}.${'${value.slice(2,4)}'}.${'${value.slice(4,8)}'}`;
-      }
-      setDateInputValue(formattedValue.slice(0, 10));
-
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              setBlockedDate(parsedDate);
-              setSelectedDate(parsedDate);
-              setDateInputValue(format(parsedDate, dateFormat));
-          }
-      }
+    setDateInputValue(e.target.value);
+    const parsedDate = parse(e.target.value, dateFormat, new Date());
+    if (isValid(parsedDate)) {
+        setBlockedDate(parsedDate);
+        setSelectedDate(parsedDate);
+    }
   };
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value;
     const parsedDate = parse(value, dateFormat, new Date());
     
-    if (!isNaN(parsedDate.getTime())) {
+    if (isValid(parsedDate)) {
       setBlockedDate(parsedDate);
       setSelectedDate(parsedDate);
       setDateInputValue(format(parsedDate, dateFormat));
-    } else {
-      // If still invalid, reset
+    } else if (!value) {
       setBlockedDate(undefined);
       setSelectedDate(undefined);
       setDateInputValue('');
@@ -181,21 +168,16 @@ export function BlockSystemButton({ system, onActionSuccess }: BlockSystemButton
                             <Calendar
                                 mode="single"
                                 selected={selectedDate}
-                                onSelect={setSelectedDate}
+                                onSelect={(date) => {
+                                    setSelectedDate(date);
+                                    if(date) {
+                                        setBlockedDate(date);
+                                        setDateInputValue(format(date, dateFormat));
+                                    }
+                                    setDatePickerOpen(false);
+                                }}
                                 initialFocus
                             />
-                            <div className="flex justify-end gap-2 p-2 border-t">
-                                <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                <Button size="sm" onClick={() => {
-                                if (selectedDate) {
-                                    setBlockedDate(selectedDate);
-                                    setDateInputValue(format(selectedDate, dateFormat));
-                                }
-                                setDatePickerOpen(false);
-                                }}>
-                                {i18n.ok}
-                                </Button>
-                            </div>
                         </PopoverContent>
                     </Popover>
                 </div>

@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
@@ -211,25 +211,13 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   }
 
   const notesWatch = form.watch('notes');
-
+  
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
-      let formattedValue = value;
-      if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
-      }
-      if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
-      }
-      setInputState(formattedValue.slice(0, 10));
-
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              field.onChange(parsedDate);
-              setPickerDate(parsedDate);
-              setInputState(format(parsedDate, dateFormat));
-          }
+      setInputState(e.target.value);
+      const parsedDate = parse(e.target.value, dateFormat, new Date());
+      if (isValid(parsedDate)) {
+        field.onChange(parsedDate);
+        setPickerDate(parsedDate);
       }
   };
 
@@ -299,13 +287,10 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                               onChange={(e) => handleDateInputChange(e, field, setStartDateInputValue, setSelectedStartDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (!isNaN(parsedDate.getTime())) {
+                                if (isValid(parsedDate)) {
                                   field.onChange(parsedDate);
                                   setSelectedStartDate(parsedDate);
                                   setStartDateInputValue(format(parsedDate, dateFormat));
-                                } else if (!e.target.value) {
-                                  field.onChange(undefined);
-                                  setSelectedStartDate(undefined);
                                 }
                               }}
                               placeholder={dateFormat}
@@ -319,19 +304,23 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0 bg-input" align="start">
-                          <Calendar mode="single" selected={selectedStartDate} onSelect={setSelectedStartDate} initialFocus locale={locale} />
-                           <div className="flex justify-end gap-2 p-2 border-t">
-                            <Button variant="ghost" size="sm" onClick={() => setStartDatePickerOpen(false)}>{i18n.cancel}</Button>
-                            <Button size="sm" onClick={() => {
-                              if (selectedStartDate) {
-                                field.onChange(selectedStartDate);
-                                setStartDateInputValue(format(selectedStartDate, dateFormat));
-                              }
-                              setStartDatePickerOpen(false);
-                            }}>
-                              {i18n.ok}
-                            </Button>
-                          </div>
+                          <Calendar
+                            mode="single"
+                            selected={selectedStartDate}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                if(date) {
+                                    setSelectedStartDate(date);
+                                    setStartDateInputValue(format(date, dateFormat));
+                                } else {
+                                    setSelectedStartDate(undefined);
+                                    setStartDateInputValue('');
+                                }
+                                setStartDatePickerOpen(false);
+                            }}
+                            initialFocus
+                            locale={locale}
+                          />
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -373,7 +362,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                               onChange={(e) => handleDateInputChange(e, field, setEndDateInputValue, setSelectedEndDate)}
                               onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (!isNaN(parsedDate.getTime())) {
+                                if (isValid(parsedDate)) {
                                   field.onChange(parsedDate);
                                   setSelectedEndDate(parsedDate);
                                   setEndDateInputValue(format(parsedDate, dateFormat));
@@ -394,22 +383,23 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                           </PopoverTrigger>
                         </div>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={selectedEndDate || undefined} onSelect={setSelectedEndDate} initialFocus locale={locale} />
-                           <div className="flex justify-end gap-2 p-2 border-t">
-                            <Button variant="ghost" size="sm" onClick={() => setEndDatePickerOpen(false)}>{i18n.cancel}</Button>
-                            <Button size="sm" onClick={() => {
-                              if (selectedEndDate) {
-                                field.onChange(selectedEndDate);
-                                setEndDateInputValue(format(selectedEndDate, dateFormat));
-                              } else {
-                                field.onChange(null);
-                                setEndDateInputValue('');
-                              }
-                              setEndDatePickerOpen(false);
-                            }}>
-                              {i18n.ok}
-                            </Button>
-                          </div>
+                          <Calendar
+                           mode="single"
+                           selected={selectedEndDate || undefined}
+                           onSelect={(date) => {
+                             field.onChange(date);
+                             if (date) {
+                               setSelectedEndDate(date);
+                               setEndDateInputValue(format(date, dateFormat));
+                             } else {
+                               setSelectedEndDate(null);
+                               setEndDateInputValue('');
+                             }
+                             setEndDatePickerOpen(false);
+                           }}
+                           initialFocus
+                           locale={locale}
+                          />
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

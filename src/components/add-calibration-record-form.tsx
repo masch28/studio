@@ -198,24 +198,12 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const notesWatch = form.watch('notes');
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
-      let formattedValue = value;
-      if (value.length > 2) {
-          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
-      }
-      if (value.length > 4) {
-          formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
-      }
-      setDateInputValue(formattedValue.slice(0, 10));
-
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              field.onChange(parsedDate);
-              setSelectedDate(parsedDate);
-              setDateInputValue(format(parsedDate, dateFormat));
-          }
-      }
+    setDateInputValue(e.target.value);
+    const parsedDate = parse(e.target.value, dateFormat, new Date());
+    if (isValid(parsedDate)) {
+        field.onChange(parsedDate);
+        setSelectedDate(parsedDate);
+    }
   };
 
   return (
@@ -245,13 +233,10 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                               onChange={(e) => handleDateInputChange(e, field)}
                                onBlur={(e) => {
                                 const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (!isNaN(parsedDate.getTime())) {
+                                if (isValid(parsedDate)) {
                                   field.onChange(parsedDate);
                                   setSelectedDate(parsedDate);
                                   setDateInputValue(format(parsedDate, dateFormat));
-                                } else if (!e.target.value) {
-                                  field.onChange(undefined);
-                                  setSelectedDate(undefined);
                                 }
                               }}
                               placeholder={dateFormat}
@@ -272,24 +257,22 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                           <Calendar
                             mode="single"
                             selected={selectedDate}
-                            onSelect={setSelectedDate}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                if (date) {
+                                    setSelectedDate(date);
+                                    setDateInputValue(format(date, dateFormat));
+                                } else {
+                                    setSelectedDate(undefined);
+                                    setDateInputValue('');
+                                }
+                                setDatePickerOpen(false);
+                            }}
                             disabled={(date) =>
                               date > new Date() || date < new Date('1900-01-01')
                             }
                             initialFocus
                           />
-                          <div className="flex justify-end gap-2 p-2 border-t">
-                            <Button variant="ghost" size="sm" onClick={() => setDatePickerOpen(false)}>{i18n.cancel}</Button>
-                            <Button size="sm" onClick={() => {
-                              if (selectedDate) {
-                                field.onChange(selectedDate);
-                                setDateInputValue(format(selectedDate, dateFormat));
-                              }
-                              setDatePickerOpen(false);
-                            }}>
-                              {i18n.ok}
-                            </Button>
-                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />

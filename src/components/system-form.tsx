@@ -72,22 +72,10 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
     }, [value, dateFormat]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let val = e.target.value;
-        const numbers = val.replace(/[^d]/g, '');
-        if (numbers.length <= 2) {
-            val = numbers;
-        } else if (numbers.length <= 4) {
-            val = `$\{numbers.slice(0, 2)}.`+'${numbers.slice(2)}';
-        } else {
-            val = `$\{numbers.slice(0, 2)}.`+'${numbers.slice(2, 4)}.'+'${numbers.slice(4, 8)}';
-        }
-        setInputValue(val);
-
-        if (numbers.length === 8) {
-          const parsedDate = parse(val, 'dd.MM.yyyy', new Date());
-          if (isValid(parsedDate)) {
+        setInputValue(e.target.value);
+        const parsedDate = parse(e.target.value, dateFormat, new Date());
+        if (isValid(parsedDate)) {
             onChange(parsedDate);
-          }
         }
     };
 
@@ -95,6 +83,7 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
         const parsedDate = parse(e.target.value, dateFormat, new Date());
         if (isValid(parsedDate)) {
             onChange(parsedDate);
+            setInputValue(format(parsedDate, dateFormat));
         } else {
             onChange(null);
             setInputValue('');
