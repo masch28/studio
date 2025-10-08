@@ -1570,6 +1570,12 @@ export async function getSystemById(id: string): Promise<PlantSystem | undefined
 
 
 export async function createSystem(formData: PlantSystemFormData, userName: string) {
+    const idExists = Object.values(allSystems).some(
+      (sys: any) => sys.internalId === formData.internalId
+    );
+    if (idExists) {
+        throw new Error(`Die Anlagen-ID "${formData.internalId}" existiert bereits.`);
+    }
     const newId = `sys-${uuidv4()}`;
     allSystems[newId] = { ...formData, id: newId, notificationsSent: 0 };
     await writeData('systems.json', allSystems);
@@ -1577,6 +1583,13 @@ export async function createSystem(formData: PlantSystemFormData, userName: stri
 }
 
 export async function updateSystem(id: string, formData: PlantSystemFormData, userName: string) {
+    const idExists = Object.entries(allSystems).some(
+        ([sysId, sys]: [string, any]) =>
+        sysId !== id && sys.internalId === formData.internalId
+    );
+    if (idExists) {
+        throw new Error(`Die Anlagen-ID "${formData.internalId}" existiert bereits.`);
+    }
     allSystems[id] = { ...allSystems[id], ...formData };
     await writeData('systems.json', allSystems);
     await createLogEntry({ user: userName, action: 'Update System', details: `Updated system ${formData.name}` });
@@ -1808,3 +1821,5 @@ export async function deleteInspectionMethod(id: string, userName: string) {
         await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
     }
 }
+
+    
