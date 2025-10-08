@@ -812,5 +812,31 @@
         "action": "Updated type from \"Kalibrierdienstleister\" to \"Kälte- & Klimatechnik\", Updated certificates from \"\" to \"\""
       }
     ]
+  },
+  "corp-fa5ab0ad-57f8-4682-82fe-ac1c020c2a56": {
+    "name": "TüV Nord Systems GmbH & Co. KG",
+    "vendorNumber": "",
+    "contactPerson": "",
+    "internalContactId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "email": "",
+    "website": "",
+    "phone": "",
+    "address": "Leimbachstraße 227",
+    "city": "Siegen",
+    "zip": "57074",
+    "country": "Deutschland",
+    "status": "Active",
+    "type": "Testservice",
+    "notes": "",
+    "accreditationUrl": "",
+    "certificates": [],
+    "history": [
+      {
+        "id": "corp-hist-4d0d41e3-1dbc-492b-a128-30f60511844c",
+        "timestamp": "2025-10-08T09:51:04.764Z",
+        "user": "Markus Schmidt",
+        "action": "Corporation \"TüV Nord Systems GmbH & Co. KG\" created."
+      }
+    ]
   }
 }

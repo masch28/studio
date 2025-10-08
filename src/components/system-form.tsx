@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -46,9 +47,9 @@ const systemFormSchema = z.object({
   notes: z.string().optional(),
   imageUrl: z.string().optional(),
   pressureVesselInspections: z.object({
-    internal: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
-    external: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
-    strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
+    internal: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
+    external: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
+    strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
   }).optional(),
 });
 
@@ -72,27 +73,28 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
     }, [value, dateFormat]);
 
     const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let value = e.target.value.replace(/[^0-9]/g, '');
+      let value = e.target.value.replace(/[^0-9]/g, '');
 
-        if (language === 'de') {
-            if (value.length > 2 && value.length <= 4) {
-                value = `${value.slice(0, 2)}.${value.slice(2)}`;
-            } else if (value.length > 4) {
-                value = `${value.slice(0, 2)}.${value.slice(2, 4)}.${value.slice(4, 8)}`;
-            }
-        } else { // en-US
-            if (value.length > 2 && value.length <= 4) {
-                value = `${value.slice(0, 2)}/${value.slice(2)}`;
-            } else if (value.length > 4) {
-                value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 8)}`;
-            }
-        }
+      if (language === 'de') {
+          if (value.length > 2 && value.length <= 4) {
+              value = `${value.slice(0, 2)}.${value.slice(2)}`;
+          } else if (value.length > 4) {
+              value = `${value.slice(0, 2)}.${value.slice(2, 4)}.${value.slice(4, 8)}`;
+          }
+      } else { // en-US
+          if (value.length > 2 && value.length <= 4) {
+              value = `${value.slice(0, 2)}/${value.slice(2)}`;
+          } else if (value.length > 4) {
+              value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 8)}`;
+          }
+      }
 
-        setInputValue(value.slice(0, 10));
-        const parsedDate = parse(value, dateFormat, new Date());
-        if (isValid(parsedDate) && value.length === 10) {
-            onChange(parsedDate);
-        }
+      setInputValue(value.slice(0, 10));
+
+      const parsedDate = parse(value, dateFormat, new Date());
+      if (isValid(parsedDate) && value.length === 10) {
+        onChange(parsedDate);
+      }
     };
     
     const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -180,7 +182,7 @@ function SystemFormBody({
 
         setLoading(false);
         return {
-             internalId: system?.internalId ?? 'ANL-',
+            internalId: system?.internalId ?? 'ANL-',
             name: system?.name ?? '',
             type: system?.type ?? '',
             location: system?.location ?? '',
@@ -200,15 +202,18 @@ function SystemFormBody({
             pressureVesselInspections: {
                 external: { 
                     lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.external?.interval || '2-annually'
+                    interval: system?.pressureVesselInspections?.external?.interval || '2-annually',
+                    inspectorId: system?.pressureVesselInspections?.external?.inspectorId ?? defaultInspector,
                 },
                 internal: { 
                     lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
+                    interval: system?.pressureVesselInspections?.internal?.interval || '5-annually',
+                    inspectorId: system?.pressureVesselInspections?.internal?.inspectorId ?? defaultInspector,
                 },
                 strength: { 
                     lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
-                    interval: system?.pressureVesselInspections?.strength?.interval || '10-annually'
+                    interval: system?.pressureVesselInspections?.strength?.interval || '10-annually',
+                    inspectorId: system?.pressureVesselInspections?.strength?.inspectorId ?? undefined,
                 },
             }
         };
@@ -320,28 +325,46 @@ function SystemFormBody({
                     <>
                        <div className="space-y-2">
                             <h4 className="font-semibold">Prüftermine für Druckbehälter</h4>
-                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
-                                    <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                )} />
-                                <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
-                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                )} />
-                            </div>
-                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
-                                    <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                )} />
-                                <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
-                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                            <div className="border p-4 rounded-lg space-y-4">
+                                <h5 className="font-medium">Äußere Prüfung</h5>
+                                <div className="grid grid-cols-2 gap-4 items-end">
+                                    <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                <FormField control={form.control} name="pressureVesselInspections.external.inspectorId" render={({ field }) => (
+                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                 )} />
                             </div>
-                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                <FormField control={form.control} name="pressureVesselInspections.strength.lastDate" render={({ field }) => (
-                                    <FormItem><FormLabel>Letzte Festigkeitsprüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                            <div className="border p-4 rounded-lg space-y-4">
+                                <h5 className="font-medium">Innere Prüfung</h5>
+                                <div className="grid grid-cols-2 gap-4 items-end">
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                <FormField control={form.control} name="pressureVesselInspections.internal.inspectorId" render={({ field }) => (
+                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                 )} />
-                                <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
-                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                            </div>
+                            <div className="border p-4 rounded-lg space-y-4">
+                                <h5 className="font-medium">Festigkeitsprüfung</h5>
+                                <div className="grid grid-cols-2 gap-4 items-end">
+                                    <FormField control={form.control} name="pressureVesselInspections.strength.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                 <FormField control={form.control} name="pressureVesselInspections.strength.inspectorId" render={({ field }) => (
+                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                 )} />
                             </div>
                        </div>

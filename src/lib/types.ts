@@ -313,6 +313,8 @@ export type PressureVesselInspection = {
     type: 'Innere Prüfung' | 'Äußere Prüfung' | 'Festigkeitsprüfung';
     lastDate?: string | null;
     interval: FrequencyOption;
+    inspectorId?: string;
+    inspector?: Corporation;
 };
 
 export type PlantSystem = {
@@ -354,9 +356,9 @@ export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspe
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
     pressureVesselInspections?: {
-        internal?: { lastDate?: Date | null; interval?: FrequencyOption };
-        external?: { lastDate?: Date | null; interval?: FrequencyOption };
-        strength?: { lastDate?: Date | null; interval?: FrequencyOption };
+        internal?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
+        external?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
+        strength?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
     }
 };
 
