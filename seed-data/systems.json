@@ -278,7 +278,7 @@
     "notificationsSent": 0
   },
   "sys-0a909d05-ca05-4b0c-8385-a6bfbfd32335": {
-    "internalId": "ANL-0026",
+    "internalId": "ANL-026",
     "name": "Ausdehnungsgefäß",
     "type": "Druckbehälter",
     "location": "UV-Offset Drent",
@@ -310,6 +310,7 @@
       }
     },
     "id": "sys-0a909d05-ca05-4b0c-8385-a6bfbfd32335",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "inspectionDocumentUrl": ""
   }
 }

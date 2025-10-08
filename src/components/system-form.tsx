@@ -28,6 +28,7 @@ import { GAUGE_FREQUENCIES, PLANT_INSPECTION_TYPES } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Separator } from './ui/separator';
 import { PdfDropzone } from './pdf-dropzone';
+import { MultiPdfDropzone } from './multi-pdf-dropzone';
 
 const systemFormSchema = z.object({
   internalId: z.string().min(1, 'Interne ID ist erforderlich.'),
@@ -44,6 +45,12 @@ const systemFormSchema = z.object({
   inspectionType: z.enum(PLANT_INSPECTION_TYPES, { required_error: 'Prüftyp ist erforderlich.'}),
   inspectionMethod: z.string().optional(),
   inspectionDocumentUrl: z.string().optional(),
+  systemDocuments: z.array(z.object({
+    url: z.string(),
+    name: z.string(),
+    uploadedAt: z.string(),
+    uploadedBy: z.string(),
+  })).optional(),
   responsibleId: z.string().min(1, 'Verantwortlicher ist erforderlich.'),
   inspectorId: z.string().optional(),
   notes: z.string().optional(),
@@ -191,11 +198,8 @@ function SystemFormBody({
   useEffect(() => {
     if (loading) return;
 
-    let defaultExternalInspectorId = '--none--';
     const instandhaltung = corporations.find(c => c.name === 'Instandhaltung');
-    if (instandhaltung) {
-      defaultExternalInspectorId = instandhaltung.id;
-    }
+    let defaultExternalInspectorId = instandhaltung ? instandhaltung.id : '--none--';
     
     form.reset({
       internalId: system?.internalId ?? 'ANL-',
@@ -212,6 +216,7 @@ function SystemFormBody({
       inspectionType: system?.inspectionType ?? undefined,
       inspectionMethod: system?.inspectionMethod ?? '--none--',
       inspectionDocumentUrl: system?.inspectionDocumentUrl ?? '',
+      systemDocuments: system?.systemDocuments ?? [],
       responsibleId: system?.responsibleId ?? '',
       inspectorId: system?.inspectorId ?? '--none--',
       notes: system?.notes ?? '',
@@ -343,6 +348,25 @@ function SystemFormBody({
                  <FormField control={form.control} name="imageUrl" render={({ field }) => (
                     <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
                 )} />
+                  <FormField
+                    control={form.control}
+                    name="systemDocuments"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Anlagendokumente</FormLabel>
+                        <FormControl>
+                          <MultiPdfDropzone
+                            onDocumentsChange={field.onChange}
+                            initialDocuments={field.value}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Laden Sie zugehörige Anlagendokumente hoch (PDF, max. 5MB pro Datei).
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
               </TabsContent>
               <TabsContent value="inspection" className="space-y-4 mt-4">
                  {systemType === 'Druckbehälter' ? (
