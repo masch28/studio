@@ -73,13 +73,13 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let val = e.target.value;
-        const numbers = val.replace(/[^\d]/g, '');
+        const numbers = val.replace(/[^d]/g, '');
         if (numbers.length <= 2) {
             val = numbers;
         } else if (numbers.length <= 4) {
-            val = `${numbers.slice(0, 2)}.${numbers.slice(2)}`;
+            val = `$\{numbers.slice(0, 2)}.`+'${numbers.slice(2)}';
         } else {
-            val = `${numbers.slice(0, 2)}.${numbers.slice(2, 4)}.${numbers.slice(4, 8)}`;
+            val = `$\{numbers.slice(0, 2)}.`+'${numbers.slice(2, 4)}.'+'${numbers.slice(4, 8)}';
         }
         setInputValue(val);
 
