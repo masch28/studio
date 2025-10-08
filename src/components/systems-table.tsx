@@ -17,7 +17,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUp, ArrowDown, Search, MoreHorizontal, X, FileText, ChevronDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, Search, MoreHorizontal, X, FileText, ChevronDown, Filter } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,7 +34,7 @@ import { DeleteSystemButton } from './delete-system-button';
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
     return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
             {children}
             {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
         </Button>
@@ -44,6 +44,7 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
 export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSystem[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: 'type', desc: false },
+    { id: 'internalId', desc: false },
   ]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
