@@ -365,5 +365,115 @@
     },
     "id": "sys-57129a17-07b4-4ed4-8b34-089ca1a83007",
     "notificationsSent": 0
+  },
+  "sys-c85a61c0-1023-4c60-a7d8-6e78b61600cf": {
+    "internalId": "ANL-043",
+    "name": "Krananlage Mendriks PS2,5-4,0",
+    "type": "Säulenschwenkkran",
+    "location": "WV Conslit Halle",
+    "manufacturer": "Mendriks",
+    "operator": "Ellerhold",
+    "manufacturerId": "302652/01--",
+    "constructionYear": 2003,
+    "commissioningDate": null,
+    "lastInspectionDate": "2025-09-24T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "FF",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
+    "notes": "Krananlage",
+    "imageUrl": "/uploads/1759930160685-7.jpg",
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "id": "sys-c85a61c0-1023-4c60-a7d8-6e78b61600cf",
+    "notificationsSent": 0
+  },
+  "sys-7f2670e2-8c8e-4c0e-b0e7-00b00d8d4d76": {
+    "internalId": "ANL-049",
+    "name": "Krananlage Vetter AS10-4,0",
+    "type": "Säulenschwenkkran",
+    "location": "WV Conslit Halle",
+    "manufacturer": "Vetter",
+    "operator": "Ellerhold",
+    "manufacturerId": "44997-421098/1",
+    "constructionYear": 2014,
+    "commissioningDate": "2021-12-09T23:00:00.000Z",
+    "lastInspectionDate": "2025-09-24T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "UVV",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
+    "notes": "Krananlage",
+    "imageUrl": "",
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "id": "sys-7f2670e2-8c8e-4c0e-b0e7-00b00d8d4d76",
+    "notificationsSent": 0
+  },
+  "sys-292f3cce-7405-40b0-a157-3481f424fe37": {
+    "internalId": "ANL-050",
+    "name": "Krananlage Vetter PS5-4,0",
+    "type": "Säulenkrananlage",
+    "location": "Bogenoffset CX",
+    "manufacturer": "Vetter",
+    "operator": "Ellerhold",
+    "manufacturerId": "324166/01",
+    "constructionYear": 2013,
+    "commissioningDate": null,
+    "lastInspectionDate": "2025-09-24T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "UVV",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
+    "notes": "Krananlage",
+    "imageUrl": "/uploads/1759931074802-8.jpg",
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "id": "sys-292f3cce-7405-40b0-a157-3481f424fe37",
+    "notificationsSent": 0
   }
 }

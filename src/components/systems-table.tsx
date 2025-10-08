@@ -32,13 +32,15 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLab
 import { EditSystemButton } from './edit-system-button';
 import { DeleteSystemButton } from './delete-system-button';
 
-const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+const SortableHeader = ({ column, children, className }: { column: any, children: React.ReactNode, className?: string }) => {
     const isSorted = column.getIsSorted();
     return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
-            {children}
-            {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
-        </Button>
+        <div className={cn("flex justify-start", className)}>
+            <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+                {children}
+                {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
+            </Button>
+        </div>
     )
 }
 
@@ -86,13 +88,13 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
       },
       {
         accessorKey: 'lastInspectionDate',
-        header: ({ column }) => <SortableHeader column={column}>Letzte Prüfung</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.lastInspectionDate), 'P', { locale }),
+        header: ({ column }) => <SortableHeader column={column} className="justify-end">Letzte Prüfung</SortableHeader>,
+        cell: ({ row }) => <div className="text-right">{format(new Date(row.original.lastInspectionDate), 'P', { locale })}</div>,
       },
       {
         accessorKey: 'nextInspectionDate',
-        header: ({ column }) => <SortableHeader column={column}>Nächste Prüfung</SortableHeader>,
-        cell: ({ row }) => format(new Date(row.original.nextInspectionDate), 'P', { locale }),
+        header: ({ column }) => <SortableHeader column={column} className="justify-end">Nächste Prüfung</SortableHeader>,
+        cell: ({ row }) => <div className="text-right">{format(new Date(row.original.nextInspectionDate), 'P', { locale })}</div>,
       },
       {
         accessorKey: 'responsible.name',
