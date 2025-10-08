@@ -4,7 +4,7 @@
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Loader2, Star, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getYear } from 'date-fns';
@@ -105,246 +105,259 @@ const ScoreInput = ({ field, label, weight, disabled, allowNA = false }: { field
     )
 }
 
-export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
-  const { toast } = useToast();
-  const { i18n } = useI18n();
-  const isEditMode = !!evaluation;
-  const [overallScore, setOverallScore] = useState(0);
+function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<SupplierEvaluationFormProps, 'open'>) {
+    const { toast } = useToast();
+    const { i18n } = useI18n();
+    const isEditMode = !!evaluation;
+    const [overallScore, setOverallScore] = useState(0);
 
-  const form = useForm<EvaluationFormValues>({
-    resolver: zodResolver(evaluationFormSchema),
-    defaultValues: {
-      corporationId: corporation.id,
-      date: new Date(),
-      evaluationYear: getYear(new Date()) -1,
-      evaluatorId: corporation.internalContactId || '',
-      notes: '',
-      scores: {
-        quality: 7,
-        delivery: 7,
-        price: 7,
-        service: 7,
-        sustainability: 7,
-        foodSafety: 7,
-      },
-      manualCertificateScore: null,
-    },
-  });
-  
-  const watchedScores = form.watch();
+    const form = useForm<EvaluationFormValues>({
+        resolver: zodResolver(evaluationFormSchema),
+        defaultValues: {
+            corporationId: corporation.id,
+            date: new Date(),
+            evaluationYear: getYear(new Date()) -1,
+            evaluatorId: corporation.internalContactId || '',
+            notes: '',
+            scores: {
+                quality: 7,
+                delivery: 7,
+                price: 7,
+                service: 7,
+                sustainability: 7,
+                foodSafety: 7,
+            },
+            manualCertificateScore: null,
+        },
+    });
 
-  useEffect(() => {
-    if (watchedScores.scores) {
-      const criteria = [
-        { key: 'quality', score: watchedScores.scores.quality, baseWeight: 0.35, isOptional: false },
-        { key: 'delivery', score: watchedScores.scores.delivery, baseWeight: 0.20, isOptional: false },
-        { key: 'price', score: watchedScores.scores.price, baseWeight: 0.15, isOptional: false },
-        { key: 'service', score: watchedScores.scores.service, baseWeight: 0.10, isOptional: false },
-        { key: 'sustainability', score: watchedScores.scores.sustainability, baseWeight: 0.05, isOptional: true },
-        { key: 'foodSafety', score: watchedScores.scores.foodSafety, baseWeight: 0.05, isOptional: true },
-      ];
+    const watchedScores = form.watch('scores');
+    const firstRenderRef = React.useRef(true);
 
-      const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined && !isNaN(Number(c.score)));
-      const naCriteria = criteria.filter(c => c.score === 'N/A' && c.isOptional);
-
-      if (applicableCriteria.length === 0) {
-        setOverallScore(0);
-        return;
-      }
-      
-      const weightOfNaCriteria = naCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
-      
-      let weightedSum = 0;
-      let totalWeightForApplicable = 0;
-      applicableCriteria.forEach(c => {
-          totalWeightForApplicable += c.baseWeight;
-      });
-
-      if (totalWeightForApplicable > 0) {
-          applicableCriteria.forEach(c => {
-              const redistributedWeight = weightOfNaCriteria * (c.baseWeight / totalWeightForApplicable);
-              const finalWeight = c.baseWeight + redistributedWeight;
-              weightedSum += Number(c.score) * finalWeight;
-          });
-      }
-
-      setOverallScore(parseFloat(weightedSum.toFixed(2)));
-    }
-  }, [
-      watchedScores.scores.quality,
-      watchedScores.scores.delivery,
-      watchedScores.scores.price,
-      watchedScores.scores.service,
-      watchedScores.scores.sustainability,
-      watchedScores.scores.foodSafety
-  ]);
-  
-   useEffect(() => {
-    if (open) {
-      form.reset({
-        corporationId: corporation.id,
-        date: evaluation ? new Date(evaluation.date) : new Date(),
-        evaluationYear: evaluation?.evaluationYear || getYear(new Date()) - 1,
-        evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
-        notes: evaluation?.notes ?? '',
-        scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 },
-        manualCertificateScore: evaluation?.manualCertificateScore ?? null,
-      });
-    }
-  }, [open, corporation, evaluation, form]);
-
-  const onSubmit = async (values: EvaluationFormValues) => {
-    const action = isEditMode 
-      ? updateSupplierEvaluationAction.bind(null, corporation.id, evaluation!.id)
-      : addSupplierEvaluationAction;
+    useEffect(() => {
+        if (firstRenderRef.current) {
+            firstRenderRef.current = false;
+            return;
+        }
+        form.setValue('date', new Date());
+    }, [watchedScores, form]);
     
-    // Convert "N/A" strings to a format the backend can handle if needed, or handle in action
-    const submissionData = {
-        ...values,
-        scores: {
-            ...values.scores,
-            // The backend needs to know how to interpret "N/A" vs a number
-            sustainability: values.scores.sustainability === 'N/A' ? null : values.scores.sustainability,
-            foodSafety: values.scores.foodSafety === 'N/A' ? null : values.scores.foodSafety,
+    const allScores = useWatch({ control: form.control, name: 'scores' });
+
+    useEffect(() => {
+        if (allScores) {
+            const criteria = [
+                { key: 'quality', score: allScores.quality, baseWeight: 0.35, isOptional: false },
+                { key: 'delivery', score: allScores.delivery, baseWeight: 0.20, isOptional: false },
+                { key: 'price', score: allScores.price, baseWeight: 0.15, isOptional: false },
+                { key: 'service', score: allScores.service, baseWeight: 0.10, isOptional: false },
+                { key: 'sustainability', score: allScores.sustainability, baseWeight: 0.05, isOptional: true },
+                { key: 'foodSafety', score: allScores.foodSafety, baseWeight: 0.05, isOptional: true },
+            ];
+
+            const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined && !isNaN(Number(c.score)));
+            const naCriteria = criteria.filter(c => c.score === 'N/A' && c.isOptional);
+
+            if (applicableCriteria.length === 0) {
+                setOverallScore(0);
+                return;
+            }
+            
+            const weightOfNaCriteria = naCriteria.reduce((sum, c) => sum + c.baseWeight, 0);
+            
+            let weightedSum = 0;
+            let totalWeightForApplicable = 0;
+            applicableCriteria.forEach(c => {
+                totalWeightForApplicable += c.baseWeight;
+            });
+
+            if (totalWeightForApplicable > 0) {
+                applicableCriteria.forEach(c => {
+                    const redistributedWeight = weightOfNaCriteria * (c.baseWeight / totalWeightForApplicable);
+                    const finalWeight = c.baseWeight + redistributedWeight;
+                    weightedSum += Number(c.score) * finalWeight;
+                });
+            }
+
+            setOverallScore(parseFloat(weightedSum.toFixed(2)));
+        }
+    }, [allScores]);
+  
+    useEffect(() => {
+        form.reset({
+            corporationId: corporation.id,
+            date: evaluation ? new Date(evaluation.date) : new Date(),
+            evaluationYear: evaluation?.evaluationYear || getYear(new Date()) - 1,
+            evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
+            notes: evaluation?.notes ?? '',
+            scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 },
+            manualCertificateScore: evaluation?.manualCertificateScore ?? null,
+        });
+        // Reset the ref on form reset to prevent date change on first render of a new form
+        firstRenderRef.current = true;
+    }, [corporation, evaluation, form]);
+
+    const onSubmit = async (values: EvaluationFormValues) => {
+        const action = isEditMode 
+        ? updateSupplierEvaluationAction.bind(null, corporation.id, evaluation!.id)
+        : addSupplierEvaluationAction;
+        
+        // Convert "N/A" strings to a format the backend can handle if needed, or handle in action
+        const submissionData = {
+            ...values,
+            scores: {
+                ...values.scores,
+                // The backend needs to know how to interpret "N/A" vs a number
+                sustainability: values.scores.sustainability === 'N/A' ? null : values.scores.sustainability,
+                foodSafety: values.scores.foodSafety === 'N/A' ? null : values.scores.foodSafety,
+            }
+        };
+        
+        const result = await action(submissionData as any); // Cast to any to bypass type mismatch on N/A
+
+        if (result.success) {
+            toast({
+                title: isEditMode ? 'Bewertung aktualisiert' : 'Bewertung hinzugefügt',
+                description: `Die Bewertung für ${corporation.name} wurde erfolgreich gespeichert.`,
+            });
+            onSuccess?.();
+            onOpenChange(false);
+        } else {
+            toast({
+                variant: 'destructive',
+                title: i18n.error,
+                description: result.message || i18n.genericError,
+            });
         }
     };
-    
-    const result = await action(submissionData as any); // Cast to any to bypass type mismatch on N/A
-
-    if (result.success) {
-      toast({
-        title: isEditMode ? 'Bewertung aktualisiert' : 'Bewertung hinzugefügt',
-        description: `Die Bewertung für ${corporation.name} wurde erfolgreich gespeichert.`,
-      });
-      onSuccess?.();
-      onOpenChange(false);
-    } else {
-       toast({
-        variant: 'destructive',
-        title: i18n.error,
-        description: result.message || i18n.genericError,
-      });
-    }
-  };
   
-  const evaluationYear = form.watch('evaluationYear');
+    const evaluationYear = form.watch('evaluationYear');
   
-  const existingYears = corporation.evaluations?.map(e => e.evaluationYear) || [];
-  const maxYear = getYear(new Date()) - 1;
-  const availableYears = Array.from({length: maxYear - 2022}, (_, i) => maxYear - i)
-    .filter(year => !existingYears.includes(year) || (isEditMode && year === evaluation.evaluationYear));
-  
+    const existingYears = corporation.evaluations?.map(e => e.evaluationYear) || [];
+    const maxYear = getYear(new Date()) - 1;
+    const availableYears = Array.from({length: maxYear - 2022}, (_, i) => maxYear - i)
+        .filter(year => !existingYears.includes(year) || (isEditMode && year === evaluation.evaluationYear));
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg flex flex-col">
-        <SheetHeader>
-          <SheetTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</SheetTitle>
-          <SheetDescription>
-            Bewerten Sie den Lieferanten für den Leistungszeitraum des Jahres {evaluationYear} anhand der folgenden Kriterien von 1 (sehr schlecht) bis 10 (hervorragend).
-          </SheetDescription>
-        </SheetHeader>
-        <div className="flex-1 overflow-y-auto -mx-6 px-6">
-          <Form {...form}>
-            <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-              <FormField
-                  control={form.control}
-                  name="evaluationYear"
-                  render={({ field }) => (
-                  <FormItem>
-                      <FormLabel>Bewertungsjahr</FormLabel>
-                       <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
-                        <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Jahr auswählen" />
-                        </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                        {availableYears.map(year => (
-                            <SelectItem key={year} value={String(year)}>{year}</SelectItem>
-                        ))}
-                        </SelectContent>
-                    </Select>
-                      <FormMessage />
-                  </FormItem>
-                  )}
-              />
-              <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={35} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={10} disabled={form.formState.isSubmitting} />
-              <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} allowNA />
-              <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} allowNA />
-              
-               <div className="pt-4">
-                <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
-                    <span className="font-semibold">Punkte aus Kriterien (90%):</span>
-                    <span className="text-xl font-bold">{overallScore.toFixed(2)} / 9.00</span>
-                </div>
-               </div>
-
-                <FormField
-                  control={form.control}
-                  name="manualCertificateScore"
-                  render={({ field }) => (
-                    <FormItem>
-                       <div className="flex items-center gap-2">
-                        <FormLabel>Manueller Zertifikate-Score (10%)</FormLabel>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger type="button" asChild><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Geben Sie hier einen Wert ein, um den automatisch berechneten<br /> Zertifikate-Score zu überschreiben. Leer lassen für Automatik.</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                      <FormControl>
-                        <Input
-                            type="number"
-                            min="0"
-                            max="10"
-                            step="0.1"
-                            placeholder="Automatisch berechnet"
-                            {...field}
-                            value={field.value ?? ''}
+    return (
+        <>
+            <div className="flex-1 overflow-y-auto -mx-6 px-6">
+                <Form {...form}>
+                    <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                        <FormField
+                            control={form.control}
+                            name="evaluationYear"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Bewertungsjahr</FormLabel>
+                                <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Jahr auswählen" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {availableYears.map(year => (
+                                        <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                            )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={35} disabled={form.formState.isSubmitting} />
+                        <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
+                        <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
+                        <ScoreInput field={{control: form.control, name: 'scores.service'}} label="Service" weight={10} disabled={form.formState.isSubmitting} />
+                        <ScoreInput field={{control: form.control, name: 'scores.sustainability'}} label="Nachhaltigkeit" weight={5} disabled={form.formState.isSubmitting} allowNA />
+                        <ScoreInput field={{control: form.control, name: 'scores.foodSafety'}} label="Lebensmittelsicherheit" weight={5} disabled={form.formState.isSubmitting} allowNA />
+                        
+                        <div className="pt-4">
+                            <div className="flex items-center justify-between bg-muted/50 p-3 rounded-lg">
+                                <span className="font-semibold">Punkte aus Kriterien (90%):</span>
+                                <span className="text-xl font-bold">{overallScore.toFixed(2)} / 9.00</span>
+                            </div>
+                        </div>
 
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notizen</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Fügen Sie relevante Kommentare zur Bewertung hinzu..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </form>
-          </Form>
-        </div>
-        <SheetFooter className="mt-auto pt-4 border-t">
-          <div className="flex justify-end gap-2">
-            <SheetClose asChild>
-              <Button type="button" variant="outline">
-                {i18n.cancel}
-              </Button>
-            </SheetClose>
-            <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {i18n.save}
-            </Button>
-          </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  );
+                        <FormField
+                        control={form.control}
+                        name="manualCertificateScore"
+                        render={({ field }) => (
+                            <FormItem>
+                            <div className="flex items-center gap-2">
+                                <FormLabel>Manueller Zertifikate-Score (10%)</FormLabel>
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger type="button" asChild><Info className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Geben Sie hier einen Wert ein, um den automatisch berechneten<br /> Zertifikate-Score zu überschreiben. Leer lassen für Automatik.</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </div>
+                            <FormControl>
+                                <Input
+                                    type="number"
+                                    min="0"
+                                    max="10"
+                                    step="0.1"
+                                    placeholder="Automatisch berechnet"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Notizen</FormLabel>
+                                <FormControl>
+                                <Textarea placeholder="Fügen Sie relevante Kommentare zur Bewertung hinzu..." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                    </form>
+                </Form>
+            </div>
+            <SheetFooter className="mt-auto pt-4 border-t">
+                <div className="flex justify-end gap-2">
+                    <SheetClose asChild>
+                    <Button type="button" variant="outline">
+                        {i18n.cancel}
+                    </Button>
+                    </SheetClose>
+                    <Button type="submit" form="evaluation-form" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {i18n.save}
+                    </Button>
+                </div>
+            </SheetFooter>
+        </>
+    );
+}
+
+export function SupplierEvaluationForm({ corporation, evaluation, open, onOpenChange, onSuccess }: SupplierEvaluationFormProps) {
+    const isEditMode = !!evaluation;
+    const evaluationYear = evaluation?.evaluationYear || getYear(new Date()) - 1;
+    return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetContent className="sm:max-w-lg flex flex-col">
+                <SheetHeader>
+                    <SheetTitle>{isEditMode ? `Bewertung für ${corporation.name} bearbeiten` : `Neue Bewertung für ${corporation.name}`}</SheetTitle>
+                    <SheetDescription>
+                        Bewerten Sie den Lieferanten für den Leistungszeitraum des Jahres {evaluationYear} anhand der folgenden Kriterien von 1 (sehr schlecht) bis 10 (hervorragend).
+                    </SheetDescription>
+                </SheetHeader>
+                {open && <InnerForm corporation={corporation} evaluation={evaluation} onSuccess={onSuccess} onOpenChange={onOpenChange} />}
+            </SheetContent>
+        </Sheet>
+    );
 }
