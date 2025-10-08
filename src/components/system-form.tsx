@@ -1,10 +1,11 @@
 
+
 'use client';
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, parse } from 'date-fns';
+import { format, parse, add } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -17,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import type { PlantSystem, Person, PlantSystemFormData, Corporation, InspectionMethodObject } from '@/lib/types';
+import type { PlantSystem, Person, PlantSystemFormData, Corporation, InspectionMethodObject, FrequencyOption } from '@/lib/types';
 import { createSystemAction, updateSystemAction, getAllPeople, getAllCorporations, getAllInspectionMethods } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ImageDropzone } from './image-dropzone';
@@ -25,6 +26,7 @@ import { Textarea } from './ui/textarea';
 import { useI18n } from '@/hooks/use-i18n';
 import { GAUGE_FREQUENCIES, PLANT_INSPECTION_TYPES } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Separator } from './ui/separator';
 
 const systemFormSchema = z.object({
   internalId: z.string().min(1, 'Interne ID ist erforderlich.'),
@@ -44,6 +46,11 @@ const systemFormSchema = z.object({
   inspectorId: z.string().optional(),
   notes: z.string().optional(),
   imageUrl: z.string().optional(),
+  pressureVesselInspections: z.object({
+    internal: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
+    external: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
+    strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
+  }).optional(),
 });
 
 interface SystemFormProps {
@@ -53,24 +60,85 @@ interface SystemFormProps {
   onSuccess?: () => void;
 }
 
+const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChange: (date?: Date | null) => void, disabled?: boolean }) => {
+    const { language } = useI18n();
+    const locale = language === 'de' ? de : enUS;
+    const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
+
+    const [isOpen, setIsOpen] = useState(false);
+    const [inputValue, setInputValue] = useState(value ? format(value, dateFormat) : '');
+    
+    useEffect(() => {
+        setInputValue(value ? format(value, dateFormat) : '');
+    }, [value, dateFormat]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        let val = e.target.value;
+        const numbers = val.replace(/[^\d]/g, '');
+        if (numbers.length <= 2) {
+            val = numbers;
+        } else if (numbers.length <= 4) {
+            val = `${numbers.slice(0, 2)}.${numbers.slice(2)}`;
+        } else {
+            val = `${numbers.slice(0, 2)}.${numbers.slice(2, 4)}.${numbers.slice(4, 8)}`;
+        }
+        setInputValue(val);
+    };
+
+    const handleInputBlur = () => {
+        const parsedDate = parse(inputValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            onChange(parsedDate);
+        } else if (inputValue === '') {
+            onChange(null);
+        } else {
+            // Revert to original valid value if input is invalid
+            setInputValue(value ? format(value, dateFormat) : '');
+        }
+    };
+    
+    return (
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <div className="relative">
+                <Input
+                    value={inputValue}
+                    onChange={handleInputChange}
+                    onBlur={handleInputBlur}
+                    placeholder={dateFormat}
+                    className="bg-input pr-10"
+                    disabled={disabled}
+                />
+                <PopoverTrigger asChild>
+                    <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar" disabled={disabled}>
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                </PopoverTrigger>
+            </div>
+            <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                    mode="single"
+                    selected={value || undefined}
+                    onSelect={(date) => {
+                        onChange(date);
+                        setIsOpen(false);
+                    }}
+                    disabled={(date) => date > new Date()}
+                    initialFocus
+                    locale={locale}
+                />
+            </PopoverContent>
+        </Popover>
+    );
+};
+
 export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemFormProps) {
   const { toast } = useToast();
-  const { i18n, language } = useI18n();
-  const locale = language === 'de' ? de : enUS;
+  const { i18n } = useI18n();
   const isEditMode = !!system;
   const [people, setPeople] = useState<Person[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [inspectionMethods, setInspectionMethods] = useState<InspectionMethodObject[]>([]);
   
-  const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
-
-  const [commissioningDatePickerOpen, setCommissioningDatePickerOpen] = useState(false);
-  const [lastInspectionDatePickerOpen, setLastInspectionDatePickerOpen] = useState(false);
-  const [selectedCommissioningDate, setSelectedCommissioningDate] = useState<Date | undefined | null>();
-  const [selectedLastInspectionDate, setSelectedLastInspectionDate] = useState<Date | undefined>();
-  const [commissioningDateInputValue, setCommissioningDateInputValue] = useState('');
-  const [lastInspectionDateInputValue, setLastInspectionDateInputValue] = useState('');
-
   const form = useForm<PlantSystemFormData>({
     resolver: zodResolver(systemFormSchema),
     defaultValues: {},
@@ -90,9 +158,6 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   useEffect(() => {
     if (open) {
       fetchInitialData();
-      const initialCommissioningDate = system?.commissioningDate ? new Date(system.commissioningDate) : null;
-      const initialLastInspectionDate = system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined;
-      
       form.reset({
         internalId: system?.internalId ?? 'ANL-',
         name: system?.name ?? '',
@@ -102,8 +167,8 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         operator: system?.operator ?? 'Ellerhold',
         manufacturerId: system?.manufacturerId ?? '',
         constructionYear: system?.constructionYear ?? undefined,
-        commissioningDate: initialCommissioningDate,
-        lastInspectionDate: initialLastInspectionDate,
+        commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
+        lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined,
         inspectionInterval: system?.inspectionInterval ?? 'Annually',
         inspectionType: system?.inspectionType ?? undefined,
         inspectionMethod: system?.inspectionMethod ?? '--none--',
@@ -111,18 +176,23 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         inspectorId: system?.inspectorId ?? '--none--',
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
+        pressureVesselInspections: {
+            internal: { 
+                lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
+                interval: system?.pressureVesselInspections?.internal?.interval || 'Annually'
+            },
+            external: { 
+                lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
+                interval: system?.pressureVesselInspections?.external?.interval || '5-annually'
+            },
+            strength: { 
+                lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
+                interval: system?.pressureVesselInspections?.strength?.interval || '10-annually'
+            },
+        }
       });
-      setSelectedCommissioningDate(initialCommissioningDate);
-      if (initialLastInspectionDate) {
-        setSelectedLastInspectionDate(initialLastInspectionDate);
-        setLastInspectionDateInputValue(format(initialLastInspectionDate, dateFormat));
-      } else {
-        setSelectedLastInspectionDate(undefined);
-        setLastInspectionDateInputValue('');
-      }
-      setCommissioningDateInputValue(initialCommissioningDate ? format(initialCommissioningDate, dateFormat) : '');
     }
-  }, [system, open, form, fetchInitialData, dateFormat]);
+  }, [system, open, form, fetchInitialData]);
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
@@ -151,41 +221,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     }
   };
   
-    const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: Function) => {
-        let value = e.target.value.replace(/[^0-9]/g, '');
-
-        if (value.length > 2) {
-            value = `${value.slice(0, 2)}.${value.slice(2)}`;
-        }
-        if (value.length > 5) {
-            value = `${value.slice(0, 5)}.${value.slice(5, 9)}`;
-        }
-        
-        setInputState(value.slice(0,10));
-
-        const parsedDate = parse(value, dateFormat, new Date());
-        if (!isNaN(parsedDate.getTime()) && value.length === 10) {
-            field.onChange(parsedDate);
-            setPickerDate(parsedDate);
-        } else {
-             field.onChange(undefined);
-        }
-    };
-  
-    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined | null>>) => {
-        const value = e.target.value;
-        if (!value) {
-            field.onChange(null);
-            setPickerDate(null);
-            return;
-        }
-        const parsedDate = parse(value, dateFormat, new Date());
-        if (!isNaN(parsedDate.getTime())) {
-          field.onChange(parsedDate);
-          setPickerDate(parsedDate);
-          setInputState(format(parsedDate, dateFormat));
-        }
-  };
+  const systemType = form.watch('type');
 
 
   return (
@@ -247,40 +283,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                         )} />
                         <FormField control={form.control} name="commissioningDate" render={({ field }) => (
                             <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme</FormLabel>
-                            <Popover open={commissioningDatePickerOpen} onOpenChange={setCommissioningDatePickerOpen}>
-                                <div className="relative">
-                                <FormControl>
-                                    <Input
-                                    value={commissioningDateInputValue}
-                                    onChange={(e) => handleDateInputChange(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
-                                    onBlur={(e) => handleDateInputBlur(e, field, setCommissioningDateInputValue, setSelectedCommissioningDate)}
-                                    placeholder={dateFormat}
-                                    className="bg-input pr-10"
-                                    />
-                                </FormControl>
-                                <PopoverTrigger asChild>
-                                    <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                    </Button>
-                                </PopoverTrigger>
-                                </div>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar mode="single" selected={selectedCommissioningDate || undefined} onSelect={setSelectedCommissioningDate} disabled={(date) => date > new Date()} initialFocus />
-                                <div className="flex justify-end gap-2 p-2 border-t">
-                                    <Button variant="ghost" size="sm" onClick={() => setCommissioningDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                    <Button size="sm" onClick={() => {
-                                    if (selectedCommissioningDate) {
-                                        field.onChange(selectedCommissioningDate);
-                                        setCommissioningDateInputValue(format(selectedCommissioningDate, dateFormat));
-                                    } else {
-                                        field.onChange(null);
-                                        setCommissioningDateInputValue('');
-                                    }
-                                    setCommissioningDatePickerOpen(false);
-                                    }}>{i18n.ok}</Button>
-                                </div>
-                                </PopoverContent>
-                            </Popover>
+                                <DatePicker value={field.value} onChange={field.onChange} />
                             <FormMessage /></FormItem>
                         )} />
                      </div>
@@ -292,6 +295,68 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                     )} />
                   </TabsContent>
                   <TabsContent value="inspection" className="space-y-4 mt-4">
+                     {systemType === 'Druckbehälter' ? (
+                        <>
+                           <div className="space-y-2">
+                                <h4 className="font-semibold">Prüftermine für Druckbehälter</h4>
+                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                 <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                    <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                    <FormField control={form.control} name="pressureVesselInspections.strength.lastDate" render={({ field }) => (
+                                        <FormItem><FormLabel>Letzte Festigkeitsprüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                    )} />
+                                </div>
+                           </div>
+                           <Separator />
+                        </>
+                     ) : (
+                        <>
+                            <FormField
+                                control={form.control}
+                                name="inspectionInterval"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Prüfintervall *</FormLabel>
+                                        <Select onValueChange={field.onChange} value={field.value}>
+                                            <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder={i18n.selectFrequency} />
+                                            </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {GAUGE_FREQUENCIES.map(freq => (
+                                                    <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
+                                <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
+                                <DatePicker value={field.value} onChange={field.onChange} />
+                                <FormMessage /></FormItem>
+                            )} />
+                        </>
+                     )}
                      <FormField
                         control={form.control}
                         name="inspectionType"
@@ -309,63 +374,6 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                             </FormItem>
                         )}
                         />
-                     <FormField
-                        control={form.control}
-                        name="inspectionInterval"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Prüfintervall *</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder={i18n.selectFrequency} />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {GAUGE_FREQUENCIES.map(freq => (
-                                            <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
-                        <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
-                            <Popover open={lastInspectionDatePickerOpen} onOpenChange={setLastInspectionDatePickerOpen}>
-                            <div className="relative">
-                            <FormControl>
-                                <Input
-                                value={lastInspectionDateInputValue}
-                                onChange={(e) => handleDateInputChange(e, field, setLastInspectionDateInputValue, setSelectedLastInspectionDate)}
-                                onBlur={(e) => handleDateInputBlur(e, field, setLastInspectionDateInputValue, setSelectedLastInspectionDate)}
-                                placeholder={dateFormat}
-                                className="bg-input pr-10"
-                                />
-                            </FormControl>
-                            <PopoverTrigger asChild>
-                                <Button variant="ghost" className="absolute right-0 top-0 h-full px-3" aria-label="Open calendar">
-                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                </Button>
-                            </PopoverTrigger>
-                            </div>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={selectedLastInspectionDate} onSelect={setSelectedLastInspectionDate} disabled={(date) => date > new Date()} initialFocus />
-                                <div className="flex justify-end gap-2 p-2 border-t">
-                                <Button variant="ghost" size="sm" onClick={() => setLastInspectionDatePickerOpen(false)}>{i18n.cancel}</Button>
-                                <Button size="sm" onClick={() => {
-                                if (selectedLastInspectionDate) {
-                                    field.onChange(selectedLastInspectionDate);
-                                    setLastInspectionDateInputValue(format(selectedLastInspectionDate, dateFormat));
-                                }
-                                setLastInspectionDatePickerOpen(false);
-                                }}>{i18n.ok}</Button>
-                            </div>
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage /></FormItem>
-                    )} />
                      <FormField
                         control={form.control}
                         name="responsibleId"
@@ -450,5 +458,3 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
-
-    

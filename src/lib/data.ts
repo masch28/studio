@@ -57,6 +57,7 @@ import type {
   PlantSystem,
   PlantSystemFormData,
   InspectionMethodObject,
+  PressureVesselInspection,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 import { calculateCertificateScore } from './utils';
@@ -263,14 +264,34 @@ const getSupplierRating = (score: number): SupplierRating => {
 }
 
 const enrichSystem = (systemId: string, systemData: any): PlantSystem => {
-    const { lastInspectionDate, inspectionInterval } = systemData;
-    const frequencyInDays = FREQUENCY_OPTIONS[inspectionInterval as FrequencyOption] || 365;
-    const nextInspectionDate = lastInspectionDate ? dateAdd(new Date(lastInspectionDate), { days: frequencyInDays }) : null;
+    let mainNextInspectionDate = new Date();
+    
+    if (systemData.type === 'Druckbehälter' && systemData.pressureVesselInspections) {
+        const nextDates = [];
+        const pvi = systemData.pressureVesselInspections;
+        if (pvi.internal?.lastDate && pvi.internal?.interval) {
+            nextDates.push(dateAdd(new Date(pvi.internal.lastDate), { days: FREQUENCY_OPTIONS[pvi.internal.interval] }));
+        }
+        if (pvi.external?.lastDate && pvi.external?.interval) {
+            nextDates.push(dateAdd(new Date(pvi.external.lastDate), { days: FREQUENCY_OPTIONS[pvi.external.interval] }));
+        }
+        if (pvi.strength?.lastDate && pvi.strength?.interval) {
+            nextDates.push(dateAdd(new Date(pvi.strength.lastDate), { days: FREQUENCY_OPTIONS[pvi.strength.interval] }));
+        }
+        
+        if (nextDates.length > 0) {
+            mainNextInspectionDate = nextDates.reduce((earliest, current) => isBefore(current, earliest) ? current : earliest, nextDates[0]);
+        }
+    } else {
+        const frequencyInDays = FREQUENCY_OPTIONS[systemData.inspectionInterval as FrequencyOption] || 365;
+        mainNextInspectionDate = systemData.lastInspectionDate ? dateAdd(new Date(systemData.lastInspectionDate), { days: frequencyInDays }) : null;
+    }
+
 
     const enriched: any = {
         ...systemData,
         id: systemId,
-        nextInspectionDate: nextInspectionDate?.toISOString(),
+        nextInspectionDate: mainNextInspectionDate?.toISOString(),
         responsible: allPeople[systemData.responsibleId] ? { id: systemData.responsibleId, ...allPeople[systemData.responsibleId] } : null,
         inspector: allCorporations[systemData.inspectorId] ? enrichCorporation(systemData.inspectorId, allCorporations[systemData.inspectorId]) : null,
         inspectionHistory: [], // Placeholder for now
@@ -570,6 +591,7 @@ export async function updateGauge(id: string, gaugeData: GaugeFormData, userName
     await writeData('gauges.json', allGauges);
     await createLogEntry({ user: userName, action: 'Update Gauge', details: `Updated gauge ${gaugeData.name} (${id})` });
 }
+
 
 export async function deleteGauge(id: string, userName: string) {
   const gaugeName = allGauges[id]?.name;
@@ -1821,5 +1843,3 @@ export async function deleteInspectionMethod(id: string, userName: string) {
         await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
     }
 }
-
-    

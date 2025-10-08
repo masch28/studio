@@ -10,9 +10,9 @@ import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff, Ban } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, add } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import type { PlantSystem, Corporation, Person } from '@/lib/types';
+import type { PlantSystem, Corporation, Person, FrequencyOption } from '@/lib/types';
 import { FREQUENCY_OPTIONS } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
 import { useEffect, useState, useCallback } from 'react';
@@ -64,6 +64,35 @@ export default function SystemDetailPage() {
   
   const frequencyInDays = FREQUENCY_OPTIONS[system.inspectionInterval];
   const translatedFrequency = i18n[system.inspectionInterval.toLowerCase().replace('-', '') as keyof typeof i18n] || system.inspectionInterval;
+
+  const renderPressureVesselInspections = () => {
+    const inspections = system.pressureVesselInspections;
+    if (!inspections) return null;
+
+    const inspectionData = [
+      { label: 'Innere Prüfung', data: inspections.internal },
+      { label: 'Äußere Prüfung', data: inspections.external },
+      { label: 'Festigkeitsprüfung', data: inspections.strength },
+    ].filter(item => item.data?.lastDate && item.data?.interval);
+
+    return (
+      <div className="space-y-4">
+        {inspectionData.map(item => {
+          const nextDate = add(new Date(item.data!.lastDate!), { days: FREQUENCY_OPTIONS[item.data!.interval!] });
+          return (
+            <div key={item.label}>
+              <p className="font-semibold">{item.label}</p>
+              <div className="text-sm space-y-1 mt-1">
+                <div className="flex justify-between"><span className="text-muted-foreground">Letzte</span><span>{format(new Date(item.data!.lastDate!), 'P', { locale })}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Intervall</span><span>{i18n[(item.data!.interval! as string).toLowerCase().replace('-', '') as keyof typeof i18n] || item.data!.interval}</span></div>
+                <div className="flex justify-between font-medium"><span className="text-muted-foreground">Nächste</span><span>{format(nextDate, 'P', { locale })}</span></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -151,9 +180,17 @@ export default function SystemDetailPage() {
                         </CardHeader>
                         <CardContent className="grid gap-4 text-sm flex-grow">
                             <div className="flex justify-between items-center"><span className="text-muted-foreground">Status</span><GaugeStatusBadge status={system.status} /></div>
-                            <div className="flex justify-between"><span className="text-muted-foreground">Letzte Prüfung</span><span>{format(new Date(system.lastInspectionDate), 'P', { locale })}</span></div>
-                            <div className="flex justify-between"><span className="text-muted-foreground">Nächste Prüfung</span><span>{format(new Date(system.nextInspectionDate), 'P', { locale })}</span></div>
-                            <div className="flex justify-between"><span className="text-muted-foreground">Prüfintervall</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
+                            
+                            {system.type === 'Druckbehälter' ? (
+                                renderPressureVesselInspections()
+                            ) : (
+                                <>
+                                <div className="flex justify-between"><span className="text-muted-foreground">Letzte Prüfung</span><span>{format(new Date(system.lastInspectionDate), 'P', { locale })}</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground">Nächste Prüfung</span><span>{format(new Date(system.nextInspectionDate), 'P', { locale })}</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground">Prüfintervall</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
+                                </>
+                            )}
+                           
                             <div className="flex justify-between"><span className="text-muted-foreground">Prüftyp</span><span>{system.inspectionType}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>

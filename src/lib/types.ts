@@ -18,6 +18,9 @@ export const FREQUENCY_OPTIONS = {
   Quarterly: 90,
   'Semi-annually': 180,
   Annually: 365,
+  '2-annually': 730,
+  '5-annually': 1825,
+  '10-annually': 3650,
 } as const;
 
 export type FrequencyOption = keyof typeof FREQUENCY_OPTIONS;
@@ -366,6 +369,12 @@ export type Gauge = {
 export const PLANT_INSPECTION_TYPES = ['FF', 'ZÜS'] as const;
 export type PlantInspectionType = (typeof PLANT_INSPECTION_TYPES)[number];
 
+export type PressureVesselInspection = {
+    type: 'Innere Prüfung' | 'Äußere Prüfung' | 'Festigkeitsprüfung';
+    lastDate?: string | null;
+    interval: FrequencyOption;
+};
+
 export type PlantSystem = {
     id: string;
     internalId: string;
@@ -394,11 +403,21 @@ export type PlantSystem = {
     isBlocked: boolean;
     blockReason?: string;
     blockedDate?: string;
+    pressureVesselInspections?: {
+        internal?: Partial<PressureVesselInspection>;
+        external?: Partial<PressureVesselInspection>;
+        strength?: Partial<PressureVesselInspection>;
+    }
 }
 
 export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate'> & {
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
+    pressureVesselInspections?: {
+        internal?: { lastDate?: Date | null; interval?: FrequencyOption };
+        external?: { lastDate?: Date | null; interval?: FrequencyOption };
+        strength?: { lastDate?: Date | null; interval?: FrequencyOption };
+    }
 };
 
 
