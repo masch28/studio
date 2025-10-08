@@ -86,43 +86,42 @@ export function BlockGaugeButton({ gauge, onActionSuccess }: BlockGaugeButtonPro
   };
 
     const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const rawValue = e.target.value.replace(/[^0-9]/g, '');
-        let formattedValue = rawValue;
+      let value = e.target.value.replace(/[^0-9]/g, '');
 
-        if (language === 'de') {
-            if (rawValue.length > 2 && rawValue.length <= 4) {
-                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2)}`;
-            } else if (rawValue.length > 4) {
-                formattedValue = `${rawValue.slice(0, 2)}.${rawValue.slice(2, 4)}.${rawValue.slice(4, 8)}`;
-            }
-        } else { // en-US format MM/dd/yyyy
-             if (rawValue.length > 2 && rawValue.length <= 4) {
-                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2)}`;
-            } else if (rawValue.length > 4) {
-                formattedValue = `${rawValue.slice(0, 2)}/${rawValue.slice(2, 4)}/${rawValue.slice(4, 8)}`;
-            }
-        }
-        
-        setDateInputValue(formattedValue);
+      if (language === 'de') {
+          if (value.length > 2 && value.length <= 4) {
+              value = `${value.slice(0, 2)}.${value.slice(2)}`;
+          } else if (value.length > 4) {
+              value = `${value.slice(0, 2)}.${value.slice(2, 4)}.${value.slice(4, 8)}`;
+          }
+      } else { // en-US
+          if (value.length > 2 && value.length <= 4) {
+              value = `${value.slice(0, 2)}/${value.slice(2)}`;
+          } else if (value.length > 4) {
+              value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 8)}`;
+          }
+      }
 
-        const parsedDate = parse(formattedValue, dateFormat, new Date());
-        if (isValid(parsedDate)) {
-            setBlockedDate(parsedDate);
-            setSelectedDate(parsedDate);
-        }
+      setDateInputValue(value.slice(0, 10));
+
+      const parsedDate = parse(value, dateFormat, new Date());
+      if (isValid(parsedDate) && value.length === 10) {
+        setBlockedDate(parsedDate);
+        setSelectedDate(parsedDate);
+      }
     };
   
-  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const rawValue = e.target.value;
-    const parsedDate = parse(rawValue, dateFormat, new Date());
-    if (isValid(parsedDate)) {
-      setBlockedDate(parsedDate);
-      setSelectedDate(parsedDate);
-      setDateInputValue(format(parsedDate, dateFormat));
-    } else {
-        setDateInputValue(rawValue);
-    }
-  };
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        const rawValue = e.target.value;
+        const parsedDate = parse(rawValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+        setBlockedDate(parsedDate);
+        setSelectedDate(parsedDate);
+        setDateInputValue(format(parsedDate, dateFormat));
+        } else {
+            setDateInputValue(rawValue);
+        }
+    };
 
   return (
     <>
