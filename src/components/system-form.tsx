@@ -91,7 +91,7 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
       setInputValue(value.slice(0, 10));
 
       const parsedDate = parse(value, dateFormat, new Date());
-      if (isValid(parsedDate) && value.length >= 8) {
+      if (isValid(parsedDate) && value.length === 10) {
         onChange(parsedDate);
       }
     };
@@ -271,6 +271,8 @@ function SystemFormBody({
     );
   }
 
+  const serviceProviders = corporations.filter(c => c.type !== 'Kunde');
+
   return (
     <>
     <div className="flex-1 overflow-y-auto -mx-6 px-6">
@@ -350,7 +352,7 @@ function SystemFormBody({
                                     )} />
                                 </div>
                                 <FormField control={form.control} name="pressureVesselInspections.external.inspectorId" render={({ field }) => (
-                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.filter(c => c.type !== 'Kunde').map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{serviceProviders.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                 )} />
                             </div>
                             <div className="border p-4 rounded-lg space-y-4">
@@ -462,7 +464,7 @@ function SystemFormBody({
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="--none--">Kein</SelectItem>
-                            {corporations.map(c => (
+                            {serviceProviders.map(c => (
                             <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                             ))}
                         </SelectContent>
