@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff, Ban } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { PlantSystem, Corporation, Person } from '@/lib/types';
@@ -22,6 +22,8 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { EditSystemButton } from '@/components/edit-system-button';
 import { DeleteSystemButton } from '@/components/delete-system-button';
 import { SystemEmailNotificationButton } from '@/components/system-email-notification-button';
+import { BlockSystemButton } from '@/components/block-system-button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 export default function SystemDetailPage() {
@@ -82,12 +84,23 @@ export default function SystemDetailPage() {
             {hasPermission('canCreateEditGauges') && (
                 <div className='flex items-center gap-2'>
                     <EditSystemButton system={system} onSystemUpdate={triggerRefresh} />
+                    <BlockSystemButton system={system} onActionSuccess={triggerRefresh} />
                     <DeleteSystemButton systemId={system.id} redirectOnDelete />
                 </div>
             )}
         </header>
 
         <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+            {system.isBlocked && (
+                <Alert variant="destructive">
+                <Ban className="h-4 w-4" />
+                <AlertTitle>{i18n.thisGaugeIsBlocked}{system.blockedDate && ` ${i18n.since} ${format(new Date(system.blockedDate), 'P', { locale })}`}</AlertTitle>
+                <AlertDescription>
+                    Diese Anlage ist derzeit außer Betrieb und kann nicht verwendet werden.
+                    {system.blockReason && <p className="mt-2 font-semibold">{i18n.reason}: <span className="font-normal">{system.blockReason}</span></p>}
+                </AlertDescription>
+                </Alert>
+            )}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-1 space-y-6">
                     <Card>
@@ -145,7 +158,7 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
                              <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>
-                            {(system.status === 'Overdue' || system.status === 'Due Soon') && (
+                            {(system.status === 'Overdue' || system.status === 'Due Soon') && !system.isBlocked && (
                             <div className="flex justify-between items-center border-t pt-4 mt-2">
                                 <span className="text-muted-foreground">{i18n.notificationsSent}</span>
                                 <span className='flex items-center gap-2'>
@@ -164,7 +177,7 @@ export default function SystemDetailPage() {
                             </div>
                             )}
                         </CardContent>
-                          {(system.status === 'Overdue' || system.status === 'Due Soon') && (
+                          {(system.status === 'Overdue' || system.status === 'Due Soon') && !system.isBlocked && (
                             <CardFooter>
                                 <SystemEmailNotificationButton system={system} onActionSuccess={triggerRefresh} />
                             </CardFooter>
