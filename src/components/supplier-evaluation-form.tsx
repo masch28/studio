@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { Loader2, Star, Info } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getYear } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -131,7 +131,7 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
         },
     });
 
-    const watchedScores = form.watch('scores');
+    const watchedScores = useWatch({ control: form.control, name: 'scores' });
     const firstRenderRef = React.useRef(true);
 
     useEffect(() => {
@@ -142,17 +142,15 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
         form.setValue('date', new Date());
     }, [watchedScores, form]);
     
-    const allScores = useWatch({ control: form.control, name: 'scores' });
-
     useEffect(() => {
-        if (allScores) {
+        if (watchedScores) {
             const criteria = [
-                { key: 'quality', score: allScores.quality, baseWeight: 0.35, isOptional: false },
-                { key: 'delivery', score: allScores.delivery, baseWeight: 0.20, isOptional: false },
-                { key: 'price', score: allScores.price, baseWeight: 0.15, isOptional: false },
-                { key: 'service', score: allScores.service, baseWeight: 0.10, isOptional: false },
-                { key: 'sustainability', score: allScores.sustainability, baseWeight: 0.05, isOptional: true },
-                { key: 'foodSafety', score: allScores.foodSafety, baseWeight: 0.05, isOptional: true },
+                { key: 'quality', score: watchedScores.quality, baseWeight: 0.35, isOptional: false },
+                { key: 'delivery', score: watchedScores.delivery, baseWeight: 0.20, isOptional: false },
+                { key: 'price', score: watchedScores.price, baseWeight: 0.15, isOptional: false },
+                { key: 'service', score: watchedScores.service, baseWeight: 0.10, isOptional: false },
+                { key: 'sustainability', score: watchedScores.sustainability, baseWeight: 0.05, isOptional: true },
+                { key: 'foodSafety', score: watchedScores.foodSafety, baseWeight: 0.05, isOptional: true },
             ];
 
             const applicableCriteria = criteria.filter(c => c.score !== 'N/A' && c.score !== null && c.score !== undefined && !isNaN(Number(c.score)));
@@ -181,7 +179,7 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
 
             setOverallScore(parseFloat(weightedSum.toFixed(2)));
         }
-    }, [allScores]);
+    }, [watchedScores]);
   
     useEffect(() => {
         form.reset({
