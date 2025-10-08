@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -225,6 +224,13 @@ function SystemFormBody({
       ...values,
       inspectorId: values.inspectorId === '--none--' ? undefined : values.inspectorId,
       inspectionMethod: values.inspectionMethod === '--none--' ? undefined : values.inspectionMethod,
+      pressureVesselInspections: {
+          ...values.pressureVesselInspections,
+          external: {
+              ...values.pressureVesselInspections?.external,
+              inspectorId: values.pressureVesselInspections?.external?.inspectorId === '--none--' ? undefined : values.pressureVesselInspections?.external?.inspectorId,
+          }
+      }
     }
 
     const result = await action(submissionValues);
@@ -334,7 +340,7 @@ function SystemFormBody({
                                     )} />
                                 </div>
                                 <FormField control={form.control} name="pressureVesselInspections.external.inspectorId" render={({ field }) => (
-                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.filter(c => c.type !== 'Kunde').map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                 )} />
                             </div>
                             <div className="border p-4 rounded-lg space-y-4">
