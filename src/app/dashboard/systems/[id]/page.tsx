@@ -89,7 +89,7 @@ export default function SystemDetailPage() {
                 {item.data.lastDate && <div className="flex justify-between"><span className="text-muted-foreground">Letzte</span><span>{format(new Date(item.data.lastDate), 'P', { locale })}</span></div>}
                 {item.data.interval && <div className="flex justify-between"><span className="text-muted-foreground">Intervall</span><span>{i18n[(item.data.interval as string).toLowerCase().replace('-', '') as keyof typeof i18n] || item.data.interval}</span></div>}
                 {nextDate && <div className="flex justify-between font-medium"><span className="text-muted-foreground">Nächste</span><span>{format(nextDate, 'P', { locale })}</span></div>}
-                {item.data.inspector && <div className="flex justify-between items-start pt-1 mt-1 border-t"><span className="text-muted-foreground text-xs">Prüfer</span><span className="text-xs">{item.data.inspector.name}</span></div>}
+                {item.label === 'Äußere Prüfung' && item.data.inspector && <div className="flex justify-between items-start pt-1 mt-1 border-t"><span className="text-muted-foreground text-xs">Prüfer</span><span className="text-xs">{item.data.inspector.name}</span></div>}
               </div>
             </div>
           );

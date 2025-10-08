@@ -346,9 +346,9 @@ export type PlantSystem = {
     blockReason?: string;
     blockedDate?: string;
     pressureVesselInspections?: {
-        internal?: Partial<PressureVesselInspection>;
+        internal?: Partial<Omit<PressureVesselInspection, 'inspectorId' | 'inspector'>>;
         external?: Partial<PressureVesselInspection>;
-        strength?: Partial<PressureVesselInspection>;
+        strength?: Partial<Omit<PressureVesselInspection, 'inspectorId' | 'inspector'>>;
     }
 }
 
@@ -356,9 +356,9 @@ export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspe
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
     pressureVesselInspections?: {
-        internal?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
-        external?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
-        strength?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string };
+        internal?: { lastDate?: Date | null; interval?: FrequencyOption; };
+        external?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string; };
+        strength?: { lastDate?: Date | null; interval?: FrequencyOption; };
     }
 };
 
