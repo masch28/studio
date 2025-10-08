@@ -94,7 +94,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       const initialLastInspectionDate = system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined;
       
       form.reset({
-        internalId: system?.internalId ?? '',
+        internalId: system?.internalId ?? 'ANL-',
         name: system?.name ?? '',
         type: system?.type ?? '',
         location: system?.location ?? '',
@@ -106,9 +106,9 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         lastInspectionDate: initialLastInspectionDate,
         inspectionInterval: system?.inspectionInterval ?? 'Annually',
         inspectionType: system?.inspectionType ?? undefined,
-        inspectionMethod: system?.inspectionMethod ?? '',
+        inspectionMethod: system?.inspectionMethod ?? undefined,
         responsibleId: system?.responsibleId ?? '',
-        inspectorId: system?.inspectorId ?? '',
+        inspectorId: system?.inspectorId ?? '--none--',
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
       });
@@ -126,7 +126,14 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
-    const result = await action(values);
+    
+    const submissionValues = {
+      ...values,
+      inspectorId: values.inspectorId === '--none--' ? undefined : values.inspectorId,
+      inspectionMethod: values.inspectionMethod === '--none--' ? undefined : values.inspectionMethod,
+    }
+
+    const result = await action(submissionValues);
 
     if (result.success) {
       toast({
@@ -145,23 +152,22 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   };
 
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: React.Dispatch<React.SetStateAction<string>>, setPickerDate: React.Dispatch<React.SetStateAction<Date | undefined | null>>) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
+      const value = e.target.value.replace(/[^0-9.]/g, '');
       let formattedValue = value;
-      if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
-      }
-      if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
-      }
+       if (language === 'de') {
+            if (value.length > 2 && value[2] !== '.') {
+                formattedValue = `${value.slice(0, 2)}.${value.slice(2)}`;
+            }
+            if (value.length > 5 && value[5] !== '.') {
+                formattedValue = `${formattedValue.slice(0, 5)}.${formattedValue.slice(5)}`;
+            }
+        }
       setInputState(formattedValue.slice(0, 10));
 
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              field.onChange(parsedDate);
-              setPickerDate(parsedDate);
-              setInputState(format(parsedDate, dateFormat));
-          }
+      const parsedDate = parse(formattedValue, dateFormat, new Date());
+      if (formattedValue.length === 10 && !isNaN(parsedDate.getTime())) {
+          field.onChange(parsedDate);
+          setPickerDate(parsedDate);
       } else {
           field.onChange(undefined);
       }
@@ -201,6 +207,9 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                     <TabsTrigger value="inspection">Prüfung</TabsTrigger>
                   </TabsList>
                   <TabsContent value="general" className="space-y-4 mt-4">
+                     <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
+                    )} />
                     <FormField
                         control={form.control}
                         name="name"
@@ -279,11 +288,8 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                             <FormMessage /></FormItem>
                         )} />
                      </div>
-                     <FormField control={form.control} name="notes" render={({ field }) => (
+                      <FormField control={form.control} name="notes" render={({ field }) => (
                         <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
                     )} />
                   </TabsContent>
                   <TabsContent value="inspection" className="space-y-4 mt-4">
@@ -445,5 +451,3 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
     </Sheet>
   );
 }
-
-    
