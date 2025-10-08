@@ -17,7 +17,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, MoreHorizontal, X, Search, FileText, ChevronDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, Search, MoreHorizontal, X, FileText, ChevronDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,14 +36,14 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     return (
         <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
             {children}
-            <ArrowUpDown className="ml-2 h-4 w-4" />
+            {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
         </Button>
     )
 }
 
 export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSystem[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([
-    { id: 'name', desc: false },
+    { id: 'type', desc: false },
   ]);
   const [globalFilter, setGlobalFilter] = React.useState('');
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -96,7 +96,7 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
         cell: ({ row }) => {
             const system = row.original;
             return (
-              <div className="text-right" onClick={(e) => e.stopPropagation()}>
+              <div className="text-right" onClick={(e) => { e.stopPropagation(); }}>
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Aktionen für ${system.name}`}>
