@@ -205,7 +205,7 @@ function SystemFormBody({
       inspectionType: system?.inspectionType ?? undefined,
       inspectionMethod: system?.inspectionMethod ?? '--none--',
       responsibleId: system?.responsibleId ?? '',
-      inspectorId: system?.inspectorId ?? instandhaltung?.id ?? '--none--',
+      inspectorId: system?.inspectorId ?? '--none--',
       notes: system?.notes ?? '',
       imageUrl: system?.imageUrl ?? '',
       pressureVesselInspections: {
@@ -530,3 +530,5 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         </Sheet>
     )
 }
+
+  

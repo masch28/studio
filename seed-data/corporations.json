@@ -1,3 +1,4 @@
+
 {
   "corp-bd699d9d-ae0d-4cd4-ae57-677f309b3c06": {
     "name": "insensiv GmbH",
@@ -838,5 +839,25 @@
         "action": "Corporation \"TüV Nord Systems GmbH & Co. KG\" created."
       }
     ]
+  },
+  "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e": {
+    "name": "Instandhaltung",
+    "contactPerson": "Ingo Pauw",
+    "internalContactId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "email": "ingo.pauw@ellerhold.de",
+    "website": "",
+    "phone": "0441-93029-128",
+    "address": "Langenweg 10-14",
+    "city": "Oldenburg",
+    "zip": "26125",
+    "country": "Deutschland",
+    "status": "Active",
+    "type": "Tech. Dienstleister",
+    "notes": "Interne Instandhaltungsabteilung.",
+    "accreditationUrl": "",
+    "certificates": [],
+    "history": []
   }
 }
+
+  
