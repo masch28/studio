@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,7 +40,7 @@ export default function SystemsPage() {
             <h1 className="text-xl font-semibold">Anlageninventar</h1>
         </div>
          <div className="flex items-center gap-2">
-            {hasPermission('canCreateEditGauges') && ( // Assuming same permission for now
+            {hasPermission('canCreateEditGauges') && (
                 <AddSystemButton onSystemAdd={triggerRefresh} />
             )}
         </div>

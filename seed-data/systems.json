@@ -61,5 +61,26 @@
     "imageUrl": "",
     "id": "sys-466f80b4-db93-4e0c-bbb9-5b3fd1014b7e",
     "notificationsSent": 0
+  },
+  "sys-a02d5fcd-5f96-4b01-8107-afdb89825bba": {
+    "internalId": "ANL-003",
+    "name": "Emerson SLH 014701104330F0",
+    "type": "Kaltwassererzeuger",
+    "location": "Gebäude Nordseite Aussen",
+    "manufacturer": "Emerson",
+    "operator": "Ellerhold",
+    "manufacturerId": "507252003",
+    "constructionYear": 2005,
+    "commissioningDate": "2009-12-31T23:00:00.000Z",
+    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "inspectionInterval": "Semi-annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "Dichtigkeit Funktion",
+    "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "34,7 kg R-407 C",
+    "imageUrl": "",
+    "id": "sys-a02d5fcd-5f96-4b01-8107-afdb89825bba",
+    "notificationsSent": 0
   }
 }

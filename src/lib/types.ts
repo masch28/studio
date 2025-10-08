@@ -391,9 +391,12 @@ export type PlantSystem = {
     inspectorId?: string;
     inspector?: Corporation;
     inspectionHistory: any[];
+    isBlocked: boolean;
+    blockReason?: string;
+    blockedDate?: string;
 }
 
-export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate' | 'notificationsSent'> & {
+export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspectionDate' | 'inspectionHistory' | 'responsible' | 'inspector' | 'commissioningDate' | 'lastInspectionDate' | 'notificationsSent' | 'isBlocked' | 'blockReason' | 'blockedDate'> & {
     commissioningDate?: Date | null;
     lastInspectionDate: Date;
 };

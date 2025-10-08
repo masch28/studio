@@ -236,6 +236,7 @@ const getGaugeStatus = (gauge: Omit<Gauge, 'status'>): GaugeStatus => {
 };
 
 const getSystemStatus = (system: Omit<PlantSystem, 'status'>): GaugeStatus => {
+  if (system.isBlocked) return 'Blocked';
   const nextInspectionDate = new Date(system.nextInspectionDate);
   const today = new Date();
   today.setHours(0,0,0,0);
@@ -1586,6 +1587,19 @@ export async function deleteSystem(id: string, userName: string) {
     delete allSystems[id];
     await writeData('systems.json', allSystems);
     await createLogEntry({ user: userName, action: 'Delete System', details: `Deleted system ${systemName}` });
+}
+
+export async function setSystemBlockedStatus(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
+    if (allSystems[id]) {
+        allSystems[id].isBlocked = isBlocked;
+        allSystems[id].blockReason = reason || null;
+        allSystems[id].blockedDate = isBlocked && blockedDate ? blockedDate.toISOString() : null;
+    }
+    await writeData('systems.json', allSystems);
+    const updatedSystem = enrichSystem(id, allSystems[id]);
+    const action = isBlocked ? 'System Blocked' : 'System Unblocked';
+    await createLogEntry({ user: userName, action, details: `System ${updatedSystem.name} (${id}) was ${isBlocked ? 'blocked' : 'unblocked'}` });
+    return { success: true, newStatus: updatedSystem?.status };
 }
 
 
