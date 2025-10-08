@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -85,7 +84,7 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
         setInputValue(val);
 
         if (numbers.length === 8) {
-          const parsedDate = parse(val, dateFormat, new Date());
+          const parsedDate = parse(val, 'dd.MM.yyyy', new Date());
           if (isValid(parsedDate)) {
             onChange(parsedDate);
           }
@@ -181,17 +180,17 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         inspectionType: system?.inspectionType ?? undefined,
         inspectionMethod: system?.inspectionMethod ?? '--none--',
         responsibleId: system?.responsibleId ?? '',
-        inspectorId: system?.type === 'Druckbehälter' ? defaultInspector : (system?.inspectorId ?? '--none--'),
+        inspectorId: system?.inspectorId ?? (system?.type === 'Druckbehälter' ? defaultInspector : '--none--'),
         notes: system?.notes ?? '',
         imageUrl: system?.imageUrl ?? '',
         pressureVesselInspections: {
-            internal: { 
-                lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
-                interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
-            },
             external: { 
                 lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
                 interval: system?.pressureVesselInspections?.external?.interval || '2-annually'
+            },
+            internal: { 
+                lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
+                interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
             },
             strength: { 
                 lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
@@ -267,7 +266,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                             <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="type" render={({ field }) => (
-                            <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine" {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine, Druckbehälter" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -313,7 +312,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                         <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
                                     )} />
                                     <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
@@ -321,7 +320,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                         <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
                                     )} />
                                     <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
@@ -329,7 +328,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                                         <FormItem><FormLabel>Letzte Festigkeitsprüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
                                     )} />
                                     <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
                            </div>
