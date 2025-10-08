@@ -159,6 +159,23 @@ export default function SystemDetailPage() {
                             </div>
                         </CardContent>
                     </Card>
+                     {system.systemDocuments && system.systemDocuments.length > 0 && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Anlagendokumente</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-2">
+                                {system.systemDocuments.map(doc => (
+                                    <Button key={doc.url} variant="outline" asChild className="w-full justify-start">
+                                        <a href={doc.url} target="_blank" rel="noopener noreferrer">
+                                            <Paperclip className="mr-2 h-4 w-4" />
+                                            <span className="truncate">{doc.name}</span>
+                                        </a>
+                                    </Button>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
                 
                 <div className="lg:col-span-1 space-y-6">
@@ -200,7 +217,7 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
                              {system.type !== 'Druckbehälter' && <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>}
                              {system.inspectionDocumentUrl && (
-                                <div className="flex justify-between items-start pt-2 border-t"><span className="text-muted-foreground flex items-center gap-2"><Paperclip className="h-4 w-4" /> Dokument</span>
+                                <div className="flex justify-between items-start pt-2 border-t"><span className="text-muted-foreground flex items-center gap-2"><Paperclip className="h-4 w-4" /> Prüfdokument</span>
                                 <Button variant="link" asChild className="p-0 h-auto">
                                     <a href={system.inspectionDocumentUrl} target="_blank" rel="noopener noreferrer">Dokument anzeigen</a>
                                 </Button>

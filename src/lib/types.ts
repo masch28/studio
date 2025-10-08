@@ -332,6 +332,7 @@ export type PlantSystem = {
     inspectionType: PlantInspectionType;
     inspectionMethod?: string;
     inspectionDocumentUrl?: string;
+    systemDocuments?: Document[];
     status: GaugeStatus;
     notificationsSent: number;
     notes?: string;
@@ -461,4 +462,3 @@ export type PasswordResetToken = {
     token: string;
     expires: string; // ISO string
 };
-
