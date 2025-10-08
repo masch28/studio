@@ -135,72 +135,77 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
     );
 };
 
-export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemFormProps) {
+function SystemFormBody({
+  system,
+  onSuccess,
+  onOpenChange,
+}: {
+  system?: PlantSystem;
+  onSuccess?: () => void;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { toast } = useToast();
   const { i18n } = useI18n();
   const isEditMode = !!system;
   const [people, setPeople] = useState<Person[]>([]);
   const [corporations, setCorporations] = useState<Corporation[]>([]);
   const [inspectionMethods, setInspectionMethods] = useState<InspectionMethodObject[]>([]);
-  
+  const [loading, setLoading] = useState(true);
+
   const form = useForm<PlantSystemFormData>({
     resolver: zodResolver(systemFormSchema),
-    defaultValues: {},
+    defaultValues: async () => {
+        setLoading(true);
+        const [peopleData, corporationsData, inspectionMethodsData] = await Promise.all([
+            getAllPeople(),
+            getAllCorporations(),
+            getAllInspectionMethods(),
+        ]);
+        peopleData.sort((a, b) => a.name.localeCompare(b.name));
+        corporationsData.sort((a, b) => a.name.localeCompare(b.name));
+        inspectionMethodsData.sort((a, b) => a.name.localeCompare(b.name));
+        setPeople(peopleData);
+        setCorporations(corporationsData);
+        setInspectionMethods(inspectionMethodsData);
+
+        const defaultInspector = corporationsData.find(c => c.name === 'Instandhaltung')?.id;
+
+        setLoading(false);
+        return {
+             internalId: system?.internalId ?? 'ANL-',
+            name: system?.name ?? '',
+            type: system?.type ?? '',
+            location: system?.location ?? '',
+            manufacturer: system?.manufacturer ?? '',
+            operator: system?.operator ?? 'Ellerhold',
+            manufacturerId: system?.manufacturerId ?? '',
+            constructionYear: system?.constructionYear ?? undefined,
+            commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
+            lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined,
+            inspectionInterval: system?.inspectionInterval ?? 'Annually',
+            inspectionType: system?.inspectionType ?? undefined,
+            inspectionMethod: system?.inspectionMethod ?? '--none--',
+            responsibleId: system?.responsibleId ?? '',
+            inspectorId: system?.inspectorId ?? (system?.type === 'Druckbehälter' ? defaultInspector : '--none--'),
+            notes: system?.notes ?? '',
+            imageUrl: system?.imageUrl ?? '',
+            pressureVesselInspections: {
+                external: { 
+                    lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
+                    interval: system?.pressureVesselInspections?.external?.interval || '2-annually'
+                },
+                internal: { 
+                    lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
+                    interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
+                },
+                strength: { 
+                    lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
+                    interval: system?.pressureVesselInspections?.strength?.interval || '10-annually'
+                },
+            }
+        };
+    },
   });
-
-  const fetchInitialData = useCallback(async () => {
-    const [peopleData, corporationsData, inspectionMethodsData] = await Promise.all([
-      getAllPeople(),
-      getAllCorporations(),
-      getAllInspectionMethods(),
-    ]);
-    setPeople(peopleData.sort((a, b) => a.name.localeCompare(b.name)));
-    setCorporations(corporationsData.sort((a, b) => a.name.localeCompare(b.name)));
-    setInspectionMethods(inspectionMethodsData.sort((a, b) => a.name.localeCompare(b.name)));
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      fetchInitialData();
-      
-      const defaultInspector = corporations.find(c => c.name === 'Instandhaltung')?.id;
-      
-      const initialValues = {
-        internalId: system?.internalId ?? 'ANL-',
-        name: system?.name ?? '',
-        type: system?.type ?? '',
-        location: system?.location ?? '',
-        manufacturer: system?.manufacturer ?? '',
-        operator: system?.operator ?? 'Ellerhold',
-        manufacturerId: system?.manufacturerId ?? '',
-        constructionYear: system?.constructionYear ?? undefined,
-        commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
-        lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : undefined,
-        inspectionInterval: system?.inspectionInterval ?? 'Annually',
-        inspectionType: system?.inspectionType ?? undefined,
-        inspectionMethod: system?.inspectionMethod ?? '--none--',
-        responsibleId: system?.responsibleId ?? '',
-        inspectorId: system?.inspectorId ?? (system?.type === 'Druckbehälter' ? defaultInspector : '--none--'),
-        notes: system?.notes ?? '',
-        imageUrl: system?.imageUrl ?? '',
-        pressureVesselInspections: {
-            external: { 
-                lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
-                interval: system?.pressureVesselInspections?.external?.interval || '2-annually'
-            },
-            internal: { 
-                lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
-                interval: system?.pressureVesselInspections?.internal?.interval || '5-annually'
-            },
-            strength: { 
-                lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
-                interval: system?.pressureVesselInspections?.strength?.interval || '10-annually'
-            },
-        }
-      }
-      form.reset(initialValues);
-    }
-  }, [system, open, form, fetchInitialData, corporations]);
 
   const onSubmit = async (values: PlantSystemFormData) => {
     const action = isEditMode ? updateSystemAction.bind(null, system!.id) : createSystemAction;
@@ -230,238 +235,257 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
   };
   
   const systemType = form.watch('type');
+  
+  if (loading) {
+    return (
+        <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-2xl flex flex-col">
-        <SheetHeader>
-          <SheetTitle>{isEditMode ? 'Anlage bearbeiten' : 'Neue Anlage anlegen'}</SheetTitle>
-          <SheetDescription>
-            {isEditMode ? 'Ändern Sie die Details der Anlage.' : 'Füllen Sie die Details für die neue Anlage aus.'}
-          </SheetDescription>
-        </SheetHeader>
-        <div className="flex-1 overflow-y-auto -mx-6 px-6">
-          <Form {...form}>
-            <form id="system-form-id" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <Tabs defaultValue="general">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="general">Allgemein</TabsTrigger>
-                    <TabsTrigger value="inspection">Prüfung</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="general" className="space-y-4 mt-4">
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Anlagenname *</FormLabel>
-                            <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField control={form.control} name="internalId" render={({ field }) => (
-                            <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="type" render={({ field }) => (
-                            <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine, Druckbehälter" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField control={form.control} name="location" render={({ field }) => (
-                            <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="operator" render={({ field }) => (
-                            <FormItem><FormLabel>Betreiber *</FormLabel><FormControl><Input placeholder="z.B. Ellerhold" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                    </div>
-                     <div className="grid grid-cols-2 gap-4">
-                        <FormField control={form.control} name="manufacturer" render={({ field }) => (
-                            <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="manufacturerId" render={({ field }) => (
-                            <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                    </div>
-                     <div className="grid grid-cols-2 gap-4">
-                        <FormField control={form.control} name="constructionYear" render={({ field }) => (
-                            <FormItem><FormLabel>Baujahr</FormLabel><FormControl><Input type="number" placeholder="z.B. 2015" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="commissioningDate" render={({ field }) => (
-                            <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme</FormLabel>
-                                <DatePicker value={field.value} onChange={field.onChange} />
+    <>
+    <div className="flex-1 overflow-y-auto -mx-6 px-6">
+      <Form {...form}>
+        <form id="system-form-id" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <Tabs defaultValue="general">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="general">Allgemein</TabsTrigger>
+                <TabsTrigger value="inspection">Prüfung</TabsTrigger>
+              </TabsList>
+              <TabsContent value="general" className="space-y-4 mt-4">
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Anlagenname *</FormLabel>
+                        <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField control={form.control} name="internalId" render={({ field }) => (
+                        <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="type" render={({ field }) => (
+                        <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine, Druckbehälter" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField control={form.control} name="location" render={({ field }) => (
+                        <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="operator" render={({ field }) => (
+                        <FormItem><FormLabel>Betreiber *</FormLabel><FormControl><Input placeholder="z.B. Ellerhold" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <FormField control={form.control} name="manufacturer" render={({ field }) => (
+                        <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="manufacturerId" render={({ field }) => (
+                        <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <FormField control={form.control} name="constructionYear" render={({ field }) => (
+                        <FormItem><FormLabel>Baujahr</FormLabel><FormControl><Input type="number" placeholder="z.B. 2015" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                    <FormField control={form.control} name="commissioningDate" render={({ field }) => (
+                        <FormItem className="flex flex-col pt-2"><FormLabel>Inbetriebnahme</FormLabel>
+                            <DatePicker value={field.value} onChange={field.onChange} />
+                        <FormMessage /></FormItem>
+                    )} />
+                 </div>
+                  <FormField control={form.control} name="notes" render={({ field }) => (
+                    <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                 <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                    <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
+                )} />
+              </TabsContent>
+              <TabsContent value="inspection" className="space-y-4 mt-4">
+                 {systemType === 'Druckbehälter' ? (
+                    <>
+                       <div className="space-y-2">
+                            <h4 className="font-semibold">Prüftermine für Druckbehälter</h4>
+                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
+                                    <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                )} />
+                                <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
+                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                )} />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
+                                    <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                )} />
+                                <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
+                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                )} />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
+                                <FormField control={form.control} name="pressureVesselInspections.strength.lastDate" render={({ field }) => (
+                                    <FormItem><FormLabel>Letzte Festigkeitsprüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
+                                )} />
+                                <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
+                                    <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
+                                )} />
+                            </div>
+                       </div>
+                       <Separator />
+                    </>
+                 ) : (
+                    <>
+                        <FormField
+                            control={form.control}
+                            name="inspectionInterval"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Prüfintervall *</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder={i18n.selectFrequency} />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {GAUGE_FREQUENCIES.map(freq => (
+                                                <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
+                            <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
+                            <DatePicker value={field.value} onChange={field.onChange} />
                             <FormMessage /></FormItem>
                         )} />
-                     </div>
-                      <FormField control={form.control} name="notes" render={({ field }) => (
-                        <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                     <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
-                    )} />
-                  </TabsContent>
-                  <TabsContent value="inspection" className="space-y-4 mt-4">
-                     {systemType === 'Druckbehälter' ? (
-                        <>
-                           <div className="space-y-2">
-                                <h4 className="font-semibold">Prüftermine für Druckbehälter</h4>
-                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                    <FormField control={form.control} name="pressureVesselInspections.external.lastDate" render={({ field }) => (
-                                        <FormItem><FormLabel>Letzte Äußere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                    )} />
-                                    <FormField control={form.control} name="pressureVesselInspections.external.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                    )} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                    <FormField control={form.control} name="pressureVesselInspections.internal.lastDate" render={({ field }) => (
-                                        <FormItem><FormLabel>Letzte Innere Prüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                    )} />
-                                    <FormField control={form.control} name="pressureVesselInspections.internal.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                    )} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4 items-end border p-4 rounded-lg">
-                                    <FormField control={form.control} name="pressureVesselInspections.strength.lastDate" render={({ field }) => (
-                                        <FormItem><FormLabel>Letzte Festigkeitsprüfung</FormLabel><DatePicker value={field.value} onChange={field.onChange} /><FormMessage /></FormItem>
-                                    )} />
-                                    <FormField control={form.control} name="pressureVesselInspections.strength.interval" render={({ field }) => (
-                                        <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                    )} />
-                                </div>
-                           </div>
-                           <Separator />
-                        </>
-                     ) : (
-                        <>
-                            <FormField
-                                control={form.control}
-                                name="inspectionInterval"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Prüfintervall *</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={i18n.selectFrequency} />
-                                            </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {GAUGE_FREQUENCIES.map(freq => (
-                                                    <SelectItem key={freq} value={freq}>{i18n[freq.toLowerCase().replace('-', '') as keyof typeof i18n] || freq}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
-                                <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
-                                <DatePicker value={field.value} onChange={field.onChange} />
-                                <FormMessage /></FormItem>
-                            )} />
-                        </>
-                     )}
-                     <FormField
-                        control={form.control}
-                        name="inspectionType"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Prüftyp *</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Prüftyp auswählen" /></SelectTrigger></FormControl>
-                                <SelectContent>
-                                    <SelectItem value="FF">durch Fachfirma zu prüfen (FF)</SelectItem>
-                                    <SelectItem value="ZÜS">Zuständige Überwachungsstelle (ZÜS)</SelectItem>
-                                </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                     <FormField
-                        control={form.control}
-                        name="responsibleId"
-                        render={({ field }) => (
+                    </>
+                 )}
+                 <FormField
+                    control={form.control}
+                    name="inspectionType"
+                    render={({ field }) => (
                         <FormItem>
-                            <FormLabel>{i18n.responsiblePerson} *</FormLabel>
+                            <FormLabel>Prüftyp *</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                <SelectValue placeholder={i18n.selectPerson} />
-                                </SelectTrigger>
-                            </FormControl>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Prüftyp auswählen" /></SelectTrigger></FormControl>
                             <SelectContent>
-                                {people.map(person => (
-                                <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
-                                ))}
+                                <SelectItem value="FF">durch Fachfirma zu prüfen (FF)</SelectItem>
+                                <SelectItem value="ZÜS">Zuständige Überwachungsstelle (ZÜS)</SelectItem>
                             </SelectContent>
                             </Select>
                             <FormMessage />
                         </FormItem>
-                        )}
-                     />
-                      <FormField
-                        control={form.control}
-                        name="inspectorId"
-                        render={({ field }) => (
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="responsibleId"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>{i18n.responsiblePerson} *</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder={i18n.selectPerson} />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {people.map(person => (
+                            <SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                 />
+                  <FormField
+                    control={form.control}
+                    name="inspectorId"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Prüfer (Dienstleister)</FormLabel>
+                        <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
+                        <FormControl>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Dienstleister auswählen" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="--none--">Kein</SelectItem>
+                            {corporations.map(c => (
+                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                 />
+                   <FormField
+                    control={form.control}
+                    name="inspectionMethod"
+                    render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Prüfer (Dienstleister)</FormLabel>
-                            <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
+                        <FormLabel>Prüfart</FormLabel>
+                        <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
                             <FormControl>
-                                <SelectTrigger>
-                                <SelectValue placeholder="Dienstleister auswählen" />
-                                </SelectTrigger>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Prüfart auswählen" />
+                            </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                                <SelectItem value="--none--">Kein</SelectItem>
-                                {corporations.map(c => (
-                                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                                ))}
+                             <SelectItem value="--none--">Keine</SelectItem>
+                            {inspectionMethods.map(method => (
+                                <SelectItem key={method.id} value={method.name}>{method.name}</SelectItem>
+                            ))}
                             </SelectContent>
-                            </Select>
-                            <FormMessage />
+                        </Select>
+                        <FormMessage />
                         </FormItem>
-                        )}
-                     />
-                       <FormField
-                        control={form.control}
-                        name="inspectionMethod"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Prüfart</FormLabel>
-                            <Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Prüfart auswählen" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                 <SelectItem value="--none--">Keine</SelectItem>
-                                {inspectionMethods.map(method => (
-                                    <SelectItem key={method.id} value={method.name}>{method.name}</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                  </TabsContent>
-              </Tabs>
-            </form>
-          </Form>
-        </div>
-        <SheetFooter className="mt-auto">
-          <SheetClose asChild><Button type="button" variant="outline">{i18n.cancel}</Button></SheetClose>
-          <Button type="submit" form="system-form-id" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isEditMode ? i18n.saveChanges : 'Anlage erstellen'}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+                    )}
+                    />
+              </TabsContent>
+          </Tabs>
+        </form>
+      </Form>
+    </div>
+    <SheetFooter className="mt-auto">
+      <SheetClose asChild><Button type="button" variant="outline">{i18n.cancel}</Button></SheetClose>
+      <Button type="submit" form="system-form-id" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isEditMode ? i18n.saveChanges : 'Anlage erstellen'}
+      </Button>
+    </SheetFooter>
+    </>
   );
+}
+
+export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemFormProps) {
+    const { i18n } = useI18n();
+    const isEditMode = !!system;
+
+    return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetContent className="sm:max-w-2xl flex flex-col">
+                <SheetHeader>
+                    <SheetTitle>{isEditMode ? 'Anlage bearbeiten' : 'Neue Anlage anlegen'}</SheetTitle>
+                    <SheetDescription>
+                        {isEditMode ? 'Ändern Sie die Details der Anlage.' : 'Füllen Sie die Details für die neue Anlage aus.'}
+                    </SheetDescription>
+                </SheetHeader>
+                {open && <SystemFormBody key={system?.id || 'new'} system={system} onSuccess={onSuccess} onOpenChange={onOpenChange} />}
+            </SheetContent>
+        </Sheet>
+    )
 }
