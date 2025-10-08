@@ -72,19 +72,21 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
     }, [value, dateFormat]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setInputValue(e.target.value);
-        const parsedDate = parse(e.target.value, dateFormat, new Date());
+        const rawValue = e.target.value;
+        setInputValue(rawValue);
+        const parsedDate = parse(rawValue, dateFormat, new Date());
         if (isValid(parsedDate)) {
             onChange(parsedDate);
         }
     };
 
     const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-        const parsedDate = parse(e.target.value, dateFormat, new Date());
+        const rawValue = e.target.value;
+        const parsedDate = parse(rawValue, dateFormat, new Date());
         if (isValid(parsedDate)) {
             onChange(parsedDate);
             setInputValue(format(parsedDate, dateFormat));
-        } else {
+        } else if (!rawValue) {
             onChange(null);
             setInputValue('');
         }

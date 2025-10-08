@@ -1,11 +1,10 @@
 
-
 'use client';
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
@@ -197,24 +196,23 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
   const notesWatch = form.watch('notes');
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
-      const value = e.target.value.replace(/[^0-9]/g, '');
-      let formattedValue = value;
-      if (value.length > 2) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2)}`;
-      }
-      if (value.length > 4) {
-          formattedValue = `${value.slice(0,2)}.${value.slice(2,4)}.${value.slice(4,8)}`;
-      }
-      setDateInputValue(formattedValue.slice(0, 10));
+    const rawValue = e.target.value;
+    setDateInputValue(rawValue);
+    const parsedDate = parse(rawValue, dateFormat, new Date());
+    if (isValid(parsedDate)) {
+        field.onChange(parsedDate);
+        setSelectedDate(parsedDate);
+    }
+  };
 
-      if (value.length === 8) {
-          const parsedDate = parse(value, 'ddMMyyyy', new Date());
-          if (!isNaN(parsedDate.getTime())) {
-              field.onChange(parsedDate);
-              setSelectedDate(parsedDate);
-              setDateInputValue(format(parsedDate, dateFormat));
-          }
-      }
+  const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
+    const rawValue = e.target.value;
+    const parsedDate = parse(rawValue, dateFormat, new Date());
+    if (isValid(parsedDate)) {
+      field.onChange(parsedDate);
+      setSelectedDate(parsedDate);
+      setDateInputValue(format(parsedDate, dateFormat));
+    }
   };
 
   return (
@@ -228,7 +226,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
         </DialogHeader>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form id="audit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                  <FormField
                     control={form.control}
@@ -415,18 +413,7 @@ export function AuditForm({ audit, open, onOpenChange, onSuccess }: AuditFormPro
                                 <Input
                                 value={dateInputValue}
                                 onChange={(e) => handleDateInputChange(e, field)}
-                                onBlur={(e) => {
-                                    const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                    if (!isNaN(parsedDate.getTime())) {
-                                    field.onChange(parsedDate);
-                                    setSelectedDate(parsedDate);
-                                    setDateInputValue(format(parsedDate, dateFormat));
-                                    } else if (!e.target.value) {
-                                    field.onChange(null);
-                                    setSelectedDate(null);
-                                    setDateInputValue('');
-                                    }
-                                }}
+                                onBlur={(e) => handleDateInputBlur(e, field)}
                                 placeholder={dateFormat}
                                 className="bg-input pr-10"
                                 />

@@ -176,6 +176,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   };
 
   const parseLocaleNumber = (stringNumber: string) => {
+    if (!stringNumber) return NaN;
     const thousandSeparator = (1111.1).toLocaleString(language).substring(1, 2);
     const decimalSeparator = (1.1).toLocaleString(language).substring(1, 2);
 
@@ -213,13 +214,27 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
   const notesWatch = form.watch('notes');
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-      setInputState(e.target.value);
-      const parsedDate = parse(e.target.value, dateFormat, new Date());
+      const rawValue = e.target.value;
+      setInputState(rawValue);
+      const parsedDate = parse(rawValue, dateFormat, new Date());
       if (isValid(parsedDate)) {
         field.onChange(parsedDate);
         setPickerDate(parsedDate);
       }
   };
+
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+        const rawValue = e.target.value;
+        const parsedDate = parse(rawValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            field.onChange(parsedDate);
+            setPickerDate(parsedDate);
+            setInputState(format(parsedDate, dateFormat));
+        } else if (!rawValue) {
+            field.onChange(null);
+            setPickerDate(null);
+        }
+    };
 
 
   return (
@@ -285,14 +300,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             <Input
                               value={startDateInputValue}
                               onChange={(e) => handleDateInputChange(e, field, setStartDateInputValue, setSelectedStartDate)}
-                              onBlur={(e) => {
-                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (isValid(parsedDate)) {
-                                  field.onChange(parsedDate);
-                                  setSelectedStartDate(parsedDate);
-                                  setStartDateInputValue(format(parsedDate, dateFormat));
-                                }
-                              }}
+                              onBlur={(e) => handleDateInputBlur(e, field, setStartDateInputValue, setSelectedStartDate)}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
                             />
@@ -360,18 +368,7 @@ export function ContractForm({ contract, open, onOpenChange, onSuccess }: Contra
                             <Input
                               value={endDateInputValue}
                               onChange={(e) => handleDateInputChange(e, field, setEndDateInputValue, setSelectedEndDate)}
-                              onBlur={(e) => {
-                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (isValid(parsedDate)) {
-                                  field.onChange(parsedDate);
-                                  setSelectedEndDate(parsedDate);
-                                  setEndDateInputValue(format(parsedDate, dateFormat));
-                                } else if (!e.target.value) {
-                                  field.onChange(null);
-                                  setSelectedEndDate(null);
-                                  setEndDateInputValue('');
-                                }
-                              }}
+                              onBlur={(e) => handleDateInputBlur(e, field, setEndDateInputValue, setSelectedEndDate)}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
                             />

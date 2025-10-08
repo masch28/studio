@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, add, parse } from 'date-fns';
+import { format, add, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2, PlusCircle, Info, ClipboardCheck, Ship, AlertTriangle } from 'lucide-react';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -251,23 +251,25 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
     }
     
     const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-        const value = e.target.value.replace(/[^0-9]/g, '');
-        let formattedValue = value;
-        if (value.length > 2) {
-            formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2)}';
+        const rawValue = e.target.value;
+        setInputState(rawValue);
+        const parsedDate = parse(rawValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            field.onChange(parsedDate);
+            setPickerDate(parsedDate);
         }
-        if (value.length > 4) {
-            formattedValue = `$\{value.slice(0,2)}.`+'${value.slice(2,4)}.'+'${value.slice(4,8)}';
-        }
-        setInputState(formattedValue.slice(0, 10));
+    };
 
-        if (value.length === 8) {
-            const parsedDate = parse(value, 'ddMMyyyy', new Date());
-            if (!isNaN(parsedDate.getTime())) {
-                field.onChange(parsedDate);
-                setPickerDate(parsedDate);
-                setInputState(format(parsedDate, dateFormat));
-            }
+    const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
+        const rawValue = e.target.value;
+        const parsedDate = parse(rawValue, dateFormat, new Date());
+        if (isValid(parsedDate)) {
+            field.onChange(parsedDate);
+            setPickerDate(parsedDate);
+            setInputState(format(parsedDate, dateFormat));
+        } else if (!rawValue) {
+            field.onChange(null);
+            setPickerDate(null);
         }
     };
 
@@ -419,18 +421,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <Input
                                           value={purchaseDateInputValue}
                                           onChange={(e) => handleDateInputChange(e, field, setPurchaseDateInputValue, setSelectedPurchaseDate)}
-                                          onBlur={(e) => {
-                                            const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                            if (!isNaN(parsedDate.getTime())) {
-                                                field.onChange(parsedDate);
-                                                setSelectedPurchaseDate(parsedDate);
-                                                setPurchaseDateInputValue(format(parsedDate, dateFormat));
-                                            } else if (!e.target.value) {
-                                                field.onChange(null);
-                                                setSelectedPurchaseDate(null);
-                                                setPurchaseDateInputValue('');
-                                            }
-                                          }}
+                                          onBlur={(e) => handleDateInputBlur(e, field, setPurchaseDateInputValue, setSelectedPurchaseDate)}
                                           placeholder={dateFormat}
                                           className="bg-input pr-10"
                                         />
@@ -549,17 +540,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
                                         <Input
                                           value={lastCalDateInputValue}
                                           onChange={(e) => handleDateInputChange(e, field, setLastCalDateInputValue, setSelectedLastCalDate)}
-                                          onBlur={(e) => {
-                                            const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                            if (!isNaN(parsedDate.getTime())) {
-                                              field.onChange(parsedDate);
-                                              setSelectedLastCalDate(parsedDate);
-                                              setLastCalDateInputValue(format(parsedDate, dateFormat));
-                                            } else if (!e.target.value) {
-                                              field.onChange(undefined);
-                                              setSelectedLastCalDate(undefined);
-                                            }
-                                          }}
+                                          onBlur={(e) => handleDateInputBlur(e, field, setLastCalDateInputValue, setSelectedLastCalDate)}
                                           placeholder={dateFormat}
                                           className="bg-input pr-10"
                                         />

@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
@@ -150,39 +150,23 @@ export function SupplierCertificateForm({ corporationId, certificate, open, onOp
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
     const rawValue = e.target.value;
-    const justDigits = rawValue.replace(/[^0-9]/g, '');
-
-    let formattedValue = justDigits;
-    if (justDigits.length > 2) {
-      formattedValue = `${justDigits.slice(0, 2)}.${justDigits.slice(2)}`;
-    }
-    if (justDigits.length > 4) {
-      formattedValue = `${justDigits.slice(0, 2)}.${justDigits.slice(2, 4)}.${justDigits.slice(4, 8)}`;
-    }
-
-    setInputState(formattedValue);
-
-    if (justDigits.length === 8) {
-      const parsedDate = parse(formattedValue, dateFormat, new Date());
-      if (!isNaN(parsedDate.getTime())) {
+    setInputState(rawValue);
+    const parsedDate = parse(rawValue, dateFormat, new Date());
+    if (isValid(parsedDate)) {
         field.onChange(parsedDate);
         setPickerDate(parsedDate);
-      }
-    } else {
-      // Clear the form value if the input is not a full date to avoid partial submission
-      field.onChange(undefined);
     }
   };
 
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any, setInputState: Function, setPickerDate: Function) => {
-    const value = e.target.value;
-    const parsedDate = parse(value, dateFormat, new Date());
-    if (!isNaN(parsedDate.getTime())) {
+    const rawValue = e.target.value;
+    const parsedDate = parse(rawValue, dateFormat, new Date());
+    if (isValid(parsedDate)) {
       field.onChange(parsedDate);
       setPickerDate(parsedDate);
       setInputState(format(parsedDate, dateFormat));
-    } else if (!value) {
+    } else if (!rawValue) {
       field.onChange(undefined);
       setPickerDate(undefined);
     }

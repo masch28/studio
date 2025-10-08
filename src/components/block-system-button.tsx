@@ -84,8 +84,9 @@ export function BlockSystemButton({ system, onActionSuccess }: BlockSystemButton
   };
 
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateInputValue(e.target.value);
-    const parsedDate = parse(e.target.value, dateFormat, new Date());
+    const rawValue = e.target.value;
+    setDateInputValue(rawValue);
+    const parsedDate = parse(rawValue, dateFormat, new Date());
     if (isValid(parsedDate)) {
         setBlockedDate(parsedDate);
         setSelectedDate(parsedDate);
@@ -93,17 +94,13 @@ export function BlockSystemButton({ system, onActionSuccess }: BlockSystemButton
   };
 
   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    const parsedDate = parse(value, dateFormat, new Date());
+    const rawValue = e.target.value;
+    const parsedDate = parse(rawValue, dateFormat, new Date());
     
     if (isValid(parsedDate)) {
       setBlockedDate(parsedDate);
       setSelectedDate(parsedDate);
       setDateInputValue(format(parsedDate, dateFormat));
-    } else if (!value) {
-      setBlockedDate(undefined);
-      setSelectedDate(undefined);
-      setDateInputValue('');
     }
   };
 

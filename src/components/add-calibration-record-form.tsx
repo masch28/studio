@@ -198,11 +198,22 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
   const notesWatch = form.watch('notes');
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
-    setDateInputValue(e.target.value);
-    const parsedDate = parse(e.target.value, dateFormat, new Date());
+    const rawValue = e.target.value;
+    setDateInputValue(rawValue);
+    const parsedDate = parse(rawValue, dateFormat, new Date());
     if (isValid(parsedDate)) {
         field.onChange(parsedDate);
         setSelectedDate(parsedDate);
+    }
+  };
+
+   const handleDateInputBlur = (e: React.FocusEvent<HTMLInputElement>, field: any) => {
+    const rawValue = e.target.value;
+    const parsedDate = parse(rawValue, dateFormat, new Date());
+    if (isValid(parsedDate)) {
+        field.onChange(parsedDate);
+        setSelectedDate(parsedDate);
+        setDateInputValue(format(parsedDate, dateFormat));
     }
   };
 
@@ -231,14 +242,7 @@ export function AddCalibrationRecordForm({ gauge, record, open, onOpenChange, on
                             <Input
                               value={dateInputValue}
                               onChange={(e) => handleDateInputChange(e, field)}
-                               onBlur={(e) => {
-                                const parsedDate = parse(e.target.value, dateFormat, new Date());
-                                if (isValid(parsedDate)) {
-                                  field.onChange(parsedDate);
-                                  setSelectedDate(parsedDate);
-                                  setDateInputValue(format(parsedDate, dateFormat));
-                                }
-                              }}
+                               onBlur={(e) => handleDateInputBlur(e, field)}
                               placeholder={dateFormat}
                               className="bg-input pr-10"
                             />
