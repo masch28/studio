@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -34,7 +35,7 @@ import { DeleteSystemButton } from './delete-system-button';
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
     return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
             {children}
             {isSorted === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : isSorted === 'desc' ? <ArrowDown className="ml-2 h-4 w-4" /> : null}
         </Button>
@@ -82,6 +83,11 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
         accessorKey: 'status',
         header: ({ column }) => <SortableHeader column={column}>Status</SortableHeader>,
         cell: ({ row }) => <GaugeStatusBadge status={row.original.status} />,
+      },
+      {
+        accessorKey: 'lastInspectionDate',
+        header: ({ column }) => <SortableHeader column={column}>Letzte Prüfung</SortableHeader>,
+        cell: ({ row }) => format(new Date(row.original.lastInspectionDate), 'P', { locale }),
       },
       {
         accessorKey: 'nextInspectionDate',
@@ -192,7 +198,9 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
                             checked={column.getIsVisible()}
                             onCheckedChange={(value) => column.toggleVisibility(!!value)}
                         >
-                            {column.id === 'responsible.name' ? 'Verantwortlicher' : column.id}
+                            {column.id === 'responsible.name' ? 'Verantwortlicher' : 
+                             column.id === 'lastInspectionDate' ? 'Letzte Prüfung' : 
+                             column.id}
                         </DropdownMenuCheckboxItem>
                     ))}
                 </DropdownMenuContent>

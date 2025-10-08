@@ -106,5 +106,25 @@
     "imageUrl": "/uploads/1759905566590-2.jpg",
     "id": "sys-79794333-6c52-4f5c-abe2-f87cb7c0d17f",
     "notificationsSent": 0
+  },
+  "sys-1e0f55fa-751b-4101-a18f-2bc09d0a059f": {
+    "internalId": "ANL-005",
+    "name": "Technotrans Rückkühler",
+    "type": "Rückkühler",
+    "location": "Dach",
+    "manufacturer": "Technotrans",
+    "operator": "Ellerhold",
+    "manufacturerId": "",
+    "commissioningDate": "2009-12-31T23:00:00.000Z",
+    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "Dichtigkeit Funktion",
+    "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "",
+    "imageUrl": "/uploads/1759906790988-3.jpg",
+    "id": "sys-1e0f55fa-751b-4101-a18f-2bc09d0a059f",
+    "notificationsSent": 0
   }
 }
