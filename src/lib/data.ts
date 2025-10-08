@@ -268,10 +268,8 @@ const enrichSystem = (systemId: string, systemData: any): PlantSystem => {
     
     if (systemData.type === 'Druckbehälter' && systemData.pressureVesselInspections) {
         const pvi = systemData.pressureVesselInspections;
-        if(pvi.external) pvi.external.inspector = allCorporations[pvi.external.inspectorId] ? enrichCorporation(pvi.external.inspectorId, allCorporations[pvi.external.inspectorId]) : null;
-        if(pvi.internal) pvi.internal.inspector = allCorporations[pvi.internal.inspectorId] ? enrichCorporation(pvi.internal.inspectorId, allCorporations[pvi.internal.inspectorId]) : null;
-        if(pvi.strength) pvi.strength.inspector = allCorporations[pvi.strength.inspectorId] ? enrichCorporation(pvi.strength.inspectorId, allCorporations[pvi.strength.inspectorId]) : null;
-
+        if(pvi.external?.inspectorId) pvi.external.inspector = allCorporations[pvi.external.inspectorId] ? enrichCorporation(pvi.external.inspectorId, allCorporations[pvi.external.inspectorId]) : null;
+        
         const nextDates = [];
         if (pvi.internal?.lastDate && pvi.internal?.interval) {
             nextDates.push(dateAdd(new Date(pvi.internal.lastDate), { days: FREQUENCY_OPTIONS[pvi.internal.interval] }));

@@ -47,9 +47,9 @@ const systemFormSchema = z.object({
   notes: z.string().optional(),
   imageUrl: z.string().optional(),
   pressureVesselInspections: z.object({
-    internal: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
+    internal: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
     external: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
-    strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
+    strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
   }).optional(),
 });
 
@@ -196,7 +196,7 @@ function SystemFormBody({
             inspectionType: system?.inspectionType ?? undefined,
             inspectionMethod: system?.inspectionMethod ?? '--none--',
             responsibleId: system?.responsibleId ?? '',
-            inspectorId: system?.inspectorId ?? (system?.type === 'Druckbehälter' ? defaultInspector : '--none--'),
+            inspectorId: system?.inspectorId ?? defaultInspector,
             notes: system?.notes ?? '',
             imageUrl: system?.imageUrl ?? '',
             pressureVesselInspections: {
@@ -208,12 +208,10 @@ function SystemFormBody({
                 internal: { 
                     lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
                     interval: system?.pressureVesselInspections?.internal?.interval || '5-annually',
-                    inspectorId: system?.pressureVesselInspections?.internal?.inspectorId ?? defaultInspector,
                 },
                 strength: { 
                     lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
                     interval: system?.pressureVesselInspections?.strength?.interval || '10-annually',
-                    inspectorId: system?.pressureVesselInspections?.strength?.inspectorId ?? undefined,
                 },
             }
         };
@@ -349,9 +347,6 @@ function SystemFormBody({
                                         <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
-                                <FormField control={form.control} name="pressureVesselInspections.internal.inspectorId" render={({ field }) => (
-                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                )} />
                             </div>
                             <div className="border p-4 rounded-lg space-y-4">
                                 <h5 className="font-medium">Festigkeitsprüfung</h5>
@@ -363,9 +358,6 @@ function SystemFormBody({
                                         <FormItem><FormLabel>Intervall</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{GAUGE_FREQUENCIES.map(f=><SelectItem key={f} value={f}>{i18n[f.toLowerCase().replace('-', '') as keyof typeof i18n] || f}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
                                     )} />
                                 </div>
-                                 <FormField control={form.control} name="pressureVesselInspections.strength.inspectorId" render={({ field }) => (
-                                  <FormItem><FormLabel>Prüfer</FormLabel><Select onValueChange={(value) => field.onChange(value === '--none--' ? undefined : value)} value={field.value || '--none--'}><FormControl><SelectTrigger><SelectValue placeholder="Dienstleister auswählen" /></SelectTrigger></FormControl><SelectContent><SelectItem value="--none--">Kein</SelectItem>{corporations.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
-                                )} />
                             </div>
                        </div>
                        <Separator />

@@ -70,9 +70,9 @@ export default function SystemDetailPage() {
     if (!inspections) return null;
 
     const inspectionData = [
-      { label: 'Äußere Prüfung', data: inspections.external },
-      { label: 'Innere Prüfung', data: inspections.internal },
-      { label: 'Festigkeitsprüfung', data: inspections.strength },
+      { label: 'Äußere Prüfung', data: inspections.external, inspector: inspections.external?.inspector },
+      { label: 'Innere Prüfung', data: inspections.internal, inspector: system.inspector },
+      { label: 'Festigkeitsprüfung', data: inspections.strength, inspector: system.inspector },
     ];
 
     return (
@@ -89,7 +89,7 @@ export default function SystemDetailPage() {
                 {item.data.lastDate && <div className="flex justify-between"><span className="text-muted-foreground">Letzte</span><span>{format(new Date(item.data.lastDate), 'P', { locale })}</span></div>}
                 {item.data.interval && <div className="flex justify-between"><span className="text-muted-foreground">Intervall</span><span>{i18n[(item.data.interval as string).toLowerCase().replace('-', '') as keyof typeof i18n] || item.data.interval}</span></div>}
                 {nextDate && <div className="flex justify-between font-medium"><span className="text-muted-foreground">Nächste</span><span>{format(nextDate, 'P', { locale })}</span></div>}
-                {item.label === 'Äußere Prüfung' && item.data.inspector && <div className="flex justify-between items-start pt-1 mt-1 border-t"><span className="text-muted-foreground text-xs">Prüfer</span><span className="text-xs">{item.data.inspector.name}</span></div>}
+                {item.inspector && <div className="flex justify-between items-start pt-1 mt-1 border-t"><span className="text-muted-foreground text-xs">Prüfer</span><span className="text-xs">{item.inspector.name}</span></div>}
               </div>
             </div>
           );
@@ -198,7 +198,7 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between"><span className="text-muted-foreground">Prüftyp</span><span>{system.inspectionType}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
-                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>
+                             {system.type !== 'Druckbehälter' && <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>}
                             {(system.status === 'Overdue' || system.status === 'Due Soon') && !system.isBlocked && (
                             <div className="flex justify-between items-center border-t pt-4 mt-2">
                                 <span className="text-muted-foreground">{i18n.notificationsSent}</span>
