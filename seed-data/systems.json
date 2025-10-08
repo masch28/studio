@@ -81,6 +81,30 @@
     "notes": "34,7 kg R-407 C",
     "imageUrl": "",
     "id": "sys-a02d5fcd-5f96-4b01-8107-afdb89825bba",
+    "notificationsSent": 0,
+    "isBlocked": true,
+    "blockReason": "Außer Betrieb gesetzt, wird nicht mehr als BackUp benötigt.",
+    "blockedDate": "2025-10-08T06:36:23.261Z"
+  },
+  "sys-79794333-6c52-4f5c-abe2-f87cb7c0d17f": {
+    "internalId": "ANL-004",
+    "name": "Aermec NRL 1000 03",
+    "type": "Kaltwassererzeuger",
+    "location": "Dach",
+    "manufacturer": "Aermec",
+    "operator": "Ellerhold",
+    "manufacturerId": "100100 60325 50001",
+    "constructionYear": 2010,
+    "commissioningDate": "2009-12-31T23:00:00.000Z",
+    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "inspectionInterval": "Semi-annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "Dichtigkeit Funktion",
+    "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "48,0 kg R-410 A - GWP 2090 - CO2-Äq 100320",
+    "imageUrl": "/uploads/1759905566590-2.jpg",
+    "id": "sys-79794333-6c52-4f5c-abe2-f87cb7c0d17f",
     "notificationsSent": 0
   }
 }

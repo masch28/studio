@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -11,12 +10,14 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ColumnFiltersState,
   type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, MoreHorizontal, X, Search, FileText } from 'lucide-react';
+import { ArrowUpDown, MoreHorizontal, X, Search, FileText, ChevronDown } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,15 +27,29 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { GaugeStatusBadge } from './gauge-status-badge';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuCheckboxItem } from './ui/dropdown-menu';
 import { EditSystemButton } from './edit-system-button';
 import { DeleteSystemButton } from './delete-system-button';
+
+const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
+    const isSorted = column.getIsSorted();
+    return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(isSorted === 'asc')}>
+            {children}
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+    )
+}
 
 export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSystem[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: 'name', desc: false },
   ]);
   const [globalFilter, setGlobalFilter] = React.useState('');
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
+      'operator': false,
+  });
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -44,37 +59,37 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
     const cols: ColumnDef<PlantSystem>[] = [
       {
         accessorKey: 'internalId',
-        header: 'ID',
+        header: ({ column }) => <SortableHeader column={column}>ID</SortableHeader>,
       },
       {
         accessorKey: 'name',
-        header: 'Anlage',
+        header: ({ column }) => <SortableHeader column={column}>Anlage</SortableHeader>,
       },
        {
         accessorKey: 'type',
-        header: 'Anlagentyp',
+        header: ({ column }) => <SortableHeader column={column}>Anlagentyp</SortableHeader>,
       },
       {
         accessorKey: 'location',
-        header: 'Standort',
+        header: ({ column }) => <SortableHeader column={column}>Standort</SortableHeader>,
       },
       {
         accessorKey: 'operator',
-        header: 'Betreiber'
+        header: ({ column }) => <SortableHeader column={column}>Betreiber</SortableHeader>,
       },
       {
         accessorKey: 'status',
-        header: 'Status',
+        header: ({ column }) => <SortableHeader column={column}>Status</SortableHeader>,
         cell: ({ row }) => <GaugeStatusBadge status={row.original.status} />,
       },
       {
         accessorKey: 'nextInspectionDate',
-        header: 'Nächste Prüfung',
+        header: ({ column }) => <SortableHeader column={column}>Nächste Prüfung</SortableHeader>,
         cell: ({ row }) => format(new Date(row.original.nextInspectionDate), 'P', { locale }),
       },
       {
         accessorKey: 'responsible.name',
-        header: 'Verantwortlicher',
+        header: ({ column }) => <SortableHeader column={column}>Verantwortlicher</SortableHeader>,
       },
       {
         id: 'actions',
@@ -99,7 +114,7 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
                         <>
                             <DropdownMenuSeparator />
                             <EditSystemButton system={system} onSystemUpdate={onActionSuccess} asMenuItem />
-                            <DeleteSystemButton systemId={system.id} onSuccess={onActionSuccess} asMenuItem />
+                            <DeleteSystemButton systemId={system.id} redirectOnDelete={false} onSuccess={onActionSuccess} asMenuItem />
                         </>
                         )}
                     </DropdownMenuContent>
@@ -116,14 +131,18 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
     data: systems,
     columns,
     onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
+    onColumnVisibilityChange: setColumnVisibility,
     state: {
       sorting,
       globalFilter,
+      columnFilters,
+      columnVisibility,
     },
   });
 
@@ -138,16 +157,45 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
 
   return (
     <div className="w-full">
-        <div className="flex items-center py-4">
+        <div className="flex items-center py-4 gap-2">
             <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                     placeholder="Anlagen durchsuchen..."
                     value={globalFilter}
                     onChange={(event) => setGlobalFilter(event.target.value)}
-                    className="pl-10"
+                    className="pl-10 pr-10"
                 />
+                 {globalFilter && (
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                        onClick={() => setGlobalFilter('')}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
             </div>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                        Spalten <ChevronDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    {table.getAllColumns().filter(c => c.getCanHide()).map(column => (
+                        <DropdownMenuCheckboxItem
+                            key={column.id}
+                            className="capitalize"
+                            checked={column.getIsVisible()}
+                            onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                        >
+                            {column.id === 'responsible.name' ? 'Verantwortlicher' : column.id}
+                        </DropdownMenuCheckboxItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
         <div className="rounded-md border">
             <Table>
@@ -176,6 +224,9 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
             </Table>
         </div>
         <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="flex-1 text-sm text-muted-foreground">
+                {table.getFilteredRowModel().rows.length} von {table.getCoreRowModel().rows.length} Zeile(n) angezeigt.
+            </div>
             <Button
                 variant="outline"
                 size="sm"
