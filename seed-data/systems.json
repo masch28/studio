@@ -19,5 +19,26 @@
     "imageUrl": "/uploads/1759848286025-1.jpg",
     "id": "sys-73fa7723-b1c0-47dc-a093-bc2f631f6fe5",
     "notificationsSent": 1
+  },
+  "sys-4390474c-d689-4aae-b620-4e4fa9261232": {
+    "internalId": "ANL-001",
+    "name": "Aermec NRL 0750FA03",
+    "type": "Kaltwassererzeuger",
+    "location": "Gebäude Ostseite Aussen Hinterhof",
+    "manufacturer": "Aermec",
+    "operator": "Ellerhold",
+    "manufacturerId": "120300 62163 30001",
+    "constructionYear": 2012,
+    "commissioningDate": "2014-04-09T22:00:00.000Z",
+    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "inspectionInterval": "Semi-annually",
+    "inspectionType": "FF",
+    "inspectionMethod": "Dichtigkeit Funktion",
+    "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "45,8 kg R-410 A - 2090 GWP - CO2-Äq 95722",
+    "imageUrl": "",
+    "id": "sys-4390474c-d689-4aae-b620-4e4fa9261232",
+    "notificationsSent": 0
   }
 }

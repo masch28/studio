@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { PlantSystem, Corporation, Person } from '@/lib/types';
@@ -95,14 +95,21 @@ export default function SystemDetailPage() {
                             <CardTitle>Anlagenbild</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="aspect-[4/3] relative w-full">
-                            <Image
-                                src={system.imageUrl || "https://picsum.photos/seed/plant/600/400"}
-                                alt={system.name}
-                                fill
-                                className="rounded-md object-contain"
-                                data-ai-hint="industrial machine"
-                            />
+                             <div className="aspect-[4/3] relative w-full">
+                                {system.imageUrl ? (
+                                    <Image
+                                        src={system.imageUrl}
+                                        alt={system.name}
+                                        fill
+                                        className="rounded-md object-contain"
+                                        data-ai-hint="industrial machine"
+                                    />
+                                ) : (
+                                    <div className="flex h-full w-full flex-col items-center justify-center rounded-md border-2 border-dashed bg-muted">
+                                        <ImageOff className="h-10 w-10 text-muted-foreground" />
+                                        <p className="mt-2 text-sm text-muted-foreground">Keine Abbildung vorhanden</p>
+                                    </div>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
