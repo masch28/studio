@@ -70,8 +70,8 @@ export default function SystemDetailPage() {
     if (!inspections) return null;
 
     const inspectionData = [
-      { label: 'Innere Prüfung', data: inspections.internal },
       { label: 'Äußere Prüfung', data: inspections.external },
+      { label: 'Innere Prüfung', data: inspections.internal },
       { label: 'Festigkeitsprüfung', data: inspections.strength },
     ].filter(item => item.data?.lastDate && item.data?.interval);
 

@@ -206,5 +206,39 @@
     "imageUrl": "",
     "id": "sys-9fb62daa-1bc4-415c-abbd-de3edf7a0fd1",
     "notificationsSent": 0
+  },
+  "sys-c7b7f7a6-3c8a-415a-a54b-306b3dce03d3": {
+    "internalId": "ANL-024",
+    "name": "Ausdehnungsgefäß",
+    "type": "Druckbehälter",
+    "location": "Klimadach",
+    "manufacturer": "Otto Klein",
+    "operator": "Ellerhold",
+    "manufacturerId": "542981",
+    "constructionYear": 2009,
+    "commissioningDate": "2011-12-12T23:00:00.000Z",
+    "lastInspectionDate": "2024-07-20T22:00:00.000Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "ZÜS",
+    "responsibleId": "person-f99c8901-3bce-492c-8d36-f794b4ad4b85",
+    "inspectorId": "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999",
+    "notes": "11 Bar, 2.000 l, Tmax 50°C, Kat. IV, Fluid: Luft",
+    "imageUrl": "",
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": "2021-12-13T23:00:00.000Z",
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": "2024-04-17T22:00:00.000Z",
+        "interval": "2-annually"
+      },
+      "strength": {
+        "lastDate": "2021-12-13T23:00:00.000Z",
+        "interval": "10-annually"
+      }
+    },
+    "id": "sys-c7b7f7a6-3c8a-415a-a54b-306b3dce03d3",
+    "notificationsSent": 0
   }
 }
