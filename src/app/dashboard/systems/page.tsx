@@ -1,11 +1,10 @@
 
-
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Loader2 } from 'lucide-react';
+import { PlusCircle, Loader2, Printer } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -13,6 +12,7 @@ import type { PlantSystem } from '@/lib/types';
 import { getAllSystems } from '@/lib/actions';
 import { SystemsTable } from '@/components/systems-table';
 import { AddSystemButton } from '@/components/add-system-button';
+import Link from 'next/link';
 
 export default function SystemsPage() {
   const { i18n } = useI18n();
@@ -40,6 +40,12 @@ export default function SystemsPage() {
             <h1 className="text-xl font-semibold">Anlageninventar</h1>
         </div>
          <div className="flex items-center gap-2">
+             <Button variant="outline" asChild>
+                <Link href="/dashboard/systems/print" target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    {i18n.printList}
+                </Link>
+            </Button>
             {hasPermission('canCreateEditGauges') && (
                 <AddSystemButton onSystemAdd={triggerRefresh} />
             )}

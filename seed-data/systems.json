@@ -379,7 +379,7 @@
     "lastInspectionDate": "2025-09-24T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
-    "inspectionDocumentUrl": "",
+    "inspectionDocumentUrl": "/uploads/1759933222969-UVV_2025.pdf",
     "systemDocuments": [],
     "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
     "notes": "Krananlage",
@@ -400,7 +400,9 @@
       }
     },
     "id": "sys-c85a61c0-1023-4c60-a7d8-6e78b61600cf",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "inspectionMethod": "UVV",
+    "inspectorId": "corp-70d47bf3-735a-4104-9181-43c74054acba"
   },
   "sys-7f2670e2-8c8e-4c0e-b0e7-00b00d8d4d76": {
     "internalId": "ANL-049",
@@ -416,11 +418,11 @@
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "UVV",
-    "inspectionDocumentUrl": "",
+    "inspectionDocumentUrl": "/uploads/1759933253821-UVV_2025.pdf",
     "systemDocuments": [],
     "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
     "notes": "Krananlage",
-    "imageUrl": "",
+    "imageUrl": "/uploads/1759932508256-9.jpg",
     "pressureVesselInspections": {
       "internal": {
         "lastDate": null,
@@ -437,12 +439,13 @@
       }
     },
     "id": "sys-7f2670e2-8c8e-4c0e-b0e7-00b00d8d4d76",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "inspectorId": "corp-70d47bf3-735a-4104-9181-43c74054acba"
   },
   "sys-292f3cce-7405-40b0-a157-3481f424fe37": {
     "internalId": "ANL-050",
     "name": "Krananlage Vetter PS5-4,0",
-    "type": "Säulenkrananlage",
+    "type": "Säulenschwenkkran",
     "location": "Bogenoffset CX",
     "manufacturer": "Vetter",
     "operator": "Ellerhold",
@@ -453,7 +456,7 @@
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "UVV",
-    "inspectionDocumentUrl": "",
+    "inspectionDocumentUrl": "/uploads/1759933287122-UVV_2025.pdf",
     "systemDocuments": [],
     "responsibleId": "person-70328336-ab95-46af-b456-a59212d76f1f",
     "notes": "Krananlage",
@@ -474,6 +477,7 @@
       }
     },
     "id": "sys-292f3cce-7405-40b0-a157-3481f424fe37",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "inspectorId": "corp-70d47bf3-735a-4104-9181-43c74054acba"
   }
 }
