@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -26,6 +27,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { GAUGE_FREQUENCIES, PLANT_INSPECTION_TYPES } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Separator } from './ui/separator';
+import { PdfDropzone } from './pdf-dropzone';
 
 const systemFormSchema = z.object({
   internalId: z.string().min(1, 'Interne ID ist erforderlich.'),
@@ -41,6 +43,7 @@ const systemFormSchema = z.object({
   inspectionInterval: z.enum(GAUGE_FREQUENCIES, { required_error: 'Prüfintervall ist erforderlich.'}),
   inspectionType: z.enum(PLANT_INSPECTION_TYPES, { required_error: 'Prüftyp ist erforderlich.'}),
   inspectionMethod: z.string().optional(),
+  inspectionDocumentUrl: z.string().optional(),
   responsibleId: z.string().min(1, 'Verantwortlicher ist erforderlich.'),
   inspectorId: z.string().optional(),
   notes: z.string().optional(),
@@ -188,8 +191,12 @@ function SystemFormBody({
   useEffect(() => {
     if (loading) return;
 
+    let defaultExternalInspectorId = '--none--';
     const instandhaltung = corporations.find(c => c.name === 'Instandhaltung');
-
+    if (instandhaltung) {
+      defaultExternalInspectorId = instandhaltung.id;
+    }
+    
     form.reset({
       internalId: system?.internalId ?? 'ANL-',
       name: system?.name ?? '',
@@ -204,6 +211,7 @@ function SystemFormBody({
       inspectionInterval: system?.inspectionInterval ?? 'Annually',
       inspectionType: system?.inspectionType ?? undefined,
       inspectionMethod: system?.inspectionMethod ?? '--none--',
+      inspectionDocumentUrl: system?.inspectionDocumentUrl ?? '',
       responsibleId: system?.responsibleId ?? '',
       inspectorId: system?.inspectorId ?? '--none--',
       notes: system?.notes ?? '',
@@ -212,7 +220,7 @@ function SystemFormBody({
         external: { 
           lastDate: system?.pressureVesselInspections?.external?.lastDate ? new Date(system.pressureVesselInspections.external.lastDate) : null,
           interval: system?.pressureVesselInspections?.external?.interval || '2-annually',
-          inspectorId: system?.pressureVesselInspections?.external?.inspectorId ?? instandhaltung?.id ?? '--none--',
+          inspectorId: system?.pressureVesselInspections?.external?.inspectorId ?? defaultExternalInspectorId,
         },
         internal: { 
           lastDate: system?.pressureVesselInspections?.internal?.lastDate ? new Date(system.pressureVesselInspections.internal.lastDate) : null,
@@ -495,6 +503,22 @@ function SystemFormBody({
                         <FormMessage />
                         </FormItem>
                     )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="inspectionDocumentUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Aktuelles Prüfdokument</FormLabel>
+                                <FormControl>
+                                    <PdfDropzone
+                                        onFileChange={field.onChange}
+                                        initialFileUrl={field.value}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
                     />
               </TabsContent>
           </Tabs>

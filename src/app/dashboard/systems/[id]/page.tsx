@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { GaugeStatusBadge } from '@/components/gauge-status-badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff, Ban } from 'lucide-react';
+import { ArrowLeft, Building, Calendar, HardHat, User, Loader2, Workflow, Clock, FileText, Bell, BellOff, ImageOff, Ban, Paperclip } from 'lucide-react';
 import { format, add } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { PlantSystem, Corporation, Person, FrequencyOption } from '@/lib/types';
@@ -199,6 +199,13 @@ export default function SystemDetailPage() {
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><Workflow className="h-4 w-4" /> Prüfart</span><span className="text-right">{system.inspectionMethod || 'N/A'}</span></div>
                             <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><User className="h-4 w-4" /> Verantwortlich</span><span className="text-right">{system.responsible?.name || 'N/A'}</span></div>
                              {system.type !== 'Druckbehälter' && <div className="flex justify-between items-start"><span className="text-muted-foreground flex items-center gap-2"><HardHat className="h-4 w-4" /> Prüfer</span><span className="text-right">{system.inspector?.name || 'N/A'}</span></div>}
+                             {system.inspectionDocumentUrl && (
+                                <div className="flex justify-between items-start pt-2 border-t"><span className="text-muted-foreground flex items-center gap-2"><Paperclip className="h-4 w-4" /> Dokument</span>
+                                <Button variant="link" asChild className="p-0 h-auto">
+                                    <a href={system.inspectionDocumentUrl} target="_blank" rel="noopener noreferrer">Dokument anzeigen</a>
+                                </Button>
+                                </div>
+                            )}
                             {(system.status === 'Overdue' || system.status === 'Due Soon') && !system.isBlocked && (
                             <div className="flex justify-between items-center border-t pt-4 mt-2">
                                 <span className="text-muted-foreground">{i18n.notificationsSent}</span>
