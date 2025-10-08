@@ -240,7 +240,16 @@
       }
     },
     "id": "sys-c7b7f7a6-3c8a-415a-a54b-306b3dce03d3",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [
+      {
+        "url": "/uploads/1759928690355-KD_OKS_Kesseldukumente.pdf",
+        "name": "KD_OKS_Kesseldukumente",
+        "uploadedAt": "2025-10-08T13:04:50.376Z",
+        "uploadedBy": "Admin"
+      }
+    ]
   },
   "sys-4c4821a3-7949-4760-8904-f58cbc3ba303": {
     "internalId": "ANL-025",
@@ -312,5 +321,49 @@
     "id": "sys-0a909d05-ca05-4b0c-8385-a6bfbfd32335",
     "notificationsSent": 0,
     "inspectionDocumentUrl": ""
+  },
+  "sys-57129a17-07b4-4ed4-8b34-089ca1a83007": {
+    "internalId": "ANL-048",
+    "name": "Ausdehnungsgefäß",
+    "type": "Druckbehälter",
+    "location": "UV-Offset MM",
+    "manufacturer": "Siap",
+    "operator": "Ellerhold",
+    "manufacturerId": "31079",
+    "constructionYear": 2013,
+    "commissioningDate": "2014-08-05T22:00:00.000Z",
+    "lastInspectionDate": "2025-10-08T12:56:06.233Z",
+    "inspectionInterval": "Annually",
+    "inspectionType": "ZÜS",
+    "inspectionDocumentUrl": "/uploads/1759928180299-DOC130824-13082_024122945_.pdf",
+    "systemDocuments": [
+      {
+        "url": "/uploads/1759928747761-MM_Kesseldokumente_13p31079.pdf",
+        "name": "MM_Kesseldokumente_13p31079",
+        "uploadedAt": "2025-10-08T13:05:47.777Z",
+        "uploadedBy": "Admin"
+      }
+    ],
+    "responsibleId": "person-f99c8901-3bce-492c-8d36-f794b4ad4b85",
+    "inspectorId": "corp-fa5ab0ad-57f8-4682-82fe-ac1c020c2a56",
+    "notes": "11 Bar, 250 l, Tmax 120°C, Kat. III, Fluid: Luft",
+    "imageUrl": "/uploads/1759928263020-6.jpg",
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": "2024-08-11T22:00:00.000Z",
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": "2024-08-11T22:00:00.000Z",
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": "2024-08-11T22:00:00.000Z",
+        "interval": "10-annually"
+      }
+    },
+    "id": "sys-57129a17-07b4-4ed4-8b34-089ca1a83007",
+    "notificationsSent": 0
   }
 }

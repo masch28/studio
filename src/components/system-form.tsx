@@ -328,7 +328,7 @@ function SystemFormBody({
                         <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="manufacturerId" render={({ field }) => (
-                        <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
                  <div className="grid grid-cols-2 gap-4">
