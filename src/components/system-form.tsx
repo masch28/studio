@@ -106,7 +106,7 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
         lastInspectionDate: initialLastInspectionDate,
         inspectionInterval: system?.inspectionInterval ?? 'Annually',
         inspectionType: system?.inspectionType ?? undefined,
-        inspectionMethod: system?.inspectionMethod ?? undefined,
+        inspectionMethod: system?.inspectionMethod ?? '--none--',
         responsibleId: system?.responsibleId ?? '',
         inspectorId: system?.inspectorId ?? '--none--',
         notes: system?.notes ?? '',
@@ -156,10 +156,10 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
       let formattedValue = value;
        if (language === 'de') {
             if (value.length > 2 && value[2] !== '.') {
-                formattedValue = `${value.slice(0, 2)}.${value.slice(2)}`;
+                formattedValue = `${'${value.slice(0, 2)}'}.${'${value.slice(2)}'}`;
             }
             if (value.length > 5 && value[5] !== '.') {
-                formattedValue = `${formattedValue.slice(0, 5)}.${formattedValue.slice(5)}`;
+                formattedValue = `${'${formattedValue.slice(0, 5)}'}.${'${formattedValue.slice(5)}'}`;
             }
         }
       setInputState(formattedValue.slice(0, 10));
@@ -207,9 +207,6 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                     <TabsTrigger value="inspection">Prüfung</TabsTrigger>
                   </TabsList>
                   <TabsContent value="general" className="space-y-4 mt-4">
-                     <FormField control={form.control} name="imageUrl" render={({ field }) => (
-                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
-                    )} />
                     <FormField
                         control={form.control}
                         name="name"
@@ -290,6 +287,9 @@ export function SystemForm({ system, open, onOpenChange, onSuccess }: SystemForm
                      </div>
                       <FormField control={form.control} name="notes" render={({ field }) => (
                         <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
+                    )} />
+                     <FormField control={form.control} name="imageUrl" render={({ field }) => (
+                        <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
                     )} />
                   </TabsContent>
                   <TabsContent value="inspection" className="space-y-4 mt-4">
