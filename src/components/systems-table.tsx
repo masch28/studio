@@ -81,7 +81,7 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
         cell: ({ row }) => {
             const system = row.original;
             return (
-              <div className="text-right">
+              <div className="text-right" onClick={(e) => e.stopPropagation()}>
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Aktionen für ${system.name}`}>
