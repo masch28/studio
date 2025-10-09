@@ -68,7 +68,7 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     )}>{rating}</Badge>
 }
 
-type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; };
+type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; corporationType?: string };
 
 export default function SupplierEvaluationPage() {
   const { i18n, language } = useI18n();
@@ -94,6 +94,7 @@ export default function SupplierEvaluationPage() {
             ...ev,
             corporationName: corp.name,
             corporationRating: corp.rating,
+            corporationType: corp.type,
         }))
       );
 
@@ -129,6 +130,16 @@ export default function SupplierEvaluationPage() {
         accessorKey: 'corporationName',
         header: ({ column }) => <SortableHeader column={column}>Dienstleister</SortableHeader>,
         cell: ({ row }) => <div className="font-medium">{row.original.corporationName}</div>
+    },
+    {
+        accessorKey: 'corporationType',
+        header: ({ column }) => <SortableHeader column={column}>Typ</SortableHeader>,
+        cell: ({ row }) => {
+            const type = row.original.corporationType;
+            if (!type) return 'N/A';
+            const translatedType = i18n[type.toLowerCase() as keyof typeof i18n] || type;
+            return <Badge variant="outline">{translatedType}</Badge>;
+        }
     },
     {
         accessorKey: 'evaluationYear',

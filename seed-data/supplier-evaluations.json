@@ -265,10 +265,11 @@
     }
   },
   "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe": {
-    "eval-90f32d3a-78c0-4436-818c-08a603640d62": {
-      "date": "2025-10-06T09:27:41.268Z",
+    "eval-e710e60e-e565-4961-bd00-0da0bcb1fb74": {
+      "corporationId": "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe",
+      "date": "2025-10-09T10:31:40.959Z",
       "evaluationYear": 2024,
-      "evaluatorId": "",
+      "evaluatorId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
       "notes": "",
       "scores": {
         "quality": 9,
@@ -278,11 +279,9 @@
         "sustainability": 9,
         "foodSafety": 9
       },
-      "corporationId": "corp-e3543c7f-ff11-43c4-a9cf-6e9728c611fe",
-      "id": "eval-90f32d3a-78c0-4436-818c-08a603640d62",
-      "overallScore": 9,
-      "certificateScore": 10,
-      "evaluationScore": 9
+      "id": "eval-e710e60e-e565-4961-bd00-0da0bcb1fb74",
+      "evaluationScore": 9,
+      "certificateScore": 10
     }
   },
   "corp-8e759f0a-85b5-4122-839a-c1b28ef656fa": {

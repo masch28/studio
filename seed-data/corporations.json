@@ -54,7 +54,21 @@
     "internalContactId": "person-93adc8d9-e4f9-4986-ad77-6f16177355d5",
     "accreditationUrl": "",
     "country": "Deutschland",
-    "certificateRelevance": "Low"
+    "certificateRelevance": "Low",
+    "history": [
+      {
+        "id": "corp-hist-b757eebd-11a1-4b01-98e6-7b0a940b54cd",
+        "timestamp": "2025-10-09T10:31:04.671Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted evaluation for year 2024."
+      },
+      {
+        "id": "corp-hist-2a10bc9c-208c-4eb2-b9e5-2033cae49b79",
+        "timestamp": "2025-10-09T10:31:49.843Z",
+        "user": "Markus Schmidt",
+        "action": "Added evaluation for year 2024."
+      }
+    ]
   },
   "corp-dbc2d1b3-9f4f-4cd2-9587-866d7585bd6f": {
     "name": "Innoform GmbH",
