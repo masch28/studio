@@ -1,4 +1,5 @@
 
+
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -324,6 +325,7 @@ export const de = {
   asFound: 'Wie gefunden',
   asLeft: 'Wie belassen',
   oot: 'Außerhalb der Toleranz',
+  technician: 'Techniker / Firma',
   certificate: 'Zertifikat',
   viewPDF: 'PDF anzeigen',
   printReport: 'Bericht drucken',
@@ -622,6 +624,9 @@ export const de = {
   printGaugeLabelTitle: 'Prüfmitteletikett drucken',
   printGaugeLabelDescription: 'Verwenden Sie die Schaltfläche unten, um dieses Etikett zu drucken. Sie können es dann zur einfachen Identifizierung und Nachverfolgung am physischen Prüfmittel anbringen.',
   printLabelButton: 'Etikett drucken',
+  date: 'Datum',
+  technician: 'Techniker / Firma',
+  none: 'Keine',
 
 };
 
@@ -952,6 +957,8 @@ export const en: I18n = {
   asFound: 'As Found',
   asLeft: 'As Left',
   oot: 'OOT',
+  date: 'Date',
+  technician: 'Technician / Company',
   certificate: 'Certificate',
   viewPDF: 'View PDF',
   printReport: 'Print Report',
@@ -1250,7 +1257,9 @@ export const en: I18n = {
   printGaugeLabelTitle: 'Print Gauge Label',
   printGaugeLabelDescription: 'Use the button below to print this label. You can then affix it to the physical gauge for easy identification and tracking.',
   printLabelButton: 'Print Label',
-
+  date: 'Date',
+  technician: 'Technician / Company',
+  none: 'None',
 };
 
 
