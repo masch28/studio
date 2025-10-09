@@ -19,7 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, MoreHorizontal, X, Copy } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, MoreHorizontal, X, Copy, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -45,6 +45,7 @@ import Link from 'next/link';
 import { getAllGaugeTypes } from '@/lib/actions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { AddTrackingNumberForm } from './add-tracking-number-form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const SortableHeader = ({ column, children }: { column: any, children: React.ReactNode }) => {
     const isSorted = column.getIsSorted();
@@ -517,27 +518,74 @@ export function GaugeTable({ gauges, onDuplicate }: { gauges: Gauge[], onDuplica
           </Table>
         </div>
       </div>
-      <div className="flex items-center justify-between space-x-2 py-4">
+       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex-1 text-sm text-muted-foreground">
           {i18n.showingGauges && i18n.showingGauges.replace('{filteredCount}', String(table.getFilteredRowModel().rows.length)).replace('{totalCount}', String(table.getCoreRowModel().rows.length))}
         </div>
-        <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">
-              {i18n.pageOf
-                .replace('{currentPage}', String(table.getState().pagination.pageIndex + 1))
-                .replace('{pageCount}', String(table.getPageCount()))}
-            </p>
-            <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-            >
-            {i18n.previous}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-            {i18n.next}
-            </Button>
+        <div className="flex items-center space-x-6 lg:space-x-8">
+            <div className="flex items-center space-x-2">
+                <p className="text-sm font-medium">Zeilen pro Seite</p>
+                <Select
+                    value={`${table.getState().pagination.pageSize}`}
+                    onValueChange={(value) => {
+                    table.setPageSize(Number(value))
+                    }}
+                >
+                    <SelectTrigger className="h-8 w-[70px]">
+                    <SelectValue placeholder={table.getState().pagination.pageSize} />
+                    </SelectTrigger>
+                    <SelectContent side="top">
+                    {[10, 20, 50, gauges.length].map((pageSize) => (
+                        <SelectItem key={pageSize} value={`${pageSize}`}>
+                        {pageSize === gauges.length ? "Alle" : pageSize}
+                        </SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
+            </div>
+              <div className="flex items-center space-x-2">
+                <div className="flex w-[100px] items-center justify-center text-sm font-medium">
+                    {i18n.pageOf
+                        .replace('{currentPage}', String(table.getState().pagination.pageIndex + 1))
+                        .replace('{pageCount}', String(table.getPageCount()))}
+                </div>
+                <Button
+                    variant="outline"
+                    className="hidden h-8 w-8 p-0 lg:flex"
+                    onClick={() => table.setPageIndex(0)}
+                    disabled={!table.getCanPreviousPage()}
+                    >
+                    <span className="sr-only">Go to first page</span>
+                    <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                    variant="outline"
+                    className="h-8 w-8 p-0"
+                    onClick={() => table.previousPage()}
+                    disabled={!table.getCanPreviousPage()}
+                    >
+                    <span className="sr-only">Go to previous page</span>
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                    variant="outline"
+                    className="h-8 w-8 p-0"
+                    onClick={() => table.nextPage()}
+                    disabled={!table.getCanNextPage()}
+                    >
+                    <span className="sr-only">Go to next page</span>
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+                  <Button
+                    variant="outline"
+                    className="hidden h-8 w-8 p-0 lg:flex"
+                    onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                    disabled={!table.getCanNextPage()}
+                    >
+                    <span className="sr-only">Go to last page</span>
+                    <ChevronsRight className="h-4 w-4" />
+                </Button>
+            </div>
         </div>
       </div>
     </div>
