@@ -836,8 +836,15 @@
         "timestamp": "2025-10-08T09:51:04.764Z",
         "user": "Markus Schmidt",
         "action": "Corporation \"TüV Nord Systems GmbH & Co. KG\" created."
+      },
+      {
+        "id": "corp-hist-14a4d101-9ed7-487c-bdd5-91ace0ab579f",
+        "timestamp": "2025-10-09T06:35:48.700Z",
+        "user": "Markus Schmidt",
+        "action": "Updated isExcludedFromEvaluation from \"undefined\" to \"true\", Updated certificates from \"\" to \"\""
       }
-    ]
+    ],
+    "isExcludedFromEvaluation": true
   },
   "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e": {
     "name": "Instandhaltung",
