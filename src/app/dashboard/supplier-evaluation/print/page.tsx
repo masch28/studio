@@ -36,7 +36,7 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     )} style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>{rating}</Badge>
 }
 
-type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName' | 'scores.quality' | 'scores.delivery' | 'scores.price' | 'scores.service' | 'scores.sustainability' | 'scores.foodSafety' | 'certificateScore' | 'overallScore';
+type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName' | 'scores.quality' | 'scores.delivery' | 'scores.price' | 'scores.service' | 'scores.sustainability' | 'scores.foodSafety' | 'certificateScore' | 'overallScore' | 'evaluator.name';
 
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
@@ -163,7 +163,7 @@ function SupplierEvaluationPrintPageContent() {
        <div className="prose-sm dark:prose-invert max-w-none">
              <div className="mb-4 flex justify-between items-start">
                 <div>
-                    <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
+                    <h1 className="text-xl font-bold">{i18n.supplierEvaluation}</h1>
                     <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(sortedAndFilteredEvaluations.length))}</p>
                     {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
                 </div>
@@ -200,6 +200,7 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationName')}>Kreditor {getSortIndicator('corporationName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationType')}>Typ {getSortIndicator('corporationType')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('evaluator.name')}>Verantwortlicher {getSortIndicator('evaluator.name')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.quality')}>Qualität (35%) {getSortIndicator('scores.quality')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.delivery')}>Lieferung (20%) {getSortIndicator('scores.delivery')}</button></TableHead>
@@ -218,6 +219,7 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
                                     <TableCell>{evaluation.corporationType || 'N/A'}</TableCell>
                                     <TableCell>{evaluation.evaluationYear}</TableCell>
+                                    <TableCell>{evaluation.evaluator?.name || 'N/A'}</TableCell>
                                     <TableCell>
                                       <RatingBadge rating={evaluation.corporationRating} />
                                     </TableCell>
@@ -233,7 +235,7 @@ function SupplierEvaluationPrintPageContent() {
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={12} className="text-center h-24">
+                                <TableCell colSpan={13} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
