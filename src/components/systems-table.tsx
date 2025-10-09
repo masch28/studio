@@ -32,6 +32,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLab
 import { EditSystemButton } from './edit-system-button';
 import { DeleteSystemButton } from './delete-system-button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const SortableHeader = ({ column, children, className }: { column: any, children: React.ReactNode, className?: string }) => {
     const isSorted = column.getIsSorted();
@@ -224,13 +225,25 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
                 </TableHeader>
                 <TableBody>
                     {table.getRowModel().rows.map(row => (
-                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.push(`/dashboard/systems/${row.original.id}`)}>
-                            {row.getVisibleCells().map(cell => (
-                                <TableCell key={cell.id}>
-                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                </TableCell>
-                            ))}
-                        </TableRow>
+                      <TooltipProvider key={row.id}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <TableRow 
+                              className="cursor-pointer hover:bg-accent/50" 
+                              onClick={() => router.push(`/dashboard/systems/${row.original.id}`)}
+                            >
+                                {row.getVisibleCells().map(cell => (
+                                    <TableCell key={cell.id}>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                           </TooltipTrigger>
+                           <TooltipContent>
+                             <p>Details</p>
+                           </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     ))}
                 </TableBody>
             </Table>
