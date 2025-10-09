@@ -58,7 +58,7 @@ export function CorporationTable({ corporations }: { corporations: Corporation[]
           ),
           cell: ({ row }) => (
             <div className="flex items-center gap-2">
-              {row.original.evaluationStatusForCurrentYear === 'Pending' && (
+              {row.original.evaluationStatusForCurrentYear === 'Pending' && !row.original.isExcludedFromEvaluation && (
                   <TooltipProvider>
                       <Tooltip>
                           <TooltipTrigger>

@@ -855,7 +855,16 @@
     "notes": "Interne Instandhaltungsabteilung.",
     "accreditationUrl": "",
     "certificates": [],
-    "history": []
+    "history": [
+      {
+        "id": "corp-hist-20aaca50-11d0-4842-a26c-3ca6d045e5cd",
+        "timestamp": "2025-10-09T06:32:15.571Z",
+        "user": "Markus Schmidt",
+        "action": "Updated vendorNumber from \"undefined\" to \"\", Updated isExcludedFromEvaluation from \"undefined\" to \"true\", Updated certificates from \"\" to \"\""
+      }
+    ],
+    "vendorNumber": "",
+    "isExcludedFromEvaluation": true
   },
   "corp-70d47bf3-735a-4104-9181-43c74054acba": {
     "name": "VETTER Kranservice GmbH",
