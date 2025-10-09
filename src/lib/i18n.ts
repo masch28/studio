@@ -1,3 +1,4 @@
+
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -22,7 +23,7 @@ export const de = {
   print: 'Drucken',
   printList: 'Liste drucken',
   overview: 'Übersicht',
-  inventory: 'Inventar',
+  inventory: 'PM Inventar',
   calendar: 'Kalender',
   people: 'Personen',
   settings: 'Einstellungen',
@@ -651,7 +652,7 @@ export const en: I18n = {
   print: 'Print',
   printList: 'Print List',
   overview: 'Overview',
-  inventory: 'Inventory',
+  inventory: 'Gauge Inventory',
   calendar: 'Calendar',
   people: 'People',
   settings: 'Settings',
@@ -833,6 +834,7 @@ export const en: I18n = {
   admin: 'Admin',
   contact: 'Contact',
   customer: 'Customer',
+  'audit-report': 'Audit Report',
 
   // Dashboard Overview
   dashboardOverview: 'Dashboard Overview',
