@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useState, useEffect } from 'react';
 import { getAllGauges } from '@/lib/actions';
@@ -13,6 +14,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { GaugeForm } from '@/components/gauge-form';
 
 export default function DashboardPage() {
   const { i18n } = useI18n();
@@ -20,7 +22,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const { refreshKey, triggerRefresh } = useRefresh();
-  
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [gaugeToDuplicate, setGaugeToDuplicate] = useState<Gauge | undefined>(undefined);
+
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -30,9 +34,27 @@ export default function DashboardPage() {
     }
     fetchData();
   }, [refreshKey]);
+  
+  const handleDuplicate = (gauge: Gauge) => {
+    setGaugeToDuplicate(gauge);
+    setIsFormOpen(true);
+  }
+
+  const handleFormOpenChange = (open: boolean) => {
+    setIsFormOpen(open);
+    if (!open) {
+      setGaugeToDuplicate(undefined);
+    }
+  }
+  
+  const handleSuccess = () => {
+    triggerRefresh();
+    handleFormOpenChange(false);
+  }
 
 
   return (
+    <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className='flex items-center gap-4'>
@@ -46,7 +68,10 @@ export default function DashboardPage() {
               {i18n.createReport}
             </Link>
           </Button>
-          {hasPermission('canCreateEditGauges') && <AddGaugeButton onGaugeAdd={triggerRefresh} />}
+          {hasPermission('canCreateEditGauges') && <AddGaugeButton onGaugeAdd={() => {
+            setGaugeToDuplicate(undefined);
+            setIsFormOpen(true);
+          }} />}
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -61,11 +86,20 @@ export default function DashboardPage() {
                     <CardDescription>{i18n.gaugeInventoryDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <GaugeTable gauges={gauges} />
+                    <GaugeTable gauges={gauges} onDuplicate={handleDuplicate} />
                 </CardContent>
             </Card>
         )}
       </main>
     </div>
+     {hasPermission('canCreateEditGauges') && (
+        <GaugeForm
+            open={isFormOpen}
+            onOpenChange={handleFormOpenChange}
+            onSuccess={handleSuccess}
+            gaugeToDuplicate={gaugeToDuplicate}
+        />
+     )}
+    </>
   );
 }

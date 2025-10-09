@@ -1,4 +1,5 @@
 
+
 export const de = {
   // General
   add: 'Hinzufügen',
@@ -23,7 +24,7 @@ export const de = {
   print: 'Drucken',
   printList: 'Liste drucken',
   overview: 'Übersicht',
-  inventory: 'Inventar',
+  inventory: 'PM Inventar',
   calendar: 'Kalender',
   people: 'Personen',
   settings: 'Einstellungen',
@@ -283,8 +284,11 @@ export const de = {
   'weekly': 'Wöchentlich',
   'monthly': 'Monatlich',
   'quarterly': 'Vierteljährlich',
-  'semiannually': 'Halbjährlich',
+  'semi-annually': 'Halbjährlich',
   'annually': 'Jährlich',
+  '2-annually': '2-Jährlich',
+  '5-annually': '5-Jährlich',
+  '10-annually': '10-Jährlich',
   'ondemand': 'Bedarfsgesteuert',
 
   // Inventory Page
@@ -649,7 +653,7 @@ export const en: I18n = {
   print: 'Print',
   printList: 'Print List',
   overview: 'Overview',
-  inventory: 'Inventory',
+  inventory: 'Gauge Inventory',
   calendar: 'Calendar',
   people: 'People',
   settings: 'Settings',
@@ -908,8 +912,11 @@ export const en: I18n = {
   'weekly': 'Weekly',
   'monthly': 'Monthly',
   'quarterly': 'Quarterly',
-  'semiannually': 'Semi-annually',
+  'semi-annually': 'Semi-annually',
   'annually': 'Annually',
+  '2-annually': '2-Annually',
+  '5-annually': '5-Annually',
+  '10-annually': '10-Annually',
   'ondemand': 'On-demand',
 
   // Inventory Page
@@ -1252,5 +1259,3 @@ export const translations = {
     en,
     de,
 };
-
-    

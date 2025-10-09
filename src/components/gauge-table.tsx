@@ -19,7 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, MoreHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, GripVertical, Search, ArrowUp, ArrowDown, Ban, MoreHorizontal, X, Copy } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -91,7 +91,7 @@ const defaultColumnOrder = [
 const GAUGE_TABLE_SORTING_KEY = 'gauge-table-sorting-v1';
 const GAUGE_TABLE_COLUMN_ORDER_KEY = 'gauge-table-column-order-v1';
 
-export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
+export function GaugeTable({ gauges, onDuplicate }: { gauges: Gauge[], onDuplicate: (gauge: Gauge) => void; }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -262,6 +262,10 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={() => onDuplicate(gauge)}>
+                                <Copy className="mr-2 h-4 w-4" />
+                                Duplizieren
+                            </DropdownMenuItem>
                             <EditGaugeButton gauge={gauge} onGaugeUpdate={triggerRefresh} asMenuItem />
                             <DeleteGaugeButton gaugeId={gauge.id} onActionSuccess={triggerRefresh} asMenuItem />
                         </DropdownMenuContent>
@@ -276,7 +280,7 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
   
   return baseColumns;
 
-}, [i18n, locale, hasPermission, triggerRefresh]);
+}, [i18n, locale, hasPermission, triggerRefresh, onDuplicate]);
 
   const finalColumnOrder = hasPermission('canCreateEditGauges') || hasPermission('canDeleteGauges')
     ? [...columnOrder.filter(id => id !== 'actions'), 'actions']
@@ -539,4 +543,3 @@ export function GaugeTable({ gauges }: { gauges: Gauge[] }) {
     </div>
   );
 }
-

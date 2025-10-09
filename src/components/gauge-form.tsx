@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -83,16 +84,18 @@ type GaugeFormValues = z.infer<typeof gaugeFormSchema>;
 
 interface GaugeFormProps {
   gauge?: Gauge;
+  gaugeToDuplicate?: Gauge;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
 }
 
-export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormProps) {
+export function GaugeForm({ gauge, gaugeToDuplicate, open, onOpenChange, onSuccess }: GaugeFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const isEditMode = !!gauge;
+  const isDuplicateMode = !!gaugeToDuplicate;
   const [serviceProviders, setServiceProviders] = useState<Corporation[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [gaugeTypes, setGaugeTypes] = useState<GaugeTypeObject[]>([]);
@@ -132,28 +135,30 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
   
   useEffect(() => {
       if (open) {
-          const initialLastCalDate = gauge ? new Date(gauge.lastCalibrationDate) : new Date();
-          const initialPurchaseDate = gauge?.purchaseDate ? new Date(gauge.purchaseDate) : undefined;
+          const sourceGauge = gauge || gaugeToDuplicate;
+          const initialLastCalDate = sourceGauge ? new Date(sourceGauge.lastCalibrationDate) : new Date();
+          const initialPurchaseDate = sourceGauge?.purchaseDate ? new Date(sourceGauge.purchaseDate) : undefined;
+          
           const initialValues = {
-            name: gauge?.name ?? '',
-            serialNumber: gauge?.serialNumber ?? '',
-            itemNumber: gauge?.itemNumber ?? 'PM-',
-            supplier: gauge?.supplier ?? '',
-            type: gauge?.type ?? undefined,
-            location: gauge?.location ?? '',
-            responsibleId: gauge?.responsible?.id ?? '',
-            calibrationFrequency: gauge?.calibrationFrequency ?? 'Annually',
+            name: sourceGauge?.name ?? '',
+            serialNumber: isDuplicateMode ? '' : (sourceGauge?.serialNumber ?? ''),
+            itemNumber: isDuplicateMode ? 'PM-' : (sourceGauge?.itemNumber ?? 'PM-'),
+            supplier: sourceGauge?.supplier ?? '',
+            type: sourceGauge?.type ?? undefined,
+            location: sourceGauge?.location ?? '',
+            responsibleId: sourceGauge?.responsible?.id ?? '',
+            calibrationFrequency: sourceGauge?.calibrationFrequency ?? 'Annually',
             lastCalibrationDate: initialLastCalDate,
-            imageUrl: gauge?.imageUrl ?? '',
-            calibrationType: gauge?.calibrationType ?? 'Internal',
-            calibratingCorporationId: gauge?.calibratingCorporation?.id ?? undefined,
-            calibrationMethod: gauge?.calibrationMethod ?? '',
-            approvedMeasurements: gauge?.approvedMeasurements ?? '',
-            transportRegulations: gauge?.transportRegulations ?? '',
-            preferredCarrierId: gauge?.preferredCarrierId ?? undefined,
-            releaseStatus: gauge?.releaseStatus ?? '',
+            imageUrl: sourceGauge?.imageUrl ?? '',
+            calibrationType: sourceGauge?.calibrationType ?? 'Internal',
+            calibratingCorporationId: sourceGauge?.calibratingCorporation?.id ?? undefined,
+            calibrationMethod: sourceGauge?.calibrationMethod ?? '',
+            approvedMeasurements: sourceGauge?.approvedMeasurements ?? '',
+            transportRegulations: sourceGauge?.transportRegulations ?? '',
+            preferredCarrierId: sourceGauge?.preferredCarrierId ?? undefined,
+            releaseStatus: sourceGauge?.releaseStatus ?? '',
             purchaseDate: initialPurchaseDate,
-            acquisitionCost: gauge?.acquisitionCost ?? undefined,
+            acquisitionCost: sourceGauge?.acquisitionCost ?? undefined,
           };
           form.reset(initialValues);
           setSelectedLastCalDate(initialLastCalDate);
@@ -166,7 +171,7 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
             setCostDisplayValue('');
           }
       }
-  }, [gauge, open, form, language, dateFormat]);
+  }, [gauge, gaugeToDuplicate, isDuplicateMode, open, form, language, dateFormat]);
 
   const calibrationType = form.watch('calibrationType');
   const lastCalibrationDate = form.watch('lastCalibrationDate');
@@ -291,15 +296,27 @@ export function GaugeForm({ gauge, open, onOpenChange, onSuccess }: GaugeFormPro
         }
     };
 
+    const getTitle = () => {
+        if (isEditMode) return i18n.editGauge;
+        if (isDuplicateMode) return `Prüfmittel duplizieren`;
+        return i18n.addNewGauge;
+    }
+
+    const getDescription = () => {
+        if (isEditMode) return i18n.makeChangesToGauge;
+        if (isDuplicateMode) return `Erstellen Sie ein neues Prüfmittel basierend auf "${gaugeToDuplicate.name}".`;
+        return i18n.fillInDetails;
+    }
+
 
   return (
     <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-xl flex flex-col">
         <SheetHeader>
-          <SheetTitle>{isEditMode ? i18n.editGauge : i18n.addNewGauge}</SheetTitle>
+          <SheetTitle>{getTitle()}</SheetTitle>
           <SheetDescription>
-            {isEditMode ? i18n.makeChangesToGauge : i18n.fillInDetails}
+            {getDescription()}
           </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
