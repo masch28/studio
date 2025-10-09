@@ -162,9 +162,13 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('internalContactName')}>Zuständig {getSortIndicator('internalContactName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
-                                <TableHead className="text-center">Pkt. Kriterien (90%)</TableHead>
-                                <TableHead className="text-center">Zert. Score (10%)</TableHead>
-                                <TableHead className="text-center font-bold">Gesamtpunktzahl</TableHead>
+                                <TableHead className="text-right">Qualität</TableHead>
+                                <TableHead className="text-right">Lieferung</TableHead>
+                                <TableHead className="text-right">Preis</TableHead>
+                                <TableHead className="text-right">Service</TableHead>
+                                <TableHead className="text-right">Nachhaltigkeit</TableHead>
+                                <TableHead className="text-right">LM-Sicherheit</TableHead>
+                                <TableHead className="text-center font-bold">Gesamt</TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -179,8 +183,12 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell>
                                       <RatingBadge rating={evaluation.corporationRating} />
                                     </TableCell>
-                                    <TableCell className="text-center">{evaluation.evaluationScore?.toFixed(2)}</TableCell>
-                                    <TableCell className="text-center">{evaluation.certificateScore?.toFixed(2)}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.quality}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.delivery}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.price}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.service}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.sustainability ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{evaluation.scores.foodSafety ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
                                     <TableCell className="max-w-[200px] truncate">{evaluation.notes}</TableCell>
                                 </TableRow>
