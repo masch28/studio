@@ -353,7 +353,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const calibrationHistory = Object.entries(allGaugeHistory[gaugeId] || {}).map(([id, record]: [string, any]) => ({
         id,
         ...record,
-    }));
+    })).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     
     const serviceHistory = Object.values(allServiceHistory[gaugeId] || {}) as ServiceHistoryEntry[];
     serviceHistory.sort((a, b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
@@ -366,7 +366,7 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
         responsible: allPeople[gaugeData.responsibleId] ? { id: gaugeData.responsibleId, ...allPeople[gaugeData.responsibleId] } : null,
         calibratingCorporation: allCorporations[gaugeData.calibratingCorporationId] ? enrichCorporation(gaugeData.calibratingCorporationId, allCorporations[gaugeData.calibratingCorporationId]) : null,
         preferredCarrier: allCorporations[gaugeData.preferredCarrierId] ? enrichCorporation(gaugeData.preferredCarrierId, allCorporations[gaugeData.preferredCarrierId]) : null,
-        calibrationHistory: calibrationHistory.sort((a,b) => isBefore(new Date(a.date), new Date(b.date)) ? 1 : -1),
+        calibrationHistory: calibrationHistory,
         serviceHistory: serviceHistory,
         serviceProvider: allCorporations[gaugeData.serviceProviderId] ? enrichCorporation(gaugeData.serviceProviderId, allCorporations[gaugeData.serviceProviderId]) : null,
     };
@@ -635,7 +635,6 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
     await createLogEntry({ user: userName, action, details: `Gauge ${updatedGauge.name} (${id}) was ${isBlocked ? 'blocked' : 'unblocked'}` });
     return { success: true, newStatus: updatedGauge?.status };
 }
-
 
 // --- CALIBRATION RECORDS ---
 
