@@ -686,7 +686,7 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string,
     // Recalculate latest calibration date
     const records = Object.values(allGaugeHistory[gaugeId]) as any[];
     if (records.length > 0) {
-        const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
+        const latestRecord = records.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
         allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
     } else {
         // Handle case with no records left if necessary, maybe reset to a default?
@@ -889,32 +889,56 @@ export async function addSupplierCertificate(corporationId: string, data: Suppli
         allCorporations[corporationId].certificates = [];
     }
 
-    let newVersion = 1.0;
-    // Find and archive the old active certificate of the same type
-    const existingCertIndex = allCorporations[corporationId].certificates.findIndex(c => c.type === data.type && c.status === 'active');
+    const allCertsForType = allCorporations[corporationId].certificates.filter(c => c.type === data.type);
     
-    if (existingCertIndex > -1) {
-        const oldCert = allCorporations[corporationId].certificates[existingCertIndex];
-        newVersion = (oldCert.version || 1.0) + 1.0;
-        oldCert.status = 'inactive';
-        oldCert.replacedAt = new Date().toISOString();
-        oldCert.replacedBy = `${data.type} v${newVersion.toFixed(1)}`;
-        await createCorporationHistoryEntry(corporationId, { user: userName, action: `Archived certificate ${oldCert.type} (v${oldCert.version?.toFixed(1)}).` });
-    }
+    // Deactivate all existing certs of the same type first
+    allCertsForType.forEach(cert => {
+        if (cert.status === 'active') {
+            cert.status = 'inactive';
+            cert.replacedAt = new Date().toISOString();
+            cert.replacedBy = `a newer version`; // Generic message
+            createCorporationHistoryEntry(corporationId, { user: userName, action: `Archived certificate ${cert.type} (v${cert.version?.toFixed(1)}) due to new upload.` });
+        }
+    });
 
-    const newId = `cert-${uuidv4()}`;
+    // Find the highest version number for this type to increment it
+    const highestVersion = allCertsForType.reduce((max, cert) => Math.max(cert.version || 0, max), 0);
+    
     const newCertificate: SupplierCertificate = {
         ...data,
-        id: newId,
-        version: newVersion,
-        status: 'active',
+        id: `cert-${uuidv4()}`,
+        version: highestVersion + 1,
+        status: 'active', // The new one is always active initially
         reminderSentAt: null,
         replacedAt: null,
         replacedBy: null,
     };
+
     allCorporations[corporationId].certificates.push(newCertificate);
+    
+    // Now, ensure only the one with the latest expiry date is active
+    const certsOfTheSameType = allCorporations[corporationId].certificates.filter(c => c.type === data.type);
+    const latestCert = certsOfTheSameType.reduce((latest, current) => {
+        return new Date(current.expiryDate) > new Date(latest.expiryDate) ? current : latest;
+    });
+
+    certsOfTheSameType.forEach(cert => {
+        if (cert.id !== latestCert.id) {
+            if (cert.status === 'active') {
+                 cert.status = 'inactive';
+                 cert.replacedAt = new Date().toISOString();
+                 cert.replacedBy = `version ${latestCert.version.toFixed(1)}`;
+            }
+        } else {
+            cert.status = 'active'; // Ensure the latest one is active
+            cert.replacedAt = null;
+            cert.replacedBy = null;
+        }
+    });
+
+
     await writeData('corporations.json', allCorporations);
-    await createCorporationHistoryEntry(corporationId, { user: userName, action: `Added certificate ${data.type} (v${newVersion.toFixed(1)}).` });
+    await createCorporationHistoryEntry(corporationId, { user: userName, action: `Added certificate ${data.type} (v${newCertificate.version.toFixed(1)}).` });
 }
 
 export async function updateSupplierCertificate(corporationId: string, certificateId: string, data: SupplierCertificateFormData, userName: string) {
