@@ -870,7 +870,7 @@
     "zip": "35708",
     "country": "Deutschland",
     "status": "Active",
-    "type": "Verpackung",
+    "type": "Kranservice",
     "notes": "",
     "certificateRelevance": "Low",
     "accreditationUrl": "",
@@ -881,6 +881,12 @@
         "timestamp": "2025-10-08T14:12:30.435Z",
         "user": "Markus Schmidt",
         "action": "Corporation \"VETTER Kranservice GmbH\" created."
+      },
+      {
+        "id": "corp-hist-9bd87c00-170b-4aaa-9dee-6f674bea1222",
+        "timestamp": "2025-10-09T06:22:49.221Z",
+        "user": "Markus Schmidt",
+        "action": "Updated type from \"Verpackung\" to \"Kranservice\", Updated certificates from \"\" to \"\""
       }
     ]
   }

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
@@ -47,7 +48,7 @@ function SupplierEvaluationPrintPageContent() {
   useEffect(() => {
     async function fetchData() {
         const data = await getAllCorporations();
-        const evaluatableSuppliers = data.filter(c => c.type !== 'Kunde');
+        const evaluatableSuppliers = data.filter(c => !c.isExcludedFromEvaluation);
         
         const flatEvaluations = evaluatableSuppliers.flatMap(corp => 
             (corp.evaluations || []).map(ev => ({

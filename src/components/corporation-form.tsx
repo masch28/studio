@@ -36,6 +36,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
 import { PdfDropzone } from './pdf-dropzone';
+import { Switch } from './ui/switch';
+import { Separator } from './ui/separator';
 
 const corporationFormSchema = z.object({
   name: z.string().min(1, 'Corporation name is required.'),
@@ -52,6 +54,7 @@ const corporationFormSchema = z.object({
   status: z.enum(CORPORATION_STATUSES, { required_error: 'A status is required.' }),
   type: z.string().min(1, 'A type is required.'),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
+  isExcludedFromEvaluation: z.boolean().optional(),
   standardInsuranceAmount: z.coerce.number().optional().nullable(),
   certificateRelevance: z.enum(CERTIFICATE_RELEVANCE).optional(),
   accreditationUrl: z.string().optional(),
@@ -101,6 +104,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
       status: 'Active',
       type: 'Kalibrierdienstleister',
       notes: '',
+      isExcludedFromEvaluation: false,
       standardInsuranceAmount: undefined,
       certificateRelevance: undefined,
       accreditationUrl: '',
@@ -137,6 +141,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
         status: corporation?.status ?? 'Active',
         type: corporation?.type ?? 'Kalibrierdienstleister',
         notes: corporation?.notes ?? '',
+        isExcludedFromEvaluation: corporation?.isExcludedFromEvaluation ?? false,
         standardInsuranceAmount: corporation?.standardInsuranceAmount ?? undefined,
         certificateRelevance: corporation?.certificateRelevance ?? undefined,
         accreditationUrl: corporation?.accreditationUrl ?? '',
@@ -457,7 +462,7 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                         )}
                     />
                 )}
-
+                 <Separator />
                 <FormField
                     control={form.control}
                     name="certificateRelevance"
@@ -478,6 +483,26 @@ export function CorporationForm({ corporation, open, onOpenChange, onSuccess }: 
                             </Select>
                             <FormDescription>Wie wichtig sind die Zertifikate dieses Lieferanten?</FormDescription>
                             <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="isExcludedFromEvaluation"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                        <div className="space-y-0.5">
+                            <FormLabel>Von der Lieferantenbewertung ausschließen</FormLabel>
+                            <FormDescription>
+                                Wenn aktiviert, wird dieser Dienstleister nicht in der Lieferantenbewertung angezeigt.
+                            </FormDescription>
+                        </div>
+                        <FormControl>
+                            <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
                         </FormItem>
                     )}
                 />

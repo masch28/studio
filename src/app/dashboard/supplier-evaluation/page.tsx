@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -86,7 +87,7 @@ export default function SupplierEvaluationPage() {
     async function fetchData() {
       setLoading(true);
       const data = await getAllCorporations();
-      const evaluatableSuppliers = data.filter(c => c.type !== 'Kunde');
+      const evaluatableSuppliers = data.filter(c => !c.isExcludedFromEvaluation);
 
       const flatEvaluations = evaluatableSuppliers.flatMap(corp => 
         (corp.evaluations || []).map(ev => ({

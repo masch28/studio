@@ -402,6 +402,7 @@ export type ServiceContractFormData = Omit<ServiceContract, 'id' | 'gauges' | 's
 
 export type CorporationFormData = Omit<Corporation, 'id'| 'evaluations' | 'latestScore' | 'evaluationStatusForCurrentYear' | 'rating' | 'internalContact' | 'certificates' | 'history'> & {
     certificates?: SupplierCertificateFormData[];
+    isExcludedFromEvaluation?: boolean;
 };
 
 export type MaterialFormData = Omit<Material, 'id' | 'isActive'> & {
@@ -434,6 +435,7 @@ export type Corporation = {
     status: CorporationStatus;
     type: string;
     notes?: string;
+    isExcludedFromEvaluation?: boolean;
     standardInsuranceAmount?: number;
     internalContactId?: string;
     internalContact?: Person;
