@@ -29,10 +29,11 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     }
     return <Badge variant={getVariant()} className={cn(
         'print:font-normal',
-        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800',
-        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
-        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
-    )} style={{ colorScheme: 'light' }}>{rating}</Badge>
+        'print:bg-white',
+        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800 print:bg-green-100 print:text-green-800 print:border-green-200',
+        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800 print:bg-yellow-100 print:text-yellow-800 print:border-yellow-200',
+        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800 print:bg-red-100 print:text-red-800 print:border-red-200',
+    )} style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>{rating}</Badge>
 }
 
 type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName';
@@ -166,8 +167,9 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead className="text-right">Lieferung</TableHead>
                                 <TableHead className="text-right">Preis</TableHead>
                                 <TableHead className="text-right">Service</TableHead>
-                                <TableHead className="text-right">Nachhaltigkeit</TableHead>
-                                <TableHead className="text-right">LM-Sicherheit</TableHead>
+                                <TableHead className="text-right">Nachh.</TableHead>
+                                <TableHead className="text-right">LM-Sich.</TableHead>
+                                <TableHead className="text-right">Zert.</TableHead>
                                 <TableHead className="text-center font-bold">Gesamt</TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
@@ -189,13 +191,14 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell className="text-center">{evaluation.scores.service}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.sustainability ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.scores.foodSafety ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{evaluation.certificateScore.toFixed(2)}</TableCell>
                                     <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
                                     <TableCell className="max-w-[200px] truncate">{evaluation.notes}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={13} className="text-center h-24">
+                                <TableCell colSpan={14} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
