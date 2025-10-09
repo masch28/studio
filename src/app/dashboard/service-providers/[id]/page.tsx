@@ -571,9 +571,9 @@ export default function ServiceProviderDetailPage() {
                                         <h4 className="font-semibold mb-2">Letzte Bewertung ({latestEvaluation.evaluationYear})</h4>
                                         <div className="p-4 border rounded-lg space-y-2">
                                             <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation.evaluationScore.toFixed(2)} / 9.00</span></div>
-                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (10%)</span><span className="font-medium">{latestEvaluation.certificateScore.toFixed(2)} / 1.00</span></div>
+                                            <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (gespeichert)</span><span className="font-medium">{latestEvaluation.certificateScore.toFixed(2)} / 1.00</span></div>
                                             <Separator />
-                                            <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl</span><span className="font-bold text-lg">{latestEvaluation.overallScore.toFixed(2)} / 10.00</span></div>
+                                            <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl (gespeichert)</span><span className="font-bold text-lg">{latestEvaluation.overallScore.toFixed(2)} / 10.00</span></div>
                                         </div>
                                     </div>
                                 )}
@@ -588,7 +588,7 @@ export default function ServiceProviderDetailPage() {
                     <Card>
                         <CardHeader className="flex flex-row items-start justify-between">
                             <AccordionTrigger className="p-0 hover:no-underline flex-1 text-left">
-                                <CardTitle>Bewertungen</CardTitle>
+                                <CardTitle>Bewertungshistorie</CardTitle>
                             </AccordionTrigger>
                             {hasPermission('canManageServiceProviders') && (
                                 <Button onClick={(e) => { e.stopPropagation(); handleAddNewEval(); }} size="sm" className="ml-4 flex-shrink-0">
@@ -599,18 +599,37 @@ export default function ServiceProviderDetailPage() {
                         </CardHeader>
                         <AccordionContent>
                         <CardContent>
-                            {(corporation.evaluations || []).length > 0 ? (
-                                <ul className="space-y-4">
-                                    {corporation.evaluations.map(e => (
-                                        <li key={e.id} className="p-4 border rounded-lg">
-                                            <div className="flex justify-between items-start">
-                                                <div>
-                                                    <div className="font-semibold flex items-center gap-2">Bewertung für {e.evaluationYear}</div>
-                                                    <p className="text-xs text-muted-foreground">Abgegeben am {format(new Date(e.date), 'dd.MM.yyyy')} von {e.evaluator?.name || 'Unbekannt'}</p>
-                                                </div>
-                                                <div className="flex items-center gap-1">
-                                                    <div className="font-semibold text-lg">{e.overallScore.toFixed(2)} / 10.00</div>
-                                                    {hasPermission('canManageServiceProviders') && (
+                            <div className="border rounded-md">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Jahr</TableHead>
+                                            <TableHead className="text-right">Qualität</TableHead>
+                                            <TableHead className="text-right">Lieferung</TableHead>
+                                            <TableHead className="text-right">Preis</TableHead>
+                                            <TableHead className="text-right">Service</TableHead>
+                                            <TableHead className="text-right">Nachh.</TableHead>
+                                            <TableHead className="text-right">LM</TableHead>
+                                            <TableHead className="text-right">Zert.</TableHead>
+                                            <TableHead className="text-right font-bold">Gesamt</TableHead>
+                                            <TableHead className="text-right">Aktionen</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                    {(corporation.evaluations || []).length > 0 ? (
+                                        corporation.evaluations.map(e => (
+                                            <TableRow key={e.id}>
+                                                <TableCell className="font-semibold">{e.evaluationYear}</TableCell>
+                                                <TableCell className="text-right">{e.scores.quality}</TableCell>
+                                                <TableCell className="text-right">{e.scores.delivery}</TableCell>
+                                                <TableCell className="text-right">{e.scores.price}</TableCell>
+                                                <TableCell className="text-right">{e.scores.service}</TableCell>
+                                                <TableCell className="text-right">{e.scores.sustainability ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-right">{e.scores.foodSafety ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-right">{e.certificateScore.toFixed(2)}</TableCell>
+                                                <TableCell className="text-right font-bold">{e.overallScore.toFixed(2)}</TableCell>
+                                                <TableCell className="text-right">
+                                                     {hasPermission('canManageServiceProviders') && (
                                                         <DropdownMenu>
                                                             <DropdownMenuTrigger asChild>
                                                                 <Button variant="ghost" size="icon" className="h-7 w-7">
@@ -627,17 +646,19 @@ export default function ServiceProviderDetailPage() {
                                                             </DropdownMenuContent>
                                                         </DropdownMenu>
                                                     )}
-                                                </div>
-                                            </div>
-                                            {e.notes && <p className="text-sm mt-2 pt-2 border-t">{e.notes}</p>}
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <div className="text-center py-8 text-muted-foreground">
-                                    <p>Für diesen Lieferanten wurden noch keine Bewertungen abgegeben.</p>
-                                </div>
-                            )}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={10} className="text-center h-24 text-muted-foreground">
+                                                Für diesen Lieferanten wurden noch keine Bewertungen abgegeben.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                    </TableBody>
+                                </Table>
+                            </div>
                         </CardContent>
                         </AccordionContent>
                     </Card>
