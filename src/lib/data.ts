@@ -653,8 +653,15 @@ export async function addCalibrationRecord(gaugeId: string, recordData: Calibrat
     }
     const newId = `calibrationHistory-${uuidv4()}`;
     allGaugeHistory[gaugeId][newId] = { ...recordData };
+
+    const records = Object.values(allGaugeHistory[gaugeId]) as any[];
+    records.push(recordData); // Consider the new record as well
+
+    const latestRecord = records.reduce((latest, current) => {
+        return new Date(current.date) > new Date(latest.date) ? current : latest;
+    });
     
-    allGauges[gaugeId].lastCalibrationDate = recordData.date;
+    allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
     allGauges[gaugeId].notificationsSent = 0;
     
     if (isReturnFromService) {
@@ -670,10 +677,10 @@ export async function updateCalibrationRecord(gaugeId: string, recordId: string,
     allGaugeHistory[gaugeId][recordId] = { ...allGaugeHistory[gaugeId][recordId], ...recordData };
     
     const records = Object.values(allGaugeHistory[gaugeId]) as any[];
-    if (records.length > 0) {
-        const latestRecord = records.reduce((latest, current) => isBefore(new Date(latest.date), new Date(current.date)) ? current : latest);
-        allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
-    }
+    const latestRecord = records.reduce((latest, current) => {
+        return new Date(current.date) > new Date(latest.date) ? current : latest;
+    });
+    allGauges[gaugeId].lastCalibrationDate = latestRecord.date;
     
     await writeData('gauge-history.json', allGaugeHistory);
     await writeData('gauges.json', allGauges);
