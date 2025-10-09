@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
@@ -7,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { getAllCorporations } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, Loader2 } from 'lucide-react';
+import { Printer, Loader2, ArrowUpDown } from 'lucide-react';
 import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Corporation, SupplierRating, SupplierEvaluation } from '@/lib/types';
@@ -36,6 +35,8 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     )}>{rating}</Badge>
 }
 
+type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName';
+
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,6 +45,9 @@ function SupplierEvaluationPrintPageContent() {
   
   const searchParams = useSearchParams();
   const yearFromUrl = searchParams.get('year') || 'all';
+
+  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' } | null>({ key: 'corporationName', direction: 'asc'});
+
 
   useEffect(() => {
     async function fetchData() {
@@ -60,20 +64,49 @@ function SupplierEvaluationPrintPageContent() {
             }))
         );
 
-        flatEvaluations.sort((a, b) => b.evaluationYear - a.evaluationYear || a.corporationName.localeCompare(b.corporationName));
         setAllEvaluations(flatEvaluations);
         setLoading(false);
     }
     fetchData();
   }, []);
 
-  const filteredEvaluations = useMemo(() => {
-    if (yearFromUrl === 'all') {
-      return allEvaluations;
+  const sortedAndFilteredEvaluations = useMemo(() => {
+    let items = allEvaluations;
+    if (yearFromUrl !== 'all') {
+      items = items.filter(ev => ev.evaluationYear === parseInt(yearFromUrl, 10));
     }
-    return allEvaluations.filter(ev => ev.evaluationYear === parseInt(yearFromUrl, 10));
-  }, [allEvaluations, yearFromUrl]);
+    if (sortConfig !== null) {
+      items.sort((a, b) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        
+        if (aValue < bValue) {
+          return sortConfig.direction === 'asc' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'asc' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return items;
+  }, [allEvaluations, yearFromUrl, sortConfig]);
+
+  const requestSort = (key: SortKey) => {
+    let direction: 'asc' | 'desc' = 'asc';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
   
+  const getSortIndicator = (key: SortKey) => {
+    if (!sortConfig || sortConfig.key !== key) {
+        return <ArrowUpDown className="h-3 w-3 ml-1" />
+    }
+    return sortConfig.direction === 'asc' ? <ArrowUpDown className="h-3 w-3 ml-1" /> : <ArrowUpDown className="h-3 w-3 ml-1" />;
+  }
+
   const handlePrint = () => {
     window.print();
   }
@@ -114,7 +147,7 @@ function SupplierEvaluationPrintPageContent() {
        <div className="prose-sm dark:prose-invert max-w-none">
              <div className="mb-8">
                 <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
-                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(filteredEvaluations.length))}</p>
+                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(sortedAndFilteredEvaluations.length))}</p>
                  {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
             </div>
             <Card className="shadow-none border">
@@ -122,24 +155,20 @@ function SupplierEvaluationPrintPageContent() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Kreditor</TableHead>
-                                <TableHead>Typ</TableHead>
-                                <TableHead>Zuständig</TableHead>
-                                <TableHead>Bewertungsjahr</TableHead>
-                                <TableHead>Einstufung</TableHead>
-                                <TableHead className="text-center">Qualität</TableHead>
-                                <TableHead className="text-center">Lieferzuverlässigkeit</TableHead>
-                                <TableHead className="text-center">Preis</TableHead>
-                                <TableHead className="text-center">Service</TableHead>
-                                <TableHead className="text-center">Nachhaltigkeit</TableHead>
-                                <TableHead className="text-center">LM-Sicherheit</TableHead>
-                                <TableHead className="text-center font-bold">Punktzahl</TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('corporationName')}>Kreditor {getSortIndicator('corporationName')}</button></TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('corporationType')}>Typ {getSortIndicator('corporationType')}</button></TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('internalContactName')}>Zuständig {getSortIndicator('internalContactName')}</button></TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
+                                <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
+                                <TableHead className="text-center">Pkt. Kriterien (90%)</TableHead>
+                                <TableHead className="text-center">Zert. Score (10%)</TableHead>
+                                <TableHead className="text-center font-bold">Gesamtpunktzahl</TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredEvaluations.length > 0 ? (
-                            filteredEvaluations.map((evaluation) => (
+                            {sortedAndFilteredEvaluations.length > 0 ? (
+                            sortedAndFilteredEvaluations.map((evaluation) => (
                                 <TableRow key={evaluation.id}>
                                     <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
                                     <TableCell>{evaluation.corporationType || 'N/A'}</TableCell>
@@ -148,12 +177,8 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell>
                                       <RatingBadge rating={evaluation.corporationRating} />
                                     </TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.quality ?? 'N/A'}</TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.delivery ?? 'N/A'}</TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.price ?? 'N/A'}</TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.service ?? 'N/A'}</TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.sustainability ?? 'N/A'}</TableCell>
-                                    <TableCell className="text-center">{evaluation.scores.foodSafety ?? 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{evaluation.evaluationScore?.toFixed(2)}</TableCell>
+                                    <TableCell className="text-center">{evaluation.certificateScore?.toFixed(2)}</TableCell>
                                     <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
                                     <TableCell className="max-w-[200px] truncate">{evaluation.notes}</TableCell>
                                 </TableRow>

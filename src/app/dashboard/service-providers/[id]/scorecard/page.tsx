@@ -79,8 +79,7 @@ export default function SupplierScorecardPage() {
 
   // Real-time calculation for the latest evaluation display
   const realTimeCertScore = calculateCertificateScore(corporation.certificateRelevance, corporation.certificates || []);
-  const realTimeOverallScore = latestEvaluation ? (latestEvaluation.evaluationScore * 0.9) + (realTimeCertScore * 0.1) : 0;
-  const realTimeRating = getSupplierRating(realTimeOverallScore);
+  const ratingScore = latestEvaluation ? (latestEvaluation.evaluationScore * 0.9) + (realTimeCertScore * 0.1) : 0;
   
   function getSupplierRating(score: number): SupplierRating {
     if (score === 0) return 'N/A';
@@ -88,6 +87,8 @@ export default function SupplierScorecardPage() {
     if (score >= 5) return 'B';
     return 'C';
   }
+
+  const realTimeRating = getSupplierRating(ratingScore);
 
 
   return (
@@ -144,7 +145,7 @@ export default function SupplierScorecardPage() {
                                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation!.evaluationScore.toFixed(2)} / 9.00</span></div>
                                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (aktuell)</span><span className="font-medium">{realTimeCertScore.toFixed(2)} / 1.00</span></div>
                                 <Separator />
-                                <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl (aktuell)</span><span className="font-bold text-lg">{realTimeOverallScore.toFixed(2)} / 10.00</span></div>
+                                <div className="flex justify-between items-center"><span className="font-bold">Gesamtpunktzahl (aktuell)</span><span className="font-bold text-lg">{ratingScore.toFixed(2)} / 10.00</span></div>
                             </div>
                         </section>
                         <section className="page-break-inside-avoid">
@@ -159,14 +160,14 @@ export default function SupplierScorecardPage() {
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead>Jahr</TableHead>
-                                            <TableHead className="text-right">Qualität (40%)</TableHead>
+                                            <TableHead className="text-right">Qualität (35%)</TableHead>
                                             <TableHead className="text-right">Lieferung (20%)</TableHead>
                                             <TableHead className="text-right">Preis (15%)</TableHead>
                                             <TableHead className="text-right">Service (10%)</TableHead>
                                             <TableHead className="text-right">Nachh. (5%)</TableHead>
                                             <TableHead className="text-right">LM (5%)</TableHead>
                                             <TableHead className="text-right">Zertifikate (10%)</TableHead>
-                                            <TableHead className="text-right font-bold">Gesamt (damals)</TableHead>
+                                            <TableHead className="text-right font-bold">Gesamt</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
