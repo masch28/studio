@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { getAllCorporations, getCompanyInfo } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, Loader2, ArrowUpDown } from 'lucide-react';
+import { Printer, Loader2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { format, getYear } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Corporation, SupplierRating, SupplierEvaluation } from '@/lib/types';
@@ -116,9 +116,12 @@ function SupplierEvaluationPrintPageContent() {
   
   const getSortIndicator = (key: SortKey) => {
     if (!sortConfig || sortConfig.key !== key) {
-        return <ArrowUpDown className="h-3 w-3 ml-1" />
+        return null;
     }
-    return sortConfig.direction === 'asc' ? <ArrowUpDown className="h-3 w-3 ml-1" /> : <ArrowUpDown className="h-3 w-3 ml-1" />;
+    if (sortConfig.direction === 'asc') {
+        return <ArrowUp className="h-3 w-3 ml-1" />;
+    }
+    return <ArrowDown className="h-3 w-3 ml-1" />;
   }
 
   const handlePrint = () => {
