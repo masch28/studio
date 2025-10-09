@@ -182,13 +182,13 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('internalContactName')}>Zuständig {getSortIndicator('internalContactName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
-                                <TableHead className="text-right">Qualität</TableHead>
-                                <TableHead className="text-right">Lieferung</TableHead>
-                                <TableHead className="text-right">Preis</TableHead>
-                                <TableHead className="text-right">Service</TableHead>
-                                <TableHead className="text-right">Nachh.</TableHead>
-                                <TableHead className="text-right">LM-Sich.</TableHead>
-                                <TableHead className="text-right">Zert.</TableHead>
+                                <TableHead className="text-right">Qualität (35%)</TableHead>
+                                <TableHead className="text-right">Lieferung (20%)</TableHead>
+                                <TableHead className="text-right">Preis (15%)</TableHead>
+                                <TableHead className="text-right">Service (10%)</TableHead>
+                                <TableHead className="text-right">Nachh. (5%)</TableHead>
+                                <TableHead className="text-right">LM-Sich. (5%)</TableHead>
+                                <TableHead className="text-right">Zert. (10%)</TableHead>
                                 <TableHead className="text-center font-bold">Gesamt</TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
