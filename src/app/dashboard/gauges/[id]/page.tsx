@@ -1,4 +1,5 @@
 
+
 'use client';
 import { getGaugeById, getCompanyInfo, getAllCorporations, getAllGauges } from '@/lib/actions';
 import { notFound, useParams } from 'next/navigation';
@@ -19,7 +20,7 @@ import { AddCalibrationRecordButton } from '@/components/add-calibration-record-
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { DeleteCalibrationRecordButton } from '@/components/delete-calibration-record-button';
 import { useI18n } from '@/hooks/use-i18n';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
 import { ManageServiceButton } from '@/components/manage-service-button';
@@ -98,6 +99,13 @@ export default function GaugeDetailPage() {
     setIsRecordFormOpen(false);
     setEditingRecord(null);
   }
+
+  const sortedCalibrationHistory = useMemo(() => {
+    if (!gauge?.calibrationHistory) {
+      return [];
+    }
+    return [...gauge.calibrationHistory].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [gauge?.calibrationHistory]);
 
   if (loading || !gauge) {
     return (
@@ -456,7 +464,7 @@ export default function GaugeDetailPage() {
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {gauge.calibrationHistory.map((record) => (
+                    {sortedCalibrationHistory.map((record) => (
                         <TableRow 
                             key={record.id} 
                             onDoubleClick={() => handleEditClick(record)} 
