@@ -148,11 +148,30 @@ function SupplierEvaluationPrintPageContent() {
         </Button>
       </header>
        <div className="prose-sm dark:prose-invert max-w-none">
-             <div className="mb-8">
+             <div className="mb-4">
                 <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
                 <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(sortedAndFilteredEvaluations.length))}</p>
                  {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
             </div>
+
+            <div className="mb-4 text-xs text-muted-foreground not-prose">
+                <h3 className="font-semibold text-sm mb-2 text-foreground">Legende zur Einstufung:</h3>
+                <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-sm bg-green-100 border border-green-200" style={{WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}></div>
+                        <span>A-Lieferant (&gt;= 8.00 Punkte)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-sm bg-yellow-100 border border-yellow-200" style={{WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}></div>
+                        <span>B-Lieferant (5.00 - 7.99 Punkte)</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-sm bg-red-100 border border-red-200" style={{WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}></div>
+                        <span>C-Lieferant (&lt; 5.00 Punkte)</span>
+                    </div>
+                </div>
+            </div>
+
             <Card className="shadow-none border">
                 <CardContent className="p-0">
                     <Table>
