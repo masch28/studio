@@ -29,10 +29,10 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     }
     return <Badge variant={getVariant()} className={cn(
         'print:font-normal',
-        rating === 'A' && 'print:bg-green-100 print:text-green-800 print:border-green-200',
-        rating === 'B' && 'print:bg-yellow-100 print:text-yellow-800 print:border-yellow-200',
-        rating === 'C' && 'print:bg-red-100 print:text-red-800 print:border-red-200',
-    )}>{rating}</Badge>
+        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800',
+        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800',
+        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800',
+    )} style={{ colorScheme: 'light' }}>{rating}</Badge>
 }
 
 type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName';
@@ -130,6 +130,8 @@ function SupplierEvaluationPrintPageContent() {
           }
           .prose-sm {
               font-size: 0.7rem;
+              -webkit-print-color-adjust: exact;
+              color-adjust: exact;
           }
           .prose-sm table th, .prose-sm table td {
               padding: 4px 6px;
