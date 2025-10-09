@@ -199,7 +199,6 @@ function SupplierEvaluationPrintPageContent() {
                             <TableRow>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationName')}>Kreditor {getSortIndicator('corporationName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationType')}>Typ {getSortIndicator('corporationType')}</button></TableHead>
-                                <TableHead><button className="flex items-center" onClick={() => requestSort('internalContactName')}>Zuständig {getSortIndicator('internalContactName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.quality')}>Qualität (35%) {getSortIndicator('scores.quality')}</button></TableHead>
@@ -210,7 +209,6 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.foodSafety')}>LM-Sich. (5%) {getSortIndicator('scores.foodSafety')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('certificateScore')}>Zert. (10%) {getSortIndicator('certificateScore')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-center w-full font-bold" onClick={() => requestSort('overallScore')}>Gesamt {getSortIndicator('overallScore')}</button></TableHead>
-                                <TableHead>Kommentare</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -219,7 +217,6 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableRow key={evaluation.id}>
                                     <TableCell className="font-medium">{evaluation.corporationName}</TableCell>
                                     <TableCell>{evaluation.corporationType || 'N/A'}</TableCell>
-                                    <TableCell>{evaluation.internalContactName || 'N/A'}</TableCell>
                                     <TableCell>{evaluation.evaluationYear}</TableCell>
                                     <TableCell>
                                       <RatingBadge rating={evaluation.corporationRating} />
@@ -232,12 +229,11 @@ function SupplierEvaluationPrintPageContent() {
                                     <TableCell className="text-center">{evaluation.scores.foodSafety ?? 'N/A'}</TableCell>
                                     <TableCell className="text-center">{evaluation.certificateScore.toFixed(2)}</TableCell>
                                     <TableCell className="text-center font-bold">{evaluation.overallScore.toFixed(2)}</TableCell>
-                                    <TableCell className="max-w-[200px] truncate">{evaluation.notes}</TableCell>
                                 </TableRow>
                             ))
                             ) : (
                             <TableRow>
-                                <TableCell colSpan={14} className="text-center h-24">
+                                <TableCell colSpan={12} className="text-center h-24">
                                 {i18n.noResults}
                                 </TableCell>
                             </TableRow>
