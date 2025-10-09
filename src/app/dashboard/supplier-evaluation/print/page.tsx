@@ -36,7 +36,7 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     )} style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>{rating}</Badge>
 }
 
-type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName';
+type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' | 'internalContactName' | 'scores.quality' | 'scores.delivery' | 'scores.price' | 'scores.service' | 'scores.sustainability' | 'scores.foodSafety' | 'certificateScore' | 'overallScore';
 
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
@@ -70,6 +70,10 @@ function SupplierEvaluationPrintPageContent() {
     }
     fetchData();
   }, []);
+  
+  const getNestedValue = (obj: any, path: string) => {
+    return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+  }
 
   const sortedAndFilteredEvaluations = useMemo(() => {
     let items = allEvaluations;
@@ -78,8 +82,11 @@ function SupplierEvaluationPrintPageContent() {
     }
     if (sortConfig !== null) {
       items.sort((a, b) => {
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
+        const aValue = getNestedValue(a, sortConfig.key);
+        const bValue = getNestedValue(b, sortConfig.key);
+        
+        if (aValue === null || aValue === undefined || aValue === 'N/A') return 1;
+        if (bValue === null || bValue === undefined || bValue === 'N/A') return -1;
         
         if (aValue < bValue) {
           return sortConfig.direction === 'asc' ? -1 : 1;
@@ -182,14 +189,14 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('internalContactName')}>Zuständig {getSortIndicator('internalContactName')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('evaluationYear')}>Bewertungsjahr {getSortIndicator('evaluationYear')}</button></TableHead>
                                 <TableHead><button className="flex items-center" onClick={() => requestSort('corporationRating')}>Einstufung {getSortIndicator('corporationRating')}</button></TableHead>
-                                <TableHead className="text-right">Qualität (35%)</TableHead>
-                                <TableHead className="text-right">Lieferung (20%)</TableHead>
-                                <TableHead className="text-right">Preis (15%)</TableHead>
-                                <TableHead className="text-right">Service (10%)</TableHead>
-                                <TableHead className="text-right">Nachh. (5%)</TableHead>
-                                <TableHead className="text-right">LM-Sich. (5%)</TableHead>
-                                <TableHead className="text-right">Zert. (10%)</TableHead>
-                                <TableHead className="text-center font-bold">Gesamt</TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.quality')}>Qualität (35%) {getSortIndicator('scores.quality')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.delivery')}>Lieferung (20%) {getSortIndicator('scores.delivery')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.price')}>Preis (15%) {getSortIndicator('scores.price')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.service')}>Service (10%) {getSortIndicator('scores.service')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.sustainability')}>Nachh. (5%) {getSortIndicator('scores.sustainability')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.foodSafety')}>LM-Sich. (5%) {getSortIndicator('scores.foodSafety')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('certificateScore')}>Zertifikate (10%) {getSortIndicator('certificateScore')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-center w-full font-bold" onClick={() => requestSort('overallScore')}>Gesamt {getSortIndicator('overallScore')}</button></TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
                         </TableHeader>
