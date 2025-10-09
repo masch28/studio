@@ -6,8 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { getAllCorporations, getCompanyInfo } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, Loader2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import { format, getYear } from 'date-fns';
+import { Printer, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Corporation, SupplierRating, SupplierEvaluation } from '@/lib/types';
 import { useI18n } from '@/hooks/use-i18n';
@@ -144,6 +144,9 @@ function SupplierEvaluationPrintPageContent() {
           @page {
             size: A4 landscape;
             margin: 1cm;
+          }
+          thead {
+            display: table-header-group;
           }
           .prose-sm {
               font-size: 0.7rem;
