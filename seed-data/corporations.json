@@ -764,7 +764,7 @@
   },
   "corp-c91604e1-fef0-441d-b31f-293e01318a28": {
     "name": "Jindal JFE Virton SRL",
-    "vendorNumber": "JFE Virton SRL",
+    "vendorNumber": "860422100",
     "contactPerson": "",
     "internalContactId": "person-62f61831-8795-4fde-a835-d181dd8c1320",
     "email": "",
@@ -778,7 +778,17 @@
     "type": "Bedruckstoff",
     "notes": "",
     "accreditationUrl": "",
-    "certificateRelevance": "High"
+    "certificateRelevance": "High",
+    "isExcludedFromEvaluation": false,
+    "certificates": [],
+    "history": [
+      {
+        "id": "corp-hist-e0cc79f0-089b-48da-b633-efdc2327085e",
+        "timestamp": "2025-10-09T08:40:20.472Z",
+        "user": "Markus Schmidt",
+        "action": "Updated vendorNumber from \"JFE Virton SRL\" to \"860422100\", Updated isExcludedFromEvaluation from \"undefined\" to \"false\", Updated certificates from \"undefined\" to \"\""
+      }
+    ]
   },
   "corp-b386944d-1e57-4f5e-b6af-4b2e72f6b999": {
     "name": "Bodo Ahlers Kälte- & Klimatechnik",
@@ -815,7 +825,7 @@
   },
   "corp-fa5ab0ad-57f8-4682-82fe-ac1c020c2a56": {
     "name": "TüV Nord Systems GmbH & Co. KG",
-    "vendorNumber": "",
+    "vendorNumber": "772758000",
     "contactPerson": "",
     "internalContactId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
     "email": "",
@@ -842,6 +852,12 @@
         "timestamp": "2025-10-09T06:35:48.700Z",
         "user": "Markus Schmidt",
         "action": "Updated isExcludedFromEvaluation from \"undefined\" to \"true\", Updated certificates from \"\" to \"\""
+      },
+      {
+        "id": "corp-hist-e04e2455-6017-4a83-9482-608a8e65df1a",
+        "timestamp": "2025-10-09T08:42:27.061Z",
+        "user": "Markus Schmidt",
+        "action": "Updated vendorNumber from \"\" to \"772758000\", Updated certificates from \"\" to \"\""
       }
     ],
     "isExcludedFromEvaluation": true

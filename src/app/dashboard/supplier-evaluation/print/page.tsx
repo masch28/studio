@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { getAllCorporations } from '@/lib/actions';
+import { getAllCorporations, getCompanyInfo } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Printer, Loader2, ArrowUpDown } from 'lucide-react';
@@ -14,7 +14,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
 
 type EnrichedEvaluation = SupplierEvaluation & { corporationName: string; corporationRating: SupplierRating; corporationType?: string; internalContactName?: string; };
 
@@ -40,6 +40,7 @@ type SortKey = keyof EnrichedEvaluation | 'corporationName' | 'corporationType' 
 
 function SupplierEvaluationPrintPageContent() {
   const [allEvaluations, setAllEvaluations] = useState<EnrichedEvaluation[]>([]);
+  const [companyInfo, setCompanyInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
@@ -52,8 +53,12 @@ function SupplierEvaluationPrintPageContent() {
 
   useEffect(() => {
     async function fetchData() {
-        const data = await getAllCorporations();
-        const evaluatableSuppliers = data.filter(c => !c.isExcludedFromEvaluation);
+        const [corpData, companyInfoData] = await Promise.all([
+          getAllCorporations(),
+          getCompanyInfo(),
+        ]);
+        
+        const evaluatableSuppliers = corpData.filter(c => !c.isExcludedFromEvaluation);
         
         const flatEvaluations = evaluatableSuppliers.flatMap(corp => 
             (corp.evaluations || []).map(ev => ({
@@ -66,6 +71,7 @@ function SupplierEvaluationPrintPageContent() {
         );
 
         setAllEvaluations(flatEvaluations);
+        setCompanyInfo(companyInfoData);
         setLoading(false);
     }
     fetchData();
@@ -155,10 +161,17 @@ function SupplierEvaluationPrintPageContent() {
         </Button>
       </header>
        <div className="prose-sm dark:prose-invert max-w-none">
-             <div className="mb-4">
-                <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
-                <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(sortedAndFilteredEvaluations.length))}</p>
-                 {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
+             <div className="mb-4 flex justify-between items-start">
+                <div>
+                    <h1 className="text-2xl font-bold">{i18n.supplierEvaluation}</h1>
+                    <p className="text-muted-foreground">{i18n.reportGeneratedOn.replace('{date}', format(new Date(), 'P', { locale }))} {i18n.foundItems.replace('{count}', String(sortedAndFilteredEvaluations.length))}</p>
+                    {yearFromUrl !== 'all' && <p className="text-muted-foreground text-sm">Filter: Bewertungsjahr {yearFromUrl}</p>}
+                </div>
+                {companyInfo?.logoUrl && (
+                    <div className="relative h-16 w-32">
+                        <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+                    </div>
+                )}
             </div>
 
             <div className="mb-4 text-xs text-muted-foreground not-prose">
@@ -195,7 +208,7 @@ function SupplierEvaluationPrintPageContent() {
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.service')}>Service (10%) {getSortIndicator('scores.service')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.sustainability')}>Nachh. (5%) {getSortIndicator('scores.sustainability')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('scores.foodSafety')}>LM-Sich. (5%) {getSortIndicator('scores.foodSafety')}</button></TableHead>
-                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('certificateScore')}>Zertifikate (10%) {getSortIndicator('certificateScore')}</button></TableHead>
+                                <TableHead><button className="flex items-center justify-end w-full" onClick={() => requestSort('certificateScore')}>Zert. (10%) {getSortIndicator('certificateScore')}</button></TableHead>
                                 <TableHead><button className="flex items-center justify-center w-full font-bold" onClick={() => requestSort('overallScore')}>Gesamt {getSortIndicator('overallScore')}</button></TableHead>
                                 <TableHead>Kommentare</TableHead>
                             </TableRow>
