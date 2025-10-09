@@ -626,7 +626,7 @@ export default function ServiceProviderDetailPage() {
                                                 <TableCell className="text-right">{e.scores.service}</TableCell>
                                                 <TableCell className="text-right">{e.scores.sustainability ?? 'N/A'}</TableCell>
                                                 <TableCell className="text-right">{e.scores.foodSafety ?? 'N/A'}</TableCell>
-                                                <TableCell className="text-right">{e.certificateScore.toFixed(2)}</TableCell>
+                                                <TableCell className="text-right">{e.certificateScore.toFixed(0)}</TableCell>
                                                 <TableCell className="text-right font-bold">{e.overallScore.toFixed(2)}</TableCell>
                                                 <TableCell className="text-right">
                                                      {hasPermission('canManageServiceProviders') && (
