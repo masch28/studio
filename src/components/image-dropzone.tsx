@@ -25,8 +25,8 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
   const handleFileChange = useCallback(async (file: File | null) => {
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) { // 2MB limit
-      alert("File size exceeds 2MB. Please choose a smaller image.");
+    if (file.size > 5 * 1024 * 1024) { // 5MB limit
+      alert("File size exceeds 5MB. Please choose a smaller image.");
       return;
     }
 
@@ -139,7 +139,7 @@ export function ImageDropzone({ currentImageUrl, onImageChange }: ImageDropzoneP
                 <p className="mb-2 text-sm text-muted-foreground">
                 <span className="font-semibold">Click to upload</span> or drag and drop
                 </p>
-                <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF (MAX. 2MB)</p>
+                <p className="text-xs text-muted-foreground">SVG, PNG, JPG or GIF (MAX. 5MB)</p>
             </div>
           )}
           <input
