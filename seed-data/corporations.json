@@ -85,7 +85,21 @@
     "accreditationUrl": "/uploads/1759330266382-Innoform_A.pdf",
     "internalContactId": "person-d5dbf888-c321-4def-a647-5593c630f1a6",
     "vendorNumber": "759954600",
-    "certificateRelevance": "Medium"
+    "certificateRelevance": "Medium",
+    "history": [
+      {
+        "id": "corp-hist-9fc4c3ec-7859-4073-a8e1-4c01be31d687",
+        "timestamp": "2025-10-09T12:30:54.747Z",
+        "user": "Markus Schmidt",
+        "action": "Deleted evaluation for year 2023."
+      },
+      {
+        "id": "corp-hist-a3cf09dc-5715-4c10-a322-8cd2ea4526ef",
+        "timestamp": "2025-10-09T12:32:26.758Z",
+        "user": "Markus Schmidt",
+        "action": "Updated evaluation for year 2024."
+      }
+    ]
   },
   "corp-98654b5c-5acb-4e15-b60a-5b679cc40aed": {
     "name": "FREWA Handels GmbH",
@@ -933,6 +947,33 @@
         "timestamp": "2025-10-09T06:22:49.221Z",
         "user": "Markus Schmidt",
         "action": "Updated type from \"Verpackung\" to \"Kranservice\", Updated certificates from \"\" to \"\""
+      }
+    ]
+  },
+  "corp-e1a3d26b-f895-49d5-95ae-49ee7ce5e87a": {
+    "name": "DEKRA Automobil GmbH",
+    "vendorNumber": "",
+    "contactPerson": "",
+    "internalContactId": "",
+    "email": "bastian.kroog@dekra.com",
+    "website": "",
+    "phone": "",
+    "address": "Fritz-Thiele-Straße 26",
+    "city": "Bremen",
+    "zip": "28279",
+    "country": "Deutschland",
+    "status": "Active",
+    "type": "Testservice",
+    "notes": "",
+    "isExcludedFromEvaluation": true,
+    "accreditationUrl": "",
+    "certificates": [],
+    "history": [
+      {
+        "id": "corp-hist-96cd2f7a-9c04-49d4-9418-cb6c766eded3",
+        "timestamp": "2025-10-09T11:10:04.198Z",
+        "user": "Markus Schmidt",
+        "action": "Corporation \"DEKRA Automobil GmbH\" created."
       }
     ]
   }

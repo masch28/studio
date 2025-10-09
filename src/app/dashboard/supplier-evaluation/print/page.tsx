@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { getAllCorporations, getCompanyInfo } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Printer, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Printer, Loader2, ArrowUp, ArrowDown, FileDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import type { Corporation, SupplierRating, SupplierEvaluation } from '@/lib/types';
@@ -30,9 +30,9 @@ const RatingBadge = ({ rating }: { rating: SupplierRating }) => {
     return <Badge variant={getVariant()} className={cn(
         'print:font-normal',
         'print:bg-white',
-        rating === 'A' && 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-800 print:bg-green-100 print:text-green-800 print:border-green-200',
-        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-800 print:bg-yellow-100 print:text-yellow-800 print:border-yellow-200',
-        rating === 'C' && 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800 print:bg-red-100 print:text-red-800 print:border-red-200',
+        rating === 'A' && 'bg-green-100 text-green-800 border-green-200',
+        rating === 'B' && 'bg-yellow-100 text-yellow-800 border-yellow-200',
+        rating === 'C' && 'bg-red-100 text-red-800 border-red-200',
     )} style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>{rating}</Badge>
 }
 
@@ -127,6 +127,42 @@ function SupplierEvaluationPrintPageContent() {
   const handlePrint = () => {
     window.print();
   }
+  
+  const handleExportCsv = () => {
+    const headers = [
+        "Kreditor", "Typ", "Bewertungsjahr", "Verantwortlicher", "Einstufung",
+        "Qualität", "Lieferung", "Preis", "Service", "Nachhaltigkeit",
+        "LM-Sicherheit", "Zertifikate", "Gesamt"
+    ];
+
+    const rows = sortedAndFilteredEvaluations.map(e => [
+        `"${e.corporationName.replace(/"/g, '""')}"`,
+        `"${e.corporationType || 'N/A'}"`,
+        e.evaluationYear,
+        `"${e.evaluator?.name || 'N/A'}"`,
+        e.corporationRating,
+        e.scores.quality,
+        e.scores.delivery,
+        e.scores.price,
+        e.scores.service,
+        e.scores.sustainability ?? 'N/A',
+        e.scores.foodSafety ?? 'N/A',
+        e.certificateScore.toFixed(0),
+        e.overallScore.toFixed(2)
+    ].join(','));
+    
+    const csvContent = "data:text/csv;charset=utf-8," 
+        + headers.join(',') + "\n" 
+        + rows.join('\n');
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `lieferantenbewertung_${yearFromUrl === 'all' ? 'alle' : yearFromUrl}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   if (loading) {
     return (
@@ -161,10 +197,16 @@ function SupplierEvaluationPrintPageContent() {
     <div className="p-4 md:p-8 print:p-0">
       <header className="flex items-center justify-between gap-4 mb-8 print:hidden">
         <h1 className="text-2xl font-bold tracking-tight">{i18n.printPreview}: {i18n.supplierEvaluation}</h1>
-        <Button onClick={handlePrint}>
-            <Printer className="mr-2 h-4 w-4" />
-            {i18n.printList}
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleExportCsv} disabled={sortedAndFilteredEvaluations.length === 0}>
+                <FileDown className="mr-2 h-4 w-4" />
+                {i18n.exportCSV}
+            </Button>
+            <Button onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" />
+                {i18n.printList}
+            </Button>
+        </div>
       </header>
        <div className="prose-sm dark:prose-invert max-w-none">
              <div className="mb-4 flex justify-between items-start">
