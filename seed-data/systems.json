@@ -493,15 +493,15 @@
     "lastInspectionDate": "2025-10-09T11:03:55.722Z",
     "inspectionInterval": "Annually",
     "inspectionType": "ZÜS",
-    "inspectionDocumentUrl": "",
+    "inspectionDocumentUrl": "/uploads/1760086355431-Pruefbescheinig_ung-08102_025144854_.pdf",
     "systemDocuments": [],
     "responsibleId": "person-f99c8901-3bce-492c-8d36-f794b4ad4b85",
-    "inspectorId": "corp-fa5ab0ad-57f8-4682-82fe-ac1c020c2a56",
+    "inspectorId": "corp-e1a3d26b-f895-49d5-95ae-49ee7ce5e87a",
     "notes": "",
-    "imageUrl": "",
+    "imageUrl": "/uploads/1760086615122-IMG_20250821_114823.jpg",
     "pressureVesselInspections": {
       "internal": {
-        "lastDate": "2024-08-11T22:00:00.000Z",
+        "lastDate": "2025-01-31T23:00:00.000Z",
         "interval": "5-annually"
       },
       "external": {
@@ -510,7 +510,7 @@
         "inspectorId": "corp-fa5ab0ad-57f8-4682-82fe-ac1c020c2a56"
       },
       "strength": {
-        "lastDate": "2024-08-11T22:00:00.000Z",
+        "lastDate": "2025-01-31T23:00:00.000Z",
         "interval": "10-annually"
       }
     },

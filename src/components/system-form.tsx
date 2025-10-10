@@ -59,6 +59,7 @@ const systemFormSchema = z.object({
     external: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional(), inspectorId: z.string().optional() }).optional(),
     strength: z.object({ lastDate: z.date().optional().nullable(), interval: z.enum(GAUGE_FREQUENCIES).optional() }).optional(),
   }).optional(),
+  manualNextInspectionDate: z.date().optional().nullable(),
 });
 
 interface SystemFormProps {
@@ -144,7 +145,6 @@ const DatePicker = ({ value, onChange, disabled }: { value?: Date | null, onChan
                         onChange(date);
                         setIsOpen(false);
                     }}
-                    disabled={(date) => date > new Date()}
                     initialFocus
                     locale={locale}
                 />
@@ -234,7 +234,8 @@ function SystemFormBody({
           lastDate: system?.pressureVesselInspections?.strength?.lastDate ? new Date(system.pressureVesselInspections.strength.lastDate) : null,
           interval: system?.pressureVesselInspections?.strength?.interval || '10-annually',
         },
-      }
+      },
+      manualNextInspectionDate: system?.manualNextInspectionDate ? new Date(system.manualNextInspectionDate) : null,
     });
   }, [system, form, loading, corporations]);
 
@@ -438,6 +439,12 @@ function SystemFormBody({
                         <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
                             <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
                             <DatePicker value={field.value} onChange={field.onChange} />
+                            <FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="manualNextInspectionDate" render={({ field }) => (
+                            <FormItem className="flex flex-col pt-2"><FormLabel>Manuell gesetztes Prüfdatum</FormLabel>
+                                <DatePicker value={field.value} onChange={field.onChange} />
+                            <FormDescription className="text-xs">Überschreibt das automatisch berechnete Datum. Leer lassen für Automatik.</FormDescription>
                             <FormMessage /></FormItem>
                         )} />
                     </>
