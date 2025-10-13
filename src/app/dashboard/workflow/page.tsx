@@ -377,24 +377,28 @@ export default function WorkflowPage() {
                     </Link>
                 </Button>
             </header>
-            <main className="flex-1 overflow-auto p-4 sm:p-6">
-                <div className="grid md:grid-cols-[250px_1fr] gap-8">
-                    <aside>
-                        <nav className="flex flex-col space-y-1">
-                            {navigationItems.map(item => (
-                                <WorkflowNavLink
-                                    key={item.id}
-                                    id={item.id}
-                                    label={item.label}
-                                    icon={item.icon}
-                                    activeSection={activeSection}
-                                    onSectionClick={setActiveSection}
-                                />
-                            ))}
-                        </nav>
+             <main className="flex-1 overflow-hidden">
+                <div className="grid h-full md:grid-cols-[250px_1fr]">
+                    <aside className="hidden h-full border-r md:block">
+                        <div className="sticky top-14 h-[calc(100vh-3.5rem)] p-4">
+                             <nav className="flex flex-col space-y-1">
+                                {navigationItems.map(item => (
+                                    <WorkflowNavLink
+                                        key={item.id}
+                                        id={item.id}
+                                        label={item.label}
+                                        icon={item.icon}
+                                        activeSection={activeSection}
+                                        onSectionClick={setActiveSection}
+                                    />
+                                ))}
+                            </nav>
+                        </div>
                     </aside>
-                    <div className="min-w-0">
-                         {activeComponent}
+                    <div className="overflow-auto p-4 sm:p-6">
+                        <div className="min-w-0">
+                            {activeComponent}
+                        </div>
                     </div>
                 </div>
             </main>
