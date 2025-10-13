@@ -377,28 +377,26 @@ export default function WorkflowPage() {
                     </Link>
                 </Button>
             </header>
-             <main className="flex-1 overflow-hidden">
-                <div className="grid h-full md:grid-cols-[250px_1fr]">
-                    <aside className="hidden h-full border-r md:block">
-                        <div className="sticky top-14 h-[calc(100vh-3.5rem)] p-4">
-                             <nav className="flex flex-col space-y-1">
-                                {navigationItems.map(item => (
-                                    <WorkflowNavLink
-                                        key={item.id}
-                                        id={item.id}
-                                        label={item.label}
-                                        icon={item.icon}
-                                        activeSection={activeSection}
-                                        onSectionClick={setActiveSection}
-                                    />
-                                ))}
-                            </nav>
-                        </div>
-                    </aside>
-                    <div className="overflow-auto p-4 sm:p-6">
-                        <div className="min-w-0">
-                            {activeComponent}
-                        </div>
+             <main className="flex-1 grid md:grid-cols-[250px_1fr] overflow-hidden">
+                <aside className="hidden h-full border-r md:block">
+                    <div className="h-full p-4">
+                         <nav className="flex flex-col space-y-1">
+                            {navigationItems.map(item => (
+                                <WorkflowNavLink
+                                    key={item.id}
+                                    id={item.id}
+                                    label={item.label}
+                                    icon={item.icon}
+                                    activeSection={activeSection}
+                                    onSectionClick={setActiveSection}
+                                />
+                            ))}
+                        </nav>
+                    </div>
+                </aside>
+                <div className="overflow-auto p-4 sm:p-6">
+                    <div className="min-w-0">
+                        {activeComponent}
                     </div>
                 </div>
             </main>
