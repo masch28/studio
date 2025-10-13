@@ -2,14 +2,15 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, FileText, Printer, PackageCheck, Package, Scissors, HardDrive, ScanLine, Palette, PackageSearch, Layers3, ArrowDown, ClipboardCheck, Award, Star, Pencil } from 'lucide-react';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 
-const WorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description?: string, testPlans?: string[] }) => (
+const ProductionWorkflowStep = ({ icon, title, description, testPlans = [] }: { icon: React.ReactNode, title: string, description?: string, testPlans?: string[] }) => (
     <div className="flex flex-col items-center text-center p-4 border rounded-lg h-full bg-card shadow-sm">
         <div className="flex-shrink-0 w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
             {icon}
@@ -63,7 +64,7 @@ const Arrow = () => (
 );
 
 const DownArrow = () => (
-    <div className="flex justify-center items-center my-4 md:my-0">
+    <div className="flex justify-center items-center my-4">
         <ArrowDown className="h-8 w-8 text-muted-foreground" />
     </div>
 )
@@ -87,12 +88,13 @@ export default function WorkflowPage() {
                 </Button>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                 <Tabs defaultValue="software" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="software">Software-Workflow</TabsTrigger>
+                 <Tabs defaultValue="gauge-lifecycle" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="gauge-lifecycle">Prüfmittel-Lebenszyklus</TabsTrigger>
+                        <TabsTrigger value="supplier-evaluation">Lieferantenbewertung</TabsTrigger>
                         <TabsTrigger value="process">Produktionsprozess</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="software" className="mt-6">
+                    <TabsContent value="gauge-lifecycle" className="mt-6">
                         <Card>
                              <CardHeader>
                                 <CardTitle>{i18n.gaugeLifecycle}</CardTitle>
@@ -186,6 +188,65 @@ export default function WorkflowPage() {
                             </CardContent>
                         </Card>
                     </TabsContent>
+                    <TabsContent value="supplier-evaluation" className="mt-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Prozess der Lieferantenbewertung</CardTitle>
+                                <CardDescription>
+                                    Dieser Workflow beschreibt den standardisierten Prozess zur jährlichen Bewertung und Einstufung von Lieferanten.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-8">
+                                <SoftwareWorkflowSection title="Schritt 1: Stammdaten pflegen">
+                                    <SoftwareWorkflowStep number="1" title="Stammdaten pflegen" description="Stellen Sie sicher, dass die Stammdaten des Lieferanten vollständig sind, bevor Sie eine Bewertung vornehmen.">
+                                        <p className="text-sm text-muted-foreground mt-4">Dies beinhaltet:</p>
+                                        <ul className="list-disc pl-5 mt-2 space-y-1 text-sm text-muted-foreground">
+                                            <li><strong>Zertifikatsrelevanz:</strong> Legen Sie fest, wie wichtig Zertifikate für diesen Lieferanten sind (Hoch, Mittel, Niedrig). Dies beeinflusst den Zertifikate-Score.</li>
+                                            <li><strong>Zertifikate:</strong> Pflegen Sie alle relevanten Zertifikate mit ihren Gültigkeitsdaten. Das System prüft diese automatisch auf Ablauf.</li>
+                                        </ul>
+                                    </SoftwareWorkflowStep>
+                                </SoftwareWorkflowSection>
+
+                                <SoftwareWorkflowSection title="Schritt 2: Bewertung durchführen">
+                                    <SoftwareWorkflowStep number="2" title="Bewertung durchführen" description="Führen Sie die jährliche Bewertung für den relevanten Leistungszeitraum durch. Klicken Sie dazu auf der Detailseite eines Lieferanten auf 'Bewertung hinzufügen'.">
+                                        <p className="text-sm text-muted-foreground mt-4">Vergeben Sie Punkte (1-10) für die Kriterien:</p>
+                                        <ul className="list-disc pl-5 mt-2 space-y-1 text-sm text-muted-foreground">
+                                            <li>Qualität (35%)</li>
+                                            <li>Lieferzuverlässigkeit (20%)</li>
+                                            <li>Preis (15%)</li>
+                                            <li>Service (10%)</li>
+                                            <li>Nachhaltigkeit (5%, optional)</li>
+                                            <li>Lebensmittelsicherheit (5%, optional)</li>
+                                        </ul>
+                                        <p className="text-sm text-muted-foreground mt-2">Werden optionale Kriterien nicht bewertet, wird ihre Gewichtung auf die anderen Kriterien verteilt.</p>
+                                    </SoftwareWorkflowStep>
+                                </SoftwareWorkflowSection>
+
+                                <SoftwareWorkflowSection title="Schritt 3: Score-Berechnung & Einstufung">
+                                     <SoftwareWorkflowStep number="3" title="Score-Berechnung & Einstufung" description="Die Gesamtpunktzahl wird aus zwei Teilen berechnet und bestimmt die Einstufung des Lieferanten.">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                            <div className="p-3 bg-background rounded-md border">
+                                                <h4 className="font-semibold">Kriterien-Punkte (90%)</h4>
+                                                <p className="text-sm text-muted-foreground">Die Summe der gewichteten Punkte aus den bewerteten Kriterien.</p>
+                                            </div>
+                                            <div className="p-3 bg-background rounded-md border">
+                                                <h4 className="font-semibold">Zertifikate-Score (10%)</h4>
+                                                <p className="text-sm text-muted-foreground">Automatisch berechnet basierend auf Relevanz und Gültigkeit der Zertifikate.</p>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
+                                            <h4 className="font-semibold flex items-center gap-2"><Award className="h-5 w-5" /> Lieferanten-Einstufung</h4>
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-around mt-2 space-y-1 sm:space-y-0">
+                                                <div><Badge variant="secondary" className="bg-green-100 border-green-200 text-green-800">A</Badge> &gt;= 8.00 Punkte</div>
+                                                <div><Badge variant="default" className="bg-yellow-100 border-yellow-200 text-yellow-800">B</Badge> 5.00 - 7.99 Punkte</div>
+                                                <div><Badge variant="destructive" className="bg-red-100 border-red-200 text-red-800">C</Badge> &lt; 5.00 Punkte</div>
+                                            </div>
+                                        </div>
+                                    </SoftwareWorkflowStep>
+                                </SoftwareWorkflowSection>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
                     <TabsContent value="process" className="mt-6">
                         <Card className="print:border-none print:shadow-none">
                             <CardHeader>
@@ -196,19 +257,19 @@ export default function WorkflowPage() {
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Wareneingang</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-5 items-stretch gap-4">
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<PackageSearch className="h-8 w-8" />}
                                             title="Wareneingangsprüfung"
                                             testPlans={['TA 128', 'Hygienestempel']}
                                         />
                                         <Arrow />
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<HardDrive className="h-8 w-8" />}
                                             title="Einlagerung"
                                             description='Rohstoffe werden eingelagert.'
                                         />
                                          <Arrow />
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<ClipboardCheck className="h-8 w-8" />}
                                             title="QS-Prüfung: Rohstoffe & Zertifikate"
                                             description='(parallel zur Einlagerung)'
@@ -222,7 +283,7 @@ export default function WorkflowPage() {
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Druckvorstufe</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-4">
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<Layers3 className="h-8 w-8" />}
                                             title="Druckplatten- erstellung"
                                             testPlans={['FB DV 55', 'Lithoauftrag', 'Formproof', 'Visuelle Prüfung']}
@@ -235,7 +296,7 @@ export default function WorkflowPage() {
                                  <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Druck</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-4">
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<Printer className="h-8 w-8" />}
                                             title="Bogen-Offset / UV-Offset"
                                             description='Halbfertig-Bogenware und Rollenware werden produziert.'
@@ -249,19 +310,19 @@ export default function WorkflowPage() {
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Weiterverarbeitung & QS</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-5 items-stretch gap-4">
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<Scissors className="h-8 w-8" />}
                                             title="Rütteln, Schneiden, Stanzen"
                                             testPlans={['TA 177 Rütteln', 'TA 179 Zwischen-/Endprüfung']}
                                         />
                                         <Arrow />
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<Package className="h-8 w-8" />}
                                             title="Konfektionieren & Verpacken"
                                             testPlans={['TA 176 Kennzeichnung', 'TA 190 Sammelformen', 'TA 186 Verpackungsanweisung']}
                                         />
                                         <Arrow />
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<ClipboardCheck className="h-8 w-8" />}
                                             title="QS-Prüfung: Fertigware"
                                             description='Stichprobenartige Prüfung der fertigen Ware vor dem Versand.'
@@ -275,13 +336,13 @@ export default function WorkflowPage() {
                                 <div className="p-4 bg-muted/50 rounded-lg">
                                     <h3 className="font-semibold text-lg mb-4 text-center">Versand</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-4">
-                                         <WorkflowStep 
+                                         <ProductionWorkflowStep 
                                             icon={<Palette className="h-8 w-8" />}
                                             title="Paletten verpacken"
                                             testPlans={['Mengenprüfung']}
                                         />
                                          <Arrow />
-                                        <WorkflowStep 
+                                        <ProductionWorkflowStep 
                                             icon={<PackageCheck className="h-8 w-8" />}
                                             title="Warenausgang"
                                             testPlans={['Prüfung Materialidentität', 'Ausgangsprüfung TA 128']}
