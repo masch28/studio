@@ -308,14 +308,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/supplierevaluationworkflow')} tooltip={i18n.supplierevaluationworkflow} disabled={!isLicenseActive || proFeaturesDisabled}>
-                                        <Link href="/dashboard/supplier-evaluation-workflow" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
-                                            <Workflow />
-                                            <span>{i18n.supplierevaluationworkflow}</span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
                                  <SidebarMenuItem>
                                     <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/certificate-audit')} tooltip={i18n.certificateaudit} disabled={!isLicenseActive || proFeaturesDisabled}>
                                         <Link href="/dashboard/certificate-audit" aria-disabled={!isLicenseActive || proFeaturesDisabled}>

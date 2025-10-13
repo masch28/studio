@@ -87,7 +87,7 @@ export default function WorkflowPage() {
                 </Button>
             </header>
             <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
-                 <Tabs defaultValue="process" className="w-full">
+                 <Tabs defaultValue="software" className="w-full">
                     <TabsList className="grid w-full grid-cols-2">
                         <TabsTrigger value="software">Software-Workflow</TabsTrigger>
                         <TabsTrigger value="process">Produktionsprozess</TabsTrigger>
