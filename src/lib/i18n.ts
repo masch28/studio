@@ -115,6 +115,7 @@ export const de = {
   masterData: 'Stammdaten',
   supplierEvaluation: 'Lieferantenbewertung',
   certificateaudit: 'Zertifikats-Audit',
+  supplierevaluationworkflow: 'Workflow Lieferantenbewertung',
 
   // Service Page
   gaugesOutForService: 'Prüfmittel im Service',
@@ -748,6 +749,7 @@ export const en: I18n = {
   masterData: 'Master Data',
   supplierEvaluation: 'Supplier Evaluation',
   certificateaudit: 'Certificate Audit',
+  supplierevaluationworkflow: 'Supplier Evaluation Workflow',
 
   // Service Page
   gaugesOutForService: 'Gauges Out for Service',
@@ -1267,3 +1269,4 @@ export const translations = {
     en,
     de,
 };
+
