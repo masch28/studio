@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -357,7 +358,7 @@ export default function WorkflowPage() {
 
     const navigationItems = [
         { id: 'gauge-lifecycle', label: i18n.gaugeLifecycle, icon: Workflow, component: <GaugeLifecycleWorkflow /> },
-        { id: 'supplier-evaluation', label: i18n.supplierEvaluation, icon: Star, component: <SupplierEvaluationWorkflow /> },
+        { id: 'supplier-evaluation', label: i18n.supplierevaluationworkflow, icon: Star, component: <SupplierEvaluationWorkflow /> },
         { id: 'production-process', label: 'Produktionsprozess', icon: Package, component: <ProductionProcessWorkflow /> },
     ];
 
@@ -394,7 +395,7 @@ export default function WorkflowPage() {
                         </nav>
                     </div>
                 </aside>
-                <div className="overflow-auto p-4 sm:p-6">
+                <div className="overflow-y-auto p-4 sm:p-6">
                     <div className="min-w-0">
                         {activeComponent}
                     </div>
