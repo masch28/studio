@@ -133,6 +133,7 @@ export type SupplierEvaluation = {
 
 export type SupplierEvaluationFormData = Omit<SupplierEvaluation, 'id' | 'evaluator' | 'overallScore' | 'corporationId' | 'date' | 'evaluationScore' | 'certificateScore'> & {
     evaluatorId: string;
+    salesVolume?: number | null;
     manualCertificateScore?: number | null;
 };
 
@@ -361,6 +362,7 @@ export type PlantSystemFormData = Omit<PlantSystem, 'id' | 'status' | 'nextInspe
         external?: { lastDate?: Date | null; interval?: FrequencyOption; inspectorId?: string; };
         strength?: { lastDate?: Date | null; interval?: FrequencyOption; };
     }
+    manualNextInspectionDate?: Date | null;
 };
 
 
