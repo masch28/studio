@@ -113,6 +113,7 @@ export type SupplierEvaluation = {
   corporationId: string;
   date: string; // ISO String
   evaluationYear: number;
+  salesVolume?: number | null;
   evaluatorId: string;
   evaluator?: Person;
   notes?: string;

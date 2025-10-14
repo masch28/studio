@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -142,6 +143,9 @@ export default function SupplierScorecardPage() {
                          <section>
                              <h2 className="text-base font-semibold border-b pb-1 mb-2">Letzte Bewertung ({latestEvaluation?.evaluationYear})</h2>
                             <div className="p-4 border rounded-lg space-y-2 bg-muted/50">
+                                {latestEvaluation!.salesVolume && (
+                                     <div className="flex justify-between items-center"><span className="text-muted-foreground">Umsatzvolumen ({latestEvaluation?.evaluationYear})</span><span className="font-medium">{new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { style: 'currency', currency: 'EUR' }).format(latestEvaluation!.salesVolume)}</span></div>
+                                )}
                                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Bewertungspunkte (Kriterien)</span><span className="font-medium">{latestEvaluation!.evaluationScore.toFixed(2)} / 9.00</span></div>
                                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Zertifikate-Score (aktuell)</span><span className="font-medium">{realTimeCertScore.toFixed(2)} / 1.00</span></div>
                                 <Separator />

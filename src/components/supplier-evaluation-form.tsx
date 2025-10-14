@@ -44,6 +44,7 @@ const evaluationFormSchema = z.object({
   corporationId: z.string(),
   date: z.date(),
   evaluationYear: z.coerce.number().min(2000, "Year must be valid."),
+  salesVolume: z.coerce.number().optional().nullable(),
   evaluatorId: z.string(),
   notes: z.string().max(1000, "Notes cannot exceed 1000 characters.").optional(),
   scores: z.object({
@@ -107,7 +108,7 @@ const ScoreInput = ({ field, label, weight, disabled, allowNA = false }: { field
 
 function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<SupplierEvaluationFormProps, 'open'>) {
     const { toast } = useToast();
-    const { i18n } = useI18n();
+    const { i18n, language } = useI18n();
     const isEditMode = !!evaluation;
     const [overallScore, setOverallScore] = useState(0);
 
@@ -117,6 +118,7 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
             corporationId: corporation.id,
             date: new Date(),
             evaluationYear: getYear(new Date()) -1,
+            salesVolume: null,
             evaluatorId: corporation.internalContactId || '',
             notes: '',
             scores: {
@@ -130,6 +132,9 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
             manualCertificateScore: null,
         },
     });
+    
+    const [salesVolumeDisplay, setSalesVolumeDisplay] = useState('');
+
 
     const watchedScores = useWatch({ control: form.control, name: 'scores' });
     const firstRenderRef = React.useRef(true);
@@ -182,18 +187,25 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
     }, [watchedScores]);
   
     useEffect(() => {
-        form.reset({
+        const defaultValues = {
             corporationId: corporation.id,
             date: evaluation ? new Date(evaluation.date) : new Date(),
             evaluationYear: evaluation?.evaluationYear || getYear(new Date()) - 1,
+            salesVolume: evaluation?.salesVolume ?? null,
             evaluatorId: evaluation?.evaluatorId || corporation.internalContactId || '',
             notes: evaluation?.notes ?? '',
             scores: evaluation?.scores ?? { quality: 7, delivery: 7, price: 7, service: 7, sustainability: 7, foodSafety: 7 },
             manualCertificateScore: evaluation?.manualCertificateScore ?? null,
-        });
+        };
+        form.reset(defaultValues);
+        if (defaultValues.salesVolume) {
+            setSalesVolumeDisplay(new Intl.NumberFormat(language === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(defaultValues.salesVolume));
+        } else {
+            setSalesVolumeDisplay('');
+        }
         // Reset the ref on form reset to prevent date change on first render of a new form
         firstRenderRef.current = true;
-    }, [corporation, evaluation, form]);
+    }, [corporation, evaluation, form, language]);
 
     const onSubmit = async (values: EvaluationFormValues) => {
         const action = isEditMode 
@@ -228,6 +240,39 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
             });
         }
     };
+    
+    const parseLocaleNumber = (stringNumber: string) => {
+        if (!stringNumber) return NaN;
+        const thousandSeparator = (1111.1).toLocaleString(language).substring(1, 2);
+        const decimalSeparator = (1.1).toLocaleString(language).substring(1, 2);
+
+        return parseFloat(
+        stringNumber
+            .replace(new RegExp(`\\${'thousandSeparator'}`, 'g'), '')
+            .replace(new RegExp(`\\${'decimalSeparator'}`), '.')
+        );
+    };
+
+    const handleSalesVolumeBlur = () => {
+        const numericValue = parseLocaleNumber(salesVolumeDisplay);
+        if (!isNaN(numericValue)) {
+            form.setValue('salesVolume', numericValue, { shouldValidate: true });
+            setSalesVolumeDisplay(new Intl.NumberFormat(language, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(numericValue));
+        } else {
+            form.setValue('salesVolume', null);
+            setSalesVolumeDisplay('');
+        }
+    };
+
+    const handleSalesVolumeFocus = () => {
+        const numericValue = parseLocaleNumber(salesVolumeDisplay);
+        if (!isNaN(numericValue)) {
+            setSalesVolumeDisplay(numericValue.toFixed(2).replace('.', language === 'de' ? ',' : '.'));
+        }
+    }
   
     const evaluationYear = form.watch('evaluationYear');
   
@@ -241,28 +286,54 @@ function InnerForm({ corporation, evaluation, onSuccess, onOpenChange }: Omit<Su
             <div className="flex-1 overflow-y-auto -mx-6 px-6">
                 <Form {...form}>
                     <form id="evaluation-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
-                        <FormField
-                            control={form.control}
-                            name="evaluationYear"
-                            render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Bewertungsjahr</FormLabel>
-                                <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Jahr auswählen" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {availableYears.map(year => (
-                                        <SelectItem key={year} value={String(year)}>{year}</SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                            )}
-                        />
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                                control={form.control}
+                                name="evaluationYear"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Bewertungsjahr</FormLabel>
+                                    <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value)}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Jahr auswählen" />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                        {availableYears.map(year => (
+                                            <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+                                        ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="salesVolume"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Umsatzvolumen (€)</FormLabel>
+                                        <FormControl>
+                                        <div className="relative">
+                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">€</span>
+                                            <Input
+                                                type="text"
+                                                placeholder="z.B. 150000,00"
+                                                value={salesVolumeDisplay}
+                                                onChange={(e) => setSalesVolumeDisplay(e.target.value)}
+                                                onBlur={handleSalesVolumeBlur}
+                                                onFocus={handleSalesVolumeFocus}
+                                                className="pl-7"
+                                            />
+                                        </div>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
                         <ScoreInput field={{control: form.control, name: 'scores.quality'}} label="Qualität" weight={35} disabled={form.formState.isSubmitting} />
                         <ScoreInput field={{control: form.control, name: 'scores.delivery'}} label="Lieferzuverlässigkeit" weight={20} disabled={form.formState.isSubmitting} />
                         <ScoreInput field={{control: form.control, name: 'scores.price'}} label="Preis" weight={15} disabled={form.formState.isSubmitting} />
