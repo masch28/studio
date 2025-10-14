@@ -21,6 +21,8 @@ import { useI18n } from '@/hooks/use-i18n';
 import type { SupplierEvaluation } from '@/lib/types';
 import { format } from 'date-fns';
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -67,6 +69,10 @@ const chartConfig = {
     label: 'Lebensmittelsicherheit',
     color: 'hsl(210 80% 60%)',
   },
+  salesVolume: {
+    label: 'Umsatzvolumen',
+    color: 'hsl(var(--chart-2))',
+  }
 } satisfies ChartConfig;
 
 
@@ -96,6 +102,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
       service: e.scores.service,
       sustainability: e.scores.sustainability,
       foodSafety: e.scores.foodSafety,
+      salesVolume: e.salesVolume,
     }))
     .reverse();
     
@@ -135,6 +142,30 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
         </div>
         {evaluations.length >= 2 && (
             <div>
+                 <h4 className="text-md font-semibold mb-2">Umsatzverlauf</h4>
+                 <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                    <BarChart accessibilityLayer data={lineChartData}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="year"
+                            tickLine={false}
+                            tickMargin={10}
+                            axisLine={false}
+                        />
+                        <YAxis 
+                            tickFormatter={(value) => `€${Number(value).toLocaleString('de-DE', { maximumFractionDigits: 0 })}`}
+                        />
+                        <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent hideLabel />}
+                        />
+                        <Bar dataKey="salesVolume" fill="var(--color-salesVolume)" radius={4} />
+                    </BarChart>
+                 </ChartContainer>
+            </div>
+        )}
+        {evaluations.length >= 2 && (
+            <div>
                  <h4 className="text-md font-semibold mb-2">Performance-Verlauf</h4>
                 <ChartContainer
                     config={chartConfig}
@@ -170,6 +201,7 @@ export function SupplierPerformanceChart({ evaluations }: SupplierPerformanceCha
                         />
                         {Object.keys(chartConfig).map((key) => {
                             const config = chartConfig[key as keyof typeof chartConfig];
+                            if (key === 'salesVolume') return null;
                             return (
                                 <Line
                                     key={key}

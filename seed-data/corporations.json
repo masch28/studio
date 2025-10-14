@@ -348,6 +348,18 @@
         "timestamp": "2025-10-07T12:59:12.344Z",
         "user": "Markus Schmidt",
         "action": "Added certificate LLE (v2.0)."
+      },
+      {
+        "id": "corp-hist-73b45159-c4ca-43f5-91e8-062d10d6d8d1",
+        "timestamp": "2025-10-14T15:54:39.449Z",
+        "user": "Markus Schmidt",
+        "action": "Updated evaluation for year 2024."
+      },
+      {
+        "id": "corp-hist-5fb54155-44eb-4c4d-ae1f-0f87955c4848",
+        "timestamp": "2025-10-14T15:59:06.806Z",
+        "user": "Markus Schmidt",
+        "action": "Updated evaluation for year 2023."
       }
     ]
   },
