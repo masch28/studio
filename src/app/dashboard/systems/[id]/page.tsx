@@ -207,6 +207,9 @@ export default function SystemDetailPage() {
                             ) : (
                                 <>
                                 <div className="flex justify-between"><span className="text-muted-foreground">Letzte Prüfung</span><span>{format(new Date(system.lastInspectionDate), 'P', { locale })}</span></div>
+                                 {system.lastInspectionResult && (
+                                  <div className="flex justify-between"><span className="text-muted-foreground">Ergebnis</span><span className="font-semibold">{system.lastInspectionResult}</span></div>
+                                )}
                                 <div className="flex justify-between"><span className="text-muted-foreground">Nächste Prüfung</span><span>{format(new Date(system.nextInspectionDate), 'P', { locale })}</span></div>
                                 <div className="flex justify-between"><span className="text-muted-foreground">Prüfintervall</span><span>{translatedFrequency} ({frequencyInDays} {i18n.days})</span></div>
                                 </>

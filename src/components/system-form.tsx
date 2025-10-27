@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -40,6 +41,7 @@ const systemFormSchema = z.object({
   constructionYear: z.coerce.number().optional().nullable(),
   commissioningDate: z.date().optional().nullable(),
   lastInspectionDate: z.date({ required_error: 'Letzte Prüfung ist erforderlich.' }),
+  lastInspectionResult: z.string().optional(),
   inspectionInterval: z.enum(GAUGE_FREQUENCIES, { required_error: 'Prüfintervall ist erforderlich.'}),
   inspectionType: z.enum(PLANT_INSPECTION_TYPES, { required_error: 'Prüftyp ist erforderlich.'}),
   inspectionMethod: z.string().optional(),
@@ -211,6 +213,7 @@ function SystemFormBody({
       constructionYear: system?.constructionYear ?? undefined,
       commissioningDate: system?.commissioningDate ? new Date(system.commissioningDate) : null,
       lastInspectionDate: system?.lastInspectionDate ? new Date(system.lastInspectionDate) : new Date(),
+      lastInspectionResult: system?.lastInspectionResult ?? '',
       inspectionInterval: system?.inspectionInterval ?? 'Annually',
       inspectionType: system?.inspectionType ?? undefined,
       inspectionMethod: system?.inspectionMethod ?? '--none--',
@@ -303,30 +306,30 @@ function SystemFormBody({
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>Anlagenname *</FormLabel>
-                        <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} /></FormControl>
+                        <FormControl><Input placeholder="z.B. Druckmaschine Heidelberg" {...field} value={field.value ?? ''} /></FormControl>
                         <FormMessage />
                     </FormItem>
                     )}
                 />
                 <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="internalId" render={({ field }) => (
-                        <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Interne ID *</FormLabel><FormControl><Input placeholder="z.B. ANL-001" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="type" render={({ field }) => (
-                        <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine, Druckbehälter" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Anlagentyp *</FormLabel><FormControl><Input placeholder="z.B. Druckmaschine, Druckbehälter" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="location" render={({ field }) => (
-                        <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Standort *</FormLabel><FormControl><Input placeholder="z.B. Halle 1" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="operator" render={({ field }) => (
-                        <FormItem><FormLabel>Betreiber *</FormLabel><FormControl><Input placeholder="z.B. Ellerhold" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Betreiber *</FormLabel><FormControl><Input placeholder="z.B. Ellerhold" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
                  <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="manufacturer" render={({ field }) => (
-                        <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Hersteller *</FormLabel><FormControl><Input placeholder="z.B. Heidelberg" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="manufacturerId" render={({ field }) => (
                         <FormItem><FormLabel>Hersteller-ID</FormLabel><FormControl><Input placeholder="z.B. HD-58-1" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
@@ -343,7 +346,7 @@ function SystemFormBody({
                     )} />
                  </div>
                   <FormField control={form.control} name="notes" render={({ field }) => (
-                    <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>{i18n.notes}</FormLabel><FormControl><Textarea placeholder="Zusätzliche Informationen..." {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
                 )} />
                  <FormField control={form.control} name="imageUrl" render={({ field }) => (
                     <FormItem><FormLabel>Bild</FormLabel><FormControl><ImageDropzone currentImageUrl={field.value} onImageChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} /></FormControl><FormMessage /></FormItem>
@@ -436,11 +439,16 @@ function SystemFormBody({
                                 </FormItem>
                             )}
                         />
-                        <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
-                            <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
-                            <DatePicker value={field.value} onChange={field.onChange} />
-                            <FormMessage /></FormItem>
-                        )} />
+                        <div className="grid grid-cols-2 gap-4 items-end">
+                          <FormField control={form.control} name="lastInspectionDate" render={({ field }) => (
+                              <FormItem className="flex flex-col pt-2"><FormLabel>Letzte Prüfung *</FormLabel>
+                              <DatePicker value={field.value} onChange={field.onChange} />
+                              <FormMessage /></FormItem>
+                          )} />
+                           <FormField control={form.control} name="lastInspectionResult" render={({ field }) => (
+                              <FormItem><FormLabel>Ergebnis der letzten Prüfung</FormLabel><FormControl><Input placeholder="z.B. Bestanden, i.O." {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                          )} />
+                        </div>
                         <FormField control={form.control} name="manualNextInspectionDate" render={({ field }) => (
                             <FormItem className="flex flex-col pt-2"><FormLabel>Manuell gesetztes Prüfdatum</FormLabel>
                                 <DatePicker value={field.value} onChange={field.onChange} />

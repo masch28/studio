@@ -329,6 +329,7 @@ export type PlantSystem = {
     constructionYear?: number;
     commissioningDate?: string | null; // ISO
     lastInspectionDate: string; // ISO
+    lastInspectionResult?: string;
     nextInspectionDate: string; // ISO
     inspectionInterval: FrequencyOption;
     inspectionType: PlantInspectionType;
