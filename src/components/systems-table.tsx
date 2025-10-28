@@ -14,6 +14,7 @@ import {
   type ColumnFiltersState,
   type SortingState,
   type VisibilityState,
+  type PaginationState,
 } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
@@ -46,6 +47,8 @@ const SortableHeader = ({ column, children, className }: { column: any, children
     )
 }
 
+const SYSTEMS_TABLE_PAGESIZE_KEY = 'systems-table-page-size';
+
 export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSystem[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: 'type', desc: false },
@@ -55,6 +58,15 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
       'operator': false,
+  });
+    const [pagination, setPagination] = React.useState<PaginationState>(() => {
+    const savedPageSize = typeof window !== 'undefined'
+      ? localStorage.getItem(SYSTEMS_TABLE_PAGESIZE_KEY)
+      : '10';
+    return {
+      pageIndex: 0,
+      pageSize: savedPageSize ? parseInt(savedPageSize, 10) : 10,
+    };
   });
   const router = useRouter();
   const { i18n, language } = useI18n();
@@ -143,6 +155,7 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -154,6 +167,7 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
       globalFilter,
       columnFilters,
       columnVisibility,
+      pagination,
     },
   });
 
@@ -258,7 +272,8 @@ export function SystemsTable({ systems, onActionSuccess }: { systems: PlantSyste
                     <Select
                         value={`${table.getState().pagination.pageSize}`}
                         onValueChange={(value) => {
-                        table.setPageSize(Number(value))
+                           localStorage.setItem(SYSTEMS_TABLE_PAGESIZE_KEY, value);
+                           table.setPageSize(Number(value));
                         }}
                     >
                         <SelectTrigger className="h-8 w-[70px]">

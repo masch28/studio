@@ -9,7 +9,7 @@
     "manufacturerId": "BBOX082584",
     "constructionYear": 2012,
     "commissioningDate": "2014-09-30T22:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-07-29T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -18,7 +18,26 @@
     "notes": "20,2 kg, R-410 A - GWP 2090 - CO2-Äq 42218",
     "imageUrl": "/uploads/1759848286025-1.jpg",
     "id": "sys-73fa7723-b1c0-47dc-a093-bc2f631f6fe5",
-    "notificationsSent": 1
+    "notificationsSent": 1,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-4390474c-d689-4aae-b620-4e4fa9261232": {
     "internalId": "ANL-001",
@@ -30,7 +49,7 @@
     "manufacturerId": "120300 62163 30001",
     "constructionYear": 2012,
     "commissioningDate": "2014-04-09T22:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-08-19T22:00:00.000Z",
     "inspectionInterval": "Semi-annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -39,7 +58,26 @@
     "notes": "45,8 kg R-410 A - 2090 GWP - CO2-Äq 95722",
     "imageUrl": "",
     "id": "sys-4390474c-d689-4aae-b620-4e4fa9261232",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "NOK, Wartung: keine Leckage gefunden.",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-466f80b4-db93-4e0c-bbb9-5b3fd1014b7e": {
     "internalId": "ANL-002",
@@ -51,8 +89,8 @@
     "manufacturerId": "507250001",
     "constructionYear": 2005,
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
-    "inspectionInterval": "Semi-annually",
+    "lastInspectionDate": "2025-01-28T23:00:00.000Z",
+    "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
     "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
@@ -60,7 +98,26 @@
     "notes": "34,7 kg R-407 C - GWP 1770 - CO2-Äq 61419",
     "imageUrl": "",
     "id": "sys-466f80b4-db93-4e0c-bbb9-5b3fd1014b7e",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-a02d5fcd-5f96-4b01-8107-afdb89825bba": {
     "internalId": "ANL-003",
@@ -96,8 +153,8 @@
     "manufacturerId": "100100 60325 50001",
     "constructionYear": 2010,
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
-    "inspectionInterval": "Semi-annually",
+    "lastInspectionDate": "2025-01-28T23:00:00.000Z",
+    "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
     "responsibleId": "person-32f09fe6-69e1-4196-9329-880dde33a9bb",
@@ -105,7 +162,26 @@
     "notes": "48,0 kg R-410 A - GWP 2090 - CO2-Äq 100320",
     "imageUrl": "/uploads/1759905566590-2.jpg",
     "id": "sys-79794333-6c52-4f5c-abe2-f87cb7c0d17f",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "NOK, Wartung: Leckage nicht gefunden.",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-1e0f55fa-751b-4101-a18f-2bc09d0a059f": {
     "internalId": "ANL-005",
@@ -136,7 +212,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-08-14T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -145,7 +221,26 @@
     "notes": "2,0 kg R-410 A",
     "imageUrl": "",
     "id": "sys-4f8233d9-72c8-4efd-9e93-aa6c17aef008",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-257c1db8-114d-48e8-9058-63df02785112": {
     "internalId": "ANL-007",
@@ -156,7 +251,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": null,
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-08-14T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -165,7 +260,26 @@
     "notes": "2,0 kg R-410 A",
     "imageUrl": "",
     "id": "sys-257c1db8-114d-48e8-9058-63df02785112",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-2b786959-8cf8-4810-b617-a56e32b00402": {
     "internalId": "ANL-008",

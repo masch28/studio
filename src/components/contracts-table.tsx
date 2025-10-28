@@ -12,6 +12,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type SortingState,
+  type PaginationState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Pencil, Search, ArrowUp, ArrowDown, MoreHorizontal, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { format, addYears, differenceInDays, isPast } from 'date-fns';
@@ -42,6 +43,9 @@ const SortableHeader = ({ column, children }: { column: any, children: React.Rea
     )
 }
 
+const CONTRACTS_TABLE_PAGESIZE_KEY = 'contracts-table-page-size';
+
+
 export function ContractsTable({ contracts, onActionSuccess }: { contracts: ServiceContract[], onActionSuccess?: () => void }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = React.useState('');
@@ -49,6 +53,15 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const { hasPermission } = usePermissions();
+  const [pagination, setPagination] = React.useState<PaginationState>(() => {
+    const savedPageSize = typeof window !== 'undefined'
+      ? localStorage.getItem(CONTRACTS_TABLE_PAGESIZE_KEY)
+      : '10';
+    return {
+      pageIndex: 0,
+      pageSize: savedPageSize ? parseInt(savedPageSize, 10) : 10,
+    };
+  });
 
   const columns: ColumnDef<ServiceContract>[] = React.useMemo(() => {
     const cols: ColumnDef<ServiceContract>[] = [
@@ -177,6 +190,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     data: contracts,
     columns,
     onSortingChange: setSorting,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -185,6 +199,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
     state: {
       sorting,
       globalFilter,
+      pagination,
     },
   });
   
@@ -280,6 +295,7 @@ export function ContractsTable({ contracts, onActionSuccess }: { contracts: Serv
                 <Select
                     value={`${table.getState().pagination.pageSize}`}
                     onValueChange={(value) => {
+                    localStorage.setItem(CONTRACTS_TABLE_PAGESIZE_KEY, value);
                     table.setPageSize(Number(value))
                     }}
                 >
