@@ -1,0 +1,22 @@
+{
+  "begehung-2b38d446-aacf-4384-be54-934e39b652a4": {
+    "title": "UWS Begehung",
+    "date": "2025-10-29T11:39:55.305Z",
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "createdAt": "2025-10-29T11:43:09.243Z",
+    "updatedAt": "2025-10-29T11:43:09.243Z",
+    "punkte": [
+      {
+        "description": "Schleuse Produktion",
+        "status": "Nicht OK",
+        "photoUrls": [],
+        "bemerkung": "Desinfektionsmittel nicht aufgefüllt, Vorrat fast leer.",
+        "id": "punkt-905b6add-39bb-4c52-a0cd-4d254c8f20f1",
+        "begehungId": "begehung-2b38d446-aacf-4384-be54-934e39b652a4",
+        "createdAt": "2025-10-29T11:43:09.243Z",
+        "updatedAt": "2025-10-29T11:43:09.243Z"
+      }
+    ]
+  }
+}

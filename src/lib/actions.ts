@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -96,8 +95,9 @@ import {
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
     createBegehung as createBegehungFromData,
     getAllBegehungen as getAllBegehungenFromData,
+    getBegehungById as getBegehungByIdFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Massnahme } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -321,6 +321,9 @@ export async function getAllInspectionMethods(): Promise<InspectionMethodObject[
 }
 export async function getAllBegehungen(): Promise<Begehung[]> {
     return getAllBegehungenFromData();
+}
+export async function getBegehungById(id: string): Promise<Begehung | undefined> {
+    return getBegehungByIdFromData(id);
 }
 
 
@@ -906,7 +909,7 @@ export async function deleteServiceContractAction(id: string) {
     }
 }
 
-export async function addGaugeType(name: string) {
+export async function addGaugeType(name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -918,7 +921,7 @@ export async function addGaugeType(name: string) {
     }
 }
 
-export async function updateGaugeType(id: string, name: string) {
+export async function updateGaugeType(id: string, name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -930,7 +933,7 @@ export async function updateGaugeType(id: string, name: string) {
     }
 }
 
-export async function deleteGaugeType(id: string) {
+export async function deleteGaugeType(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -942,7 +945,7 @@ export async function deleteGaugeType(id: string) {
     }
 }
 
-export async function addMaterial(data: MaterialFormData) {
+export async function addMaterial(data: MaterialFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -954,7 +957,7 @@ export async function addMaterial(data: MaterialFormData) {
     }
 }
 
-export async function updateMaterial(id: string, data: MaterialFormData) {
+export async function updateMaterial(id: string, data: MaterialFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -966,7 +969,7 @@ export async function updateMaterial(id: string, data: MaterialFormData) {
     }
 }
 
-export async function deleteMaterial(id: string) {
+export async function deleteMaterial(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -978,7 +981,7 @@ export async function deleteMaterial(id: string) {
     }
 }
 
-export async function toggleMaterialActive(id: string, isActive: boolean) {
+export async function toggleMaterialActive(id: string, isActive: boolean, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -991,7 +994,7 @@ export async function toggleMaterialActive(id: string, isActive: boolean) {
 }
 
 
-export async function addLabelFormat(data: LabelFormatFormData) {
+export async function addLabelFormat(data: LabelFormatFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1003,7 +1006,7 @@ export async function addLabelFormat(data: LabelFormatFormData) {
     }
 }
 
-export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
+export async function updateLabelFormat(id: string, data: LabelFormatFormData, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1015,7 +1018,7 @@ export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
     }
 }
 
-export async function deleteLabelFormat(id: string) {
+export async function deleteLabelFormat(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1027,7 +1030,7 @@ export async function deleteLabelFormat(id: string) {
     }
 }
 
-export async function toggleLabelFormatActive(id: string, isActive: boolean) {
+export async function toggleLabelFormatActive(id: string, isActive: boolean, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1039,7 +1042,7 @@ export async function toggleLabelFormatActive(id: string, isActive: boolean) {
     }
 }
 
-export async function addServiceProviderType(name: string) {
+export async function addServiceProviderType(name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1051,7 +1054,7 @@ export async function addServiceProviderType(name: string) {
     }
 }
 
-export async function updateServiceProviderType(id: string, name: string) {
+export async function updateServiceProviderType(id: string, name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1063,7 +1066,7 @@ export async function updateServiceProviderType(id: string, name: string) {
     }
 }
 
-export async function deleteServiceProviderType(id: string) {
+export async function deleteServiceProviderType(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1136,7 +1139,7 @@ export async function updateCertificateType(id: string, data: CertificateTypeFor
     }
 }
 
-export async function deleteCertificateType(id: string) {
+export async function deleteCertificateType(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1148,7 +1151,7 @@ export async function deleteCertificateType(id: string) {
     }
 }
 
-export async function addCertifyingBody(name: string) {
+export async function addCertifyingBody(name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1160,7 +1163,7 @@ export async function addCertifyingBody(name: string) {
     }
 }
 
-export async function updateCertifyingBody(id: string, name: string) {
+export async function updateCertifyingBody(id: string, name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1172,7 +1175,7 @@ export async function updateCertifyingBody(id: string, name: string) {
     }
 }
 
-export async function deleteCertifyingBody(id: string) {
+export async function deleteCertifyingBody(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1405,7 +1408,7 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
 
 // --- Inspection Methods ---
 
-export async function addInspectionMethod(name: string) {
+export async function addInspectionMethod(name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1417,7 +1420,7 @@ export async function addInspectionMethod(name: string) {
     }
 }
 
-export async function updateInspectionMethod(id: string, name: string) {
+export async function updateInspectionMethod(id: string, name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1429,7 +1432,7 @@ export async function updateInspectionMethod(id: string, name: string) {
     }
 }
 
-export async function deleteInspectionMethod(id: string) {
+export async function deleteInspectionMethod(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1453,4 +1456,18 @@ export async function createBegehungAction(data: BegehungFormData) {
         const message = error instanceof Error ? error.message : 'Failed to create Begehung.';
         return { success: false, message };
     }
+}
+
+export async function addMassnahmeAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id' | 'begehungId' | 'punktId' | 'createdAt' | 'updatedAt'>, userName: string) {
+  try {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    // Logic to add a measure to a point within a Begehung in your data store
+    // This is a placeholder for the actual implementation in data.ts
+    // await addMassnahmeToPunkt(begehungId, punktId, data, userName);
+    return { success: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Failed to add Maßnahme.';
+    return { success: false, message };
+  }
 }

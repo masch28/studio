@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -61,6 +60,7 @@ import type {
   Begehung,
   BegehungFormData,
   Punkt,
+  Massnahme,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 import { calculateCertificateScore } from './utils';
@@ -1931,9 +1931,46 @@ export async function getBegehungById(id: string): Promise<Begehung | undefined>
     if (!begehung) return undefined;
 
     const inspector = allPeople[begehung.inspectorId] ? { id: begehung.inspectorId, ...allPeople[begehung.inspectorId] } : null;
+    
+    const punkte = (begehung.punkte || []).map(p => {
+        return {
+            ...p,
+            massnahmen: p.massnahmen || [] // Ensure massnahmen array exists
+        }
+    })
+    
     return {
         id,
         ...begehung,
+        punkte: punkte,
         inspector,
     };
+}
+
+export async function addMassnahmeToPunkt(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>, userName: string) {
+  const begehung = allBegehungen[begehungId];
+  if (!begehung || !begehung.punkte) {
+    throw new Error('Begehung not found.');
+  }
+  const punkt = begehung.punkte.find(p => p.id === punktId);
+  if (!punkt) {
+    throw new Error('Punkt not found.');
+  }
+  if (!punkt.massnahmen) {
+      punkt.massnahmen = [];
+  }
+  const massnahmeId = `massnahme-${uuidv4()}`;
+  const now = new Date().toISOString();
+  const newMassnahme: Massnahme = {
+      ...data,
+      id: massnahmeId,
+      begehungId: begehungId,
+      punktId: punktId,
+      createdAt: now,
+      updatedAt: now,
+      status: 'Offen'
+  }
+  punkt.massnahmen.push(newMassnahme);
+  await writeData('begehungen.json', allBegehungen);
+  await createLogEntry({ user: userName, action: 'Add Massnahme', details: `Added Maßnahme to Punkt ${punktId}` });
 }
