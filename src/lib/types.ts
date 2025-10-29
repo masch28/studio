@@ -471,6 +471,27 @@ export type PasswordResetToken = {
 
 
 // --- QM Begehungen (Inspections) ---
+export interface Massnahme {
+  id?: string;
+  description: string;
+  responsiblePerson: string;
+  dueDate: Date | null;
+  status?: 'Offen' | 'In Bearbeitung' | 'Erledigt';
+  createdAt?: any;
+  updatedAt?: any;
+}
+
+export interface Punkt {
+  id?: string;
+  description: string;
+  bemerkung?: string;
+  status: 'OK' | 'Nicht OK';
+  photoUrls?: string[];
+  createdAt?: any;
+  updatedAt?: any;
+  massnahmen?: Massnahme[];
+}
+
 export interface Begehung {
   id: string;
   title: string;
@@ -484,33 +505,8 @@ export interface Begehung {
   punkte?: Punkt[];
 }
 
-export interface Punkt {
-  id: string;
-  begehungId: string;
-  description: string;
-  bemerkung?: string;
-  status: 'OK' | 'Nicht OK';
-  photoUrls?: string[];
-  createdAt: any;
-  updatedAt: any;
-  massnahmen?: Massnahme[];
-}
-
-export interface Massnahme {
-  id: string;
-  punktId: string;
-  begehungId: string;
-  description: string;
-  responsiblePerson: string;
-  dueDate: string; // ISO date string
-  status: 'Offen' | 'In Bearbeitung' | 'Erledigt';
-  createdAt: any;
-  updatedAt: any;
-}
 
 export type BegehungFormData = Omit<Begehung, 'id' | 'inspector' | 'createdAt' | 'updatedAt' | 'punkte'> & {
   participants: string;
-  punkte: Array<Omit<Punkt, 'id' | 'begehungId' | 'createdAt' | 'updatedAt' | 'massnahmen'>>;
+  punkte: Array<Omit<Punkt, 'id' | 'begehungId' | 'createdAt' | 'updatedAt'>>;
 };
-
-    

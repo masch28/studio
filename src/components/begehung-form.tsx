@@ -34,6 +34,13 @@ import { useStorage, useFirebaseApp } from '@/firebase';
 import { Loader } from 'lucide-react';
 import type { Begehung } from '@/lib/types';
 
+const massnahmeSchema = z.object({
+    id: z.string().optional(),
+    description: z.string().min(1, 'Description is required'),
+    responsiblePerson: z.string().min(1, 'Responsible person is required'),
+    dueDate: z.date().nullable(),
+});
+
 const punktSchema = z.object({
     id: z.string().optional(),
     description: z.string().min(1, 'Description is required'),
@@ -42,6 +49,7 @@ const punktSchema = z.object({
     bemerkung: z.string().optional(),
     createdAt: z.any().optional(), // Keep existing timestamps
     updatedAt: z.any().optional(),
+    massnahmen: z.array(massnahmeSchema).optional(),
 });
 
 const begehungFormSchema = z.object({
@@ -76,7 +84,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
       title: '',
       date: new Date(),
       participants: '',
-      punkte: [{ description: '', status: 'OK', photoUrls: [], bemerkung: '' }],
+      punkte: [{ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] }],
     },
   });
 
@@ -86,7 +94,10 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
               title: begehung.title,
               date: new Date(begehung.date),
               participants: begehung.participants?.join(', ') || '',
-              punkte: begehung.punkte || [{ description: '', status: 'OK', photoUrls: [], bemerkung: '' }],
+              punkte: begehung.punkte?.map(p => ({
+                ...p,
+                massnahmen: p.massnahmen?.map(m => ({ ...m, dueDate: m.dueDate ? new Date(m.dueDate) : null })) || []
+              })) || [{ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] }],
           })
       }
   }, [begehung, form]);
@@ -108,7 +119,11 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         title: isEditMode ? 'Begehung aktualisiert' : 'Begehung erstellt',
         description: 'Die Begehung wurde erfolgreich gespeichert.',
       });
-      router.push(`/dashboard/begehungen/${isEditMode ? begehung.id : ''}`);
+      if (isEditMode) {
+        router.push(`/dashboard/begehungen/${begehung.id}`);
+      } else {
+        router.push('/dashboard/begehungen');
+      }
       router.refresh();
     } else {
       toast({
@@ -217,7 +232,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
              <Button
                 type="button"
                 variant="outline"
-                onClick={() => append({ description: '', status: 'OK', photoUrls: [], bemerkung: '' })}
+                onClick={() => append({ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] })}
             >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Prüfpunkt hinzufügen
