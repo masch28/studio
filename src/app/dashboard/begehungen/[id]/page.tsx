@@ -7,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
 import { getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -77,7 +77,14 @@ export default function BegehungDetailPage() {
             </p>
           </div>
         </div>
-        {/* Add actions like "Print Report" or "Edit" here later */}
+        <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+                <Link href={`/dashboard/begehungen/${begehung.id}/edit`}>
+                    <Pencil className="mr-2 h-4 w-4" />
+                    Bearbeiten
+                </Link>
+            </Button>
+        </div>
       </header>
       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
         <Card>
@@ -162,3 +169,5 @@ export default function BegehungDetailPage() {
     </>
   );
 }
+
+    

@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -1915,6 +1914,40 @@ export async function createBegehung(data: BegehungFormData, userId: string, use
     await createLogEntry({ user: userName, action: 'Create Begehung', details: `Created Begehung: ${data.title}` });
 }
 
+export async function updateBegehung(id: string, data: BegehungFormData, userName: string) {
+    await initData();
+    const existingBegehung = allBegehungen[id];
+    if (!existingBegehung) {
+        throw new Error("Begehung not found.");
+    }
+    const now = new Date().toISOString();
+
+    const updatedBegehung = {
+        ...existingBegehung,
+        title: data.title,
+        date: data.date.toISOString(),
+        participants: data.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
+        updatedAt: now,
+        punkte: data.punkte.map(p => {
+            // If the punkt has an ID, it's an existing one, otherwise it's new.
+            // For simplicity, this mock assumes we replace all punkte.
+            // A more robust implementation would diff the arrays.
+            return {
+                ...p,
+                id: p.id || `punkt-${uuidv4()}`,
+                begehungId: id,
+                createdAt: p.createdAt || now,
+                updatedAt: now,
+            };
+        }),
+    };
+
+    allBegehungen[id] = updatedBegehung;
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Update Begehung', details: `Updated Begehung: ${data.title}` });
+}
+
+
 export async function getAllBegehungen(): Promise<Begehung[]> {
     await initData();
     return Object.entries(allBegehungen).map(([id, begehungData]) => {
@@ -1950,29 +1983,31 @@ export async function getBegehungById(id: string): Promise<Begehung | undefined>
 }
 
 export async function addMassnahmeToPunkt(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>, userName: string) {
-  const begehung = allBegehungen[begehungId];
-  if (!begehung || !begehung.punkte) {
-    throw new Error('Begehung not found.');
-  }
-  const punkt = begehung.punkte.find(p => p.id === punktId);
-  if (!punkt) {
-    throw new Error('Punkt not found.');
-  }
-  if (!punkt.massnahmen) {
-      punkt.massnahmen = [];
-  }
-  const massnahmeId = `massnahme-${uuidv4()}`;
-  const now = new Date().toISOString();
-  const newMassnahme: Massnahme = {
-      ...data,
-      id: massnahmeId,
-      begehungId: begehungId,
-      punktId: punktId,
-      createdAt: now,
-      updatedAt: now,
-      status: 'Offen'
-  }
-  punkt.massnahmen.push(newMassnahme);
-  await writeData('begehungen.json', allBegehungen);
-  await createLogEntry({ user: userName, action: 'Add Massnahme', details: `Added Maßnahme to Punkt ${punktId}` });
+    const begehung = allBegehungen[begehungId];
+    if (!begehung || !begehung.punkte) {
+        throw new Error('Begehung not found.');
+    }
+    const punkt = begehung.punkte.find(p => p.id === punktId);
+    if (!punkt) {
+        throw new Error('Punkt not found.');
+    }
+    if (!punkt.massnahmen) {
+        punkt.massnahmen = [];
+    }
+    const massnahmeId = `massnahme-${uuidv4()}`;
+    const now = new Date().toISOString();
+    const newMassnahme: Massnahme = {
+        ...data,
+        id: massnahmeId,
+        begehungId: begehungId,
+        punktId: punktId,
+        createdAt: now,
+        updatedAt: now,
+        status: 'Offen'
+    }
+    punkt.massnahmen.push(newMassnahme);
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Add Massnahme', details: `Added Maßnahme to Punkt ${punktId}` });
 }
+
+    

@@ -94,8 +94,10 @@ import {
     markSystemNotificationSent as markSystemNotificationSentData,
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
     createBegehung as createBegehungFromData,
+    updateBegehung as updateBegehungFromData,
     getAllBegehungen as getAllBegehungenFromData,
     getBegehungById as getBegehungByIdFromData,
+    addMassnahmeToPunkt as addMassnahmeToPunktFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Massnahme } from './types';
 import fs from 'fs/promises';
@@ -1444,6 +1446,7 @@ export async function deleteInspectionMethod(id: string, userName: string) {
     }
 }
 
+// --- Begehungen ---
 export async function createBegehungAction(data: BegehungFormData) {
     const user = await getCurrentUser();
     if (!user) {
@@ -1458,16 +1461,31 @@ export async function createBegehungAction(data: BegehungFormData) {
     }
 }
 
+export async function updateBegehungAction(id: string, data: BegehungFormData) {
+    const user = await getCurrentUser();
+    if (!user) {
+        return { success: false, message: 'User not authenticated.' };
+    }
+    try {
+        await updateBegehungFromData(id, data, user.name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to update Begehung.';
+        return { success: false, message };
+    }
+}
+
+
 export async function addMassnahmeAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id' | 'begehungId' | 'punktId' | 'createdAt' | 'updatedAt'>, userName: string) {
   try {
     const user = await getCurrentUser();
     const userName = user?.name || 'Admin';
-    // Logic to add a measure to a point within a Begehung in your data store
-    // This is a placeholder for the actual implementation in data.ts
-    // await addMassnahmeToPunkt(begehungId, punktId, data, userName);
+    await addMassnahmeToPunktFromData(begehungId, punktId, data, userName);
     return { success: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to add Maßnahme.';
     return { success: false, message };
   }
 }
+
+    
