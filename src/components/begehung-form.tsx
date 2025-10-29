@@ -30,7 +30,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from './ui/separator';
 import { PunktFormCard } from './punkt-form-card';
-import { useFirebase } from '@/firebase';
+import { useStorage } from '@/firebase';
 
 const punktSchema = z.object({
     description: z.string().min(1, 'Description is required'),
@@ -52,7 +52,6 @@ export function BegehungForm() {
   const locale = language === 'de' ? de : enUS;
   const dateFormat = 'dd.MM.yyyy';
   const router = useRouter();
-  const { storage } = useFirebase();
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   
@@ -87,14 +86,6 @@ export function BegehungForm() {
       });
     }
   };
-  
-  if (!storage) {
-    return (
-        <div className="flex items-center justify-center p-8">
-            <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-    )
-  }
 
   return (
     <Form {...form}>
