@@ -192,7 +192,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-08-14T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -201,7 +201,26 @@
     "notes": "",
     "imageUrl": "/uploads/1759906790988-3.jpg",
     "id": "sys-1e0f55fa-751b-4101-a18f-2bc09d0a059f",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-4f8233d9-72c8-4efd-9e93-aa6c17aef008": {
     "internalId": "ANL-006",
@@ -212,7 +231,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2025-08-14T22:00:00.000Z",
+    "lastInspectionDate": "2025-07-30T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -251,7 +270,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": null,
-    "lastInspectionDate": "2025-08-14T22:00:00.000Z",
+    "lastInspectionDate": "2025-07-30T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -290,7 +309,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": null,
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-07-30T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -299,7 +318,26 @@
     "notes": "0,9 kg R-410 A",
     "imageUrl": "",
     "id": "sys-2b786959-8cf8-4810-b617-a56e32b00402",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-9fb62daa-1bc4-415c-abbd-de3edf7a0fd1": {
     "internalId": "ANL-009",
@@ -310,7 +348,7 @@
     "operator": "Ellerhold",
     "manufacturerId": "",
     "commissioningDate": "2009-12-31T23:00:00.000Z",
-    "lastInspectionDate": "2024-07-16T22:00:00.000Z",
+    "lastInspectionDate": "2025-07-30T22:00:00.000Z",
     "inspectionInterval": "Annually",
     "inspectionType": "FF",
     "inspectionMethod": "Dichtigkeit Funktion",
@@ -319,7 +357,26 @@
     "notes": "0,9kg  R-410 A",
     "imageUrl": "",
     "id": "sys-9fb62daa-1bc4-415c-abbd-de3edf7a0fd1",
-    "notificationsSent": 0
+    "notificationsSent": 0,
+    "lastInspectionResult": "OK",
+    "inspectionDocumentUrl": "",
+    "systemDocuments": [],
+    "pressureVesselInspections": {
+      "internal": {
+        "lastDate": null,
+        "interval": "5-annually"
+      },
+      "external": {
+        "lastDate": null,
+        "interval": "2-annually",
+        "inspectorId": "corp-3f9e6b8a-1c7d-4b8a-9c3a-3d2f1b0a7c1e"
+      },
+      "strength": {
+        "lastDate": null,
+        "interval": "10-annually"
+      }
+    },
+    "manualNextInspectionDate": null
   },
   "sys-c7b7f7a6-3c8a-415a-a54b-306b3dce03d3": {
     "internalId": "ANL-024",

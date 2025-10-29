@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "Begehung": {
+      "title": "Begehung",
+      "description": "Represents a single inspection or walkthrough.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title or name of the inspection." },
+        "date": { "type": "string", "format": "date-time", "description": "The date the inspection was conducted." },
+        "inspectorId": { "type": "string", "description": "The ID of the user who performed the inspection." },
+        "inspectorName": { "type": "string", "description": "The name of the user who performed the inspection." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of last update." }
+      },
+      "required": ["title", "date", "inspectorId", "inspectorName", "createdAt", "updatedAt"]
+    },
+    "Punkt": {
+      "title": "Punkt",
+      "description": "An individual item or checkpoint within an inspection.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string", "description": "Description of the inspection point." },
+        "status": { "type": "string", "enum": ["OK", "Nicht OK"] },
+        "photoUrls": { "type": "array", "items": { "type": "string", "format": "uri" }, "description": "An array of URLs to photos in Firebase Storage." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["description", "status", "createdAt", "updatedAt"]
+    },
+    "Massnahme": {
+      "title": "Massnahme",
+      "description": "A corrective action for an inspection point that is not 'OK'.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string", "description": "Description of the corrective action." },
+        "responsiblePerson": { "type": "string", "description": "The person responsible for the action." },
+        "dueDate": { "type": "string", "format": "date", "description": "The due date for the action." },
+        "status": { "type": "string", "enum": ["Offen", "In Bearbeitung", "Erledigt"] }
+      },
+      "required": ["description", "responsiblePerson", "dueDate", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/begehungen/{begehungId}": {
+      "schema": { "$ref": "#/entities/Begehung" },
+      "description": "Collection of all inspections."
+    },
+    "/begehungen/{begehungId}/punkte/{punktId}": {
+      "schema": { "$ref": "#/entities/Punkt" },
+      "description": "Sub-collection of inspection points for a specific inspection."
+    },
+    "/begehungen/{begehungId}/punkte/{punktId}/massnahmen/{massnahmeId}": {
+      "schema": { "$ref": "#/entities/Massnahme" },
+      "description": "Sub-collection of corrective actions for a specific inspection point."
+    }
+  }
+}

@@ -1,5 +1,3 @@
-
-
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -468,3 +466,37 @@ export type PasswordResetToken = {
     token: string;
     expires: string; // ISO string
 };
+
+
+// --- QM Begehungen (Inspections) ---
+export interface Begehung {
+  id: string;
+  title: string;
+  date: string; // ISO date string
+  inspectorId: string;
+  inspectorName: string;
+  createdAt: any; // Firestore ServerTimestamp
+  updatedAt: any; // Firestore ServerTimestamp
+}
+
+export interface Punkt {
+  id: string;
+  begehungId: string;
+  description: string;
+  status: 'OK' | 'Nicht OK';
+  photoUrls?: string[];
+  createdAt: any;
+  updatedAt: any;
+}
+
+export interface Massnahme {
+  id: string;
+  punktId: string;
+  begehungId: string;
+  description: string;
+  responsiblePerson: string;
+  dueDate: string; // ISO date string
+  status: 'Offen' | 'In Bearbeitung' | 'Erledigt';
+  createdAt: any;
+  updatedAt: any;
+}
