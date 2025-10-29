@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Begehung": {
@@ -20,6 +21,7 @@
       "type": "object",
       "properties": {
         "description": { "type": "string", "description": "Description of the inspection point." },
+        "bemerkung": { "type": "string", "description": "A remark explaining why the status is 'Nicht OK'." },
         "status": { "type": "string", "enum": ["OK", "Nicht OK"] },
         "photoUrls": { "type": "array", "items": { "type": "string", "format": "uri" }, "description": "An array of URLs to photos in Firebase Storage." },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -58,3 +60,5 @@
     }
   }
 }
+
+    

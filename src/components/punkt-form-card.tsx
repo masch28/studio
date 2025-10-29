@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFormContext, useFieldArray } from 'react-hook-form';
+import { useFormContext, useFieldArray, useWatch } from 'react-hook-form';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
@@ -25,6 +25,10 @@ export function PunktFormCard({ form, index, onRemove }: PunktFormCardProps) {
     };
 
     const currentPhotoUrls = form.watch(`punkte.${index}.photoUrls`) || [];
+    const currentStatus = useWatch({
+        control,
+        name: `punkte.${index}.status`,
+    });
 
     return (
         <Card className="bg-muted/30">
@@ -78,6 +82,21 @@ export function PunktFormCard({ form, index, onRemove }: PunktFormCardProps) {
                         </FormItem>
                     )}
                 />
+                 {currentStatus === 'Nicht OK' && (
+                    <FormField
+                        control={control}
+                        name={`punkte.${index}.bemerkung`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Bemerkung (Warum "Nicht OK"?)</FormLabel>
+                                <FormControl>
+                                    <Textarea placeholder="z.B. Defekt, Verschmutzung, Sicherheitsrisiko..." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                 )}
                  <FormField
                     control={control}
                     name={`punkte.${index}.photoUrls`}
@@ -98,3 +117,5 @@ export function PunktFormCard({ form, index, onRemove }: PunktFormCardProps) {
         </Card>
     );
 }
+
+    

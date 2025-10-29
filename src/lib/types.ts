@@ -1,3 +1,4 @@
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -485,6 +486,7 @@ export interface Punkt {
   id: string;
   begehungId: string;
   description: string;
+  bemerkung?: string;
   status: 'OK' | 'Nicht OK';
   photoUrls?: string[];
   createdAt: any;
@@ -507,3 +509,5 @@ export interface Massnahme {
 export type BegehungFormData = Omit<Begehung, 'id' | 'inspector' | 'createdAt' | 'updatedAt' | 'punkte'> & {
   punkte: Array<Omit<Punkt, 'id' | 'begehungId' | 'createdAt' | 'updatedAt' | 'massnahmen'>>;
 };
+
+    

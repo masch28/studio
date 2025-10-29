@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -16,6 +17,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import Image from 'next/image';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function BegehungDetailPage() {
   const params = useParams<{ id: string }>();
@@ -85,6 +87,12 @@ export default function BegehungDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">{punkt.description}</p>
+              {punkt.status === 'Nicht OK' && punkt.bemerkung && (
+                <div className="space-y-1">
+                    <h4 className="font-medium text-sm text-destructive">Bemerkung:</h4>
+                    <p className="text-sm p-3 bg-destructive/10 rounded-lg border border-destructive/20">{punkt.bemerkung}</p>
+                </div>
+              )}
               {punkt.photoUrls && punkt.photoUrls.length > 0 && (
                 <div>
                   <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
@@ -114,3 +122,5 @@ export default function BegehungDetailPage() {
     </div>
   );
 }
+
+    

@@ -30,12 +30,14 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from './ui/separator';
 import { PunktFormCard } from './punkt-form-card';
-import { useStorage } from '@/firebase';
+import { useStorage, useFirebaseApp } from '@/firebase';
+import { Loader } from 'lucide-react';
 
 const punktSchema = z.object({
     description: z.string().min(1, 'Description is required'),
     status: z.enum(['OK', 'Nicht OK']),
     photoUrls: z.array(z.string()).optional(),
+    bemerkung: z.string().optional(),
 });
 
 const begehungFormSchema = z.object({
@@ -52,6 +54,7 @@ export function BegehungForm() {
   const locale = language === 'de' ? de : enUS;
   const dateFormat = 'dd.MM.yyyy';
   const router = useRouter();
+  const app = useFirebaseApp(); // This will be null until the provider is ready
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   
@@ -60,7 +63,7 @@ export function BegehungForm() {
     defaultValues: {
       title: '',
       date: new Date(),
-      punkte: [{ description: '', status: 'OK', photoUrls: [] }],
+      punkte: [{ description: '', status: 'OK', photoUrls: [], bemerkung: '' }],
     },
   });
   
@@ -86,6 +89,14 @@ export function BegehungForm() {
       });
     }
   };
+  
+  if (!app) {
+    return (
+        <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <Form {...form}>
@@ -161,7 +172,7 @@ export function BegehungForm() {
              <Button
                 type="button"
                 variant="outline"
-                onClick={() => append({ description: '', status: 'OK', photoUrls: [] })}
+                onClick={() => append({ description: '', status: 'OK', photoUrls: [], bemerkung: '' })}
             >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Prüfpunkt hinzufügen
@@ -181,3 +192,5 @@ export function BegehungForm() {
     </Form>
   );
 }
+
+    
