@@ -1,4 +1,5 @@
 
+
 export type GaugeStatus = 'OK' | 'Due Soon' | 'Overdue' | 'Blocked' | 'In Service';
 
 export type GaugeTypeObject = {
@@ -477,6 +478,7 @@ export interface Begehung {
   inspectorId: string;
   inspector: Person;
   inspectorName: string;
+  participants: string[];
   createdAt: any; // Firestore ServerTimestamp
   updatedAt: any; // Firestore ServerTimestamp
   punkte?: Punkt[];
@@ -507,6 +509,7 @@ export interface Massnahme {
 }
 
 export type BegehungFormData = Omit<Begehung, 'id' | 'inspector' | 'createdAt' | 'updatedAt' | 'punkte'> & {
+  participants: string;
   punkte: Array<Omit<Punkt, 'id' | 'begehungId' | 'createdAt' | 'updatedAt' | 'massnahmen'>>;
 };
 

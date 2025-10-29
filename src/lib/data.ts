@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -530,11 +531,6 @@ export async function updateUserPassword(token: string, newPassword: string): Pr
 }
 
 
-export async function getAllGauges(): Promise<Gauge[]> {
-  await initData();
-  return Object.entries(allGauges).map(([id, gauge]) => enrichGauge(id, gauge));
-}
-
 export async function findGaugeByItemNumber(itemNumber: string): Promise<Gauge | undefined> {
   await initData();
   const gaugeEntry = Object.entries(allGauges).find(([id, gauge]) => gauge.itemNumber === itemNumber);
@@ -543,6 +539,11 @@ export async function findGaugeByItemNumber(itemNumber: string): Promise<Gauge |
     return enrichGauge(id, gaugeData);
   }
   return undefined;
+}
+
+export async function getAllGauges(): Promise<Gauge[]> {
+  await initData();
+  return Object.entries(allGauges).map(([id, gauge]) => enrichGauge(id, gauge));
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
@@ -1892,6 +1893,7 @@ export async function createBegehung(data: BegehungFormData, userId: string, use
         date: data.date.toISOString(),
         inspectorId: userId,
         inspectorName: userName,
+        participants: data.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
         createdAt: now,
         updatedAt: now,
     };

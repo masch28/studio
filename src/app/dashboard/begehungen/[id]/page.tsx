@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
 import { getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -79,6 +80,21 @@ export default function BegehungDetailPage() {
         {/* Add actions like "Print Report" or "Edit" here later */}
       </header>
       <main className="flex-1 space-y-6 overflow-auto p-4 sm:p-6">
+        <Card>
+            <CardHeader>
+                <CardTitle>Details zur Begehung</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <div className="flex items-center gap-4 p-3 bg-muted/50 rounded-lg">
+                    <Users className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">Teilnehmer</p>
+                        <p className="font-medium">{begehung.participants?.join(', ') || 'Keine Angabe'}</p>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+
         {(begehung.punkte || []).map((punkt, index) => (
           <Card key={punkt.id}>
             <CardHeader>

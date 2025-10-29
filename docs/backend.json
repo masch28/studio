@@ -10,6 +10,7 @@
         "date": { "type": "string", "format": "date-time", "description": "The date the inspection was conducted." },
         "inspectorId": { "type": "string", "description": "The ID of the user who performed the inspection." },
         "inspectorName": { "type": "string", "description": "The name of the user who performed the inspection." },
+        "participants": { "type": "array", "items": { "type": "string" }, "description": "List of participant names." },
         "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of last update." }
       },
