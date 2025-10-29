@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -7,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
 import { getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -18,6 +17,7 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import Image from 'next/image';
 import { Textarea } from '@/components/ui/textarea';
+import { MassnahmeForm } from '@/components/massnahme-form';
 
 export default function BegehungDetailPage() {
   const params = useParams<{ id: string }>();
@@ -25,8 +25,11 @@ export default function BegehungDetailPage() {
   const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermissions();
   const { i18n, language } = useI18n();
-  const { refreshKey } = useRefresh();
+  const { refreshKey, triggerRefresh } = useRefresh();
   const locale = language === 'de' ? de : enUS;
+
+  const [isMassnahmeFormOpen, setIsMassnahmeFormOpen] = useState(false);
+  const [selectedPunkt, setSelectedPunkt] = useState<Punkt | null>(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -40,6 +43,11 @@ export default function BegehungDetailPage() {
     }
     fetchData();
   }, [params.id, refreshKey]);
+  
+  const handleAddMassnahme = (punkt: Punkt) => {
+    setSelectedPunkt(punkt);
+    setIsMassnahmeFormOpen(true);
+  };
 
   if (loading || !begehung) {
     return (
@@ -50,6 +58,7 @@ export default function BegehungDetailPage() {
   }
 
   return (
+    <>
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">
         <div className="flex items-center gap-4">
@@ -82,7 +91,12 @@ export default function BegehungDetailPage() {
                   )}
                   Punkt #{index + 1}: {punkt.status}
                 </CardTitle>
-                {/* Button to add measure will go here */}
+                 {punkt.status === 'Nicht OK' && (
+                  <Button size="sm" variant="outline" onClick={() => handleAddMassnahme(punkt)}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Maßnahme
+                  </Button>
+                )}
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -120,7 +134,15 @@ export default function BegehungDetailPage() {
         )}
       </main>
     </div>
+     {selectedPunkt && (
+        <MassnahmeForm
+            punkt={selectedPunkt}
+            begehung={begehung}
+            open={isMassnahmeFormOpen}
+            onOpenChange={setIsMassnahmeFormOpen}
+            onSuccess={triggerRefresh}
+        />
+     )}
+    </>
   );
 }
-
-    
