@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -97,9 +98,11 @@ import {
     updateBegehung as updateBegehungFromData,
     getAllBegehungen as getAllBegehungenFromData,
     getBegehungById as getBegehungByIdFromData,
+    addPunktToBegehung as addPunktToBegehungFromData,
+    updatePunktInBegehung as updatePunktInBegehungFromData,
     addMassnahmeToPunkt as addMassnahmeToPunktFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Massnahme } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Punkt, Massnahme } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -487,6 +490,8 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
     }
 }
 
+// --- CALIBRATION RECORDS ---
+
 export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData, isReturnFromService: boolean = false) {
     try {
         const user = await getCurrentUser();
@@ -532,6 +537,8 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
     }
 }
 
+
+// --- AUDITS (SPECIAL TESTS) ---
 
 export async function createAuditAction(formData: AuditFormData) {
     try {
@@ -579,6 +586,8 @@ export async function deleteAuditAction(id: string) {
 }
 
 
+// --- TEST PLANS ---
+
 export async function createTestPlanAction(formData: TestPlanFormData) {
     try {
         const user = await getCurrentUser();
@@ -624,6 +633,8 @@ export async function deleteTestPlanAction(id: string) {
     }
 }
 
+
+// --- CORPORATIONS ---
 
 export async function createCorporationAction(formData: CorporationFormData) {
     try {
@@ -675,6 +686,8 @@ export async function deleteCorporationAction(id: string) {
     }
 }
 
+
+// --- PEOPLE ---
 
 export async function createPersonAction(formData: PersonFormData) {
     try {
@@ -1453,8 +1466,8 @@ export async function createBegehungAction(data: BegehungFormData) {
         return { success: false, message: 'User not authenticated.' };
     }
     try {
-        await createBegehungFromData(data, user.id, user.name);
-        return { success: true };
+        const newBegehung = await createBegehungFromData(data, user.id, user.name);
+        return { success: true, begehung: newBegehung };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to create Begehung.';
         return { success: false, message };
@@ -1467,8 +1480,8 @@ export async function updateBegehungAction(id: string, data: BegehungFormData) {
         return { success: false, message: 'User not authenticated.' };
     }
     try {
-        await updateBegehungFromData(id, data, user.name);
-        return { success: true };
+        const updatedBegehung = await updateBegehungFromData(id, data, user.name);
+        return { success: true, begehung: updatedBegehung };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to update Begehung.';
         return { success: false, message };
@@ -1488,4 +1501,27 @@ export async function addMassnahmeAction(begehungId: string, punktId: string, da
   }
 }
 
+export async function addPunktToBegehungAction(begehungId: string, punktData: Omit<Punkt, 'id' | 'createdAt' | 'updatedAt'>) {
+    try {
+        const newPunkt = await addPunktToBegehungFromData(begehungId, punktData);
+        return { success: true, punkt: newPunkt };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add Punkt.";
+        return { success: false, message };
+    }
+}
+
+export async function updatePunktInBegehungAction(begehungId: string, punktId: string, punktData: Partial<Punkt>) {
+    try {
+        const updatedPunkt = await updatePunktInBegehungFromData(begehungId, punktId, punktData);
+        return { success: true, punkt: updatedPunkt };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update Punkt.";
+        return { success: false, message };
+    }
+}
     
+
+    
+
+
