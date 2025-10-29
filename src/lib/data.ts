@@ -58,6 +58,9 @@ import type {
   PlantSystemFormData,
   InspectionMethodObject,
   PressureVesselInspection,
+  Begehung,
+  BegehungFormData,
+  Punkt,
 } from './types';
 import { PERMISSIONS, FREQUENCY_OPTIONS } from './types';
 import { calculateCertificateScore } from './utils';
@@ -76,6 +79,7 @@ let allContractHistory = {};
 let allAudits = {};
 let allTestPlans = {};
 let allSystems = {};
+let allBegehungen = {};
 let allGaugeTypes: GaugeTypeObject[] = [];
 let allPasswordResetTokens: PasswordResetToken[] = [];
 let allServiceProviderTypes: ServiceProviderTypeObject[] = [];
@@ -123,7 +127,7 @@ export async function writeDataFile(fileName: string, data: any): Promise<void> 
         "audits.json", "test-plans.json", "gauge-types.json", "company-info.json",
         "gauge-history.json", "service-history.json", "contract-history.json", "supplier-evaluations.json",
         "certifying-bodies.json", "certificate-types.json", "materials.json", "label-formats.json",
-        "service-provider-types.json", "systems.json", "inspection-methods.json"
+        "service-provider-types.json", "systems.json", "inspection-methods.json", "begehungen.json"
     ];
     if (!allowedFiles.includes(fileName)) {
         throw new Error(`Invalid file name for import: ${fileName}`);
@@ -144,6 +148,7 @@ async function initData() {
     allAudits = await readData('audits.json');
     allTestPlans = await readData('test-plans.json');
     allSystems = await readData('systems.json');
+    allBegehungen = await readData('begehungen.json');
     allGaugeTypes = await readData('gauge-types.json');
     allServiceProviderTypes = await readData('service-provider-types.json');
     allCertificateTypes = await readData('certificate-types.json');
@@ -1874,4 +1879,61 @@ export async function deleteInspectionMethod(id: string, userName: string) {
         await writeData('inspection-methods.json', allInspectionMethods);
         await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
     }
+}
+
+// --- Begehungen ---
+export async function createBegehung(data: BegehungFormData, userId: string, userName: string) {
+    await initData();
+    const begehungId = `begehung-${uuidv4()}`;
+    const now = new Date().toISOString();
+
+    const newBegehung: Omit<Begehung, 'id' | 'inspector' | 'punkte'> = {
+        title: data.title,
+        date: data.date.toISOString(),
+        inspectorId: userId,
+        inspectorName: userName,
+        createdAt: now,
+        updatedAt: now,
+    };
+    
+    const punkte: Punkt[] = data.punkte.map(p => ({
+        ...p,
+        id: `punkt-${uuidv4()}`,
+        begehungId: begehungId,
+        createdAt: now,
+        updatedAt: now,
+    }));
+    
+    allBegehungen[begehungId] = {
+        ...newBegehung,
+        punkte: punkte
+    };
+    
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Create Begehung', details: `Created Begehung: ${data.title}` });
+}
+
+export async function getAllBegehungen(): Promise<Begehung[]> {
+    await initData();
+    return Object.entries(allBegehungen).map(([id, begehungData]) => {
+        const inspector = allPeople[begehungData.inspectorId] ? { id: begehungData.inspectorId, ...allPeople[begehungData.inspectorId] } : null;
+        return {
+            id,
+            ...begehungData,
+            inspector,
+        };
+    }).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export async function getBegehungById(id: string): Promise<Begehung | undefined> {
+    await initData();
+    const begehung = allBegehungen[id];
+    if (!begehung) return undefined;
+
+    const inspector = allPeople[begehung.inspectorId] ? { id: begehung.inspectorId, ...allPeople[begehung.inspectorId] } : null;
+    return {
+        id,
+        ...begehung,
+        inspector,
+    };
 }

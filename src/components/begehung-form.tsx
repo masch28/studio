@@ -1,0 +1,182 @@
+
+'use client';
+
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { format, parse, isValid } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
+import { CalendarIcon, Loader2, PlusCircle, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { createBegehungAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from './ui/separator';
+import { PunktFormCard } from './punkt-form-card';
+
+const punktSchema = z.object({
+    description: z.string().min(1, 'Description is required'),
+    status: z.enum(['OK', 'Nicht OK']),
+    photoUrls: z.array(z.string()).optional(),
+});
+
+const begehungFormSchema = z.object({
+  title: z.string().min(1, 'Title is required.'),
+  date: z.date({ required_error: 'Date is required.' }),
+  punkte: z.array(punktSchema).min(1, 'At least one inspection point is required.'),
+});
+
+type BegehungFormValues = z.infer<typeof begehungFormSchema>;
+
+export function BegehungForm() {
+  const { toast } = useToast();
+  const { i18n, language } = useI18n();
+  const locale = language === 'de' ? de : enUS;
+  const dateFormat = 'dd.MM.yyyy';
+  const router = useRouter();
+
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  
+  const form = useForm<BegehungFormValues>({
+    resolver: zodResolver(begehungFormSchema),
+    defaultValues: {
+      title: '',
+      date: new Date(),
+      punkte: [{ description: '', status: 'OK', photoUrls: [] }],
+    },
+  });
+  
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "punkte",
+  });
+
+  const onSubmit = async (values: BegehungFormValues) => {
+    const result = await createBegehungAction(values);
+
+    if (result.success) {
+      toast({
+        title: 'Begehung erstellt',
+        description: 'Die Begehung wurde erfolgreich gespeichert.',
+      });
+      router.push('/dashboard/begehungen');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Fehler',
+        description: result.message || 'Ein unbekannter Fehler ist aufgetreten.',
+      });
+    }
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Allgemeine Informationen</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Titel der Begehung *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="z.B. Monatliche Sicherheitsbegehung Halle 5" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Datum der Begehung *</FormLabel>
+                  <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, 'PPP', { locale })
+                          ) : (
+                            <span>Datum auswählen</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={(date) => {
+                            field.onChange(date);
+                            setDatePickerOpen(false);
+                        }}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <div className="space-y-4">
+            <h2 className="text-xl font-semibold">Prüfpunkte</h2>
+            {fields.map((field, index) => (
+                <PunktFormCard key={field.id} form={form} index={index} onRemove={() => remove(index)} />
+            ))}
+             <Button
+                type="button"
+                variant="outline"
+                onClick={() => append({ description: '', status: 'OK', photoUrls: [] })}
+            >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Prüfpunkt hinzufügen
+            </Button>
+        </div>
+
+        <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => router.back()}>
+                {i18n.cancel}
+            </Button>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Begehung speichern
+            </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}

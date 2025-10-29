@@ -474,9 +474,11 @@ export interface Begehung {
   title: string;
   date: string; // ISO date string
   inspectorId: string;
+  inspector: Person;
   inspectorName: string;
   createdAt: any; // Firestore ServerTimestamp
   updatedAt: any; // Firestore ServerTimestamp
+  punkte?: Punkt[];
 }
 
 export interface Punkt {
@@ -487,6 +489,7 @@ export interface Punkt {
   photoUrls?: string[];
   createdAt: any;
   updatedAt: any;
+  massnahmen?: Massnahme[];
 }
 
 export interface Massnahme {
@@ -500,3 +503,7 @@ export interface Massnahme {
   createdAt: any;
   updatedAt: any;
 }
+
+export type BegehungFormData = Omit<Begehung, 'id' | 'inspector' | 'createdAt' | 'updatedAt' | 'punkte'> & {
+  punkte: Array<Omit<Punkt, 'id' | 'begehungId' | 'createdAt' | 'updatedAt' | 'massnahmen'>>;
+};

@@ -94,8 +94,10 @@ import {
     deleteInspectionMethod as deleteInspectionMethodFromData,
     markSystemNotificationSent as markSystemNotificationSentData,
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
+    createBegehung as createBegehungFromData,
+    getAllBegehungen as getAllBegehungenFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData } from './types';
 import fs from 'fs/promises';
 import path from 'path';
 import { format } from 'date-fns';
@@ -317,6 +319,9 @@ export async function getSystemById(id: string): Promise<PlantSystem | undefined
 export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
     return getAllInspectionMethodsFromData();
 }
+export async function getAllBegehungen(): Promise<Begehung[]> {
+    return getAllBegehungenFromData();
+}
 
 
 // --- MUTATION ACTIONS ---
@@ -521,6 +526,7 @@ export async function deleteCalibrationRecordAction(gaugeId: string, recordId: s
         };
     }
 }
+
 
 export async function createAuditAction(formData: AuditFormData) {
     try {
@@ -1431,6 +1437,20 @@ export async function deleteInspectionMethod(id: string) {
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete inspection method.";
+        return { success: false, message };
+    }
+}
+
+export async function createBegehungAction(data: BegehungFormData) {
+    const user = await getCurrentUser();
+    if (!user) {
+        return { success: false, message: 'User not authenticated.' };
+    }
+    try {
+        await createBegehungFromData(data, user.id, user.name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to create Begehung.';
         return { success: false, message };
     }
 }
