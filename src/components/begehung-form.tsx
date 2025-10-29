@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
-import { format, parse, isValid } from 'date-fns';
+import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -28,35 +27,15 @@ import { createBegehungAction, updateBegehungAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from './ui/separator';
 import { PunktFormCard } from './punkt-form-card';
-import { useStorage, useFirebaseApp } from '@/firebase';
-import { Loader } from 'lucide-react';
-import type { Begehung } from '@/lib/types';
-
-const massnahmeSchema = z.object({
-    id: z.string().optional(),
-    description: z.string().min(1, 'Description is required'),
-    responsiblePerson: z.string().min(1, 'Responsible person is required'),
-    dueDate: z.date().nullable(),
-});
-
-const punktSchema = z.object({
-    id: z.string().optional(),
-    description: z.string().min(1, 'Description is required'),
-    status: z.enum(['OK', 'Nicht OK']),
-    photoUrls: z.array(z.string()).optional(),
-    bemerkung: z.string().optional(),
-    createdAt: z.any().optional(), // Keep existing timestamps
-    updatedAt: z.any().optional(),
-    massnahmen: z.array(massnahmeSchema).optional(),
-});
+import { useFirebaseApp } from '@/firebase';
+import { Begehung } from '@/lib/types';
+import { Accordion } from '@/components/ui/accordion';
 
 const begehungFormSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
   date: z.date({ required_error: 'Date is required.' }),
   participants: z.string().optional(),
-  punkte: z.array(punktSchema).min(1, 'At least one inspection point is required.'),
 });
 
 type BegehungFormValues = z.infer<typeof begehungFormSchema>;
@@ -65,74 +44,61 @@ interface BegehungFormProps {
   begehung?: Begehung;
 }
 
-
-export function BegehungForm({ begehung }: BegehungFormProps) {
+export function BegehungForm({ begehung: initialBegehung }: BegehungFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
-  const dateFormat = 'dd.MM.yyyy';
   const router = useRouter();
   const app = useFirebaseApp(); 
 
+  const [begehung, setBegehung] = useState<Begehung | undefined>(initialBegehung);
+  const [isSaving, setIsSaving] = useState(false);
+
   const isEditMode = !!begehung;
 
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
-  
   const form = useForm<BegehungFormValues>({
     resolver: zodResolver(begehungFormSchema),
     defaultValues: {
       title: '',
       date: new Date(),
       participants: '',
-      punkte: [{ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] }],
     },
   });
-
+  
   useEffect(() => {
       if (begehung) {
           form.reset({
               title: begehung.title,
               date: new Date(begehung.date),
               participants: begehung.participants?.join(', ') || '',
-              punkte: begehung.punkte?.map(p => ({
-                ...p,
-                massnahmen: p.massnahmen?.map(m => ({ ...m, dueDate: m.dueDate ? new Date(m.dueDate) : null })) || []
-              })) || [{ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] }],
           })
       }
   }, [begehung, form]);
   
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "punkte",
-  });
-
-  const onSubmit = async (values: BegehungFormValues) => {
-    const action = isEditMode
-        ? updateBegehungAction.bind(null, begehung.id)
-        : createBegehungAction;
-    
-    const result = await action(values as any);
-
-    if (result.success) {
-      toast({
-        title: isEditMode ? 'Begehung aktualisiert' : 'Begehung erstellt',
-        description: 'Die Begehung wurde erfolgreich gespeichert.',
-      });
+  const handleMainFormSubmit = async (values: BegehungFormValues) => {
+      setIsSaving(true);
       if (isEditMode) {
-        router.push(`/dashboard/begehungen/${begehung.id}`);
+          const result = await updateBegehungAction(begehung.id, values as any);
+          if (result.success) {
+            toast({ title: 'Begehung aktualisiert', description: 'Die Stammdaten wurden gespeichert.' });
+            const updatedBegehung = await result.begehung;
+            setBegehung(updatedBegehung);
+          } else {
+            toast({ variant: 'destructive', title: 'Fehler', description: result.message });
+          }
       } else {
-        router.push('/dashboard/begehungen');
+          const result = await createBegehungAction(values as any);
+           if (result.success) {
+                toast({ title: 'Begehung erstellt', description: 'Sie können nun Prüfpunkte hinzufügen.' });
+                const newBegehung = await result.begehung;
+                setBegehung(newBegehung);
+                router.replace(`/dashboard/begehungen/${newBegehung.id}/edit`, { scroll: false });
+           } else {
+                toast({ variant: 'destructive', title: 'Fehler', description: result.message });
+           }
       }
-      router.refresh();
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Fehler',
-        description: result.message || 'Ein unbekannter Fehler ist aufgetreten.',
-      });
-    }
-  };
+      setIsSaving(false);
+  }
   
   if (!app) {
     return (
@@ -144,7 +110,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleMainFormSubmit)} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>Allgemeine Informationen</CardTitle>
@@ -170,7 +136,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
                 render={({ field }) => (
                     <FormItem className="flex flex-col">
                     <FormLabel>Datum der Begehung *</FormLabel>
-                    <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                    <Popover>
                         <PopoverTrigger asChild>
                         <FormControl>
                             <Button
@@ -193,10 +159,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
                         <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={(date) => {
-                                field.onChange(date);
-                                setDatePickerOpen(false);
-                            }}
+                            onSelect={field.onChange}
                             disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
                             initialFocus
                         />
@@ -215,39 +178,55 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
                         <FormControl>
                             <Input placeholder="Namen, mit Komma getrennt" {...field} />
                         </FormControl>
-                         <FormDescription>Geben Sie die Namen der Teilnehmer ein.</FormDescription>
-                        <FormMessage />
+                         <FormMessage />
                         </FormItem>
                     )}
                     />
             </div>
+             <div className="flex justify-end">
+                <Button type="submit" disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isEditMode ? 'Stammdaten speichern' : 'Begehung anlegen'}
+                </Button>
+            </div>
           </CardContent>
         </Card>
 
-        <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Prüfpunkte</h2>
-            {fields.map((field, index) => (
-                <PunktFormCard key={field.id} form={form} index={index} onRemove={() => remove(index)} />
-            ))}
-             <Button
-                type="button"
-                variant="outline"
-                onClick={() => append({ description: '', status: 'OK', photoUrls: [], bemerkung: '', massnahmen: [] })}
-            >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Prüfpunkt hinzufügen
-            </Button>
-        </div>
-
-        <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => router.back()}>
-                {i18n.cancel}
-            </Button>
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Begehung speichern
-            </Button>
-        </div>
+        {isEditMode && (
+          <div className="space-y-4">
+              <h2 className="text-xl font-semibold">Prüfpunkte</h2>
+               <Accordion type="multiple" className="w-full space-y-4">
+                {(begehung.punkte || []).map((punkt, index) => (
+                    <PunktFormCard
+                        key={punkt.id || `new-${index}`}
+                        begehungId={begehung.id}
+                        punkt={punkt}
+                        onUpdate={(updatedPunkt) => {
+                            const newPunkte = [...(begehung.punkte || [])];
+                            newPunkte[index] = updatedPunkt;
+                            setBegehung({...begehung, punkte: newPunkte});
+                        }}
+                         onRemove={async () => {
+                            // Implement remove logic in actions.ts if needed
+                            const newPunkte = (begehung.punkte || []).filter((_, i) => i !== index);
+                            setBegehung({...begehung, punkte: newPunkte});
+                        }}
+                    />
+                ))}
+              </Accordion>
+               <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    const newPunkte = [...(begehung.punkte || []), {description: '', status: 'OK'}];
+                    setBegehung({...begehung, punkte: newPunkte});
+                  }}
+              >
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Prüfpunkt hinzufügen
+              </Button>
+          </div>
+        )}
       </form>
     </Form>
   );

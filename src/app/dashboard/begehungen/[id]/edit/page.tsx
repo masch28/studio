@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -46,16 +45,14 @@ export default function EditBegehungPage() {
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
-        {loading ? (
+        {loading || !begehung ? (
             <div className="flex h-full w-full items-center justify-center p-8">
                 <Loader2 className="h-8 w-8 animate-spin" />
             </div>
         ) : (
-            <BegehungForm begehung={begehung!} />
+            <BegehungForm begehung={begehung} />
         )}
       </main>
     </div>
   );
 }
-
-    
