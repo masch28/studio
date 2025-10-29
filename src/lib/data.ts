@@ -1930,7 +1930,6 @@ export async function updateBegehung(id: string, data: BegehungFormData, userNam
         updatedAt: now,
         punkte: data.punkte.map(p => {
             // If the punkt has an ID, it's an existing one, otherwise it's new.
-            // For simplicity, this mock assumes we replace all punkte.
             // A more robust implementation would diff the arrays.
             return {
                 ...p,

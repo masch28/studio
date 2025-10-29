@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { z } from 'zod';
@@ -25,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { createBegehungAction } from '@/lib/actions';
+import { createBegehungAction, updateBegehungAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,12 +32,16 @@ import { Separator } from './ui/separator';
 import { PunktFormCard } from './punkt-form-card';
 import { useStorage, useFirebaseApp } from '@/firebase';
 import { Loader } from 'lucide-react';
+import type { Begehung } from '@/lib/types';
 
 const punktSchema = z.object({
+    id: z.string().optional(),
     description: z.string().min(1, 'Description is required'),
     status: z.enum(['OK', 'Nicht OK']),
     photoUrls: z.array(z.string()).optional(),
     bemerkung: z.string().optional(),
+    createdAt: z.any().optional(), // Keep existing timestamps
+    updatedAt: z.any().optional(),
 });
 
 const begehungFormSchema = z.object({
@@ -50,13 +53,20 @@ const begehungFormSchema = z.object({
 
 type BegehungFormValues = z.infer<typeof begehungFormSchema>;
 
-export function BegehungForm() {
+interface BegehungFormProps {
+  begehung?: Begehung;
+}
+
+
+export function BegehungForm({ begehung }: BegehungFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const dateFormat = 'dd.MM.yyyy';
   const router = useRouter();
-  const app = useFirebaseApp(); // This will be null until the provider is ready
+  const app = useFirebaseApp(); 
+
+  const isEditMode = !!begehung;
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   
@@ -69,6 +79,17 @@ export function BegehungForm() {
       punkte: [{ description: '', status: 'OK', photoUrls: [], bemerkung: '' }],
     },
   });
+
+  useEffect(() => {
+      if (begehung) {
+          form.reset({
+              title: begehung.title,
+              date: new Date(begehung.date),
+              participants: begehung.participants?.join(', ') || '',
+              punkte: begehung.punkte || [{ description: '', status: 'OK', photoUrls: [], bemerkung: '' }],
+          })
+      }
+  }, [begehung, form]);
   
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -76,14 +97,19 @@ export function BegehungForm() {
   });
 
   const onSubmit = async (values: BegehungFormValues) => {
-    const result = await createBegehungAction(values as any);
+    const action = isEditMode
+        ? updateBegehungAction.bind(null, begehung.id)
+        : createBegehungAction;
+    
+    const result = await action(values as any);
 
     if (result.success) {
       toast({
-        title: 'Begehung erstellt',
+        title: isEditMode ? 'Begehung aktualisiert' : 'Begehung erstellt',
         description: 'Die Begehung wurde erfolgreich gespeichert.',
       });
-      router.push('/dashboard/begehungen');
+      router.push(`/dashboard/begehungen/${isEditMode ? begehung.id : ''}`);
+      router.refresh();
     } else {
       toast({
         variant: 'destructive',
@@ -211,5 +237,3 @@ export function BegehungForm() {
     </Form>
   );
 }
-
-    

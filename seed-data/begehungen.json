@@ -18,5 +18,29 @@
         "updatedAt": "2025-10-29T11:43:09.243Z"
       }
     ]
+  },
+  "begehung-e205df18-a0df-4d81-af8d-8fc971c51e7a": {
+    "title": "UWS Begehung",
+    "date": "2025-10-29T12:03:07.009Z",
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "participants": [
+      "M. Schmidt",
+      "B. Ilgner"
+    ],
+    "createdAt": "2025-10-29T12:04:03.358Z",
+    "updatedAt": "2025-10-29T12:04:03.358Z",
+    "punkte": [
+      {
+        "description": "OK",
+        "status": "OK",
+        "photoUrls": [],
+        "bemerkung": "",
+        "id": "punkt-63464588-04ae-41e8-a56d-2128839a3af4",
+        "begehungId": "begehung-e205df18-a0df-4d81-af8d-8fc971c51e7a",
+        "createdAt": "2025-10-29T12:04:03.358Z",
+        "updatedAt": "2025-10-29T12:04:03.358Z"
+      }
+    ]
   }
 }
