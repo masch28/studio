@@ -18,6 +18,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '.
 import { Popover, PopoverTrigger, PopoverContent } from './ui/popover';
 import { Calendar } from './ui/calendar';
 import { format } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 
@@ -247,4 +248,3 @@ function DatePickerField({ field }: { field: any }) {
         </Popover>
     );
 }
-
