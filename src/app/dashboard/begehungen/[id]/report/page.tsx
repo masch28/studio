@@ -6,8 +6,8 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2, Calendar, User, Users, ClipboardCheck, AlertTriangle, CheckCircle, Camera, Printer } from 'lucide-react';
-import type { Begehung, Punkt, Massnahme } from '@/lib/types';
-import { getBegehungById } from '@/lib/actions';
+import type { Begehung, Punkt, Massnahme, CompanyInfo } from '@/lib/types';
+import { getBegehungById, getCompanyInfo } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -16,17 +16,23 @@ import Image from 'next/image';
 export default function BegehungReportPage() {
   const params = useParams<{ id: string }>();
   const [begehung, setBegehung] = useState<Begehung | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
 
   useEffect(() => {
     async function fetchData() {
-      const data = await getBegehungById(params.id);
-      if (!data) {
+      const [begehungData, companyInfoData] = await Promise.all([
+        getBegehungById(params.id),
+        getCompanyInfo(),
+      ]);
+
+      if (!begehungData) {
         notFound();
       }
-      setBegehung(data);
+      setBegehung(begehungData);
+      setCompanyInfo(companyInfoData);
       setLoading(false);
     }
     fetchData();
@@ -78,11 +84,18 @@ export default function BegehungReportPage() {
         <div className="prose prose-sm dark:prose-invert mx-auto max-w-4xl rounded-lg bg-card p-8 shadow-sm print:p-0 print:shadow-none print:prose-base">
           <header className="not-prose border-b pb-4 mb-8">
              <div className="flex justify-between items-start">
-                <h1 className="text-3xl font-bold">Begehungsprotokoll: {begehung.title}</h1>
-                <div className="text-right text-sm text-muted-foreground">
-                    <p>Datum: {format(new Date(begehung.date), 'P', { locale })}</p>
-                    <p>Prüfer: {begehung.inspectorName}</p>
+                <div>
+                    <h1 className="text-3xl font-bold">Begehungsprotokoll: {begehung.title}</h1>
+                    <div className="text-sm text-muted-foreground mt-2">
+                        <p>Datum: {format(new Date(begehung.date), 'P', { locale })}</p>
+                        <p>Prüfer: {begehung.inspectorName}</p>
+                    </div>
                 </div>
+                {companyInfo?.logoUrl && (
+                    <div className="relative h-16 w-32">
+                        <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} Logo`} fill className="object-contain" />
+                    </div>
+                )}
             </div>
             {begehung.participants && begehung.participants.length > 0 && (
               <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
