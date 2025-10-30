@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -16,6 +15,8 @@ export function PhotoUpload({ onUrlsChange, initialUrls = [] }: PhotoUploadProps
   const [previews, setPreviews] = useState<string[]>(initialUrls);
   const [isUploading, setIsUploading] = useState<boolean[]>(initialUrls.map(() => false));
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
 
   const handleFileChange = useCallback(async (files: FileList | null) => {
     if (!files) return;
@@ -78,6 +79,27 @@ export function PhotoUpload({ onUrlsChange, initialUrls = [] }: PhotoUploadProps
 
   }, [onUrlsChange]);
 
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+  
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (!isUploading.some(u=>u) && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFileChange(e.dataTransfer.files);
+    }
+  };
+
 
   const handleRemoveImage = (index: number) => {
     const newPreviews = [...previews];
@@ -122,15 +144,17 @@ export function PhotoUpload({ onUrlsChange, initialUrls = [] }: PhotoUploadProps
             </div>}
           </div>
         ))}
-         <button
-            type="button"
+         <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
             onClick={onButtonClick}
             className={cn(
                 'flex flex-col items-center justify-center w-full aspect-square border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/50 transition-colors',
-                 isUploading.some(u => u) && 'cursor-not-allowed opacity-60'
+                 isUploading.some(u => u) && 'cursor-not-allowed opacity-60',
+                 isDragging && 'border-primary bg-primary/10'
             )}
-            disabled={isUploading.some(u => u)}
-            >
+        >
             <div className="flex flex-col items-center justify-center text-center">
                 <Camera className="w-8 h-8 mb-2 text-muted-foreground" />
                 <p className="text-xs text-muted-foreground">Foto hinzufügen</p>
@@ -144,7 +168,7 @@ export function PhotoUpload({ onUrlsChange, initialUrls = [] }: PhotoUploadProps
                 disabled={isUploading.some(u => u)}
                 multiple
             />
-        </button>
+        </div>
       </div>
     </div>
   );
