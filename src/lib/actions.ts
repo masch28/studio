@@ -1,4 +1,3 @@
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -741,12 +740,12 @@ export async function deletePersonAction(id: string) {
     }
 }
 
-export async function updateRolePermissionsAction(role: UserRole, permissions: Permission[]) {
+export async function updateRolePermissionsAction(role: UserRole, perms: Permission[]) {
     if (role !== 'User') {
          return { success: false, message: 'Only User role permissions can be modified.' };
     }
     try {
-        await updateRolePermissionsData(role, permissions);
+        await updateRolePermissionsData(role, perms);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -1539,3 +1538,15 @@ export async function createFollowUpBegehungAction(sourceBegehungId: string): Pr
     return { success: false, message };
   }
 }
+
+    
+
+    
+
+
+
+
+    
+
+
+
