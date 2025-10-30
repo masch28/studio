@@ -6,75 +6,77 @@ import Image from 'next/image';
 import { UploadCloud, X, Loader2, Camera } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { useStorage } from '@/firebase';
-import { ref, uploadBytes, getDownloadURL, type FirebaseStorage } from 'firebase/storage';
 
 interface PhotoUploadProps {
   onUrlsChange: (urls: string[]) => void;
   initialUrls?: string[];
 }
 
-async function uploadFile(storage: FirebaseStorage, file: File): Promise<string | null> {
-    if (file.size > 15 * 1024 * 1024) { // 15MB limit
-        alert("File size exceeds 15MB. Please choose a smaller image.");
-        return null;
-    }
-
-    const storageRef = ref(storage, `begehungen/${Date.now()}-${file.name}`);
-
-    try {
-        const snapshot = await uploadBytes(storageRef, file);
-        return await getDownloadURL(snapshot.ref);
-    } catch (error) {
-        console.error("Upload failed:", error);
-        alert("Image upload failed. Please try again.");
-        return null;
-    }
-}
-
-
 export function PhotoUpload({ onUrlsChange, initialUrls = [] }: PhotoUploadProps) {
   const [previews, setPreviews] = useState<string[]>(initialUrls);
   const [isUploading, setIsUploading] = useState<boolean[]>(initialUrls.map(() => false));
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const storage = useStorage();
 
   const handleFileChange = useCallback(async (files: FileList | null) => {
-    if (!files || !storage) {
-        if(!storage) console.error("Firebase Storage is not available.");
-        return;
-    }
+    if (!files) return;
 
-    const newLocalPreviews = Array.from(files).map(file => ({ file, tempUrl: URL.createObjectURL(file) }));
+    const newFiles = Array.from(files);
+    const newPreviews = newFiles.map(file => ({ file, tempUrl: URL.createObjectURL(file) }));
 
-    // Update UI instantly with local previews
-    setPreviews(prev => [...prev, ...newLocalPreviews.map(p => p.tempUrl)]);
-    setIsUploading(prev => [...prev, ...new Array(files.length).fill(true)]);
-
-    const uploadPromises = newLocalPreviews.map(p => uploadFile(storage, p.file));
-    const uploadedUrls = await Promise.all(uploadPromises);
-
-    const finalUrls = [...previews];
+    setPreviews(prev => [...prev, ...newPreviews.map(p => p.tempUrl)]);
+    setIsUploading(prev => [...prev, ...new Array(newFiles.length).fill(true)]);
     
-    // Replace temp URLs with final URLs
-    newLocalPreviews.forEach((p, index) => {
-        const tempUrlIndex = finalUrls.indexOf(p.tempUrl);
-        if (tempUrlIndex !== -1) {
-            if (uploadedUrls[index]) {
-                finalUrls[tempUrlIndex] = uploadedUrls[index] as string;
-            } else {
-                // If upload failed, remove the preview
-                finalUrls.splice(tempUrlIndex, 1);
-            }
+    const uploadPromises = newFiles.map(async (file, index) => {
+      try {
+        if (file.size > 15 * 1024 * 1024) { // 15MB limit
+            alert(`File ${file.name} exceeds 15MB limit.`);
+            return { tempUrl: newPreviews[index].tempUrl, finalUrl: null };
         }
-        URL.revokeObjectURL(p.tempUrl);
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+        });
+
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+            return { tempUrl: newPreviews[index].tempUrl, finalUrl: result.url };
+        } else {
+             throw new Error(result.message || `Upload failed for ${file.name}`);
+        }
+      } catch (error) {
+        console.error("Upload failed:", error);
+        alert(`Upload failed for ${file.name}.`);
+        return { tempUrl: newPreviews[index].tempUrl, finalUrl: null };
+      }
     });
 
-    setPreviews(finalUrls);
-    setIsUploading(new Array(finalUrls.length).fill(false));
-    onUrlsChange(finalUrls);
+    const results = await Promise.all(uploadPromises);
+    
+    setPreviews(currentPreviews => {
+        const updatedPreviews = [...currentPreviews];
+        results.forEach(result => {
+            const tempUrlIndex = updatedPreviews.indexOf(result.tempUrl);
+            if (tempUrlIndex !== -1) {
+                if (result.finalUrl) {
+                    updatedPreviews[tempUrlIndex] = result.finalUrl;
+                } else {
+                    // Remove if upload failed
+                    updatedPreviews.splice(tempUrlIndex, 1);
+                }
+            }
+        });
+        onUrlsChange(updatedPreviews);
+        return updatedPreviews;
+    });
 
-  }, [storage, onUrlsChange, previews]);
+    setIsUploading(prev => prev.slice(0, prev.length - newFiles.length));
+
+
+  }, [onUrlsChange]);
 
 
   const handleRemoveImage = (index: number) => {
