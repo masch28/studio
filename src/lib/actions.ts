@@ -1,3 +1,4 @@
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -492,7 +493,6 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 }
 
 // --- CALIBRATION RECORDS ---
-
 export async function addCalibrationRecordAction(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
     try {
         const user = await getCurrentUser();
@@ -740,6 +740,7 @@ export async function deletePersonAction(id: string) {
     }
 }
 
+// --- PERMISSIONS ---
 export async function updateRolePermissionsAction(role: UserRole, perms: Permission[]) {
     if (role !== 'User') {
          return { success: false, message: 'Only User role permissions can be modified.' };
@@ -756,6 +757,7 @@ export async function updateRolePermissionsAction(role: UserRole, perms: Permiss
     }
 }
 
+// --- APP DATA ---
 export async function resetAllDataAction() {
     // This is a mock implementation
     return new Promise<{ success: boolean; message?: string }>((resolve) => {
@@ -1547,6 +1549,7 @@ export async function createFollowUpBegehungAction(sourceBegehungId: string): Pr
 
 
     
+
 
 
 
