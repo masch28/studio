@@ -992,6 +992,7 @@ export async function deleteCorporation(id: string, userName: string) {
 
 }
 
+
 // --- SUPPLIER EVALUATIONS ---
 export async function addSupplierEvaluation(data: SupplierEvaluationFormData, userName: string) {
     const { corporationId } = data;
@@ -2061,7 +2062,7 @@ export async function createFollowUpBegehung(sourceBegehungId: string, userId: s
 
     const newBegehung = await createBegehung(newBegehungData, userId, userName);
 
-    for (const punkt of nokPunkte) {
+    const punkteCreationPromises = nokPunkte.map(async (punkt, index) => {
         const massnahmenText = (punkt.massnahmen || [])
             .map(m => `Maßnahme: ${m.description} (Verantw.: ${m.responsiblePerson})`)
             .join('; ');
@@ -2076,10 +2077,10 @@ export async function createFollowUpBegehung(sourceBegehungId: string, userId: s
             massnahmen: [],
         };
         await addPunktToBegehung(newBegehung.id, newPunkt);
-    }
+    });
+
+    await Promise.all(punkteCreationPromises);
     
-    // Re-fetch to ensure all punkte are included in the returned object if needed,
-    // but for now, just returning the ID is sufficient for redirection.
     return newBegehung.id;
 }
     
@@ -2090,5 +2091,6 @@ export async function createFollowUpBegehung(sourceBegehungId: string, userId: s
 
 
     
+
 
 
