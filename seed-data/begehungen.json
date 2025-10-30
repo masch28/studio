@@ -39,12 +39,135 @@
       {
         "description": "Umkleide Herren",
         "status": "Nicht OK",
-        "photoUrls": [],
-        "bemerkung": "Fussmatte defekt, ",
+        "photoUrls": [
+          "/uploads/1761822016513-IMG_0784.jpeg",
+          "/uploads/1761822027621-IMG_0785.jpeg",
+          "/uploads/1761822034474-IMG_0786.jpeg",
+          "/uploads/1761822043315-IMG_0787.jpeg",
+          "/uploads/1761822049807-IMG_0788.jpeg",
+          "/uploads/1761822057440-IMG_0789.jpeg"
+        ],
+        "bemerkung": "Fussmatte defekt, Gerümpel auf den Spinden (Schuhe, Kartons, Mülleimerdeckel u.ä), Arbeitskleidung liegt in der Ecke, Fliesen abgeplatzt, Monitor in Dusche",
         "massnahmen": [],
         "id": "punkt-88a4ed6f-2f68-46e3-83f0-d92b3724f494",
         "createdAt": "2025-10-30T10:54:25.609Z",
-        "updatedAt": "2025-10-30T10:54:25.609Z"
+        "updatedAt": "2025-10-30T11:02:25.231Z"
+      },
+      {
+        "description": "WV Halle 1",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761822196786-IMG_0790.jpeg",
+          "/uploads/1761822284015-IMG_0793.jpeg"
+        ],
+        "bemerkung": "Aushang Brände schmutzig, Sozialraum Leergutsammlung",
+        "massnahmen": [],
+        "id": "punkt-2eec0dc5-d15e-4466-a04b-bd26512f61c0",
+        "createdAt": "2025-10-30T11:03:35.889Z",
+        "updatedAt": "2025-10-30T11:04:52.305Z"
+      },
+      {
+        "description": "WV Halle 2",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761823957577-IMG_0794.jpeg"
+        ],
+        "bemerkung": "Kabeltrommel defekt , Verstoss Hartplastikpolitik, Verletzungsgefahr",
+        "massnahmen": [],
+        "id": "punkt-951cd870-5864-468d-8310-95a1e58484f1",
+        "createdAt": "2025-10-30T11:34:06.136Z",
+        "updatedAt": "2025-10-30T11:34:06.136Z"
+      },
+      {
+        "description": "WV Halle 3 (Conslit)",
+        "status": "OK",
+        "photoUrls": [],
+        "massnahmen": [],
+        "id": "punkt-20df2e49-97a8-4f31-a52b-c477742bacdd",
+        "createdAt": "2025-10-30T11:34:47.622Z",
+        "updatedAt": "2025-10-30T11:34:47.622Z"
+      },
+      {
+        "description": "Druckvorstufe",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824146826-IMG_0795.jpeg",
+          "/uploads/1761824154617-IMG_0796.jpeg",
+          "/uploads/1761824165449-IMG_0797.jpeg"
+        ],
+        "bemerkung": "Pflaster leer, Gerümpel auf und unter dem Tisch",
+        "massnahmen": [],
+        "id": "punkt-de6f0de3-5eab-4900-9707-57b5a5a11ca3",
+        "createdAt": "2025-10-30T11:37:18.022Z",
+        "updatedAt": "2025-10-30T11:37:18.022Z"
+      },
+      {
+        "description": "Warenausgang / Lager",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824290969-IMG_0805.jpeg"
+        ],
+        "bemerkung": "Müll in Postbehälter, neben Rechner Hochregalstapler",
+        "massnahmen": [],
+        "id": "punkt-5636f272-4364-4fd0-bd87-a8760aeaba85",
+        "createdAt": "2025-10-30T11:38:51.616Z",
+        "updatedAt": "2025-10-30T11:38:51.616Z"
+      },
+      {
+        "description": "Drucksaal Drent/MM",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824373238-IMG_0806.jpeg",
+          "/uploads/1761824382067-IMG_0807.jpeg",
+          "/uploads/1761824391282-IMG_0808.jpeg",
+          "/uploads/1761824401200-IMG_0809.jpeg"
+        ],
+        "bemerkung": "Verschmutzung Gerätschaften (Ameise, Feger), Stoffe nicht auf Auffangwanne, Werkzeugorganisation",
+        "massnahmen": [],
+        "id": "punkt-d500640f-a8d1-4109-9a26-c429d72dec3a",
+        "createdAt": "2025-10-30T11:40:57.977Z",
+        "updatedAt": "2025-10-30T11:40:57.977Z"
+      },
+      {
+        "description": "Drucksaal Offset",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824498801-IMG_0810.jpeg",
+          "/uploads/1761824503657-IMG_0811.jpeg",
+          "/uploads/1761824509837-IMG_0812.jpeg",
+          "/uploads/1761824517595-IMG_0813.jpeg"
+        ],
+        "bemerkung": "Lagerung Gefahrstoffe (nicht auf Auffangwanne), Bolzen ragen aus dem Boden (Stolpergefahr), Metallplatte im Boden nicht OK (Stolpergefahr), Lagerung Gerümpel auf Auffangwanne",
+        "massnahmen": [],
+        "id": "punkt-e2bf73bc-a25f-4745-b321-34a5a7b37b76",
+        "createdAt": "2025-10-30T11:43:23.517Z",
+        "updatedAt": "2025-10-30T11:43:23.517Z"
+      },
+      {
+        "description": "Warenannahme ",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824663589-IMG_0814.jpeg",
+          "/uploads/1761824669037-IMG_0815.jpeg"
+        ],
+        "bemerkung": "Rammschutz Stapelwender defekt, Lagerung Stoffe auf Notfallwanne NOK",
+        "massnahmen": [],
+        "id": "punkt-98fa12a1-4bd6-41e8-99e0-637dcdb6733d",
+        "createdAt": "2025-10-30T11:45:07.429Z",
+        "updatedAt": "2025-10-30T11:45:07.429Z"
+      },
+      {
+        "description": "Gefahrstofflager",
+        "status": "Nicht OK",
+        "photoUrls": [
+          "/uploads/1761824776427-IMG_0816.jpeg",
+          "/uploads/1761824786672-IMG_0817.jpeg"
+        ],
+        "bemerkung": "Blaues Fass nicht auf Auffangwanne, Blätter überall",
+        "massnahmen": [],
+        "id": "punkt-2f97b4bf-1821-4cf5-8b31-ce954577cbd1",
+        "createdAt": "2025-10-30T11:46:32.670Z",
+        "updatedAt": "2025-10-30T11:46:32.670Z"
       }
     ]
   }

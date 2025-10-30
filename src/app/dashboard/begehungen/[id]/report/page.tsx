@@ -67,7 +67,7 @@ export default function BegehungReportPage() {
                         <span className="sr-only">Zurück</span>
                     </Link>
                 </Button>
-                <h1 className="text-2xl font-bold tracking-tight">Druckvorschau: Begehungsbericht</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Druckvorschau: Begehungsprotokoll</h1>
             </div>
           <Button onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
@@ -77,19 +77,15 @@ export default function BegehungReportPage() {
 
         <div className="prose prose-sm dark:prose-invert mx-auto max-w-4xl rounded-lg bg-card p-8 shadow-sm print:p-0 print:shadow-none print:prose-base">
           <header className="not-prose border-b pb-4 mb-8">
-            <h1 className="text-3xl font-bold">{begehung.title}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span>{format(new Date(begehung.date), 'P', { locale })}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <User className="h-4 w-4" />
-                <span>Prüfer: {begehung.inspectorName}</span>
-              </div>
+             <div className="flex justify-between items-start">
+                <h1 className="text-3xl font-bold">Begehungsprotokoll: {begehung.title}</h1>
+                <div className="text-right text-sm text-muted-foreground">
+                    <p>Datum: {format(new Date(begehung.date), 'P', { locale })}</p>
+                    <p>Prüfer: {begehung.inspectorName}</p>
+                </div>
             </div>
             {begehung.participants && begehung.participants.length > 0 && (
-              <div className="mt-2 flex items-center gap-2 text-muted-foreground">
+              <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                 <Users className="h-4 w-4" />
                 <span>Teilnehmer: {begehung.participants.join(', ')}</span>
               </div>
