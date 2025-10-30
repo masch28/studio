@@ -1,15 +1,16 @@
 {
   "begehung-96f96c4b-e64a-4992-8558-4073c6fc401c": {
-    "title": "UWS 2025",
+    "title": "UWS 2025_10",
     "date": "2025-10-28T23:00:00.000Z",
     "inspectorId": "person-1",
     "inspectorName": "Markus Schmidt",
     "participants": [
       "Markus Schmidt",
-      "Bettina Ilgner"
+      "Bettina Ilgner",
+      "Zeitweise: P. Weber"
     ],
     "createdAt": "2025-10-30T10:31:40.780Z",
-    "updatedAt": "2025-10-30T10:41:50.360Z",
+    "updatedAt": "2025-10-30T11:55:49.217Z",
     "punkte": [
       {
         "description": "Schleuse Produktion",

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -239,6 +238,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                 <Link href="/dashboard/audits" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
                                     <ClipboardCheck />
                                     <span>{'Prüfungen'}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/begehungen')} tooltip={'Begehungen'} disabled={!isLicenseActive || proFeaturesDisabled}>
+                                <Link href="/dashboard/begehungen" aria-disabled={!isLicenseActive || proFeaturesDisabled}>
+                                    <ShieldCheckIcon />
+                                    <span>Begehungen</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
