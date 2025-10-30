@@ -26,6 +26,25 @@
         "id": "punkt-98459bcc-e342-4a53-b461-22822dc743cb",
         "createdAt": "2025-10-30T10:40:47.201Z",
         "updatedAt": "2025-10-30T10:40:47.201Z"
+      },
+      {
+        "description": "Umkleide Damen",
+        "status": "OK",
+        "photoUrls": [],
+        "massnahmen": [],
+        "id": "punkt-4965c65d-a78e-4f7f-acbc-4816802bbe08",
+        "createdAt": "2025-10-30T10:52:40.947Z",
+        "updatedAt": "2025-10-30T10:52:40.947Z"
+      },
+      {
+        "description": "Umkleide Herren",
+        "status": "Nicht OK",
+        "photoUrls": [],
+        "bemerkung": "Fussmatte defekt, ",
+        "massnahmen": [],
+        "id": "punkt-88a4ed6f-2f68-46e3-83f0-d92b3724f494",
+        "createdAt": "2025-10-30T10:54:25.609Z",
+        "updatedAt": "2025-10-30T10:54:25.609Z"
       }
     ]
   }
