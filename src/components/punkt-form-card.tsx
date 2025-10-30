@@ -115,7 +115,7 @@ export function PunktFormCard({ begehungId, punkt, onUpdate, onRemove }: PunktFo
         </AccordionTrigger>
         <AccordionContent>
           <FormProvider {...form}>
-            <form onSubmit={form.handleSubmit(handleSavePunkt)}>
+            <div className="space-y-4">
                 <CardContent className="space-y-4">
                     <FormField
                         control={form.control}
@@ -269,13 +269,13 @@ export function PunktFormCard({ begehungId, punkt, onUpdate, onRemove }: PunktFo
                              <Trash2 className="h-4 w-4 mr-2" />
                             Entfernen
                         </Button>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="button" onClick={form.handleSubmit(handleSavePunkt)} disabled={isSubmitting}>
                             {isSubmitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                             Prüfpunkt speichern
                         </Button>
                     </div>
                 </CardContent>
-            </form>
+            </div>
           </FormProvider>
         </AccordionContent>
       </Card>

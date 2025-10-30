@@ -34,7 +34,8 @@ import {
     deleteGaugeType as deleteGaugeTypeFromData,
     addGauge, updateGauge, deleteGauge as deleteGaugeData, 
     markNotificationSent as markNotificationSentData, 
-    addCalibrationRecord, updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
+    addCalibrationRecord as addCalibrationRecordFromData,
+    updateCalibrationRecord, deleteCalibrationRecord as deleteCalibrationRecordData, 
     addCorporation, updateCorporation, deleteCorporation as deleteCorporationData, 
     setGaugeBlockedStatus, 
     addPerson, updatePerson, deletePerson as deletePersonData, 
@@ -96,6 +97,7 @@ import {
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
     createBegehung as createBegehungFromData,
     updateBegehung as updateBegehungFromData,
+    deleteBegehung as deleteBegehungFromData,
     getAllBegehungen as getAllBegehungenFromData,
     getBegehungById as getBegehungByIdFromData,
     addPunktToBegehung as addPunktToBegehungFromData,
@@ -475,7 +477,7 @@ export async function markSystemNotificationSentAction(id: string) {
 }
 
 
-export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -491,12 +493,11 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 }
 
 // --- CALIBRATION RECORDS ---
-
-export async function addCalibrationRecordAction(gaugeId: string, formData: CalibrationRecordFormData, isReturnFromService: boolean = false) {
+export async function addCalibrationRecordAction(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
-        await addCalibrationRecord(gaugeId, formData, isReturnFromService, userName);
+        await addCalibrationRecordFromData(gaugeId, recordData, isReturnFromService, userName);
     } catch (error) {
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
@@ -507,11 +508,11 @@ export async function addCalibrationRecordAction(gaugeId: string, formData: Cali
     return { success: true };
 }
 
-export async function updateCalibrationRecordAction(gaugeId: string, recordId: string, formData: CalibrationRecordFormData) {
+export async function updateCalibrationRecordAction(gaugeId: string, recordId: string, recordData: CalibrationRecordFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
-        await updateCalibrationRecord(gaugeId, recordId, formData, userName);
+        await updateCalibrationRecord(gaugeId, recordId, recordData, userName);
     } catch (error) {
          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
          return {
@@ -960,7 +961,7 @@ export async function deleteGaugeType(id: string, userName: string) {
     }
 }
 
-export async function addMaterial(data: MaterialFormData, userName: string) {
+export async function addMaterial(data: MaterialFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -972,7 +973,7 @@ export async function addMaterial(data: MaterialFormData, userName: string) {
     }
 }
 
-export async function updateMaterial(id: string, data: MaterialFormData, userName: string) {
+export async function updateMaterial(id: string, data: MaterialFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -996,7 +997,7 @@ export async function deleteMaterial(id: string, userName: string) {
     }
 }
 
-export async function toggleMaterialActive(id: string, isActive: boolean, userName: string) {
+export async function toggleMaterialActive(id: string, isActive: boolean) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1009,7 +1010,7 @@ export async function toggleMaterialActive(id: string, isActive: boolean, userNa
 }
 
 
-export async function addLabelFormat(data: LabelFormatFormData, userName: string) {
+export async function addLabelFormat(data: LabelFormatFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1021,7 +1022,7 @@ export async function addLabelFormat(data: LabelFormatFormData, userName: string
     }
 }
 
-export async function updateLabelFormat(id: string, data: LabelFormatFormData, userName: string) {
+export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1045,7 +1046,7 @@ export async function deleteLabelFormat(id: string, userName: string) {
     }
 }
 
-export async function toggleLabelFormatActive(id: string, isActive: boolean, userName: string) {
+export async function toggleLabelFormatActive(id: string, isActive: boolean) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1461,52 +1462,49 @@ export async function deleteInspectionMethod(id: string, userName: string) {
 
 // --- Begehungen ---
 export async function createBegehungAction(data: BegehungFormData) {
-    const user = await getCurrentUser();
-    if (!user) {
-        return { success: false, message: 'User not authenticated.' };
-    }
     try {
+        const user = await getCurrentUser();
+        if (!user) throw new Error("User not authenticated.");
         const newBegehung = await createBegehungFromData(data, user.id, user.name);
         return { success: true, begehung: newBegehung };
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to create Begehung.';
+        const message = error instanceof Error ? error.message : 'Unknown error';
         return { success: false, message };
     }
 }
 
+
 export async function updateBegehungAction(id: string, data: BegehungFormData) {
-    const user = await getCurrentUser();
-    if (!user) {
-        return { success: false, message: 'User not authenticated.' };
-    }
     try {
+        const user = await getCurrentUser();
+        if (!user) throw new Error("User not authenticated.");
         const updatedBegehung = await updateBegehungFromData(id, data, user.name);
         return { success: true, begehung: updatedBegehung };
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to update Begehung.';
+        const message = error instanceof Error ? error.message : 'Unknown error';
         return { success: false, message };
     }
 }
 
-
-export async function addMassnahmeAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id' | 'begehungId' | 'punktId' | 'createdAt' | 'updatedAt'>, userName: string) {
-  try {
-    const user = await getCurrentUser();
-    const userName = user?.name || 'Admin';
-    await addMassnahmeToPunktFromData(begehungId, punktId, data, userName);
-    return { success: true };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to add Maßnahme.';
-    return { success: false, message };
-  }
+export async function deleteBegehungAction(id: string) {
+    try {
+        const user = await getCurrentUser();
+        if (!user) throw new Error("User not authenticated.");
+        await deleteBegehungFromData(id, user.name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
 }
+
 
 export async function addPunktToBegehungAction(begehungId: string, punktData: Omit<Punkt, 'id' | 'createdAt' | 'updatedAt'>) {
     try {
         const newPunkt = await addPunktToBegehungFromData(begehungId, punktData);
         return { success: true, punkt: newPunkt };
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add Punkt.";
+        const message = error instanceof Error ? error.message : 'Unknown error';
         return { success: false, message };
     }
 }
@@ -1516,12 +1514,20 @@ export async function updatePunktInBegehungAction(begehungId: string, punktId: s
         const updatedPunkt = await updatePunktInBegehungFromData(begehungId, punktId, punktData);
         return { success: true, punkt: updatedPunkt };
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update Punkt.";
+        const message = error instanceof Error ? error.message : 'Unknown error';
         return { success: false, message };
     }
 }
-    
-
-    
 
 
+export async function addMassnahmeToPunktAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>) {
+    try {
+        const user = await getCurrentUser();
+        if (!user) throw new Error("User not authenticated.");
+        await addMassnahmeToPunktFromData(begehungId, punktId, data, user.name);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}

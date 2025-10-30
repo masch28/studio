@@ -169,9 +169,6 @@ async function initData() {
     activityLogs = []; // logs are ephemeral for this local setup
 }
 
-// Initialize data on server start
-initData();
-
 const createLogEntry = async (data: Omit<LogEntry, 'id' | 'timestamp'>) => {
     const newLog: LogEntry = {
         id: `log-${activityLogs.length + 1}`,
@@ -1931,6 +1928,17 @@ export async function updateBegehung(id: string, data: BegehungFormData, userNam
     return updatedBegehung;
 }
 
+export async function deleteBegehung(id: string, userName: string) {
+    await initData();
+    const begehung = allBegehungen[id];
+    if (!begehung) {
+        throw new Error("Begehung not found.");
+    }
+    delete allBegehungen[id];
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Delete Begehung', details: `Deleted Begehung: ${begehung.title}` });
+}
+
 
 export async function addPunktToBegehung(begehungId: string, punktData: Omit<Punkt, 'id' | 'createdAt' | 'updatedAt'>) {
     await initData();
@@ -2038,3 +2046,7 @@ export async function addMassnahmeToPunkt(begehungId: string, punktId: string, d
 
     
 
+
+
+
+    

@@ -1,46 +1,15 @@
 {
-  "begehung-2b38d446-aacf-4384-be54-934e39b652a4": {
-    "title": "UWS Begehung",
-    "date": "2025-10-29T11:39:55.305Z",
-    "inspectorId": "person-1",
-    "inspectorName": "Markus Schmidt",
-    "createdAt": "2025-10-29T11:43:09.243Z",
-    "updatedAt": "2025-10-29T11:43:09.243Z",
-    "punkte": [
-      {
-        "description": "Schleuse Produktion",
-        "status": "Nicht OK",
-        "photoUrls": [],
-        "bemerkung": "Desinfektionsmittel nicht aufgefüllt, Vorrat fast leer.",
-        "id": "punkt-905b6add-39bb-4c52-a0cd-4d254c8f20f1",
-        "begehungId": "begehung-2b38d446-aacf-4384-be54-934e39b652a4",
-        "createdAt": "2025-10-29T11:43:09.243Z",
-        "updatedAt": "2025-10-29T11:43:09.243Z"
-      }
-    ]
-  },
-  "begehung-e205df18-a0df-4d81-af8d-8fc971c51e7a": {
-    "title": "UWS Begehung",
-    "date": "2025-10-29T12:03:07.009Z",
+  "begehung-96f96c4b-e64a-4992-8558-4073c6fc401c": {
+    "title": "UWS 2025",
+    "date": "2025-10-28T23:00:00.000Z",
     "inspectorId": "person-1",
     "inspectorName": "Markus Schmidt",
     "participants": [
-      "M. Schmidt",
-      "B. Ilgner"
+      "Markus Schmidt",
+      "Bettina Ilgner"
     ],
-    "createdAt": "2025-10-29T12:04:03.358Z",
-    "updatedAt": "2025-10-29T12:04:03.358Z",
-    "punkte": [
-      {
-        "description": "OK",
-        "status": "OK",
-        "photoUrls": [],
-        "bemerkung": "",
-        "id": "punkt-63464588-04ae-41e8-a56d-2128839a3af4",
-        "begehungId": "begehung-e205df18-a0df-4d81-af8d-8fc971c51e7a",
-        "createdAt": "2025-10-29T12:04:03.358Z",
-        "updatedAt": "2025-10-29T12:04:03.358Z"
-      }
-    ]
+    "createdAt": "2025-10-30T10:31:40.780Z",
+    "updatedAt": "2025-10-30T10:31:40.780Z",
+    "punkte": []
   }
 }
