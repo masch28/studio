@@ -3,13 +3,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil, Printer } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil, Printer, Repeat } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
-import { getBegehungById } from '@/lib/actions';
+import { createFollowUpBegehungAction, getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -19,11 +19,15 @@ import { de, enUS } from 'date-fns/locale';
 import Image from 'next/image';
 import { Textarea } from '@/components/ui/textarea';
 import { MassnahmeForm } from '@/components/massnahme-form';
+import { useToast } from '@/hooks/use-toast';
 
 export default function BegehungDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [begehung, setBegehung] = useState<Begehung | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isCreatingFollowUp, setIsCreatingFollowUp] = useState(false);
+  const { toast } = useToast();
   const { hasPermission } = usePermissions();
   const { i18n, language } = useI18n();
   const { refreshKey, triggerRefresh } = useRefresh();
@@ -49,6 +53,26 @@ export default function BegehungDetailPage() {
     setSelectedPunkt(punkt);
     setIsMassnahmeFormOpen(true);
   };
+  
+  const handleCreateFollowUp = async () => {
+    if (!begehung) return;
+    setIsCreatingFollowUp(true);
+    const result = await createFollowUpBegehungAction(begehung.id);
+    if (result.success && result.newBegehungId) {
+        toast({
+            title: "Folgebegehung erstellt",
+            description: "Die neue Begehung wurde als Entwurf angelegt.",
+        });
+        router.push(`/dashboard/begehungen/${result.newBegehungId}/edit`);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Fehler",
+            description: result.message || "Die Folgebegehung konnte nicht erstellt werden.",
+        });
+    }
+    setIsCreatingFollowUp(false);
+  };
 
   if (loading || !begehung) {
     return (
@@ -57,6 +81,8 @@ export default function BegehungDetailPage() {
       </div>
     );
   }
+  
+  const hasNokPunkte = begehung.punkte?.some(p => p.status === 'Nicht OK');
 
   return (
     <>
@@ -78,6 +104,12 @@ export default function BegehungDetailPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+            {hasNokPunkte && (
+                <Button variant="secondary" onClick={handleCreateFollowUp} disabled={isCreatingFollowUp}>
+                    {isCreatingFollowUp ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Repeat className="mr-2 h-4 w-4" />}
+                    Folgebegehung erstellen
+                </Button>
+            )}
             <Button variant="outline" asChild>
                 <Link href={`/dashboard/begehungen/${begehung.id}/report`} target="_blank">
                     <Printer className="mr-2 h-4 w-4" />

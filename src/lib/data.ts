@@ -2042,6 +2042,48 @@ export async function addMassnahmeToPunkt(begehungId: string, punktId: string, d
   await createLogEntry({ user: userName, action: 'Add Massnahme', details: `Added Maßnahme to Punkt ${punktId}` });
 }
 
+export async function createFollowUpBegehung(sourceBegehungId: string, userId: string, userName: string): Promise<string> {
+    await initData();
+    const sourceBegehung = await getBegehungById(sourceBegehungId);
+    if (!sourceBegehung) {
+        throw new Error('Source inspection not found.');
+    }
+
+    const nokPunkte = sourceBegehung.punkte?.filter(p => p.status === 'Nicht OK') || [];
+    if (nokPunkte.length === 0) {
+        throw new Error('No "Nicht OK" points to create a follow-up for.');
+    }
+
+    const newBegehungData: BegehungFormData = {
+        title: `Folgebegehung zu: ${sourceBegehung.title}`,
+        date: new Date(),
+        participants: sourceBegehung.participants.join(', '),
+        punkte: [], // will be populated below
+    };
+
+    const newBegehung = await createBegehung(newBegehungData, userId, userName);
+
+    for (const punkt of nokPunkte) {
+        const massnahmenText = (punkt.massnahmen || [])
+            .map(m => `Maßnahme: ${m.description} (Verantw.: ${m.responsiblePerson})`)
+            .join('; ');
+        
+        const newPunktDescription = `[Wirksamkeitsprüfung] Original: ${punkt.description} / ${massnahmenText || 'Keine Maßnahmen definiert'}`;
+        
+        const newPunkt: Omit<Punkt, 'id'|'createdAt'|'updatedAt'> = {
+            description: newPunktDescription,
+            status: 'OK', // Default to OK, user changes if not effective
+            bemerkung: `Prüfung der Wirksamkeit für Punkt #${sourceBegehung.punkte.indexOf(punkt) + 1} der Begehung vom ${format(new Date(sourceBegehung.date), 'P')}.`,
+            photoUrls: [],
+            massnahmen: [],
+        };
+        await addPunktToBegehung(newBegehung.id, newPunkt);
+    }
+    
+    // Re-fetch to ensure all punkte are included in the returned object if needed,
+    // but for now, just returning the ID is sufficient for redirection.
+    return newBegehung.id;
+}
     
 
     

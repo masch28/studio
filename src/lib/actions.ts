@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -103,6 +102,7 @@ import {
     addPunktToBegehung as addPunktToBegehungFromData,
     updatePunktInBegehung as updatePunktInBegehungFromData,
     addMassnahmeToPunkt as addMassnahmeToPunktFromData,
+    createFollowUpBegehung as createFollowUpBegehungFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Punkt, Massnahme } from './types';
 import fs from 'fs/promises';
@@ -477,7 +477,7 @@ export async function markSystemNotificationSentAction(id: string) {
 }
 
 
-export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined) {
+export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reason: string | undefined, blockedDate: Date | undefined, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -493,6 +493,7 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 }
 
 // --- CALIBRATION RECORDS ---
+
 export async function addCalibrationRecordAction(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
     try {
         const user = await getCurrentUser();
@@ -1520,14 +1521,21 @@ export async function updatePunktInBegehungAction(begehungId: string, punktId: s
 }
 
 
-export async function addMassnahmeToPunktAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>) {
-    try {
-        const user = await getCurrentUser();
-        if (!user) throw new Error("User not authenticated.");
-        await addMassnahmeToPunktFromData(begehungId, punktId, data, user.name);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
+export async function addMassnahmeToPunktAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>, userName: string) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("User not authenticated.");
+  await addMassnahmeToPunktFromData(begehungId, punktId, data, user.name);
+  return { success: true };
+}
+
+export async function createFollowUpBegehungAction(sourceBegehungId: string): Promise<{ success: boolean; newBegehungId?: string; message?: string }> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) throw new Error('User not authenticated.');
+    const newBegehungId = await createFollowUpBegehungFromData(sourceBegehungId, user.id, user.name);
+    return { success: true, newBegehungId };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return { success: false, message };
+  }
 }
