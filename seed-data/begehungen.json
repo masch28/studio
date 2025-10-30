@@ -9,7 +9,24 @@
       "Bettina Ilgner"
     ],
     "createdAt": "2025-10-30T10:31:40.780Z",
-    "updatedAt": "2025-10-30T10:31:40.780Z",
-    "punkte": []
+    "updatedAt": "2025-10-30T10:41:50.360Z",
+    "punkte": [
+      {
+        "description": "Schleuse Produktion",
+        "status": "Nicht OK",
+        "photoUrls": [],
+        "bemerkung": "Desinfektionsspender leer, Vorrat = 1",
+        "massnahmen": [
+          {
+            "description": "1. Desinfektionsmittel auffüllen -> Söfge 2. Neues Desinfektionsmittel bestellten -> BIl",
+            "responsiblePerson": "Bettina Ilgner",
+            "dueDate": "2025-10-30T10:39:25.711Z"
+          }
+        ],
+        "id": "punkt-98459bcc-e342-4a53-b461-22822dc743cb",
+        "createdAt": "2025-10-30T10:40:47.201Z",
+        "updatedAt": "2025-10-30T10:40:47.201Z"
+      }
+    ]
   }
 }

@@ -130,6 +130,20 @@ export default function BegehungDetailPage() {
                     <p className="text-sm p-3 bg-destructive/10 rounded-lg border border-destructive/20">{punkt.bemerkung}</p>
                 </div>
               )}
+               {punkt.massnahmen && punkt.massnahmen.length > 0 && (
+                <div>
+                  <h4 className="font-medium text-sm mb-2">Maßnahmen</h4>
+                  <div className="space-y-2">
+                    {punkt.massnahmen.map((massnahme, massnahmeIndex) => (
+                      <div key={massnahme.id} className="p-3 border rounded-md bg-muted/50">
+                        <p className="font-semibold">Maßnahme #{massnahmeIndex + 1}: {massnahme.description}</p>
+                        <p className="text-xs text-muted-foreground">Verantwortlich: {massnahme.responsiblePerson}</p>
+                        <p className="text-xs text-muted-foreground">Fällig bis: {massnahme.dueDate ? format(new Date(massnahme.dueDate), 'P', { locale }) : 'N/A'}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {punkt.photoUrls && punkt.photoUrls.length > 0 && (
                 <div>
                   <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
@@ -169,5 +183,3 @@ export default function BegehungDetailPage() {
     </>
   );
 }
-
-    

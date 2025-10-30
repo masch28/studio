@@ -50,11 +50,12 @@ type PunktFormValues = z.infer<typeof punktSchema>;
 interface PunktFormCardProps {
   begehungId: string;
   punkt: Partial<PunktType>;
+  index: number;
   onUpdate: (updatedPunkt: PunktType) => void;
   onRemove: () => void;
 }
 
-export function PunktFormCard({ begehungId, punkt, onUpdate, onRemove }: PunktFormCardProps) {
+export function PunktFormCard({ begehungId, punkt, index, onUpdate, onRemove }: PunktFormCardProps) {
   const { toast } = useToast();
   const [people, setPeople] = useState<Person[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,12 +105,12 @@ export function PunktFormCard({ begehungId, punkt, onUpdate, onRemove }: PunktFo
   const currentDescription = useWatch({ control: form.control, name: 'description' });
 
   return (
-    <AccordionItem value={punkt.id || 'new-punkt'}>
+    <AccordionItem value={punkt.id || `new-${index}`}>
        <Card className="bg-muted/30">
         <AccordionTrigger className="w-full p-4 hover:no-underline">
            <div className="flex items-center gap-3 w-full pr-4">
               {currentStatus === 'OK' ? <CheckCircle className="h-5 w-5 text-green-500" /> : <AlertTriangle className="h-5 w-5 text-destructive" />}
-              <span className="font-semibold truncate flex-1 text-left">{currentDescription || 'Neuer Prüfpunkt'}</span>
+              <span className="font-semibold truncate flex-1 text-left">Punkt #{index + 1}: {currentDescription || 'Neuer Prüfpunkt'}</span>
               <span className="text-sm text-muted-foreground ml-auto">{currentStatus}</span>
            </div>
         </AccordionTrigger>
@@ -180,15 +181,18 @@ export function PunktFormCard({ begehungId, punkt, onUpdate, onRemove }: PunktFo
                                 <h4 className="font-medium mb-2">Maßnahmen</h4>
                                 {fields.map((field, massnahmeIndex) => (
                                     <div key={field.id} className="relative space-y-2 border p-3 rounded-md mb-2 bg-background/50">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            className="absolute top-1 right-1 h-6 w-6 text-muted-foreground hover:text-destructive"
-                                            onClick={() => removeMassnahme(massnahmeIndex)}
-                                            >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </Button>
+                                        <div className="flex justify-between items-center">
+                                            <p className="text-xs font-semibold text-muted-foreground">Maßnahme #{massnahmeIndex + 1}</p>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                                                onClick={() => removeMassnahme(massnahmeIndex)}
+                                                >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
                                         <FormField
                                             control={form.control}
                                             name={`massnahmen.${massnahmeIndex}.description`}
