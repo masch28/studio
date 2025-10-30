@@ -171,5 +171,33 @@
         "updatedAt": "2025-10-30T11:46:32.670Z"
       }
     ]
+  },
+  "begehung-a431631a-cc02-4278-88a2-b920e77894e6": {
+    "title": "Folgebegehung zu: UWS 2025_10",
+    "date": "2025-10-30T13:50:51.348Z",
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "participants": [
+      "Markus Schmidt",
+      "Bettina Ilgner",
+      "Zeitweise: P. Weber"
+    ],
+    "createdAt": "2025-10-30T13:50:51.839Z",
+    "updatedAt": "2025-10-30T13:50:51.839Z",
+    "punkte": []
+  },
+  "begehung-e1b788ee-f5b7-453a-b528-5c4e19c32bc5": {
+    "title": "Folgebegehung zu: UWS 2025_10",
+    "date": "2025-10-30T13:51:04.333Z",
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "participants": [
+      "Markus Schmidt",
+      "Bettina Ilgner",
+      "Zeitweise: P. Weber"
+    ],
+    "createdAt": "2025-10-30T13:51:04.823Z",
+    "updatedAt": "2025-10-30T13:51:04.823Z",
+    "punkte": []
   }
 }
