@@ -7,7 +7,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil } from 'lucide-react';
+import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil, Printer } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
 import { getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
@@ -79,6 +79,12 @@ export default function BegehungDetailPage() {
         </div>
         <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
+                <Link href={`/dashboard/begehungen/${begehung.id}/report`} target="_blank">
+                    <Printer className="mr-2 h-4 w-4" />
+                    Bericht drucken
+                </Link>
+            </Button>
+            <Button variant="outline" asChild>
                 <Link href={`/dashboard/begehungen/${begehung.id}/edit`}>
                     <Pencil className="mr-2 h-4 w-4" />
                     Bearbeiten
@@ -135,7 +141,7 @@ export default function BegehungDetailPage() {
                   <h4 className="font-medium text-sm mb-2">Maßnahmen</h4>
                   <div className="space-y-2">
                     {punkt.massnahmen.map((massnahme, massnahmeIndex) => (
-                      <div key={massnahme.id} className="p-3 border rounded-md bg-muted/50">
+                      <div key={massnahme.id || `massnahme-${massnahmeIndex}`} className="p-3 border rounded-md bg-muted/50">
                         <p className="font-semibold">Maßnahme #{massnahmeIndex + 1}: {massnahme.description}</p>
                         <p className="text-xs text-muted-foreground">Verantwortlich: {massnahme.responsiblePerson}</p>
                         <p className="text-xs text-muted-foreground">Fällig bis: {massnahme.dueDate ? format(new Date(massnahme.dueDate), 'P', { locale }) : 'N/A'}</p>
