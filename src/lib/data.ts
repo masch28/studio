@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -2058,7 +2057,6 @@ export async function createFollowUpBegehung(sourceBegehungId: string, userId: s
         title: `Folgebegehung zu: ${sourceBegehung.title}`,
         date: new Date(),
         participants: sourceBegehung.participants.join(', '),
-        punkte: [], // will be populated below
     };
 
     const newBegehung = await createBegehung(newBegehungData, userId, userName);
@@ -2092,4 +2090,5 @@ export async function createFollowUpBegehung(sourceBegehungId: string, userId: s
 
 
     
+
 

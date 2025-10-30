@@ -199,5 +199,19 @@
     "createdAt": "2025-10-30T13:51:04.823Z",
     "updatedAt": "2025-10-30T13:51:04.823Z",
     "punkte": []
+  },
+  "begehung-9284da17-e9e9-4d7e-acd7-bb5f024c98ad": {
+    "title": "Folgebegehung zu: UWS 2025_10",
+    "date": "2025-10-30T14:01:21.341Z",
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "participants": [
+      "Markus Schmidt",
+      "Bettina Ilgner",
+      "Zeitweise: P. Weber"
+    ],
+    "createdAt": "2025-10-30T14:01:21.820Z",
+    "updatedAt": "2025-10-30T14:01:21.820Z",
+    "punkte": []
   }
 }
