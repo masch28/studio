@@ -105,8 +105,10 @@ import {
     createFollowUpBegehung as createFollowUpBegehungFromData,
 } from './data';
 import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Punkt, Massnahme } from './types';
-import fs from 'fs/promises';
+import fs from 'fs';
+import fse from 'fs-extra';
 import path from 'path';
+import archiver from 'archiver';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -1133,7 +1135,7 @@ export async function deleteSupplierEvaluationAction(corporationId: string, eval
 }
 
 
-export async function addCertificateType(data: CertificateTypeFormData) {
+export async function addCertificateTypeAction(data: CertificateTypeFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1145,7 +1147,7 @@ export async function addCertificateType(data: CertificateTypeFormData) {
     }
 }
 
-export async function updateCertificateType(id: string, data: CertificateTypeFormData) {
+export async function updateCertificateTypeAction(id: string, data: CertificateTypeFormData) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1157,7 +1159,7 @@ export async function updateCertificateType(id: string, data: CertificateTypeFor
     }
 }
 
-export async function deleteCertificateType(id: string, userName: string) {
+export async function deleteCertificateTypeAction(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1169,7 +1171,7 @@ export async function deleteCertificateType(id: string, userName: string) {
     }
 }
 
-export async function addCertifyingBody(name: string, userName: string) {
+export async function addCertifyingBodyAction(name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1181,7 +1183,7 @@ export async function addCertifyingBody(name: string, userName: string) {
     }
 }
 
-export async function updateCertifyingBody(id: string, name: string, userName: string) {
+export async function updateCertifyingBodyAction(id: string, name: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1193,7 +1195,7 @@ export async function updateCertifyingBody(id: string, name: string, userName: s
     }
 }
 
-export async function deleteCertifyingBody(id: string, userName: string) {
+export async function deleteCertifyingBodyAction(id: string, userName: string) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
@@ -1409,6 +1411,47 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
   }
 }
 
+export async function downloadProjectAsAction(): Promise<{ success: boolean; data?: string; message?: string }> {
+  try {
+    const sourceDir = process.cwd();
+    const tempDir = path.join(sourceDir, '..', 'temp_project_zip');
+    const zipFilePath = path.join(tempDir, 'qontrolx-source.zip');
+
+    // Ensure temp directory exists and is empty
+    await fse.ensureDir(tempDir);
+    await fse.emptyDir(tempDir);
+
+    const output = fs.createWriteStream(zipFilePath);
+    const archive = archiver('zip', {
+      zlib: { level: 9 } // Sets the compression level.
+    });
+    
+    archive.pipe(output);
+
+    // Add all files from the current directory, excluding specified ones
+    archive.glob('**/*', {
+      cwd: sourceDir,
+      ignore: ['node_modules/**', '.next/**', '.git/**', 'qontrolx-source.zip', '../temp_project_zip/**']
+    });
+
+    await archive.finalize();
+
+    const fileBuffer = await fs.promises.readFile(zipFilePath);
+    const base64Data = fileBuffer.toString('base64');
+    
+    // Clean up temp file
+    await fse.remove(tempDir);
+
+    return { success: true, data: base64Data };
+
+  } catch (error) {
+    console.error(`Failed to create project archive:`, error);
+    const message = error instanceof Error ? error.message : 'Unknown server error.';
+    return { success: false, message };
+  }
+}
+
+
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
     try {
         const parsedData = JSON.parse(fileContent);
@@ -1549,6 +1592,7 @@ export async function createFollowUpBegehungAction(sourceBegehungId: string): Pr
 
 
     
+
 
 
 

@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ShieldCheck, History, Loader2, Building, Type, SlidersHorizontal, Users, FileText, Wrench, Settings, Download, Upload, KeyRound, AlertTriangle, Trash2, ShieldAlert, Database, User, Building2, Workflow, Bell } from 'lucide-react';
-import { downloadBackupFileAction, importBackupFileAction } from '@/lib/actions';
+import { downloadBackupFileAction, importBackupFileAction, downloadProjectAsAction } from '@/lib/actions';
 import { ActivityLogTable } from '@/components/activity-log-table';
 import type { LogEntry, RolePermissions, Permission, UserRole, CompanyInfo, Person, License, LicenseTier } from '@/lib/types';
 import {
@@ -156,8 +156,7 @@ function ProfileSettings() {
                         />
                     </CardContent>
                     <CardFooter>
-                         <Button type="submit" disabled={isPending}>
-                            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                         <Button type="submit" isLoading={isPending}>
                             {i18n.saveChanges}
                         </Button>
                     </CardFooter>
@@ -363,8 +362,7 @@ function CompanySettings() {
 
                     </CardContent>
                     <CardFooter>
-                        <Button type="submit" disabled={isPending}>
-                            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        <Button type="submit" isLoading={isPending}>
                             {i18n.saveCompanyInfo}
                         </Button>
                     </CardFooter>
@@ -483,8 +481,7 @@ function LicenseSettings() {
             />
           </CardContent>
           <CardFooter className="flex justify-between">
-            <Button type="submit" disabled={isPending || isLicenseActive}>
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button type="submit" isLoading={isPending} disabled={isLicenseActive}>
               Lizenzschlüssel speichern
             </Button>
             <AlertDialog>
@@ -575,12 +572,8 @@ function BackupRow({ fileName, onDownload }: { fileName: string, onDownload: () 
       <div className="space-y-0.5">
         <p className="text-sm font-medium">{fileName}</p>
       </div>
-      <Button variant="outline" size="sm" onClick={handleDownloadClick} disabled={isDownloading}>
-        {isDownloading ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Download className="mr-2 h-4 w-4" />
-        )}
+      <Button variant="outline" size="sm" isLoading={isDownloading} onClick={handleDownloadClick}>
+        <Download className="mr-2 h-4 w-4" />
         Herunterladen
       </Button>
     </div>
@@ -634,12 +627,8 @@ function ImportRow({ fileName, onImport }: { fileName: string, onImport: (file: 
                     <p className="text-sm font-medium">{fileName}</p>
                 </div>
                 <Input type="file" ref={fileInputRef} className="hidden" accept=".json" onChange={handleFileChange} />
-                <Button variant="outline" size="sm" onClick={handleButtonClick} disabled={isUploading}>
-                    {isUploading ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <Upload className="mr-2 h-4 w-4" />
-                    )}
+                <Button variant="outline" size="sm" isLoading={isUploading} onClick={handleButtonClick}>
+                    <Upload className="mr-2 h-4 w-4" />
                     Importieren
                 </Button>
             </div>
@@ -666,6 +655,7 @@ function ApplicationSettings() {
     const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const [isDownloadingAll, setIsDownloadingAll] = useState(false);
+    const [isDownloadingProject, setIsDownloadingProject] = useState(false);
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
     const { i18n } = useI18n();
@@ -712,6 +702,30 @@ function ApplicationSettings() {
         toast({ title: "Download gestartet", description: "Ihr Browser fordert Sie möglicherweise auf, jede Datei zu bestätigen."});
     }
 
+    const handleDownloadProject = async () => {
+        setIsDownloadingProject(true);
+        try {
+            const result = await downloadProjectAsAction();
+            if (result.success && result.data) {
+                const blob = new Blob([Buffer.from(result.data, 'base64')], { type: 'application/zip' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'qontrolx-source.zip';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                toast({ title: "Projektdownload gestartet", description: "Die ZIP-Datei des Projekts wird heruntergeladen." });
+            } else {
+                throw new Error(result.message || 'Failed to generate project archive.');
+            }
+        } catch (error) {
+            toast({ variant: 'destructive', title: "Fehler beim Projektdownload", description: error instanceof Error ? error.message : 'Unknown error' });
+        }
+        setIsDownloadingProject(false);
+    };
+
     const handleFileUpload = async (fileName: string, file: File) => {
         const fileContent = await file.text();
         startTransition(async () => {
@@ -739,13 +753,26 @@ function ApplicationSettings() {
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle>Datensicherung & Wiederherstellung</CardTitle>
+                    <CardTitle>Daten & Export</CardTitle>
                     <CardDescription>
-                        Laden Sie alle Ihre Anwendungsdaten als JSON-Dateien herunter oder importieren Sie eine Sicherung.
+                        Laden Sie Projektdaten oder das gesamte Projekt als ZIP-Archiv herunter.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div>
+                    <div className="flex items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                            <p className="text-base font-semibold">Gesamtes Projekt exportieren</p>
+                            <p className="text-sm text-muted-foreground">
+                                Laden Sie den gesamten Quellcode der Anwendung als ZIP-Datei herunter, um sie lokal auszuführen und weiterzuentwickeln.
+                            </p>
+                        </div>
+                        <Button isLoading={isDownloadingProject} onClick={handleDownloadProject}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Projekt herunterladen
+                        </Button>
+                    </div>
+                     <Separator />
+                     <div>
                         <h4 className="text-md font-semibold mb-2">Daten exportieren</h4>
                         <div className="space-y-2">
                              {dataFiles.map(fileName => 
@@ -753,12 +780,8 @@ function ApplicationSettings() {
                             )}
                         </div>
                          <div className="mt-4">
-                             <Button onClick={handleDownloadAll} disabled={isDownloadingAll}>
-                                {isDownloadingAll ? (
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                ) : (
-                                    <Download className="mr-2 h-4 w-4" />
-                                )}
+                             <Button isLoading={isDownloadingAll} onClick={handleDownloadAll}>
+                                <Download className="mr-2 h-4 w-4" />
                                 Alle Daten herunterladen
                             </Button>
                         </div>

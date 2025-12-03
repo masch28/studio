@@ -1,6 +1,6 @@
 {
   "name": "nextn",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
@@ -33,6 +33,7 @@
     "@radix-ui/react-toast": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.1.8",
     "@tanstack/react-table": "^8.19.3",
+    "archiver": "^7.0.1",
     "bcrypt": "^5.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -40,6 +41,7 @@
     "dotenv": "^16.5.0",
     "embla-carousel-react": "^8.6.0",
     "firebase": "^10.14.1",
+    "fs-extra": "^11.2.0",
     "lucide-react": "^0.475.0",
     "next": "15.3.3",
     "react": "^18.3.1",
@@ -55,7 +57,9 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/archiver": "^6.0.2",
     "@types/bcrypt": "^5.0.2",
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
@@ -65,5 +69,3 @@
     "typescript": "^5"
   }
 }
-
-      
