@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { CertificateTypeObject, CertificateTypeFormData } from '@/lib/types';
-import { getAllCertificateTypes, addCertificateType, updateCertificateType, deleteCertificateType } from '@/lib/actions';
+import { getAllCertificateTypes, addCertificateTypeAction, updateCertificateTypeAction, deleteCertificateTypeAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -84,7 +84,7 @@ export function CertificateTypesSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingType) return;
     startTransition(async () => {
-        const result = await deleteCertificateType(deletingType.id);
+        const result = await deleteCertificateTypeAction(deletingType.id);
         if (result.success) {
             toast({ title: "Zertifikatstyp gelöscht" });
             fetchTypes();
@@ -98,8 +98,8 @@ export function CertificateTypesSettings() {
   const onSubmit = (values: CertificateTypeFormValues) => {
     startTransition(async () => {
       const action = editingType
-        ? updateCertificateType.bind(null, editingType.id, values)
-        : addCertificateType.bind(null, values);
+        ? updateCertificateTypeAction.bind(null, editingType.id, values)
+        : addCertificateTypeAction.bind(null, values);
       
       const result = await action();
       if (result.success) {
