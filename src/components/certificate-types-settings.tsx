@@ -98,10 +98,10 @@ export function CertificateTypesSettings() {
   const onSubmit = (values: CertificateTypeFormValues) => {
     startTransition(async () => {
       const action = editingType
-        ? updateCertificateTypeAction.bind(null, editingType.id, values)
-        : addCertificateTypeAction.bind(null, values);
+        ? updateCertificateTypeAction.bind(null, editingType.id)
+        : addCertificateTypeAction;
       
-      const result = await action();
+      const result = await action(values);
       if (result.success) {
         toast({ title: "Zertifikatstyp gespeichert" });
         fetchTypes();
