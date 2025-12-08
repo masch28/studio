@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urlaubsantrag</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #222;
+        }
+        .logo {
+            max-width: 200px;
+            height: auto;
+        }
+        .form-section {
+            margin-bottom: 25px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+         .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        label {
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .checkbox-group label {
+            font-weight: normal;
+        }
+        .signature-section {
+            margin-top: 40px;
+            border-top: 2px solid #eee;
+            padding-top: 30px;
+        }
+        .signature-box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: left;
+        }
+        .signature-line {
+            border-top: 1px solid #999;
+            margin-top: 40px;
+            padding-top: 5px;
+            font-size: 12px;
+            color: #555;
+        }
+        .print-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Urlaubsantrag</h1>
+            <img src="/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg" alt="Firmenlogo" class="logo">
+        </header>
+
+        <main>
+            <div class="form-section form-grid">
+                <label for="name">Von (Name, Vorname):</label>
+                <input type="text" id="name" name="name">
+                
+                <label for="abteilung">Abteilung:</label>
+                <input type="text" id="abteilung" name="abteilung">
+                
+                <label for="jahr">Jahr:</label>
+                <input type="number" id="jahr" name="jahr">
+            </div>
+
+            <div class="form-section">
+                <div class="form-grid" style="align-items: baseline;">
+                    <label>Ich bitte um:</label>
+                    <div>
+                         <div class="checkbox-group" style="margin-bottom: 10px;">
+                            <input type="text" id="tage" name="tage" style="width: 50px; text-align: center;">
+                            <label for="tage">Tage</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="erholungsurlaub" name="urlaubsart" value="erholung">
+                            <label for="erholungsurlaub">Erholungsurlaub</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="freischicht" name="urlaubsart" value="freischicht">
+                            <label for="freischicht">Freischicht</label>
+                        </div>
+                         <div class="checkbox-group">
+                            <input type="checkbox" id="gleitzeit" name="urlaubsart" value="gleitzeit">
+                            <label for="gleitzeit">Gleitzeit / Überstunden</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="sonderurlaub" name="urlaubsart" value="sonder">
+                            <label for="sonderurlaub">Sonderurlaub</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section form-grid">
+                <label for="von">Zeitraum von:</label>
+                <input type="date" id="von" name="von">
+                
+                <label for="bis">einschließlich bis:</label>
+                <input type="date" id="bis" name="bis">
+
+                <label for="stellvertretung">Stellvertretung übernimmt:</label>
+                <input type="text" id="stellvertretung" name="stellvertretung">
+            </div>
+
+            <div class="form-section form-grid" style="margin-top: 40px;">
+                 <label for="datum">Datum:</label>
+                 <input type="date" id="datum" name="datum">
+
+                 <div></div>
+                 <div class="signature-line">Unterschrift Antragsteller</div>
+            </div>
+
+            <div class="signature-section form-grid-3">
+                <div class="signature-box">
+                    <div class="signature-line">Gesehen (Stellvertreter)</div>
+                </div>
+                <div class="signature-box">
+                    <div class="checkbox-group" style="justify-content: space-around; margin-bottom: 20px;">
+                        <input type="checkbox" id="genehmigt" name="genehmigung" value="genehmigt">
+                        <label for="genehmigt">Genehmigt</label>
+                        <input type="checkbox" id="abgelehnt" name="genehmigung" value="abgelehnt">
+                        <label for="abgelehnt">Abgelehnt</label>
+                    </div>
+                    <div class="signature-line">Datum / Unterschrift (Vorgesetzter)</div>
+                </div>
+                <div class="signature-box">
+                    <div style="min-height: 45px;"></div>
+                    <div class="signature-line">Kürzel (Personalabteilung)</div>
+                </div>
+            </div>
+        </main>
+        
+        <button class="print-button" onclick="window.print()">Antrag drucken</button>
+    </div>
+
+    <script>
+        document.getElementById('jahr').value = new Date().getFullYear();
+        document.getElementById('datum').valueAsDate = new Date();
+    </script>
+</body>
+</html>
