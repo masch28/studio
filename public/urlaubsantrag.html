@@ -9,126 +9,153 @@
         @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .no-print { display: none; }
-            .page-break { page-break-before: always; }
-            @page { margin: 1in; }
         }
-        input[type="text"], input[type="number"] {
-            font-size: 1.125rem; /* 18px */
-            line-height: 1.75rem; /* 28px */
+        .signature-line { border-bottom: 1px solid #9ca3af; }
+        .input-line {
+            background-image: linear-gradient(to bottom, transparent 95%, #9ca3af 95%);
+            background-size: 100% 1.25em;
+            background-repeat: repeat-y;
         }
     </style>
 </head>
 <body class="bg-gray-100 p-8">
-    <div class="max-w-2xl mx-auto bg-white p-10 rounded-lg shadow-md">
-        
-        <header class="flex justify-between items-start border-b pb-4 mb-8">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-800">Urlaubsantrag</h1>
-                <p class="text-gray-500" id="currentYear">Jahr: 2024</p>
+    <div class="max-w-2xl mx-auto bg-white p-10 shadow-lg print:shadow-none">
+        <header class="flex justify-between items-start mb-8">
+            <div class="text-gray-700">
+                <h1 class="text-3xl font-bold">Urlaubsantrag</h1>
             </div>
-            <img src="/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg" alt="Firmenlogo" class="h-16">
+            <div class="w-48">
+                <img src="/uploads/1758001994914-Ellerhold_Oldenburg_4c.jpg" alt="Firmenlogo" class="max-w-full h-auto">
+            </div>
         </header>
 
         <main>
-            <form id="urlaubsantrag-form">
-                <div class="grid grid-cols-2 gap-8 mb-8">
+            <form id="urlaubsform">
+                <section class="mb-8 p-4 border rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700">Von (Name, Vorname)</label>
+                            <input type="text" id="name" name="name" class="mt-1 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                        </div>
+                        <div>
+                            <label for="abteilung" class="block text-sm font-medium text-gray-700">Abteilung</label>
+                            <input list="abteilungen" id="abteilung" name="abteilung" class="mt-1 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                            <datalist id="abteilungen">
+                                <option value="DV"></option>
+                                <option value="WV"></option>
+                                <option value="Druck"></option>
+                                <option value="Versand"></option>
+                                <option value="Vertrieb"></option>
+                                <option value="Beschaffung"></option>
+                                <option value="QM"></option>
+                                <option value="QS"></option>
+                                <option value="IT"></option>
+                                <option value="BL"></option>
+                                <option value="GF"></option>
+                            </datalist>
+                        </div>
+                        <div>
+                            <label for="jahr" class="block text-sm font-medium text-gray-700">Jahr</label>
+                            <input type="number" id="jahr" name="jahr" class="mt-1 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mb-8 p-4 border rounded-lg">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <label class="block text-sm font-medium text-gray-700">Ich bitte um:</label>
+                            <div class="flex items-center">
+                                <input id="erholungsurlaub" name="urlaubsart" type="checkbox" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <label for="erholungsurlaub" class="ml-3 block text-lg text-gray-900">Erholungsurlaub</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="freischicht" name="urlaubsart" type="checkbox" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <label for="freischicht" class="ml-3 block text-lg text-gray-900">Freischicht</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="gleitzeit" name="urlaubsart" type="checkbox" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <label for="gleitzeit" class="ml-3 block text-lg text-gray-900">Gleitzeit / Überstunden</label>
+                            </div>
+                             <div class="flex items-center">
+                                <input id="sonderurlaub" name="urlaubsart" type="checkbox" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                                <label for="sonderurlaub" class="ml-3 block text-lg text-gray-900">Sonderurlaub</label>
+                            </div>
+                        </div>
+                        <div>
+                             <label for="urlaubstage" class="block text-sm font-medium text-gray-700 mb-2">Anzahl der Tage:</label>
+                            <input type="number" id="urlaubstage" name="urlaubstage" min="0.5" step="0.5" class="mt-1 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="mb-8 p-4 border rounded-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Für den Zeitraum:</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+                        <div>
+                            <label for="von_datum" class="text-lg">von</label>
+                            <input type="date" id="von_datum" name="von_datum" class="mt-1 ml-2 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                        </div>
+                        <div>
+                            <label for="bis_datum" class="text-lg">bis einschließlich</label>
+                            <input type="date" id="bis_datum" name="bis_datum" class="mt-1 ml-2 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-lg">
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="mb-10">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700">Von (Name, Vorname)</label>
-                        <input type="text" id="name" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
+                        <label for="stellvertretung" class="block text-lg font-medium text-gray-700">Stellvertretung übernimmt:</label>
+                        <input type="text" id="stellvertretung" name="stellvertretung" class="mt-2 block w-full border-b border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-xl">
                     </div>
-                    <div>
-                        <label for="abteilung" class="block text-sm font-medium text-gray-700">Abteilung</label>
-                        <input list="abteilungen" id="abteilung" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
-                        <datalist id="abteilungen">
-                            <option value="DV">
-                            <option value="WV">
-                            <option value="Druck">
-                            <option value="Versand">
-                            <option value="Vertrieb">
-                            <option value="Beschaffung">
-                            <option value="QM">
-                            <option value="QS">
-                            <option value="IT">
-                            <option value="BL">
-                            <option value="GF">
-                        </datalist>
-                    </div>
-                </div>
+                </section>
 
-                <div class="mb-8">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Ich bitte um <input type="number" class="w-16 border-b-2 text-center p-1" min="0"> Tage:</label>
-                    <div class="space-y-2 mt-2">
-                        <div class="flex items-center">
-                            <input type="checkbox" id="erholungsurlaub" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                            <label for="erholungsurlaub" class="ml-3 block text-base text-gray-900">Erholungsurlaub</label>
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-12 pt-8">
+                    <!-- Antragsteller -->
+                    <div class="space-y-10">
+                        <div class="h-12 signature-line"></div>
+                        <div class="flex items-center gap-4">
+                            <input type="date" id="antrag_datum" name="antrag_datum" class="w-full text-sm text-gray-500 border-b border-gray-300">
                         </div>
-                        <div class="flex items-center">
-                            <input type="checkbox" id="freischicht" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                            <label for="freischicht" class="ml-3 block text-base text-gray-900">Freischicht (F)</label>
+                        <div class="text-center text-sm text-gray-500">Datum, Unterschrift Antragsteller/in</div>
+                    </div>
+
+                    <!-- Gesehen Stellvertreter -->
+                    <div class="space-y-10">
+                        <div class="h-12 signature-line"></div>
+                        <div class="w-full h-8"></div>
+                        <div class="text-center text-sm text-gray-500">Gesehen Stellvertreter/in</div>
+                    </div>
+                </section>
+
+                <section class="mt-12 pt-8 border-t">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <!-- Genehmigung Vorgesetzter -->
+                        <div class="space-y-10">
+                            <div class="h-12 signature-line"></div>
+                            <div class="w-full h-8"></div>
+                            <div class="text-center text-sm text-gray-500">Genehmigung / Ablehnung Vorgesetzte/r</div>
                         </div>
-                        <div class="flex items-center">
-                            <input type="checkbox" id="gleitzeit" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                            <label for="gleitzeit" class="ml-3 block text-base text-gray-900">Gleitzeit / Überstunden</label>
-                        </div>
-                        <div class="flex items-center">
-                            <input type="checkbox" id="sonderurlaub" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                            <label for="sonderurlaub" class="ml-3 block text-base text-gray-900">Sonderurlaub</label>
+
+                        <!-- Kürzel Personalabteilung -->
+                        <div class="space-y-10">
+                            <div class="h-12 signature-line"></div>
+                            <div class="w-full h-8"></div>
+                            <div class="text-center text-sm text-gray-500">Kürzel Personalabteilung</div>
                         </div>
                     </div>
-                </div>
-
-                <div class="mb-8">
-                    <label class="block text-sm font-medium text-gray-700">Zeitraum</label>
-                    <div class="flex items-center gap-4 mt-1">
-                        <label for="von" class="text-base">von</label>
-                        <input type="text" id="von" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
-                        <label for="bis" class="text-base">bis einschließlich</label>
-                        <input type="text" id="bis" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
-                    </div>
-                </div>
-
-                <div class="mb-16">
-                    <label for="stellvertretung" class="block text-sm font-medium text-gray-700">Stellvertretung übernimmt:</label>
-                    <input type="text" id="stellvertretung" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div class="grid grid-cols-2 gap-8 items-end">
-                    <div class="flex items-end gap-4">
-                        <div class="w-1/3">
-                             <label for="signatureDate" class="block text-xs text-gray-500 mb-1">Datum</label>
-                             <input type="text" id="signatureDate" class="w-full border-b-2 p-1 text-base focus:outline-none focus:border-blue-500">
-                        </div>
-                        <div class="flex-1 border-t pt-2">
-                            <p class="text-xs text-gray-500">Unterschrift Antragsteller</p>
-                        </div>
-                    </div>
-                    <div class="border-t pt-2">
-                        <p class="text-xs text-gray-500">Gesehen Stellvertreter</p>
-                    </div>
-                </div>
-
-                <div class="mt-12 grid grid-cols-2 gap-8 items-end">
-                    <div class="border-t pt-2">
-                        <p class="font-semibold">Genehmigung / Ablehnung</p>
-                        <p class="text-xs text-gray-500">Datum, Unterschrift Vorgesetzter</p>
-                    </div>
-                    <div class="border-t pt-2">
-                        <p class="text-xs text-gray-500">Kürzel Personalabteilung</p>
-                    </div>
-                </div>
-
+                </section>
             </form>
         </main>
-
-        <footer class="text-center mt-12 no-print">
-            <button onclick="window.print()" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
-                Antrag drucken
-            </button>
-        </footer>
     </div>
+
+    <div class="no-print mt-8 text-center">
+        <button onclick="window.print()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">Drucken</button>
+    </div>
+
     <script>
-        document.getElementById('currentYear').textContent = 'Jahr: ' + new Date().getFullYear();
-        document.getElementById('signatureDate').value = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        document.getElementById('jahr').value = new Date().getFullYear();
+        document.getElementById('antrag_datum').valueAsDate = new Date();
     </script>
 </body>
 </html>
