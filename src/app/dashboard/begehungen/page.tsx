@@ -1,4 +1,3 @@
-
 'use client';
 import React from 'react';
 import { useI18n } from '@/hooks/use-i18n';
@@ -36,12 +35,6 @@ export default function BegehungenPage() {
             <h1 className="text-xl font-semibold">{'Begehungen'}</h1>
         </div>
         <div className="flex items-center gap-2">
-            <Button asChild>
-                <Link href="/dashboard/begehungen/new">
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Neue Begehung
-                </Link>
-            </Button>
         </div>
       </header>
       <main className="flex-1 overflow-auto p-4 sm:p-6">
