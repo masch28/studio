@@ -1942,14 +1942,13 @@ export async function getBegehungById(id: string): Promise<Begehung | undefined>
   return begehung ? enrichBegehung(id, begehung) : undefined;
 }
 
-export async function addBegehung(data: BegehungFormData, userName: string): Promise<string> {
+export async function addBegehung(data: BegehungFormData, userName: string, userId: string): Promise<string> {
     const newId = `begehung-${uuidv4()}`;
-    const user = await getCurrentUser();
     allBegehungen[newId] = {
         title: data.title,
         date: data.date.toISOString(),
         participants: data.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
-        inspectorId: user?.id || 'person-1', // Use mock user id
+        inspectorId: userId,
         inspectorName: userName,
         punkte: [],
         createdAt: new Date().toISOString(),

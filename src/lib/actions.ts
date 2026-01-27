@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -97,12 +96,12 @@ import {
     deleteInspectionMethod as deleteInspectionMethodFromData,
     markSystemNotificationSent as markSystemNotificationSentData,
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
-    addBegehung,
-    updateBegehung,
+    addBegehung as addBegehungFromData,
+    updateBegehung as updateBegehungFromData,
     deleteBegehung as deleteBegehungFromData,
     addMassnahmeToBegehungPunkt as addMassnahmeToBegehungPunktFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, Begehung, BegehungFormData, Massnahme } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, RolePermissions, LogEntry, ServiceFormData, ServiceContract, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, Begehung, BegehungFormData, Massnahme } from './types';
 import fs from 'fs';
 import fse from 'fs-extra';
 import path from 'path';
@@ -268,9 +267,6 @@ export async function getAllServiceContracts() {
 export async function getServiceContractById(id: string) {
     return getServiceContractByIdFromData(id);
 }
-export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
-    return getCalibrationRecordByIdFromData(gaugeId, recordId);
-}
 export async function getAllAudits() {
     return getAllAuditsFromData();
 }
@@ -339,7 +335,8 @@ export async function createBegehungAction(formData: any) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
-        const newId = await addBegehung(formData, userName);
+        const userId = user?.id || 'person-1';
+        const newId = await addBegehungFromData(formData, userName, userId);
         return { success: true, id: newId };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -351,7 +348,7 @@ export async function updateBegehungAction(id: string, formData: any) {
     try {
         const user = await getCurrentUser();
         const userName = user?.name || 'Admin';
-        await updateBegehung(id, formData, userName);
+        await updateBegehungFromData(id, formData, userName);
         return { success: true, id: id };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -542,6 +539,10 @@ export async function setGaugeBlockedAction(id: string, isBlocked: boolean, reas
 }
 
 // --- CALIBRATION RECORDS ---
+export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
+    return getCalibrationRecordByIdFromData(gaugeId, recordId);
+}
+
 export async function addCalibrationRecordAction(gaugeId: string, recordData: CalibrationRecordFormData, isReturnFromService: boolean) {
     try {
         const user = await getCurrentUser();
