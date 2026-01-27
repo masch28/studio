@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { redirect } from 'next/navigation';
@@ -15,6 +16,8 @@ import {
     getCalibrationRecordById as getCalibrationRecordByIdFromData,
     getAllAudits as getAllAuditsFromData,
     getAuditById as getAuditByIdFromData,
+    getAllBegehungen as getAllBegehungenFromData,
+    getBegehungById as getBegehungByIdFromData,
     getCompanyInfo as getCompanyInfoFromData,
     getRolePermissions as getRolePermissionsFromData,
     getAllLogs as getAllLogsFromData,
@@ -94,8 +97,12 @@ import {
     deleteInspectionMethod as deleteInspectionMethodFromData,
     markSystemNotificationSent as markSystemNotificationSentData,
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
+    addBegehung,
+    updateBegehung,
+    deleteBegehung as deleteBegehungFromData,
+    addMassnahmeToBegehungPunkt as addMassnahmeToBegehungPunktFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, Begehung, BegehungFormData, Massnahme } from './types';
 import fs from 'fs';
 import fse from 'fs-extra';
 import path from 'path';
@@ -270,6 +277,12 @@ export async function getAllAudits() {
 export async function getAuditById(id: string) {
     return getAuditByIdFromData(id);
 }
+export async function getAllBegehungen() {
+    return getAllBegehungenFromData();
+}
+export async function getBegehungById(id: string) {
+    return getBegehungByIdFromData(id);
+}
 export async function getCompanyInfo() {
     return getCompanyInfoFromData();
 }
@@ -321,6 +334,56 @@ export async function getAllInspectionMethods(): Promise<InspectionMethodObject[
 }
 
 // --- MUTATION ACTIONS ---
+
+export async function createBegehungAction(formData: any) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        const newId = await addBegehung(formData, userName);
+        return { success: true, id: newId };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function updateBegehungAction(id: string, formData: any) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateBegehung(id, formData, userName);
+        return { success: true, id: id };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function deleteBegehungAction(id: string) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteBegehungFromData(id, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+export async function addMassnahmeAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id' | 'createdAt' | 'updatedAt'>) {
+     try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addMassnahmeToBegehungPunktFromData(begehungId, punktId, data, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message };
+    }
+}
+
+
 export async function createSystemAction(formData: PlantSystemFormData) {
     try {
         const user = await getCurrentUser();

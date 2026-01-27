@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { z } from 'zod';
@@ -27,8 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Begehung } from '@/lib/types';
-import { useFirestore, useUser } from '@/firebase';
-import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { createBegehungAction, updateBegehungAction } from '@/lib/actions';
 
 const begehungFormSchema = z.object({
   title: z.string().min(1, 'Titel ist erforderlich.'),
@@ -48,8 +48,6 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const router = useRouter();
-  const db = useFirestore();
-  const { user } = useUser();
   const [isSaving, setIsSaving] = useState(false);
   const isEditMode = !!begehung;
 
@@ -73,39 +71,20 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
   }, [begehung, form]);
 
   const handleMainFormSubmit = async (values: BegehungFormValues) => {
-    if (!db || !user) return;
     setIsSaving(true);
-
-    const preparedData = {
-        ...values,
-        date: values.date.toISOString(),
-        participants: values.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
-    };
     
-    try {
-        if (isEditMode) {
-            const docRef = doc(db, 'begehungen', begehung.id);
-            await updateDoc(docRef, {
-                ...preparedData,
-                updatedAt: serverTimestamp(),
-            });
-            toast({ title: 'Begehung aktualisiert', description: 'Die Änderungen wurden gespeichert.' });
-            router.push(`/dashboard/begehungen/${begehung.id}`);
-        } else {
-            const docRef = await addDoc(collection(db, 'begehungen'), {
-                ...preparedData,
-                punkte: [], // Initialize punkte as an empty array
-                inspectorId: user.uid,
-                inspectorName: user.displayName || 'Unbekannt',
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-            });
-            toast({ title: 'Begehung erstellt', description: 'Sie können nun auf der Detailseite Prüfpunkte hinzufügen.' });
-            router.push(`/dashboard/begehungen/${docRef.id}`);
-        }
-    } catch (error) {
-        console.error(error);
-        toast({ variant: 'destructive', title: 'Fehler', description: 'Die Begehung konnte nicht gespeichert werden.' });
+    const action = isEditMode
+      ? updateBegehungAction.bind(null, begehung.id, values)
+      : createBegehungAction.bind(null, values);
+      
+    const result = await action();
+
+    if (result.success && result.id) {
+      toast({ title: isEditMode ? 'Begehung aktualisiert' : 'Begehung erstellt', description: 'Die Daten wurden erfolgreich gespeichert.' });
+      router.push(`/dashboard/begehungen/${result.id}`);
+      router.refresh();
+    } else {
+      toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Die Begehung konnte nicht gespeichert werden.' });
     }
     
     setIsSaving(false);

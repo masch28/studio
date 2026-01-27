@@ -1,4 +1,5 @@
 
+
 'use server';
 // @ts-nocheck
 
@@ -390,6 +391,15 @@ const enrichGauge = (gaugeId: string, gaugeData: any): Gauge => {
     const status = getGaugeStatus(enriched);
 
     return { ...enriched, status };
+}
+
+const enrichBegehung = (id: string, data: any): Begehung => {
+    return {
+        ...data,
+        id,
+        inspector: allPeople[data.inspectorId],
+        punkte: data.punkte || [],
+    }
 }
 
 const enrichTestPlan = (testPlanId: string, testPlanData: any): TestPlan => {
@@ -1828,6 +1838,47 @@ export async function downloadBackupFileAction(fileName: string): Promise<{ succ
   }
 }
 
+export async function downloadProjectAsAction(): Promise<{ success: boolean; data?: string; message?: string }> {
+  try {
+    const sourceDir = process.cwd();
+    const tempDir = path.join(sourceDir, '..', 'temp_project_zip');
+    const zipFilePath = path.join(tempDir, 'qontrolx-source.zip');
+
+    // Ensure temp directory exists and is empty
+    await fse.ensureDir(tempDir);
+    await fse.emptyDir(tempDir);
+
+    const output = fs.createWriteStream(zipFilePath);
+    const archive = archiver('zip', {
+      zlib: { level: 9 } // Sets the compression level.
+    });
+    
+    archive.pipe(output);
+
+    // Add all files from the current directory, excluding specified ones
+    archive.glob('**/*', {
+      cwd: sourceDir,
+      ignore: ['node_modules/**', '.next/**', '.git/**', 'qontrolx-source.zip', '../temp_project_zip/**']
+    });
+
+    await archive.finalize();
+
+    const fileBuffer = await fs.promises.readFile(zipFilePath);
+    const base64Data = fileBuffer.toString('base64');
+    
+    // Clean up temp file
+    await fse.remove(tempDir);
+
+    return { success: true, data: base64Data };
+
+  } catch (error) {
+    console.error(`Failed to create project archive:`, error);
+    const message = error instanceof Error ? error.message : 'Unknown server error.';
+    return { success: false, message };
+  }
+}
+
+
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
     try {
         const parsedData = JSON.parse(fileContent);
@@ -1876,5 +1927,83 @@ export async function deleteInspectionMethod(id: string, userName: string) {
         allInspectionMethods = allInspectionMethods.filter(m => m.id !== id);
         await writeData('inspection-methods.json', allInspectionMethods);
         await createLogEntry({ user: userName, action: 'Delete Inspection Method', details: `Deleted inspection method: ${methodToDelete.name}` });
+    }
+}
+
+// --- Begehungen ---
+export async function getAllBegehungen(): Promise<Begehung[]> {
+  await initData();
+  return Object.entries(allBegehungen).map(([id, begehung]) => enrichBegehung(id, begehung)).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export async function getBegehungById(id: string): Promise<Begehung | undefined> {
+  await initData();
+  const begehung = allBegehungen[id];
+  return begehung ? enrichBegehung(id, begehung) : undefined;
+}
+
+export async function addBegehung(data: BegehungFormData, userName: string): Promise<string> {
+    const newId = `begehung-${uuidv4()}`;
+    const user = await getCurrentUser();
+    allBegehungen[newId] = {
+        title: data.title,
+        date: data.date.toISOString(),
+        participants: data.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
+        inspectorId: user?.id || 'person-1', // Use mock user id
+        inspectorName: userName,
+        punkte: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    };
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Create Begehung', details: `Created Begehung ${data.title}` });
+    return newId;
+}
+
+export async function updateBegehung(id: string, data: Partial<BegehungFormData>, userName: string) {
+    const begehung = allBegehungen[id];
+    if (begehung) {
+        if (data.title) begehung.title = data.title;
+        if (data.date) begehung.date = data.date.toISOString();
+        if (data.participants) begehung.participants = data.participants;
+        if (data.punkte) begehung.punkte = data.punkte;
+        begehung.updatedAt = new Date().toISOString();
+        allBegehungen[id] = begehung;
+        await writeData('begehungen.json', allBegehungen);
+        await createLogEntry({ user: userName, action: 'Update Begehung', details: `Updated Begehung ${data.title || id}` });
+    }
+}
+
+export async function deleteBegehung(id: string, userName: string) {
+    const begehungName = allBegehungen[id]?.title;
+    delete allBegehungen[id];
+    await writeData('begehungen.json', allBegehungen);
+    await createLogEntry({ user: userName, action: 'Delete Begehung', details: `Deleted Begehung ${begehungName}` });
+}
+
+export async function addMassnahmeToBegehungPunkt(begehungId: string, punktId: string, massnahmeData: Omit<Massnahme, 'id' | 'createdAt' | 'updatedAt'>, userName: string) {
+    const begehung = allBegehungen[begehungId];
+    if (begehung && begehung.punkte) {
+        const punktIndex = begehung.punkte.findIndex(p => p.id === punktId);
+        if (punktIndex > -1) {
+            if (!begehung.punkte[punktIndex].massnahmen) {
+                begehung.punkte[punktIndex].massnahmen = [];
+            }
+            const newMassnahme: Massnahme = {
+                ...massnahmeData,
+                id: `massnahme-${uuidv4()}`,
+                status: 'Offen',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+            };
+            begehung.punkte[punktIndex].massnahmen.push(newMassnahme);
+            begehung.updatedAt = new Date().toISOString();
+            await writeData('begehungen.json', allBegehungen);
+            await createLogEntry({ user: userName, action: 'Add Massnahme', details: `Added Massnahme to Punkt ${punktId} in Begehung ${begehungId}` });
+        } else {
+            throw new Error("Punkt not found.");
+        }
+    } else {
+        throw new Error("Begehung not found.");
     }
 }
