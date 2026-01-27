@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { InspectionMethodObject } from '@/lib/types';
-import { getAllInspectionMethods, addInspectionMethod, updateInspectionMethod, deleteInspectionMethod } from '@/lib/actions';
+import { getAllInspectionMethods, addInspectionMethodAction, updateInspectionMethodAction, deleteInspectionMethodAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -82,7 +82,7 @@ export function InspectionMethodsSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingMethod) return;
     startTransition(async () => {
-        const result = await deleteInspectionMethod(deletingMethod.id);
+        const result = await deleteInspectionMethodAction(deletingMethod.id);
         if (result.success) {
             toast({ title: "Prüfart gelöscht" });
             fetchMethods();
@@ -96,8 +96,8 @@ export function InspectionMethodsSettings() {
   const onSubmit = (values: InspectionMethodFormValues) => {
     startTransition(async () => {
       const action = editingMethod
-        ? updateInspectionMethod.bind(null, editingMethod.id, values.name)
-        : addInspectionMethod.bind(null, values.name);
+        ? updateInspectionMethodAction.bind(null, editingMethod.id, values.name)
+        : addInspectionMethodAction.bind(null, values.name);
       
       const result = await action();
       if (result.success) {

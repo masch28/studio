@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { ServiceProviderTypeObject } from '@/lib/types';
-import { getAllServiceProviderTypes, addServiceProviderType, updateServiceProviderType, deleteServiceProviderType } from '@/lib/actions';
+import { getAllServiceProviderTypes, addServiceProviderTypeAction, updateServiceProviderTypeAction, deleteServiceProviderTypeAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -82,7 +82,7 @@ export function ServiceProviderTypesSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingType) return;
     startTransition(async () => {
-        const result = await deleteServiceProviderType(deletingType.id);
+        const result = await deleteServiceProviderTypeAction(deletingType.id);
         if (result.success) {
             toast({ title: "Dienstleistertyp gelöscht" });
             fetchTypes();
@@ -96,8 +96,8 @@ export function ServiceProviderTypesSettings() {
   const onSubmit = (values: TypeFormValues) => {
     startTransition(async () => {
       const action = editingType
-        ? updateServiceProviderType.bind(null, editingType.id, values.name)
-        : addServiceProviderType.bind(null, values.name);
+        ? updateServiceProviderTypeAction.bind(null, editingType.id, values.name)
+        : addServiceProviderTypeAction.bind(null, values.name);
       
       const result = await action();
       if (result.success) {

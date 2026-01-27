@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { LabelFormat, LabelFormatFormData } from '@/lib/types';
-import { getAllLabelFormats, addLabelFormat, updateLabelFormat, deleteLabelFormat, toggleLabelFormatActive } from '@/lib/actions';
+import { getAllLabelFormats, addLabelFormatAction, updateLabelFormatAction, deleteLabelFormatAction, toggleLabelFormatActiveAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -85,7 +85,7 @@ export function LabelFormatsSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingFormat) return;
     startTransition(async () => {
-        const result = await deleteLabelFormat(deletingFormat.id);
+        const result = await deleteLabelFormatAction(deletingFormat.id);
         if (result.success) {
             toast({ title: "Etikettenformat gelöscht" });
             fetchFormats();
@@ -98,7 +98,7 @@ export function LabelFormatsSettings() {
   
   const handleToggleActive = (id: string, isActive: boolean) => {
     startTransition(async () => {
-        const result = await toggleLabelFormatActive(id, isActive);
+        const result = await toggleLabelFormatActiveAction(id, isActive);
         if (result.success) {
             toast({ title: `Format ${isActive ? 'aktiviert' : 'deaktiviert'}` });
             fetchFormats();
@@ -111,8 +111,8 @@ export function LabelFormatsSettings() {
   const onSubmit = (values: LabelFormatFormValues) => {
     startTransition(async () => {
       const action = editingFormat
-        ? updateLabelFormat.bind(null, editingFormat.id, values)
-        : addLabelFormat.bind(null, values);
+        ? updateLabelFormatAction.bind(null, editingFormat.id, values)
+        : addLabelFormatAction.bind(null, values);
       
       const result = await action();
       if (result.success) {

@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { Material, MaterialFormData } from '@/lib/types';
-import { getAllMaterials, addMaterial, updateMaterial, deleteMaterial, toggleMaterialActive } from '@/lib/actions';
+import { getAllMaterials, addMaterialAction, updateMaterialAction, deleteMaterialAction, toggleMaterialActiveAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -84,7 +84,7 @@ export function MaterialsSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingMaterial) return;
     startTransition(async () => {
-        const result = await deleteMaterial(deletingMaterial.id);
+        const result = await deleteMaterialAction(deletingMaterial.id);
         if (result.success) {
             toast({ title: "Material gelöscht" });
             fetchMaterials();
@@ -97,7 +97,7 @@ export function MaterialsSettings() {
 
   const handleToggleActive = (id: string, isActive: boolean) => {
     startTransition(async () => {
-        const result = await toggleMaterialActive(id, isActive);
+        const result = await toggleMaterialActiveAction(id, isActive);
         if (result.success) {
             toast({ title: `Material ${isActive ? 'aktiviert' : 'deaktiviert'}` });
             fetchMaterials();
@@ -110,8 +110,8 @@ export function MaterialsSettings() {
   const onSubmit = (values: MaterialFormValues) => {
     startTransition(async () => {
       const action = editingMaterial
-        ? updateMaterial.bind(null, editingMaterial.id, values)
-        : addMaterial.bind(null, values);
+        ? updateMaterialAction.bind(null, editingMaterial.id, values)
+        : addMaterialAction.bind(null, values);
       
       const result = await action();
       if (result.success) {
