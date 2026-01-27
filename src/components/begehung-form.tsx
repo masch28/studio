@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, PlusCircle, Save } from 'lucide-react';
+import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { v4 as uuidv4 } from 'uuid';
@@ -27,7 +27,6 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PunktFormCard } from './punkt-form-card';
 import { Begehung } from '@/lib/types';
 import { useFirestore, useUser } from '@/firebase';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
@@ -36,13 +35,6 @@ const begehungFormSchema = z.object({
   title: z.string().min(1, 'Titel ist erforderlich.'),
   date: z.date({ required_error: 'Datum ist erforderlich.' }),
   participants: z.string().optional(),
-  punkte: z.array(z.object({
-    id: z.string().optional(),
-    description: z.string().min(1, 'Die Beschreibung des Prüfpunktes ist erforderlich.'),
-    status: z.enum(['OK', 'Nicht OK']),
-    photoUrls: z.array(z.string()).optional(),
-    bemerkung: z.string().optional(),
-  })).optional(),
 });
 
 
@@ -68,13 +60,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
       title: '',
       date: new Date(),
       participants: '',
-      punkte: [],
     },
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: 'punkte',
   });
 
   useEffect(() => {
@@ -83,10 +69,6 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         title: begehung.title,
         date: new Date(begehung.date),
         participants: begehung.participants?.join(', ') || '',
-        punkte: begehung.punkte?.map(p => ({
-          ...p,
-          massnahmen: p.massnahmen?.map(m => ({ ...m, dueDate: m.dueDate ? new Date(m.dueDate) : null })) || [],
-        })) || [],
       });
     }
   }, [begehung, form]);
@@ -99,13 +81,6 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         ...values,
         date: values.date.toISOString(),
         participants: values.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
-        punkte: values.punkte?.map(p => ({
-            ...p,
-            id: p.id?.startsWith('temp-') ? uuidv4() : (p.id || uuidv4()),
-            createdAt: (p as any).createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            massnahmen: [],
-        })) || [],
     };
     
     try {
@@ -120,12 +95,13 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         } else {
             const docRef = await addDoc(collection(db, 'begehungen'), {
                 ...preparedData,
+                punkte: [], // Start with an empty array
                 inspectorId: user.uid,
                 inspectorName: user.displayName || 'Unbekannt',
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
             });
-            toast({ title: 'Begehung erstellt', description: 'Sie können nun Prüfpunkte hinzufügen.' });
+            toast({ title: 'Begehung erstellt', description: 'Sie können nun auf der Detailseite Prüfpunkte hinzufügen.' });
             router.push(`/dashboard/begehungen/${docRef.id}`);
         }
     } catch (error) {
@@ -209,27 +185,6 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
             </div>
           </CardContent>
         </Card>
-
-        <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Prüfpunkte</h2>
-          <div className="space-y-4">
-            {fields.map((field, index) => (
-              <PunktFormCard
-                key={field.id}
-                index={index}
-                onRemove={() => remove(index)}
-              />
-            ))}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => append({ id: `temp-${uuidv4()}`, description: 'Neuer Prüfpunkt', status: 'OK' })}
-          >
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Prüfpunkt hinzufügen
-          </Button>
-        </div>
 
         <div className="flex justify-end pt-4">
           <Button type="submit" disabled={isSaving}>
