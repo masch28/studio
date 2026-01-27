@@ -42,13 +42,6 @@ const begehungFormSchema = z.object({
     status: z.enum(['OK', 'Nicht OK']),
     photoUrls: z.array(z.string()).optional(),
     bemerkung: z.string().optional(),
-    massnahmen: z.array(z.object({
-        id: z.string().optional(),
-        description: z.string().min(1, 'Die Beschreibung der Maßnahme ist erforderlich.'),
-        responsiblePerson: z.string().min(1, 'Ein Verantwortlicher ist erforderlich.'),
-        dueDate: z.date().nullable(),
-        status: z.enum(['Offen', 'In Bearbeitung', 'Erledigt']).optional().default('Offen'),
-    })).optional(),
   })).optional(),
 });
 
@@ -111,11 +104,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
             id: p.id?.startsWith('temp-') ? uuidv4() : (p.id || uuidv4()),
             createdAt: (p as any).createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
-            massnahmen: p.massnahmen?.map(m => ({
-                ...m,
-                id: m.id?.startsWith('temp-') ? uuidv4() : (m.id || uuidv4()),
-                dueDate: m.dueDate ? m.dueDate.toISOString() : null,
-            })) || [],
+            massnahmen: [],
         })) || [],
     };
     
@@ -235,7 +224,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => append({ id: `temp-${uuidv4()}`, description: 'Neuer Prüfpunkt', status: 'OK', photoUrls: [], massnahmen: [] })}
+            onClick={() => append({ id: `temp-${uuidv4()}`, description: 'Neuer Prüfpunkt', status: 'OK' })}
           >
             <PlusCircle className="mr-2 h-4 w-4" />
             Prüfpunkt hinzufügen
