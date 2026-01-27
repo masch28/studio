@@ -38,14 +38,14 @@ const begehungFormSchema = z.object({
   participants: z.string().optional(),
   punkte: z.array(z.object({
     id: z.string().optional(),
-    description: z.string().min(1, 'Description is required'),
+    description: z.string(),
     status: z.enum(['OK', 'Nicht OK']),
     photoUrls: z.array(z.string()).optional(),
     bemerkung: z.string().optional(),
     massnahmen: z.array(z.object({
         id: z.string().optional(),
-        description: z.string().min(1, 'Description is required'),
-        responsiblePerson: z.string().min(1, 'Responsible person is required'),
+        description: z.string(),
+        responsiblePerson: z.string(),
         dueDate: z.date().nullable(),
         status: z.enum(['Offen', 'In Bearbeitung', 'Erledigt']).optional().default('Offen'),
     })).optional(),
