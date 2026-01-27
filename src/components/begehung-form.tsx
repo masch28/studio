@@ -28,7 +28,6 @@ import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PunktFormCard } from './punkt-form-card';
 import { Begehung } from '@/lib/types';
-import { Accordion } from '@/components/ui/accordion';
 import { useFirestore, useUser } from '@/firebase';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 
@@ -223,7 +222,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
 
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Prüfpunkte</h2>
-          <Accordion type="multiple" className="w-full space-y-4">
+          <div className="space-y-4">
             {fields.map((field, index) => (
               <PunktFormCard
                 key={field.id}
@@ -231,7 +230,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
                 onRemove={() => remove(index)}
               />
             ))}
-          </Accordion>
+          </div>
           <Button
             type="button"
             variant="outline"
