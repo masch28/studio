@@ -33,24 +33,25 @@ import { useFirestore, useUser } from '@/firebase';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 
 const begehungFormSchema = z.object({
-  title: z.string().min(1, 'Title is required.'),
-  date: z.date({ required_error: 'Date is required.' }),
+  title: z.string().min(1, 'Titel ist erforderlich.'),
+  date: z.date({ required_error: 'Datum ist erforderlich.' }),
   participants: z.string().optional(),
   punkte: z.array(z.object({
     id: z.string().optional(),
-    description: z.string(),
+    description: z.string().min(1, 'Die Beschreibung des Prüfpunktes ist erforderlich.'),
     status: z.enum(['OK', 'Nicht OK']),
     photoUrls: z.array(z.string()).optional(),
     bemerkung: z.string().optional(),
     massnahmen: z.array(z.object({
         id: z.string().optional(),
-        description: z.string(),
-        responsiblePerson: z.string(),
+        description: z.string().min(1, 'Die Beschreibung der Maßnahme ist erforderlich.'),
+        responsiblePerson: z.string().min(1, 'Ein Verantwortlicher ist erforderlich.'),
         dueDate: z.date().nullable(),
         status: z.enum(['Offen', 'In Bearbeitung', 'Erledigt']).optional().default('Offen'),
     })).optional(),
   })).optional(),
 });
+
 
 type BegehungFormValues = z.infer<typeof begehungFormSchema>;
 
@@ -108,7 +109,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         punkte: values.punkte?.map(p => ({
             ...p,
             id: p.id || `punkt-${crypto.randomUUID()}`,
-            createdAt: p.createdAt || new Date().toISOString(),
+            createdAt: (p as any).createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             massnahmen: p.massnahmen?.map(m => ({
                 ...m,
