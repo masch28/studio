@@ -9,6 +9,7 @@ import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2, PlusCircle, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { v4 as uuidv4 } from 'uuid';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -107,12 +108,12 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         participants: values.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
         punkte: values.punkte?.map(p => ({
             ...p,
-            id: p.id || `punkt-${crypto.randomUUID()}`,
+            id: p.id?.startsWith('temp-') ? uuidv4() : (p.id || uuidv4()),
             createdAt: (p as any).createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             massnahmen: p.massnahmen?.map(m => ({
                 ...m,
-                id: m.id || `massnahme-${crypto.randomUUID()}`,
+                id: m.id?.startsWith('temp-') ? uuidv4() : (m.id || uuidv4()),
                 dueDate: m.dueDate ? m.dueDate.toISOString() : null,
             })) || [],
         })) || [],
@@ -234,7 +235,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => append({ description: '', status: 'OK', photoUrls: [], massnahmen: [] })}
+            onClick={() => append({ id: `temp-${uuidv4()}`, description: 'Neuer Prüfpunkt', status: 'OK', photoUrls: [], massnahmen: [] })}
           >
             <PlusCircle className="mr-2 h-4 w-4" />
             Prüfpunkt hinzufügen

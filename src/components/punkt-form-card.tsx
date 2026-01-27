@@ -2,6 +2,7 @@
 'use client';
 
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
+import { v4 as uuidv4 } from 'uuid';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
@@ -44,16 +45,25 @@ export function PunktFormCard({ index, onRemove }: PunktFormCardProps) {
   const currentStatus = useWatch({ control, name: `punkte.${index}.status` });
   const currentDescription = useWatch({ control, name: `punkte.${index}.description` });
 
+  const appendMassnahme = () => {
+    append({
+        id: `temp-${uuidv4()}`,
+        description: 'Neue Maßnahme',
+        responsiblePerson: '',
+        dueDate: new Date(),
+        status: 'Offen'
+    });
+  }
+
   return (
-    <Card className="bg-muted/30">
+    <Card>
         <CardHeader className="flex flex-row items-center justify-between">
             <div className="flex items-center gap-3">
-                {currentStatus === 'OK' ? <CheckCircle className="h-5 w-5 text-green-500" /> : <AlertTriangle className="h-5 w-5 text-destructive" />}
-                <span className="font-semibold truncate flex-1 text-left">Punkt #{index + 1}: {currentDescription || 'Neuer Prüfpunkt'}</span>
+                <span className="font-semibold truncate flex-1 text-left">Punkt #{index + 1}</span>
             </div>
-            <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">{currentStatus}</span>
-            </div>
+             <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={onRemove}>
+                <Trash2 className="h-4 w-4 text-destructive" />
+            </Button>
         </CardHeader>
         <CardContent className="space-y-4">
             <FormField
@@ -182,7 +192,7 @@ export function PunktFormCard({ index, onRemove }: PunktFormCardProps) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => append({ description: '', responsiblePerson: '', dueDate: new Date() } as any)}
+                            onClick={appendMassnahme}
                             >
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Maßnahme hinzufügen
@@ -206,12 +216,6 @@ export function PunktFormCard({ index, onRemove }: PunktFormCardProps) {
                     </FormItem>
                 )}
             />
-            <div className="flex justify-end gap-2 pt-4">
-                <Button type="button" variant="ghost" onClick={onRemove} className="text-destructive hover:text-destructive">
-                        <Trash2 className="h-4 w-4 mr-2" />
-                    Entfernen
-                </Button>
-            </div>
         </CardContent>
     </Card>
   );
