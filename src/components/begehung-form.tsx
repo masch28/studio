@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
-import { CalendarIcon, Loader2, PlusCircle, Trash2 } from 'lucide-react';
+import { CalendarIcon, Loader2, PlusCircle, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -23,19 +23,33 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { createBegehungAction, updateBegehungAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PunktFormCard } from './punkt-form-card';
-import { useFirebaseApp } from '@/firebase';
 import { Begehung } from '@/lib/types';
 import { Accordion } from '@/components/ui/accordion';
+import { useFirestore, useUser } from '@/firebase';
+import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 
 const begehungFormSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
   date: z.date({ required_error: 'Date is required.' }),
   participants: z.string().optional(),
+  punkte: z.array(z.object({
+    id: z.string().optional(),
+    description: z.string().min(1, 'Description is required'),
+    status: z.enum(['OK', 'Nicht OK']),
+    photoUrls: z.array(z.string()).optional(),
+    bemerkung: z.string().optional(),
+    massnahmen: z.array(z.object({
+        id: z.string().optional(),
+        description: z.string().min(1, 'Description is required'),
+        responsiblePerson: z.string().min(1, 'Responsible person is required'),
+        dueDate: z.date().nullable(),
+        status: z.enum(['Offen', 'In Bearbeitung', 'Erledigt']).optional().default('Offen'),
+    })).optional(),
+  })).optional(),
 });
 
 type BegehungFormValues = z.infer<typeof begehungFormSchema>;
@@ -44,16 +58,14 @@ interface BegehungFormProps {
   begehung?: Begehung;
 }
 
-export function BegehungForm({ begehung: initialBegehung }: BegehungFormProps) {
+export function BegehungForm({ begehung }: BegehungFormProps) {
   const { toast } = useToast();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const router = useRouter();
-  const app = useFirebaseApp(); 
-
-  const [begehung, setBegehung] = useState<Begehung | undefined>(initialBegehung);
+  const db = useFirestore();
+  const { user } = useUser();
   const [isSaving, setIsSaving] = useState(false);
-
   const isEditMode = !!begehung;
 
   const form = useForm<BegehungFormValues>({
@@ -62,51 +74,77 @@ export function BegehungForm({ begehung: initialBegehung }: BegehungFormProps) {
       title: '',
       date: new Date(),
       participants: '',
+      punkte: [],
     },
   });
-  
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'punkte',
+  });
+
   useEffect(() => {
-      if (begehung) {
-          form.reset({
-              title: begehung.title,
-              date: new Date(begehung.date),
-              participants: begehung.participants?.join(', ') || '',
-          })
-      }
+    if (begehung) {
+      form.reset({
+        title: begehung.title,
+        date: new Date(begehung.date),
+        participants: begehung.participants?.join(', ') || '',
+        punkte: begehung.punkte?.map(p => ({
+          ...p,
+          massnahmen: p.massnahmen?.map(m => ({ ...m, dueDate: m.dueDate ? new Date(m.dueDate) : null })) || [],
+        })) || [],
+      });
+    }
   }, [begehung, form]);
-  
+
   const handleMainFormSubmit = async (values: BegehungFormValues) => {
-      setIsSaving(true);
-      if (isEditMode) {
-          const result = await updateBegehungAction(begehung.id, values as any);
-          if (result.success) {
-            toast({ title: 'Begehung aktualisiert', description: 'Die Stammdaten wurden gespeichert.' });
-            const updatedBegehung = await result.begehung;
-            setBegehung(updatedBegehung);
-          } else {
-            toast({ variant: 'destructive', title: 'Fehler', description: result.message });
-          }
-      } else {
-          const result = await createBegehungAction(values as any);
-           if (result.success) {
-                toast({ title: 'Begehung erstellt', description: 'Sie können nun Prüfpunkte hinzufügen.' });
-                const newBegehung = await result.begehung;
-                setBegehung(newBegehung);
-                router.replace(`/dashboard/begehungen/${newBegehung.id}/edit`, { scroll: false });
-           } else {
-                toast({ variant: 'destructive', title: 'Fehler', description: result.message });
-           }
-      }
-      setIsSaving(false);
-  }
-  
-  if (!app) {
-    return (
-        <div className="flex h-full w-full items-center justify-center p-8">
-            <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-    );
-  }
+    if (!db || !user) return;
+    setIsSaving(true);
+
+    const preparedData = {
+        ...values,
+        date: values.date.toISOString(),
+        participants: values.participants?.split(',').map(p => p.trim()).filter(p => p) || [],
+        punkte: values.punkte?.map(p => ({
+            ...p,
+            id: p.id || `punkt-${crypto.randomUUID()}`,
+            createdAt: p.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            massnahmen: p.massnahmen?.map(m => ({
+                ...m,
+                id: m.id || `massnahme-${crypto.randomUUID()}`,
+                dueDate: m.dueDate ? m.dueDate.toISOString() : null,
+            })) || [],
+        })) || [],
+    };
+    
+    try {
+        if (isEditMode) {
+            const docRef = doc(db, 'begehungen', begehung.id);
+            await updateDoc(docRef, {
+                ...preparedData,
+                updatedAt: serverTimestamp(),
+            });
+            toast({ title: 'Begehung aktualisiert', description: 'Die Änderungen wurden gespeichert.' });
+            router.push(`/dashboard/begehungen/${begehung.id}`);
+        } else {
+            const docRef = await addDoc(collection(db, 'begehungen'), {
+                ...preparedData,
+                inspectorId: user.uid,
+                inspectorName: user.displayName || 'Unbekannt',
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            });
+            toast({ title: 'Begehung erstellt', description: 'Sie können nun Prüfpunkte hinzufügen.' });
+            router.push(`/dashboard/begehungen/${docRef.id}`);
+        }
+    } catch (error) {
+        console.error(error);
+        toast({ variant: 'destructive', title: 'Fehler', description: 'Die Begehung konnte nicht gespeichert werden.' });
+    }
+    
+    setIsSaving(false);
+  };
 
   return (
     <Form {...form}>
@@ -129,104 +167,86 @@ export function BegehungForm({ begehung: initialBegehung }: BegehungFormProps) {
                 </FormItem>
               )}
             />
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
                 control={form.control}
                 name="date"
                 render={({ field }) => (
-                    <FormItem className="flex flex-col">
+                  <FormItem className="flex flex-col">
                     <FormLabel>Datum der Begehung *</FormLabel>
                     <Popover>
-                        <PopoverTrigger asChild>
+                      <PopoverTrigger asChild>
                         <FormControl>
-                            <Button
+                          <Button
                             variant={"outline"}
                             className={cn(
-                                "pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
+                              "pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
                             )}
-                            >
-                            {field.value ? (
-                                format(field.value, 'PPP', { locale })
-                            ) : (
-                                <span>Datum auswählen</span>
-                            )}
+                          >
+                            {field.value ? format(field.value, 'PPP', { locale }) : <span>Datum auswählen</span>}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                          </Button>
                         </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                            initialFocus
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                          initialFocus
                         />
-                        </PopoverContent>
+                      </PopoverContent>
                     </Popover>
                     <FormMessage />
-                    </FormItem>
+                  </FormItem>
                 )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="participants"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Teilnehmer</FormLabel>
-                        <FormControl>
-                            <Input placeholder="Namen, mit Komma getrennt" {...field} />
-                        </FormControl>
-                         <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-            </div>
-             <div className="flex justify-end">
-                <Button type="submit" disabled={isSaving}>
-                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isEditMode ? 'Stammdaten speichern' : 'Begehung anlegen'}
-                </Button>
+              />
+              <FormField
+                control={form.control}
+                name="participants"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Teilnehmer</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Namen, mit Komma getrennt" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </CardContent>
         </Card>
 
-        {isEditMode && (
-          <div className="space-y-4">
-              <h2 className="text-xl font-semibold">Prüfpunkte</h2>
-               <Accordion type="multiple" className="w-full space-y-4">
-                {(begehung.punkte || []).map((punkt, index) => (
-                    <PunktFormCard
-                        key={punkt.id || `new-${index}`}
-                        begehungId={begehung.id}
-                        punkt={punkt}
-                        onUpdate={(updatedPunkt) => {
-                            const newPunkte = [...(begehung.punkte || [])];
-                            newPunkte[index] = updatedPunkt;
-                            setBegehung({...begehung, punkte: newPunkte});
-                        }}
-                         onRemove={async () => {
-                            // Implement remove logic in actions.ts if needed
-                            const newPunkte = (begehung.punkte || []).filter((_, i) => i !== index);
-                            setBegehung({...begehung, punkte: newPunkte});
-                        }}
-                    />
-                ))}
-              </Accordion>
-               <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    const newPunkte = [...(begehung.punkte || []), {description: '', status: 'OK'}];
-                    setBegehung({...begehung, punkte: newPunkte});
-                  }}
-              >
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Prüfpunkt hinzufügen
-              </Button>
-          </div>
-        )}
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold">Prüfpunkte</h2>
+          <Accordion type="multiple" className="w-full space-y-4">
+            {fields.map((field, index) => (
+              <PunktFormCard
+                key={field.id}
+                index={index}
+                onRemove={() => remove(index)}
+              />
+            ))}
+          </Accordion>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => append({ description: '', status: 'OK', photoUrls: [], massnahmen: [] })}
+          >
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Prüfpunkt hinzufügen
+          </Button>
+        </div>
+
+        <div className="flex justify-end pt-4">
+          <Button type="submit" disabled={isSaving}>
+            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? 'Änderungen speichern' : 'Begehung erstellen'}
+          </Button>
+        </div>
       </form>
     </Form>
   );

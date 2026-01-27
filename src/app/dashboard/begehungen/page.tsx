@@ -1,8 +1,8 @@
+
 'use client';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
-import { useRefresh } from '@/hooks/use-refresh';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,26 +10,23 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { BegehungenTable } from '@/components/begehungen-table';
 import type { Begehung } from '@/lib/types';
-import { getAllBegehungen } from '@/lib/actions';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 
 
 export default function BegehungenPage() {
   const { i18n } = useI18n();
-  const [begehungen, setBegehungen] = useState<Begehung[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { hasPermission } = usePermissions();
-  const { refreshKey } = useRefresh();
+  const { user, loading: userLoading } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      const data = await getAllBegehungen();
-      setBegehungen(data);
-      setLoading(false);
-    }
-    fetchData();
-  }, [refreshKey]);
+  const begehungenQuery = user && db 
+    ? query(collection(db, 'begehungen'), where('inspectorId', '==', user.uid), orderBy('date', 'desc')) 
+    : null;
+    
+  const { data: begehungen, loading: begehungenLoading } = useCollection<Begehung>(begehungenQuery);
 
+  const loading = userLoading || begehungenLoading;
+  
   return (
     <>
     <div className="flex h-full flex-col">
@@ -61,7 +58,7 @@ export default function BegehungenPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <BegehungenTable begehungen={begehungen} />
+                    <BegehungenTable begehungen={begehungen || []} />
                 </CardContent>
             </Card>
         )}

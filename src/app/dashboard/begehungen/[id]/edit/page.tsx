@@ -5,31 +5,24 @@ import { useEffect, useState } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { BegehungForm } from '@/components/begehung-form';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { useI18n } from '@/hooks/use-i18n';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { getBegehungById } from '@/lib/actions';
 import type { Begehung } from '@/lib/types';
+import { useDoc, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function EditBegehungPage() {
-  const { i18n } = useI18n();
   const params = useParams<{ id: string }>();
-  const [begehung, setBegehung] = useState<Begehung | null>(null);
-  const [loading, setLoading] = useState(true);
-  
-  useEffect(() => {
-      async function fetchData() {
-          const data = await getBegehungById(params.id);
-          if (!data) {
-              notFound();
-          }
-          setBegehung(data);
-          setLoading(false);
-      }
-      fetchData();
-  }, [params.id]);
+  const db = useFirestore();
+  const { data: begehung, loading } = useDoc<Begehung>(db ? doc(db, 'begehungen', params.id) : null);
 
+  useEffect(() => {
+    if (!loading && !begehung) {
+      notFound();
+    }
+  }, [loading, begehung]);
+  
   return (
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6">

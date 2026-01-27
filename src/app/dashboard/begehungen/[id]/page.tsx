@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -9,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, Loader2, Calendar, User, ClipboardCheck, AlertTriangle, CheckCircle, Camera, PlusCircle, Users, Pencil, Printer, Repeat } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme } from '@/lib/types';
-import { createFollowUpBegehungAction, getBegehungById } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRefresh } from '@/hooks/use-refresh';
@@ -17,37 +15,26 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import Image from 'next/image';
-import { Textarea } from '@/components/ui/textarea';
 import { MassnahmeForm } from '@/components/massnahme-form';
 import { useToast } from '@/hooks/use-toast';
+import { useDoc, useFirestore, useUser } from '@/firebase';
+import { doc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 export default function BegehungDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const [begehung, setBegehung] = useState<Begehung | null>(null);
-  const [loading, setLoading] = useState(true);
+  const db = useFirestore();
+  const { user } = useUser();
+  const { data: begehung, loading } = useDoc<Begehung>(db ? doc(db, 'begehungen', params.id) : null);
+  
   const [isCreatingFollowUp, setIsCreatingFollowUp] = useState(false);
   const { toast } = useToast();
   const { hasPermission } = usePermissions();
   const { i18n, language } = useI18n();
-  const { refreshKey, triggerRefresh } = useRefresh();
   const locale = language === 'de' ? de : enUS;
 
   const [isMassnahmeFormOpen, setIsMassnahmeFormOpen] = useState(false);
   const [selectedPunkt, setSelectedPunkt] = useState<Punkt | null>(null);
-
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      const data = await getBegehungById(params.id);
-      if (!data) {
-        notFound();
-      }
-      setBegehung(data);
-      setLoading(false);
-    }
-    fetchData();
-  }, [params.id, refreshKey]);
   
   const handleAddMassnahme = (punkt: Punkt) => {
     setSelectedPunkt(punkt);
@@ -55,20 +42,49 @@ export default function BegehungDetailPage() {
   };
   
   const handleCreateFollowUp = async () => {
-    if (!begehung) return;
+    if (!begehung || !db || !user) return;
     setIsCreatingFollowUp(true);
-    const result = await createFollowUpBegehungAction(begehung.id);
-    if (result.success && result.newBegehungId) {
-        toast({
-            title: "Folgebegehung erstellt",
-            description: "Die neue Begehung wurde als Entwurf angelegt.",
-        });
-        router.push(`/dashboard/begehungen/${result.newBegehungId}/edit`);
-    } else {
+    try {
+        const nokPunkte = begehung.punkte?.filter(p => p.status === 'Nicht OK') || [];
+        if (nokPunkte.length === 0) {
+            toast({ variant: 'destructive', title: 'Fehler', description: "Es gibt keine 'Nicht OK' Punkte, für die eine Folgebegehung erstellt werden kann." });
+            setIsCreatingFollowUp(false);
+            return;
+        }
+
+        const newBegehungData = {
+            title: `Folgebegehung zu: ${begehung.title}`,
+            date: new Date().toISOString(),
+            inspectorId: user.uid,
+            inspectorName: user.displayName || 'Unbekannt',
+            participants: begehung.participants || [],
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            punkte: nokPunkte.map((punkt, index) => ({
+                id: `punkt-${crypto.randomUUID()}`,
+                description: `[Wirksamkeitsprüfung] Original: ${punkt.description}`,
+                status: 'OK',
+                bemerkung: `Prüfung der Wirksamkeit für Punkt #${begehung.punkte?.indexOf(punkt) + 1} der Begehung vom ${format(new Date(begehung.date), 'P')}.`,
+                photoUrls: [],
+                massnahmen: [],
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+            }))
+        };
+
+      const docRef = await addDoc(collection(db, 'begehungen'), newBegehungData);
+      
+      toast({
+          title: "Folgebegehung erstellt",
+          description: "Die neue Begehung wurde als Entwurf angelegt.",
+      });
+      router.push(`/dashboard/begehungen/${docRef.id}/edit`);
+    } catch (error) {
+        console.error(error);
         toast({
             variant: "destructive",
             title: "Fehler",
-            description: result.message || "Die Folgebegehung konnte nicht erstellt werden.",
+            description: "Die Folgebegehung konnte nicht erstellt werden.",
         });
     }
     setIsCreatingFollowUp(false);
@@ -215,7 +231,6 @@ export default function BegehungDetailPage() {
             begehung={begehung}
             open={isMassnahmeFormOpen}
             onOpenChange={setIsMassnahmeFormOpen}
-            onSuccess={triggerRefresh}
         />
      )}
     </>

@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { format, parse, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +37,8 @@ import { useI18n } from '@/hooks/use-i18n';
 import type { Person, Punkt, Begehung } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
+import { useFirestore } from '@/firebase';
+import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 
 const massnahmeFormSchema = z.object({
   description: z.string().min(1, 'Description is required.'),
@@ -59,6 +61,7 @@ export function MassnahmeForm({ punkt, begehung, open, onOpenChange, onSuccess }
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
   const dateFormat = language === 'de' ? 'dd.MM.yyyy' : 'MM/dd/yyyy';
+  const db = useFirestore();
 
   const [people, setPeople] = useState<Person[]>([]);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
@@ -94,23 +97,14 @@ export function MassnahmeForm({ punkt, begehung, open, onOpenChange, onSuccess }
   
   const handleDateInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
       let value = e.target.value.replace(/[^0-9]/g, '');
-
       if (language === 'de') {
-          if (value.length > 2 && value.length <= 4) {
-              value = `${value.slice(0, 2)}.${value.slice(2)}`;
-          } else if (value.length > 4) {
-              value = `${value.slice(0, 2)}.${value.slice(2, 4)}.${value.slice(4, 8)}`;
-          }
-      } else { // en-US
-          if (value.length > 2 && value.length <= 4) {
-              value = `${value.slice(0, 2)}/${value.slice(2)}`;
-          } else if (value.length > 4) {
-              value = `${value.slice(0, 2)}/${value.slice(2, 4)}.${value.slice(4, 8)}`;
-          }
+          if (value.length > 2 && value.length <= 4) value = `${value.slice(0, 2)}.${value.slice(2)}`;
+          else if (value.length > 4) value = `${value.slice(0, 2)}.${value.slice(2, 4)}.${value.slice(4, 8)}`;
+      } else {
+          if (value.length > 2 && value.length <= 4) value = `${value.slice(0, 2)}/${value.slice(2)}`;
+          else if (value.length > 4) value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 8)}`;
       }
-
       setDateInputValue(value.slice(0, 10));
-
       const parsedDate = parse(value, dateFormat, new Date());
       if (isValid(parsedDate) && value.length === 10) {
         field.onChange(parsedDate);
@@ -132,20 +126,45 @@ export function MassnahmeForm({ punkt, begehung, open, onOpenChange, onSuccess }
 
 
   const onSubmit = async (values: MassnahmeFormValues) => {
-    // Here you would call a server action to save the Maßnahme
-    // For now, we'll just log it and close the dialog
-    console.log({
-        begehungId: begehung.id,
-        punktId: punkt.id,
-        ...values,
-    });
-    
-    toast({
-        title: "Maßnahme erstellt (Simuliert)",
-        description: "Die Maßnahme wurde erfolgreich angelegt.",
-    });
-    onSuccess?.();
-    onOpenChange(false);
+    if (!db) return;
+    try {
+        const newMassnahme = {
+            ...values,
+            id: `massnahme-${crypto.randomUUID()}`,
+            dueDate: values.dueDate.toISOString(),
+            status: 'Offen',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        };
+
+        const punkte = begehung.punkte || [];
+        const punktIndex = punkte.findIndex(p => p.id === punkt.id);
+        if (punktIndex === -1) {
+            throw new Error("Punkt not found in Begehung");
+        }
+
+        const updatedPunkte = [...punkte];
+        const updatedPunkt = { ...updatedPunkte[punktIndex] };
+        updatedPunkt.massnahmen = [...(updatedPunkt.massnahmen || []), newMassnahme];
+        updatedPunkte[punktIndex] = updatedPunkt;
+
+        const begehungRef = doc(db, 'begehungen', begehung.id);
+        await updateDoc(begehungRef, { punkte: updatedPunkte });
+
+        toast({
+            title: "Maßnahme erstellt",
+            description: "Die Maßnahme wurde erfolgreich angelegt.",
+        });
+        onSuccess?.();
+        onOpenChange(false);
+    } catch (e) {
+        console.error(e);
+        toast({
+            variant: "destructive",
+            title: "Fehler",
+            description: "Die Maßnahme konnte nicht erstellt werden.",
+        });
+    }
   };
 
   return (

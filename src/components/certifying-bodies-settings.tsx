@@ -29,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { CertifyingBody } from '@/lib/types';
-import { getAllCertifyingBodies, addCertifyingBody, updateCertifyingBody, deleteCertifyingBody } from '@/lib/actions';
+import { getAllCertifyingBodies, addCertifyingBodyAction, updateCertifyingBodyAction, deleteCertifyingBodyAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -82,7 +82,7 @@ export function CertifyingBodiesSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingBody) return;
     startTransition(async () => {
-        const result = await deleteCertifyingBody(deletingBody.id);
+        const result = await deleteCertifyingBodyAction(deletingBody.id);
         if (result.success) {
             toast({ title: "Zertifizierer gelöscht" });
             fetchBodies();
@@ -96,8 +96,8 @@ export function CertifyingBodiesSettings() {
   const onSubmit = (values: CertifyingBodyFormValues) => {
     startTransition(async () => {
       const action = editingBody
-        ? updateCertifyingBody.bind(null, editingBody.id, values.name)
-        : addCertifyingBody.bind(null, values.name);
+        ? updateCertifyingBodyAction.bind(null, editingBody.id, values.name)
+        : addCertifyingBodyAction.bind(null, values.name);
       
       const result = await action();
       if (result.success) {
@@ -232,5 +232,3 @@ export function CertifyingBodiesSettings() {
     </>
   );
 }
-
-    

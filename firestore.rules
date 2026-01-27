@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -12,18 +13,6 @@ service cloud.firestore {
     match /begehungen/{begehungId} {
       allow read, update, delete: if isSignedIn() && resource.data.inspectorId == request.auth.uid;
       allow create: if isSignedIn();
-    }
-
-    // Punkte: Authenticated users can create. Can read/update/delete if they own the parent Begehung.
-    match /begehungen/{begehungId}/punkte/{punktId} {
-      allow read, update, delete: if isSignedIn() && get(/databases/$(database)/documents/begehungen/$(begehungId)).data.inspectorId == request.auth.uid;
-      allow create: if isSignedIn();
-    }
-
-    // Massnahmen: Authenticated users can create. Can read/update/delete if they own the grandparent Begehung.
-    match /begehungen/{begehungId}/punkte/{punktId}/massnahmen/{massnahmeId} {
-       allow read, update, delete: if isSignedIn() && get(/databases/$(database)/documents/begehungen/$(begehungId)).data.inspectorId == request.auth.uid;
-       allow create: if isSignedIn();
     }
   }
 }

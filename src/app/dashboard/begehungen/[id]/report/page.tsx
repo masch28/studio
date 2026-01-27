@@ -7,36 +7,41 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2, Calendar, User, Users, ClipboardCheck, AlertTriangle, CheckCircle, Camera, Printer } from 'lucide-react';
 import type { Begehung, Punkt, Massnahme, CompanyInfo } from '@/lib/types';
-import { getBegehungById, getCompanyInfo } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import Image from 'next/image';
+import { useDoc, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { getCompanyInfo } from '@/lib/actions';
 
 export default function BegehungReportPage() {
   const params = useParams<{ id: string }>();
-  const [begehung, setBegehung] = useState<Begehung | null>(null);
+  const db = useFirestore();
+  const { data: begehung, loading: begehungLoading } = useDoc<Begehung>(db ? doc(db, 'begehungen', params.id) : null);
+  
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [companyInfoLoading, setCompanyInfoLoading] = useState(true);
+  
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
+  
+  const loading = begehungLoading || companyInfoLoading;
 
   useEffect(() => {
     async function fetchData() {
-      const [begehungData, companyInfoData] = await Promise.all([
-        getBegehungById(params.id),
-        getCompanyInfo(),
-      ]);
-
-      if (!begehungData) {
-        notFound();
-      }
-      setBegehung(begehungData);
+      const companyInfoData = await getCompanyInfo();
       setCompanyInfo(companyInfoData);
-      setLoading(false);
+      setCompanyInfoLoading(false);
     }
     fetchData();
-  }, [params.id]);
+  }, []);
+  
+   useEffect(() => {
+    if (!begehungLoading && !begehung) {
+      notFound();
+    }
+  }, [begehung, begehungLoading]);
 
   const handlePrint = () => {
     window.print();

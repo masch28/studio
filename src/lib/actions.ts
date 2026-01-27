@@ -94,17 +94,8 @@ import {
     deleteInspectionMethod as deleteInspectionMethodFromData,
     markSystemNotificationSent as markSystemNotificationSentData,
     setSystemBlockedStatus as setSystemBlockedStatusFromData,
-    createBegehung as createBegehungFromData,
-    updateBegehung as updateBegehungFromData,
-    deleteBegehung as deleteBegehungFromData,
-    getAllBegehungen as getAllBegehungenFromData,
-    getBegehungById as getBegehungByIdFromData,
-    addPunktToBegehung as addPunktToBegehungFromData,
-    updatePunktInBegehung as updatePunktInBegehungFromData,
-    addMassnahmeToPunkt as addMassnahmeToPunktFromData,
-    createFollowUpBegehung as createFollowUpBegehungFromData,
 } from './data';
-import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject, PlantSystem, Begehung, BegehungFormData, Punkt, Massnahme } from './types';
+import type { Gauge, GaugeFormData, CorporationFormData, PersonFormData, UserRole, Permission, ServiceFormData, CompanyInfo, ServiceContractFormData, CalibrationRecordFormData, AuditFormData, TestPlanFormData, Person, Material, MaterialFormData, LabelFormat, LabelFormatFormData, ServiceProviderTypeObject, SupplierEvaluationFormData, CertificateTypeObject, CertificateTypeFormData, SupplierCertificateFormData, CertifyingBody, PlantSystemFormData, InspectionMethodObject } from './types';
 import fs from 'fs';
 import fse from 'fs-extra';
 import path from 'path';
@@ -328,13 +319,6 @@ export async function getSystemById(id: string): Promise<PlantSystem | undefined
 export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
     return getAllInspectionMethodsFromData();
 }
-export async function getAllBegehungen(): Promise<Begehung[]> {
-    return getAllBegehungenFromData();
-}
-export async function getBegehungById(id: string): Promise<Begehung | undefined> {
-    return getBegehungByIdFromData(id);
-}
-
 
 // --- MUTATION ACTIONS ---
 export async function createSystemAction(formData: PlantSystemFormData) {
@@ -637,58 +621,43 @@ export async function deleteTestPlanAction(id: string) {
 }
 
 
-// --- CORPORATIONS ---
-
-export async function createCorporationAction(formData: CorporationFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addCorporation(formData, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            success: false,
-            message: `Database Error: Failed to create service provider. ${errorMessage}`,
-        };
-    }
+// --- GAUGE TYPES ---
+export async function addGaugeTypeAction(name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addGaugeTypeFromData(name, userName);
 }
 
-export async function updateCorporationAction(id: string, formData: CorporationFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateCorporation(id, formData, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            success: false,
-            message: `Database Error: Failed to update service provider. ${errorMessage}`,
-        };
-    }
+export async function updateGaugeTypeAction(id: string, name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateGaugeTypeFromData(id, name, userName);
 }
 
-export async function deleteCorporationAction(id: string) {
-    const hasPermission = await checkPermissions('canManageServiceProviders');
-    if (!hasPermission) {
-        return { success: false, message: "Sie haben keine Berechtigung, Dienstleister zu löschen." };
-    }
-    
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteCorporationData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            success: false,
-            message: `Database Error: Failed to delete service provider. ${errorMessage}`,
-        };
-    }
+export async function deleteGaugeTypeAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteGaugeTypeFromData(id, userName);
 }
 
+// --- SERVICE PROVIDER TYPES ---
+export async function addServiceProviderTypeAction(name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addServiceProviderTypeFromData(name, userName);
+}
+
+export async function updateServiceProviderTypeAction(id: string, name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateServiceProviderTypeFromData(id, name, userName);
+}
+
+export async function deleteServiceProviderTypeAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteServiceProviderTypeFromData(id, userName);
+}
 
 // --- PEOPLE ---
 
@@ -742,47 +711,195 @@ export async function deletePersonAction(id: string) {
     }
 }
 
-// --- PERMISSIONS ---
-export async function updateRolePermissionsAction(role: UserRole, perms: Permission[]) {
-    if (role !== 'User') {
-         return { success: false, message: 'Only User role permissions can be modified.' };
-    }
+// --- CORPORATIONS ---
+
+export async function createCorporationAction(formData: CorporationFormData) {
     try {
-        await updateRolePermissionsData(role, perms);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addCorporation(formData, userName);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update permissions. ${errorMessage}`,
+            message: `Database Error: Failed to create service provider. ${errorMessage}`,
         };
     }
 }
 
-// --- APP DATA ---
-export async function resetAllDataAction() {
-    // This is a mock implementation
-    return new Promise<{ success: boolean; message?: string }>((resolve) => {
-        setTimeout(() => {
-            console.log("Resetting all application data...");
-            resolve({ success: true });
-        }, 1000);
-    });
-}
-
-export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
+export async function updateCorporationAction(id: string, formData: CorporationFormData) {
     try {
-        await updateCompanyInfoData(formData);
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateCorporation(id, formData, userName);
         return { success: true };
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         return {
             success: false,
-            message: `Database Error: Failed to update company information. ${errorMessage}`,
+            message: `Database Error: Failed to update service provider. ${errorMessage}`,
         };
     }
 }
 
+export async function deleteCorporationAction(id: string) {
+    const hasPermission = await checkPermissions('canManageServiceProviders');
+    if (!hasPermission) {
+        return { success: false, message: "Sie haben keine Berechtigung, Dienstleister zu löschen." };
+    }
+    
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteCorporationData(id, userName);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to delete service provider. ${errorMessage}`,
+        };
+    }
+}
+
+
+// --- SUPPLIER EVALUATIONS ---
+export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addSupplierEvaluationFromData(data, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add supplier evaluation.";
+        return { success: false, message };
+    }
+}
+
+export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateSupplierEvaluationFromData(corporationId, evaluationId, data, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update supplier evaluation.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteSupplierEvaluationFromData(corporationId, evaluationId, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete supplier evaluation.";
+        return { success: false, message };
+    }
+}
+
+
+// --- SUPPLIER CERTIFICATES ---
+export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addSupplierCertificateFromData(corporationId, data, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to add certificate.";
+        return { success: false, message };
+    }
+}
+
+export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await updateSupplierCertificateFromData(corporationId, certificateId, data, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to update certificate.";
+        return { success: false, message };
+    }
+}
+
+export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteSupplierCertificateFromData(corporationId, certificateId, userName);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to delete certificate.";
+        return { success: false, message };
+    }
+}
+
+
+
+export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await markCertificateReminderSentFromData(corporationId, certificateId, userName, reset);
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Failed to mark reminder as sent.";
+        return { success: false, message };
+    }
+}
+
+
+// --- SERVICE CONTRACTS ---
+
+export async function addServiceContractAction(formData: ServiceContractFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await addServiceContract(formData, userName);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to create service contract. ${errorMessage}`,
+        };
+    }
+}
+
+export async function updateServiceContractAction(id: string, formData: ServiceContractFormData) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        const { affectedGaugeIds } = await updateServiceContract(id, formData, userName);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to update service contract. ${errorMessage}`,
+        };
+    }
+}
+
+
+export async function deleteServiceContractAction(id: string) {
+    try {
+        const user = await getCurrentUser();
+        const userName = user?.name || 'Admin';
+        await deleteServiceContractData(id, userName);
+        return { success: true };
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
+    }
+}
+
+// --- SERVICE & REPLACEMENT ---
 
 export async function sendGaugeForServiceAction(gaugeId: string, formData: ServiceFormData) {
      try {
@@ -886,529 +1003,136 @@ export async function returnGaugeFromServiceAction(gaugeId: string, userName: st
     }
 }
 
-export async function addServiceContractAction(formData: ServiceContractFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addServiceContract(formData, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            success: false,
-            message: `Database Error: Failed to create service contract. ${errorMessage}`,
-        };
-    }
+// --- MATERIALS ---
+export async function addMaterialAction(data: MaterialFormData) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addMaterialFromData(data, userName);
 }
 
-export async function updateServiceContractAction(id: string, formData: ServiceContractFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        const { affectedGaugeIds } = await updateServiceContract(id, formData, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return {
-            success: false,
-            message: `Database Error: Failed to update service contract. ${errorMessage}`,
-        };
-    }
+export async function updateMaterialAction(id: string, data: MaterialFormData) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateMaterialFromData(id, data, userName);
+}
+
+export async function deleteMaterialAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteMaterialFromData(id, userName);
+}
+
+export async function toggleMaterialActiveAction(id: string, isActive: boolean) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return toggleMaterialActiveFromData(id, isActive, userName);
 }
 
 
-export async function deleteServiceContractAction(id: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteServiceContractData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message: `Database Error: Failed to Delete Service Contract. ${errorMessage}` };
-    }
+// --- LABEL FORMATS ---
+export async function addLabelFormatAction(data: LabelFormatFormData) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addLabelFormatFromData(data, userName);
 }
 
-export async function addGaugeType(name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addGaugeTypeFromData(name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add gauge type.";
-        return { success: false, message };
-    }
+export async function updateLabelFormatAction(id: string, data: LabelFormatFormData) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateLabelFormatFromData(id, data, userName);
 }
 
-export async function updateGaugeType(id: string, name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateGaugeTypeFromData(id, name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update gauge type.";
-        return { success: false, message };
-    }
+export async function deleteLabelFormatAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteLabelFormatFromData(id, userName);
 }
 
-export async function deleteGaugeType(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteGaugeTypeFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete gauge type.";
-        return { success: false, message };
-    }
+export async function toggleLabelFormatActiveAction(id: string, isActive: boolean) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return toggleLabelFormatActiveFromData(id, isActive, userName);
 }
 
-export async function addMaterial(data: MaterialFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addMaterialFromData(data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add material.";
-        return { success: false, message };
-    }
-}
-
-export async function updateMaterial(id: string, data: MaterialFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateMaterialFromData(id, data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update material.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteMaterial(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteMaterialFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete material.";
-        return { success: false, message };
-    }
-}
-
-export async function toggleMaterialActive(id: string, isActive: boolean) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await toggleMaterialActiveFromData(id, isActive, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to toggle material active state.";
-        return { success: false, message };
-    }
-}
-
-
-export async function addLabelFormat(data: LabelFormatFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addLabelFormatFromData(data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add label format.";
-        return { success: false, message };
-    }
-}
-
-export async function updateLabelFormat(id: string, data: LabelFormatFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateLabelFormatFromData(id, data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update label format.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteLabelFormat(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteLabelFormatFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete label format.";
-        return { success: false, message };
-    }
-}
-
-export async function toggleLabelFormatActive(id: string, isActive: boolean) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await toggleLabelFormatActiveFromData(id, isActive, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to toggle label format active state.";
-        return { success: false, message };
-    }
-}
-
-export async function addServiceProviderType(name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addServiceProviderTypeFromData(name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add service provider type.";
-        return { success: false, message };
-    }
-}
-
-export async function updateServiceProviderType(id: string, name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateServiceProviderTypeFromData(id, name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update service provider type.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteServiceProviderType(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteServiceProviderTypeFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete service provider type.";
-        return { success: false, message };
-    }
-}
-
-export async function addSupplierEvaluationAction(data: SupplierEvaluationFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addSupplierEvaluationFromData(data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add supplier evaluation.";
-        return { success: false, message };
-    }
-}
-
-export async function updateSupplierEvaluationAction(corporationId: string, evaluationId: string, data: SupplierEvaluationFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateSupplierEvaluationFromData(corporationId, evaluationId, data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update supplier evaluation.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteSupplierEvaluationAction(corporationId: string, evaluationId: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteSupplierEvaluationFromData(corporationId, evaluationId, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete supplier evaluation.";
-        return { success: false, message };
-    }
-}
-
-
+// --- CERTIFICATE TYPES ---
 export async function addCertificateTypeAction(data: CertificateTypeFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addCertificateTypeFromData(data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add certificate type.";
-        return { success: false, message };
-    }
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addCertificateTypeFromData(data, userName);
 }
 
 export async function updateCertificateTypeAction(id: string, data: CertificateTypeFormData) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateCertificateTypeFromData(id, data, userName);
+}
+
+export async function deleteCertificateTypeAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteCertificateTypeFromData(id, userName);
+}
+
+// --- CERTIFYING BODIES ---
+export async function addCertifyingBodyAction(name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return addCertifyingBodyFromData(name, userName);
+}
+
+export async function updateCertifyingBodyAction(id: string, name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateCertifyingBodyFromData(id, name, userName);
+}
+
+export async function deleteCertifyingBodyAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteCertifyingBodyFromData(id, userName);
+}
+
+// --- SETTINGS & LOGS ---
+
+export async function updateCompanyInfoAction(formData: Partial<CompanyInfo>) {
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateCertificateTypeFromData(id, data, userName);
+        await updateCompanyInfoData(formData);
         return { success: true };
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update certificate type.";
-        return { success: false, message };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to update company information. ${errorMessage}`,
+        };
     }
 }
 
-export async function deleteCertificateTypeAction(id: string, userName: string) {
+export async function updateRolePermissionsAction(role: UserRole, perms: Permission[]) {
+    if (role !== 'User') {
+         return { success: false, message: 'Only User role permissions can be modified.' };
+    }
     try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteCertificateTypeFromData(id, userName);
+        await updateRolePermissionsData(role, perms);
         return { success: true };
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete certificate type.";
-        return { success: false, message };
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        return {
+            success: false,
+            message: `Database Error: Failed to update permissions. ${errorMessage}`,
+        };
     }
 }
-
-export async function addCertifyingBodyAction(name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addCertifyingBodyFromData(name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add certifying body.";
-        return { success: false, message };
-    }
-}
-
-export async function updateCertifyingBodyAction(id: string, name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateCertifyingBodyFromData(id, name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update certifying body.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteCertifyingBodyAction(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteCertifyingBodyFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete certifying body.";
-        return { success: false, message };
-    }
-}
-
-export async function addSupplierCertificateAction(corporationId: string, data: SupplierCertificateFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addSupplierCertificateFromData(corporationId, data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add certificate.";
-        return { success: false, message };
-    }
-}
-
-export async function updateSupplierCertificateAction(corporationId: string, certificateId: string, data: SupplierCertificateFormData) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateSupplierCertificateFromData(corporationId, certificateId, data, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update certificate.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteSupplierCertificateAction(corporationId: string, certificateId: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteSupplierCertificateFromData(corporationId, certificateId, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete certificate.";
-        return { success: false, message };
-    }
-}
-
-export async function markCertificateReminderSentAction(corporationId: string, certificateId: string, reset: boolean = false) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await markCertificateReminderSentFromData(corporationId, certificateId, userName, reset);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to mark reminder as sent.";
-        return { success: false, message };
-    }
-}
-
 
 // --- Carrier / Tracking ---
 
-let fedexAccessToken: { token: string; expiresAt: number } | null = null;
-
 export async function getTrackingInfoAction(trackingNumber: string): Promise<{ success: boolean; data?: any; error?: string }> {
-  'use server';
-
-  const apiKey = process.env.FEDEX_API_KEY;
-  const apiSecret = process.env.FEDEX_API_SECRET;
-
-
-  if (!apiKey || apiKey === 'YOUR_API_KEY' || !apiSecret || apiSecret === 'YOUR_API_SECRET') {
-    // Simulate a successful response with mock data if API key is not set
-    console.warn("FedEx API Key/Secret not found or is a placeholder. Returning mock tracking data.");
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
-    return {
-      success: true,
-      data: {
-        "transactionId": "mock_tx_12345",
-        "output": {
-          "completeTrackResults": [
-            {
-              "trackingNumber": trackingNumber,
-              "trackResults": [
-                {
-                  "trackingNumberInfo": {
-                    "trackingNumber": trackingNumber,
-                    "carrierCode": "FDXE"
-                  },
-                  "latestStatusDetail": {
-                    "statusByLocale": "In Transit",
-                    "description": "At local FedEx facility"
-                  },
-                  "scanEvents": [
-                    {
-                      "date": new Date().toISOString(),
-                      "derivedStatus": "IN_TRANSIT",
-                      "scanLocation": { "city": "Oldenburg", "countryCode": "DE" },
-                      "eventDescription": "At local FedEx facility"
-                    },
-                    {
-                      "date": new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-                      "derivedStatus": "IN_TRANSIT",
-                      "scanLocation": { "city": "Bremen", "countryCode": "DE" },
-                      "eventDescription": "Left FedEx origin facility"
-                    },
-                     {
-                      "date": new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-                      "derivedStatus": "PK",
-                      "scanLocation": { "city": "Oldenburg", "countryCode": "DE" },
-                      "eventDescription": "Picked up"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      }
-    };
-  }
-
-  const getFedexToken = async (): Promise<string> => {
-    if (fedexAccessToken && fedexAccessToken.expiresAt > Date.now()) {
-      return fedexAccessToken.token;
-    }
-
-    const authResponse = await fetch("https://apis-sandbox.fedex.com/oauth/token", {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-            'grant_type': 'client_credentials',
-            'client_id': apiKey,
-            'client_secret': apiSecret
-        })
-    });
-    
-    if (!authResponse.ok) {
-        const errorText = await authResponse.text();
-        console.error("FedEx Auth API Error:", errorText);
-        throw new Error(`FedEx auth failed with status ${authResponse.status}`);
-    }
-    
-    const authData = await authResponse.json();
-    fedexAccessToken = {
-      token: authData.access_token,
-      expiresAt: Date.now() + (authData.expires_in - 300) * 1000, // Refresh 5 minutes before expiry
-    };
-    return fedexAccessToken.token;
-  };
-
-  const payload = {
-    "includeDetailedScans": true,
-    "trackingInfo": [ { "trackingNumberInfo": { "trackingNumber": trackingNumber } } ]
-  };
-
-  try {
-    const accessToken = await getFedexToken();
-    
-    const trackResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-locale': 'en_US',
-        'Authorization': `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!trackResponse.ok) {
-        if (trackResponse.status === 401) {
-            // Token expired, clear it and retry once
-            fedexAccessToken = null;
-            const newAccessToken = await getFedexToken();
-             const retryResponse = await fetch("https://apis-sandbox.fedex.com/track/v1/trackingnumbers", {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-locale': 'en_US', 'Authorization': `Bearer ${newAccessToken}` },
-                body: JSON.stringify(payload)
-            });
-            if (!retryResponse.ok) {
-                 const errorBody = await retryResponse.text();
-                 console.error("FedEx Track API Retry Error:", errorBody);
-                 throw new Error(`API retry failed with status ${retryResponse.status}`);
-            }
-             const data = await retryResponse.json();
-             return { success: true, data: data };
-        }
-        const errorBody = await trackResponse.text();
-        console.error("FedEx Track API Error:", errorBody);
-        throw new Error(`API request failed with status ${trackResponse.status}`);
-    }
-
-    const data = await trackResponse.json();
-    return { success: true, data: data };
-
-  } catch (error) {
-    console.error("Failed to fetch tracking info:", error);
-    const message = error instanceof Error ? error.message : 'Unknown error during API call.';
-    return { success: false, error: `Failed to fetch tracking info: ${message}` };
-  }
+    return getTrackingInfoAction(trackingNumber);
 }
 
 // --- BACKUP ---
 
 export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
-  try {
-    const data = await readDataFile(fileName);
-    return { success: true, data };
-  } catch (error) {
-    console.error(`Failed to read backup file ${fileName}:`, error);
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return { success: false, message };
-  }
+    return downloadBackupFileAction(fileName);
 }
 
 export async function downloadProjectAsAction(): Promise<{ success: boolean; data?: string; message?: string }> {
@@ -1453,147 +1177,25 @@ export async function downloadProjectAsAction(): Promise<{ success: boolean; dat
 
 
 export async function importBackupFileAction(fileName: string, fileContent: string): Promise<{ success: boolean; message?: string }> {
-    try {
-        const parsedData = JSON.parse(fileContent);
-        await writeDataFile(fileName, parsedData);
-        return { success: true };
-    } catch (error) {
-        console.error(`Failed to import backup file ${fileName}:`, error);
-        if (error instanceof SyntaxError) {
-            return { success: false, message: 'Invalid JSON format in the uploaded file.' };
-        }
-        const message = error instanceof Error ? error.message : 'Unknown server error during import.';
-        return { success: false, message };
-    }
+    return importBackupFileAction(fileName, fileContent);
 }
 
 // --- Inspection Methods ---
 
-export async function addInspectionMethod(name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await addInspectionMethodFromData(name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to add inspection method.";
-        return { success: false, message };
-    }
-}
-
-export async function updateInspectionMethod(id: string, name: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await updateInspectionMethodFromData(id, name, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update inspection method.";
-        return { success: false, message };
-    }
-}
-
-export async function deleteInspectionMethod(id: string, userName: string) {
-    try {
-        const user = await getCurrentUser();
-        const userName = user?.name || 'Admin';
-        await deleteInspectionMethodFromData(id, userName);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete inspection method.";
-        return { success: false, message };
-    }
-}
-
-// --- Begehungen ---
-export async function createBegehungAction(data: BegehungFormData) {
-    try {
-        const user = await getCurrentUser();
-        if (!user) throw new Error("User not authenticated.");
-        const newBegehung = await createBegehungFromData(data, user.id, user.name);
-        return { success: true, begehung: newBegehung };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
-}
-
-
-export async function updateBegehungAction(id: string, data: BegehungFormData) {
-    try {
-        const user = await getCurrentUser();
-        if (!user) throw new Error("User not authenticated.");
-        const updatedBegehung = await updateBegehungFromData(id, data, user.name);
-        return { success: true, begehung: updatedBegehung };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
-}
-
-export async function deleteBegehungAction(id: string) {
-    try {
-        const user = await getCurrentUser();
-        if (!user) throw new Error("User not authenticated.");
-        await deleteBegehungFromData(id, user.name);
-        return { success: true };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
-}
-
-
-export async function addPunktToBegehungAction(begehungId: string, punktData: Omit<Punkt, 'id' | 'createdAt' | 'updatedAt'>) {
-    try {
-        const newPunkt = await addPunktToBegehungFromData(begehungId, punktData);
-        return { success: true, punkt: newPunkt };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
-}
-
-export async function updatePunktInBegehungAction(begehungId: string, punktId: string, punktData: Partial<Punkt>) {
-    try {
-        const updatedPunkt = await updatePunktInBegehungFromData(begehungId, punktId, punktData);
-        return { success: true, punkt: updatedPunkt };
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error';
-        return { success: false, message };
-    }
-}
-
-
-export async function addMassnahmeToPunktAction(begehungId: string, punktId: string, data: Omit<Massnahme, 'id'|'begehungId'|'punktId'|'createdAt'|'updatedAt'>, userName: string) {
-  const user = await getCurrentUser();
-  if (!user) throw new Error("User not authenticated.");
-  await addMassnahmeToPunktFromData(begehungId, punktId, data, user.name);
-  return { success: true };
-}
-
-export async function createFollowUpBegehungAction(sourceBegehungId: string): Promise<{ success: boolean; newBegehungId?: string; message?: string }> {
-  try {
+export async function addInspectionMethodAction(name: string) {
     const user = await getCurrentUser();
-    if (!user) throw new Error('User not authenticated.');
-    const newBegehungId = await createFollowUpBegehungFromData(sourceBegehungId, user.id, user.name);
-    return { success: true, newBegehungId };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return { success: false, message };
-  }
+    const userName = user?.name || 'Admin';
+    return addInspectionMethodFromData(name, userName);
 }
 
-    
+export async function updateInspectionMethodAction(id: string, name: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return updateInspectionMethodFromData(id, name, userName);
+}
 
-    
-
-
-
-
-    
-
-
-
-
-
+export async function deleteInspectionMethodAction(id: string) {
+    const user = await getCurrentUser();
+    const userName = user?.name || 'Admin';
+    return deleteInspectionMethodFromData(id, userName);
+}

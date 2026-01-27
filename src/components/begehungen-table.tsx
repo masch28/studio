@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -24,7 +23,6 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/hooks/use-i18n';
 import Link from 'next/link';
 import { DeleteBegehungButton } from './delete-begehung-button';
-import { useRefresh } from '@/hooks/use-refresh';
 
 export function BegehungenTable({ begehungen }: { begehungen: Begehung[] }) {
   const [sorting, setSorting] = React.useState<SortingState>([
@@ -33,7 +31,6 @@ export function BegehungenTable({ begehungen }: { begehungen: Begehung[] }) {
   const router = useRouter();
   const { i18n, language } = useI18n();
   const locale = language === 'de' ? de : enUS;
-  const { triggerRefresh } = useRefresh();
 
   const columns: ColumnDef<Begehung>[] = React.useMemo(() => [
     {
@@ -72,13 +69,13 @@ export function BegehungenTable({ begehungen }: { begehungen: Begehung[] }) {
                                 <Pencil className="h-4 w-4" />
                              </Link>
                          </Button>
-                         <DeleteBegehungButton begehungId={begehung.id} onActionSuccess={triggerRefresh} />
+                         <DeleteBegehungButton begehungId={begehung.id} />
                     </div>
                 </div>
             )
         }
       },
-  ], [i18n, locale, triggerRefresh]);
+  ], [i18n, locale]);
 
   const table = useReactTable({
     data: begehungen,

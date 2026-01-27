@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useTransition } from 'react';
@@ -29,7 +28,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import type { GaugeTypeObject } from '@/lib/types';
-import { getAllGaugeTypes, addGaugeType, updateGaugeType, deleteGaugeType } from '@/lib/actions';
+import { getAllGaugeTypes, addGaugeTypeAction, updateGaugeTypeAction, deleteGaugeTypeAction } from '@/lib/actions';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -82,7 +81,7 @@ export function GaugeTypesSettings() {
   const handleDeleteConfirm = () => {
     if (!deletingType) return;
     startTransition(async () => {
-        const result = await deleteGaugeType(deletingType.id);
+        const result = await deleteGaugeTypeAction(deletingType.id);
         if (result.success) {
             toast({ title: i18n.gaugeTypeDeleted });
             fetchTypes();
@@ -96,8 +95,8 @@ export function GaugeTypesSettings() {
   const onSubmit = (values: GaugeTypeFormValues) => {
     startTransition(async () => {
       const action = editingType
-        ? updateGaugeType.bind(null, editingType.id, values.name)
-        : addGaugeType.bind(null, values.name);
+        ? updateGaugeTypeAction.bind(null, editingType.id, values.name)
+        : addGaugeTypeAction.bind(null, values.name);
       
       const result = await action();
       if (result.success) {

@@ -16,35 +16,40 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { deleteBegehungAction } from '@/lib/actions';
 import { useI18n } from '@/hooks/use-i18n';
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useRefresh } from '@/hooks/use-refresh';
 
 interface DeleteBegehungButtonProps {
   begehungId: string;
-  onActionSuccess?: () => void;
 }
 
-export function DeleteBegehungButton({ begehungId, onActionSuccess }: DeleteBegehungButtonProps) {
+export function DeleteBegehungButton({ begehungId }: DeleteBegehungButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { i18n } = useI18n();
+  const db = useFirestore();
+  const { triggerRefresh } = useRefresh();
 
   const handleDelete = async () => {
+    if (!db) return;
     setIsSubmitting(true);
-    const result = await deleteBegehungAction(begehungId);
-    if (result.success) {
+    try {
+      await deleteDoc(doc(db, 'begehungen', begehungId));
       toast({
         title: 'Begehung gelöscht',
         description: 'Die Begehung wurde erfolgreich entfernt.',
       });
-      onActionSuccess?.();
-    } else {
+      triggerRefresh();
+      router.push('/dashboard/begehungen');
+    } catch (error) {
       toast({
         variant: 'destructive',
         title: 'Fehler',
-        description: result.message || 'Die Begehung konnte nicht gelöscht werden.',
+        description: 'Die Begehung konnte nicht gelöscht werden.',
       });
     }
     setIsSubmitting(false);

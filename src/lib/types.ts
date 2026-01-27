@@ -472,24 +472,24 @@ export type PasswordResetToken = {
 
 // --- QM Begehungen (Inspections) ---
 export interface Massnahme {
-  id?: string;
+  id: string;
   description: string;
   responsiblePerson: string;
-  dueDate: Date | null;
-  status?: 'Offen' | 'In Bearbeitung' | 'Erledigt';
-  createdAt?: any;
-  updatedAt?: any;
+  dueDate: string | null;
+  status: 'Offen' | 'In Bearbeitung' | 'Erledigt';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Punkt {
-  id?: string;
+  id: string;
   description: string;
   bemerkung?: string;
   status: 'OK' | 'Nicht OK';
   photoUrls?: string[];
-  createdAt?: any;
-  updatedAt?: any;
-  massnahmen?: Massnahme[];
+  createdAt: string;
+  updatedAt: string;
+  massnahmen: Massnahme[];
 }
 
 export interface Begehung {
