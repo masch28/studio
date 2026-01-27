@@ -3,13 +3,12 @@
 
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { v4 as uuidv4 } from 'uuid';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -95,7 +94,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         } else {
             const docRef = await addDoc(collection(db, 'begehungen'), {
                 ...preparedData,
-                punkte: [], // Start with an empty array
+                punkte: [], // Initialize punkte as an empty array
                 inspectorId: user.uid,
                 inspectorName: user.displayName || 'Unbekannt',
                 createdAt: serverTimestamp(),
@@ -185,7 +184,7 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
             </div>
           </CardContent>
         </Card>
-
+        
         <div className="flex justify-end pt-4">
           <Button type="submit" disabled={isSaving}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
