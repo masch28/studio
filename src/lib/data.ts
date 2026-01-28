@@ -1,5 +1,4 @@
 
-
 'use server';
 // @ts-nocheck
 
@@ -70,6 +69,7 @@ import { calculateCertificateScore } from './utils';
 
 const dataPath = path.join(process.cwd(), 'seed-data');
 
+// In-memory data stores, populated by initData()
 let allGauges = {};
 let allPeople = {};
 let allCorporations = {};
@@ -92,6 +92,11 @@ let companyInfo: CompanyInfo;
 let license: License;
 let rolePermissions: RolePermissions;
 let activityLogs: LogEntry[] = [];
+
+// Call initData at the module level.
+// This ensures data is loaded once when the server process starts.
+const dataPromise = initData();
+
 
 async function readData<T>(filename: string): Promise<T> {
   try {
@@ -460,7 +465,6 @@ const calculateEvaluationScore = (scores: SupplierEvaluation['scores']) => {
 // --- DATA ACCESS FUNCTIONS (PUBLIC API) ---
 
 export async function authenticateUser(email: string, password: string): Promise<Person> {
-    await initData();
     const userEntry = Object.entries(allPeople).find(([id, p]: [string, any]) => p.email === email);
 
     if (!userEntry) {
@@ -484,7 +488,6 @@ export async function authenticateUser(email: string, password: string): Promise
 }
 
 export async function createPasswordResetToken(email: string): Promise<string> {
-    await initData();
     const userEntry = Object.entries(allPeople).find(([id, p]: [string, any]) => p.email === email);
     if (!userEntry) {
         throw new Error("User not found."); // Should not be exposed to user
@@ -506,7 +509,6 @@ export async function createPasswordResetToken(email: string): Promise<string> {
 }
 
 export async function getResetTokenByToken(token: string): Promise<PasswordResetToken | undefined> {
-    await initData();
     return allPasswordResetTokens.find(t => t.token === token);
 }
 
@@ -538,7 +540,6 @@ export async function updateUserPassword(token: string, newPassword: string): Pr
 
 
 export async function findGaugeByItemNumber(itemNumber: string): Promise<Gauge | undefined> {
-  await initData();
   const gaugeEntry = Object.entries(allGauges).find(([id, gauge]) => gauge.itemNumber === itemNumber);
   if (gaugeEntry) {
     const [id, gaugeData] = gaugeEntry;
@@ -548,12 +549,10 @@ export async function findGaugeByItemNumber(itemNumber: string): Promise<Gauge |
 }
 
 export async function getAllGauges(): Promise<Gauge[]> {
-  await initData();
   return Object.entries(allGauges).map(([id, gauge]) => enrichGauge(id, gauge));
 }
 
 export async function getGaugeById(id: string): Promise<Gauge | undefined> {
-  await initData();
   const gauge = allGauges[id];
   return gauge ? enrichGauge(id, gauge) : undefined;
 }
@@ -651,7 +650,6 @@ export async function setGaugeBlockedStatus(id: string, isBlocked: boolean, reas
 // --- CALIBRATION RECORDS ---
 
 export async function getCalibrationRecordById(gaugeId: string, recordId: string) {
-    await initData();
     const gauge = await getGaugeById(gaugeId);
     if (!gauge) return;
     const record = allGaugeHistory[gaugeId]?.[recordId];
@@ -718,12 +716,10 @@ export async function deleteCalibrationRecord(gaugeId: string, recordId: string,
 // --- AUDITS (SPECIAL TESTS) ---
 
 export async function getAllAudits(): Promise<Audit[]> {
-    await initData();
     return Object.entries(allAudits).map(([id, audit]) => enrichAudit(id, audit));
 }
 
 export async function getAuditById(id: string): Promise<Audit | undefined> {
-  await initData();
   const audit = allAudits[id];
   return audit ? enrichAudit(id, audit) : undefined;
 }
@@ -758,12 +754,10 @@ export async function deleteAudit(id: string, userName: string) {
 // --- TEST PLANS ---
 
 export async function getAllTestPlans(): Promise<TestPlan[]> {
-    await initData();
     return Object.entries(allTestPlans).map(([id, plan]) => enrichTestPlan(id, plan));
 }
 
 export async function getTestPlanById(id: string): Promise<TestPlan | undefined> {
-    await initData();
     const plan = allTestPlans[id];
     return plan ? enrichTestPlan(id, plan) : undefined;
 }
@@ -794,7 +788,6 @@ export async function deleteTestPlan(id: string, userName: string) {
 
 // --- GAUGE TYPES ---
 export async function getAllGaugeTypes(): Promise<GaugeTypeObject[]> {
-    await initData();
     return allGaugeTypes;
 }
 
@@ -836,7 +829,6 @@ export async function deleteGaugeType(id: string, userName: string) {
 
 // --- SERVICE PROVIDER TYPES ---
 export async function getAllServiceProviderTypes(): Promise<ServiceProviderTypeObject[]> {
-    await initData();
     return allServiceProviderTypes;
 }
 
@@ -879,12 +871,10 @@ export async function deleteServiceProviderType(id: string, userName: string) {
 // --- PEOPLE ---
 
 export async function getAllPeople(): Promise<Person[]> {
-    await initData();
     return Object.entries(allPeople).map(([id, p]) => ({ id, ...(p as any) }));
 }
 
 export async function getPersonById(id: string): Promise<Person | undefined> {
-    await initData();
     const person = allPeople[id];
     return person ? { id, ...person as any } : undefined;
 }
@@ -954,12 +944,10 @@ export async function deletePerson(id: string, userName: string) {
 // --- CORPORATIONS ---
 
 export async function getAllCorporations(): Promise<Corporation[]> {
-  await initData();
   return Object.entries(allCorporations).map(([id, corp]) => enrichCorporation(id, corp));
 }
 
 export async function getCorporationById(id: string): Promise<Corporation | undefined> {
-    await initData();
     const corp = allCorporations[id];
     return corp ? enrichCorporation(id, corp) : undefined;
 }
@@ -1198,12 +1186,10 @@ export async function markCertificateReminderSentAction(corporationId: string, c
 // --- SERVICE CONTRACTS ---
 
 export async function getAllServiceContracts(): Promise<ServiceContract[]> {
-    await initData();
     return Object.entries(allServiceContracts).map(([id, contract]) => enrichServiceContract(id, contract));
 }
 
 export async function getServiceContractById(id: string): Promise<ServiceContract | undefined> {
-    await initData();
     const contract = allServiceContracts[id];
     return contract ? enrichServiceContract(id, contract) : undefined;
 }
@@ -1366,7 +1352,6 @@ export async function cancelService(gaugeId: string, userName: string) {
 
 // --- MATERIALS ---
 export async function getAllMaterials(): Promise<Material[]> {
-    await initData();
     const materialsObject = await readData('materials.json');
     return Object.entries(materialsObject).map(([id, mat]) => ({ id, ...(mat as any) }));
 }
@@ -1412,7 +1397,6 @@ export async function toggleMaterialActive(id: string, isActive: boolean, userNa
 
 // --- LABEL FORMATS ---
 export async function getAllLabelFormats(): Promise<LabelFormat[]> {
-    await initData();
     const formatsObject = await readData('label-formats.json');
     return Object.entries(formatsObject).map(([id, format]) => ({ id, ...(format as any) }));
 }
@@ -1457,7 +1441,6 @@ export async function toggleLabelFormatActive(id: string, isActive: boolean, use
 
 // --- CERTIFICATE TYPES ---
 export async function getAllCertificateTypes(): Promise<CertificateTypeObject[]> {
-    await initData();
     return allCertificateTypes;
 }
 
@@ -1488,7 +1471,6 @@ export async function deleteCertificateType(id: string, userName: string) {
 
 // --- CERTIFYING BODIES ---
 export async function getAllCertifyingBodies(): Promise<CertifyingBody[]> {
-    await initData();
     return allCertifyingBodies;
 }
 
@@ -1522,7 +1504,6 @@ const VALID_PRO_LICENSE_KEY = process.env.VALID_PRO_LICENSE_KEY || 'QONTROLX-PRO
 const VALID_BASIC_LICENSE_KEY = process.env.VALID_BASIC_LICENSE_KEY || 'QONTROLX-BAS-2025-V1-BETA';
 
 export async function getLicense(): Promise<License> {
-    await initData();
     const storedLicense = license || { key: '', tier: 'Inactive', activatedAt: undefined };
     
     if (!storedLicense.key) {
@@ -1595,7 +1576,6 @@ export async function resetLicenseKey() {
 // --- SETTINGS & LOGS ---
 
 export async function getCompanyInfo(): Promise<CompanyInfo> {
-    await initData();
     return companyInfo;
 }
 
@@ -1605,7 +1585,6 @@ export async function updateCompanyInfo(data: Partial<CompanyInfo>) {
 }
 
 export async function getRolePermissions(): Promise<RolePermissions> {
-    await initData();
     return rolePermissions;
 }
 
@@ -1618,19 +1597,16 @@ export async function updateRolePermissions(role: UserRole, perms: Permission[])
 }
 
 export async function getAllLogs(): Promise<LogEntry[]> {
-    await initData();
     return activityLogs.sort((a,b) => isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? 1 : -1);
 }
 
 // --- SYSTEMS (ANLAGEN) ---
 
 export async function getAllSystems(): Promise<PlantSystem[]> {
-    await initData();
     return Object.entries(allSystems).map(([id, system]) => enrichSystem(id, system));
 }
 
 export async function getSystemById(id: string): Promise<PlantSystem | undefined> {
-    await initData();
     const system = allSystems[id];
     return system ? enrichSystem(id, system) : undefined;
 }
@@ -1828,14 +1804,7 @@ export async function getTrackingInfoAction(trackingNumber: string): Promise<{ s
 // --- BACKUP ---
 
 export async function downloadBackupFileAction(fileName: string): Promise<{ success: boolean; data?: any; message?: string }> {
-  try {
-    const data = await readDataFile(fileName);
-    return { success: true, data };
-  } catch (error) {
-    console.error(`Failed to read backup file ${fileName}:`, error);
-    const message = error instanceof Error ? error.message : 'Unknown server error.';
-    return { success: false, message };
-  }
+    return readDataFile(fileName);
 }
 
 export async function downloadProjectAsAction(): Promise<{ success: boolean; data?: string; message?: string }> {
@@ -1897,7 +1866,6 @@ export async function importBackupFileAction(fileName: string, fileContent: stri
 // --- Inspection Methods ---
 
 export async function getAllInspectionMethods(): Promise<InspectionMethodObject[]> {
-    await initData();
     return allInspectionMethods;
 }
 
@@ -1932,18 +1900,15 @@ export async function deleteInspectionMethod(id: string, userName: string) {
 
 // --- Begehungen ---
 export async function getAllBegehungen(): Promise<Begehung[]> {
-  await initData();
   return Object.entries(allBegehungen).map(([id, begehung]) => enrichBegehung(id, begehung)).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 export async function getBegehungById(id: string): Promise<Begehung | undefined> {
-  await initData();
   const begehung = allBegehungen[id];
   return begehung ? enrichBegehung(id, begehung) : undefined;
 }
 
 export async function addBegehung(data: BegehungFormData, userName: string, userId: string): Promise<string> {
-    await initData();
     const newId = `begehung-${uuidv4()}`;
     allBegehungen[newId] = {
         title: data.title,
@@ -1961,7 +1926,6 @@ export async function addBegehung(data: BegehungFormData, userName: string, user
 }
 
 export async function updateBegehung(id: string, data: Partial<BegehungFormData>, userName: string) {
-    await initData();
     const begehung = allBegehungen[id];
     if (begehung) {
         if (data.title) begehung.title = data.title;
@@ -1976,7 +1940,6 @@ export async function updateBegehung(id: string, data: Partial<BegehungFormData>
 }
 
 export async function deleteBegehung(id: string, userName: string) {
-    await initData();
     const begehungName = allBegehungen[id]?.title;
     delete allBegehungen[id];
     await writeData('begehungen.json', allBegehungen);
@@ -1984,7 +1947,6 @@ export async function deleteBegehung(id: string, userName: string) {
 }
 
 export async function addMassnahmeToBegehungPunkt(begehungId: string, punktId: string, massnahmeData: Omit<Massnahme, 'id' | 'createdAt' | 'updatedAt'>, userName: string) {
-    await initData();
     const begehung = allBegehungen[begehungId];
     if (begehung && begehung.punkte) {
         const punktIndex = begehung.punkte.findIndex(p => p.id === punktId);
@@ -2010,4 +1972,3 @@ export async function addMassnahmeToBegehungPunkt(begehungId: string, punktId: s
         throw new Error("Begehung not found.");
     }
 }
-
