@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { z } from 'zod';
@@ -27,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Begehung } from '@/lib/types';
+import { Begehung, BegehungFormData } from '@/lib/types';
 import { createBegehungAction, updateBegehungAction } from '@/lib/actions';
 
 const begehungFormSchema = z.object({
@@ -67,6 +65,12 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
         date: new Date(begehung.date),
         participants: begehung.participants?.join(', ') || '',
       });
+    } else {
+      form.reset({
+        title: '',
+        date: new Date(),
+        participants: '',
+      });
     }
   }, [begehung, form]);
 
@@ -82,7 +86,6 @@ export function BegehungForm({ begehung }: BegehungFormProps) {
     if (result.success && result.id) {
       toast({ title: isEditMode ? 'Begehung aktualisiert' : 'Begehung erstellt', description: 'Die Daten wurden erfolgreich gespeichert.' });
       router.push(`/dashboard/begehungen/${result.id}`);
-      router.refresh();
     } else {
       toast({ variant: 'destructive', title: 'Fehler', description: result.message || 'Die Begehung konnte nicht gespeichert werden.' });
     }

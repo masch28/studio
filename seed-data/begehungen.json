@@ -197,5 +197,29 @@
     "punkte": [],
     "createdAt": "2026-01-28T06:28:16.640Z",
     "updatedAt": "2026-01-28T06:28:16.640Z"
+  },
+  "begehung-1dc66c47-958c-4ac4-b634-22ad4821f02f": {
+    "title": "Halle 1",
+    "date": "2026-01-28T06:44:42.195Z",
+    "participants": [
+      "Schmidt"
+    ],
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "punkte": [],
+    "createdAt": "2026-01-28T06:44:52.627Z",
+    "updatedAt": "2026-01-28T06:44:52.627Z"
+  },
+  "begehung-23036733-6500-4b8a-bfa6-2df9e79f2e9c": {
+    "title": "Halle ",
+    "date": "2026-01-28T06:45:41.856Z",
+    "participants": [
+      "Schmidt"
+    ],
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "punkte": [],
+    "createdAt": "2026-01-28T06:45:50.813Z",
+    "updatedAt": "2026-01-28T06:45:50.813Z"
   }
 }
