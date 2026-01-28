@@ -185,5 +185,17 @@
     "createdAt": "2025-10-30T15:38:41.210Z",
     "updatedAt": "2025-10-30T15:38:41.210Z",
     "punkte": []
+  },
+  "begehung-547b691c-2c1a-4007-8bee-fee6db0f33a9": {
+    "title": "Halle 5",
+    "date": "2026-01-28T06:28:06.474Z",
+    "participants": [
+      "Schmidt"
+    ],
+    "inspectorId": "person-1",
+    "inspectorName": "Markus Schmidt",
+    "punkte": [],
+    "createdAt": "2026-01-28T06:28:16.640Z",
+    "updatedAt": "2026-01-28T06:28:16.640Z"
   }
 }

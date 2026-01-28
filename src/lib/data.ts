@@ -1943,6 +1943,7 @@ export async function getBegehungById(id: string): Promise<Begehung | undefined>
 }
 
 export async function addBegehung(data: BegehungFormData, userName: string, userId: string): Promise<string> {
+    await initData();
     const newId = `begehung-${uuidv4()}`;
     allBegehungen[newId] = {
         title: data.title,
@@ -1960,6 +1961,7 @@ export async function addBegehung(data: BegehungFormData, userName: string, user
 }
 
 export async function updateBegehung(id: string, data: Partial<BegehungFormData>, userName: string) {
+    await initData();
     const begehung = allBegehungen[id];
     if (begehung) {
         if (data.title) begehung.title = data.title;
@@ -1974,6 +1976,7 @@ export async function updateBegehung(id: string, data: Partial<BegehungFormData>
 }
 
 export async function deleteBegehung(id: string, userName: string) {
+    await initData();
     const begehungName = allBegehungen[id]?.title;
     delete allBegehungen[id];
     await writeData('begehungen.json', allBegehungen);
@@ -1981,6 +1984,7 @@ export async function deleteBegehung(id: string, userName: string) {
 }
 
 export async function addMassnahmeToBegehungPunkt(begehungId: string, punktId: string, massnahmeData: Omit<Massnahme, 'id' | 'createdAt' | 'updatedAt'>, userName: string) {
+    await initData();
     const begehung = allBegehungen[begehungId];
     if (begehung && begehung.punkte) {
         const punktIndex = begehung.punkte.findIndex(p => p.id === punktId);
@@ -2006,3 +2010,4 @@ export async function addMassnahmeToBegehungPunkt(begehungId: string, punktId: s
         throw new Error("Begehung not found.");
     }
 }
+
